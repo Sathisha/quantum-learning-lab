@@ -9,7 +9,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 16 of 17</span></div><div><a href="../15-entanglement-and-qiskit/">← Entanglement and your first Qiskit circuit</a> · <a href="../17-ml-maths-bridge/">AI/ML maths bridge →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 16 of 22</span></div><div><a href="../21-universal-gates-and-costs/">← Universal gate sets and what circuits cost</a> · <a href="../19-reversible-logic-and-oracles/">Reversible logic and oracles →</a></div></nav>
 <title>Deutsch's algorithm</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -362,7 +362,7 @@ reads 1, every time</div></div>
     </table>
   </div>
   <p class="aloud">The −½ in "lane 1 → 1" comes from the second H: H|1⟩ = |−⟩ has a minus on |1⟩. The kick reverses every route through lane 1, so the cancellation swaps from "1" to "0".</p>
-  <div class="good"><b>The speedup is engineered cancellation.</b> Three ingredients: <b>spread</b> (H opens many routes), <b>mark</b> (the oracle kicks signs onto some routes), <b>interfere</b> (H recombines them, and the signs decide what survives). Bernstein–Vazirani, Simon, Grover and Shor all follow this pattern.</div>
+  <div class="good"><b>The speedup is engineered cancellation.</b> Three ingredients: <b>spread</b> (H opens many routes), <b>mark</b> (the oracle kicks signs onto some routes), <b>interfere</b> (H recombines them, and the signs decide what survives). <a href="../20-bernstein-vazirani-and-simon/">Bernstein–Vazirani and Simon</a>, Grover and Shor all follow this pattern.</div>
 </section>
 
 <section>
@@ -434,6 +434,8 @@ n = 100: 2⁹⁹ + 1 ≈ 6.34 × 10²⁹ queries
     <tr><td>flip</td><td>1, 0</td><td class="m">(I ⊗ X)·CNOT</td></tr>
   </table></div>
   <p><b>Every U<sub>f</sub> is its own inverse:</b> U<sub>f</sub>U<sub>f</sub>|x⟩|y⟩ = |x⟩|y ⊕ f(x) ⊕ f(x)⟩ = |x⟩|y⟩. It only shuffles basis states, so its matrix is a <b>permutation matrix</b> (one 1 in each row and column), and every permutation matrix is unitary.</p>
+  <p>How to build U<sub>f</sub> for <i>any</i> Boolean function, and why its scratch qubits must be cleaned up afterwards, is on <a href="../19-reversible-logic-and-oracles/">Reversible logic and oracles</a>.</p>
+
 </section>
 
 <section class="xt" id="kickback-lemma">
@@ -506,6 +508,7 @@ qc.measure(0, 0)   # read the input</pre>
     <li>Mermin, <i>Quantum Computer Science</i>: §2.1 (general features of quantum algorithms) and §2.2 (Deutsch's problem). Mermin writes the same steps in full Dirac algebra.</li>
     <li>Nielsen &amp; Chuang: §1.4.2 quantum parallelism, §1.4.3 Deutsch's algorithm, §1.4.4 Deutsch–Jozsa.</li>
     <li><a href="https://algassert.com/quirk">Quirk</a>: build the circuit and watch the input's Bloch arrow swing east or west.</li>
+    <li><a href="../20-bernstein-vazirani-and-simon/">Next: Bernstein–Vazirani and Simon</a>, the same circuit finding a hidden string.</li>
     <li><a href="../../reference/checks/quantum-basics-check.py">quantum-basics-check.py</a>: every number on this page, including Deutsch–Jozsa for all balanced functions with n = 2 and 3.</li>
     <li><a href="../../reference/reading-maths-symbols.html">Symbol dictionary: how to read maths symbols</a></li>
   </ul>
@@ -518,4 +521,4 @@ qc.measure(0, 0)   # read the input</pre>
 
 </div>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 16 of 17</span></div><div><a href="../15-entanglement-and-qiskit/">← Entanglement and your first Qiskit circuit</a> · <a href="../17-ml-maths-bridge/">AI/ML maths bridge →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 16 of 22</span></div><div><a href="../21-universal-gates-and-costs/">← Universal gate sets and what circuits cost</a> · <a href="../19-reversible-logic-and-oracles/">Reversible logic and oracles →</a></div></nav></body></html>

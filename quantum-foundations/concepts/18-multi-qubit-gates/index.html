@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Multi-qubit gates and circuit identities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+ color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
+ padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cnav:not(.bottom){margin-bottom:22px}
+.cnav.bottom{border-bottom:0;border-top:1px solid var(--cn-rule);margin-top:32px}
+.cnav a{color:var(--cn-a);text-decoration:none}.cnav a:hover{text-decoration:underline}
+.cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
+:root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
+</style>
+
+<style>
+/* Toolkit pages: one reading column; colour carries meaning throughout: cos / real part = blue, sin / imaginary part = magenta, angle / phase = amber. */
+:root{
+  --bg:#f4f6f9; --paper:#ffffff; --ink:#1a2330; --muted:#59667a; --line:#d6dde6; --soft:#eef2f7;
+  --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e;
+  --cos-soft:#e3ecfb; --sin-soft:#f8e3ec; --ang-soft:#fbeedd; --ok-soft:#e1f2e8; --bad-soft:#fbe4e2;
+  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px;display:flex;flex-direction:column;gap:38px}
+header{display:flex;flex-direction:column;gap:10px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,2.7rem)}
+h2{font-size:1.45rem}
+h3{font-size:1.1rem;margin-top:6px}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+a{color:var(--cos)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cos);outline-offset:2px;border-radius:4px}
+.eyebrow{font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);font-size:1.07rem}
+.m{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+.c{color:var(--cos);font-weight:600}.s{color:var(--sin);font-weight:600}.a{color:var(--ang);font-weight:600}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.key{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
+.why{background:var(--ang-soft);border-left:4px solid var(--ang);border-radius:0 10px 10px 0;padding:12px 14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td.sym{font-family:var(--mono)}
+td.say{font-style:italic}
+.steps{font-family:var(--mono);font-size:.86rem;line-height:1.8;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cos);border-radius:0 10px 10px 0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+.steps .n{font-family:var(--body);color:var(--muted);font-size:.9rem}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.6vw,1.6rem);text-align:center;padding:20px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-wrap:balance}
+.aloud{color:var(--muted);text-align:center;margin-top:-4px}
+.aloud b{color:var(--ink)}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:.92rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+svg .mut{fill:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ctl label{font-family:var(--mono);font-size:.92rem}
+.ctl input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--ang)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 .86rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--ang)}
+button[aria-pressed=true]{background:var(--ang-soft);border-color:var(--ang)}
+.readout{font-family:var(--mono);font-size:.9rem;line-height:1.7;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+details>div{display:flex;flex-direction:column;gap:10px}
+pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font:400 .86rem/1.55 var(--mono)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:12px}
+.grid2>*{min-width:0}
+.box .m,.key .m,.warn .m,.why .m{white-space:normal}
+.pill{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);vertical-align:2px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem}
+
+.box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
+.key ul,.warn ul{margin-top:6px}
+.circrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px}
+.circrow>div{flex:0 1 auto;min-width:0;max-width:100%}
+.circrow svg{max-width:100%;height:auto}
+.circrow .eq{font:600 1.4rem var(--mono);color:var(--muted)}
+p .m,li .m{white-space:normal;overflow-wrap:anywhere}
+select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+
+</style></head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 18 of 22</span></div><div><a href="../15-entanglement-and-qiskit/">← Entanglement and your first Qiskit circuit</a> · <a href="../21-universal-gates-and-costs/">Universal gate sets and what circuits cost →</a></div></nav>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Concept 18 · Part D · Many qubits</div>
+  <h1>Multi-qubit gates and circuit identities</h1>
+  <p class="lede">The gate toolbox for more than one qubit: how to read a circuit, CZ and the general controlled-U (and where phase kickback really comes from), the Toffoli gate, measuring in any basis, classically controlled gates, and the identities that let you rewrite one circuit as another. Every identity here is checked by matrix multiplication in <span class="m">reference/checks</span>.</p>
+  <div class="toc"><a href="#circuit">Reading a circuit</a><a href="#cz">CZ</a><a href="#cu">Controlled-U</a><a href="#toffoli">Toffoli</a><a href="#measure">Other bases</a><a href="#classical">Classical control</a><a href="#ident1">One-wire identities</a><a href="#ident2">Two-wire identities</a></div>
+</header>
+
+<section id="symbols">
+  <h2>Symbols on this page</h2>
+  <div class="scroll"><table>
+    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+    <tr><td class="sym">P₀, P₁</td><td class="say">P zero, P one</td><td>|0⟩⟨0| and |1⟩⟨1|: "the control is 0", "the control is 1".</td></tr>
+    <tr><td class="sym">CU</td><td class="say">controlled U</td><td>Apply U to the target only when the control is |1⟩.</td></tr>
+    <tr><td class="sym">CZ, CP(φ)</td><td class="say">controlled Z, controlled phase</td><td>Put a sign (or a phase e<sup>iφ</sup>) on |11⟩ only.</td></tr>
+    <tr><td class="sym">CCX</td><td class="say">Toffoli</td><td>Flip the target only when both controls are 1.</td></tr>
+    <tr><td class="sym">⊕</td><td class="say">XOR, plus mod 2</td><td>1 ⊕ 1 = 0. The target symbol of a CNOT.</td></tr>
+    <tr><td class="sym">CXᵢⱼ</td><td class="say">CNOT from i to j</td><td>Control on wire i, target on wire j.</td></tr>
+  </table></div>
+</section>
+
+<section id="circuit">
+  <h2>Reading a circuit</h2>
+  <ul>
+    <li><b>Each wire is one qubit</b>, starting in |0⟩. The top wire is the left label in |ab⟩ (Qiskit prints bit strings the other way round).</li>
+    <li><b>Time runs left to right.</b> A box is a unitary gate; a meter is a measurement in the Z basis, and its result is a classical bit (drawn as a double wire).</li>
+    <li><b>Read left to right, multiply right to left.</b> Gates A, then B, then C on |ψ⟩ give C B A|ψ⟩. This is the <a href="../07-matrices-and-linear-maps/#order-rule">order rule</a>.</li>
+    <li><b>Cost</b> is counted in gates, depth (layers of gates that run at the same time) and qubits. The circuit model is universal: any computation can be written this way.</li>
+  </ul>
+</section>
+
+<section id="cz">
+  <h2>CZ: a sign on |11⟩, symmetric in its two qubits</h2>
+  <div class="formula">CZ = diag(1, 1, 1, −1) = P₀⊗I + P₁⊗Z = I⊗P₀ + Z⊗P₁</div>
+  <p>The two forms say "if the first qubit is 1, apply Z to the second" and "if the second is 1, apply Z to the first". Both describe the same matrix, so CZ has no control and target: it is drawn as two dots.</p>
+  <div class="circrow"><div><svg viewBox="0 0 233.2 84" role="img" aria-label="H on target, CZ, H on target" style="width:292px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="221.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="62" x2="221.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><rect x="51.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="66.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="124.2" y1="22" x2="124.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="124.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="124.2" cy="62" r="5.5" fill="var(--ang)"/><rect x="167.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="182.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text></svg></div><span class="eq">=</span><div><svg viewBox="0 0 117.2 84" role="img" aria-label="CNOT" style="width:146px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="105.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="62" x2="105.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="66.2" y1="22" x2="66.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="66.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="66.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="55.2" y1="62" x2="77.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="66.2" y1="51" x2="66.2" y2="73" stroke="var(--ang)" stroke-width="2"/></svg></div></div>
+  <div class="steps">CNOT = (I⊗H) CZ (I⊗H)
+     = P₀⊗HIH + P₁⊗HZH = P₀⊗I + P₁⊗X ✓      <span class="n">HZH = X on the target</span></div>
+  <p>Several chips have CZ, not CNOT, as their native two-qubit gate; the compiler inserts these H's for you. The <b>controlled-phase</b> CP(φ) = diag(1, 1, 1, e<sup>iφ</sup>) is symmetric in the same way.</p>
+</section>
+
+<section id="cu">
+  <h2>Controlled-U, and where phase kickback really comes from</h2>
+  <div class="formula">CU = P₀⊗I + P₁⊗U = [I 0; 0 U]</div>
+  <p>Now let the target be an <b>eigenvector</b> of U, U|u⟩ = e<sup>iφ</sup>|u⟩. Because U only multiplies |u⟩ by a number, the number can move to the other qubit:</p>
+  <figure><svg viewBox="0 0 269.2 84" role="img" aria-label="controlled U with eigenvector target" style="width:336px;max-width:100%;height:auto;margin:0 auto"><line x1="78.39999999999999" y1="22" x2="154.39999999999998" y2="22" stroke="var(--muted)" stroke-width="1.5"/><text x="74.39999999999999" y="27" text-anchor="end" font-size="13">α|0⟩+β|1⟩</text><text x="158.39999999999998" y="27" font-size="13">α|0⟩+βe<tspan font-size="9" dy="-5">iφ</tspan><tspan dy="5">|1⟩</tspan></text><line x1="78.39999999999999" y1="62" x2="154.39999999999998" y2="62" stroke="var(--muted)" stroke-width="1.5"/><text x="74.39999999999999" y="67" text-anchor="end" font-size="13">|u⟩</text><text x="158.39999999999998" y="67" font-size="13">|u⟩</text><line x1="119.39999999999999" y1="22" x2="119.39999999999999" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="119.39999999999999" cy="22" r="5.5" fill="var(--ang)"/><rect x="104.39999999999999" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="119.39999999999999" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">U</text></svg></figure>
+  <div class="steps">CU (α|0⟩ + β|1⟩)|u⟩ = α|0⟩|u⟩ + β|1⟩ U|u⟩ = α|0⟩|u⟩ + β e^(iφ)|1⟩|u⟩
+                      = (α|0⟩ + β e^(iφ)|1⟩) |u⟩
+<span class="n">The target is unchanged; the eigenvalue becomes a relative phase on the control.</span></div>
+  <div class="key"><b>This is the whole of phase kickback.</b> Deutsch–Jozsa uses U = X and |u⟩ = |−⟩, where e<sup>iφ</sup> = −1 (<a href="../16-deutsch-algorithm/#kickback-lemma">the lemma</a>). Phase estimation, the heart of Shor's algorithm, is the same move with a cleverer U.</div>
+</section>
+
+<section id="toffoli">
+  <h2>Toffoli and multi-controlled gates</h2>
+  <div class="circrow"><div><svg viewBox="0 0 148.8 124" role="img" aria-label="Toffoli gate" style="width:186px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="101.20000000000002" y2="22" stroke="var(--muted)" stroke-width="1.5"/><text x="21.200000000000003" y="27" text-anchor="end" font-size="13">a</text><text x="105.20000000000002" y="27" font-size="13">a</text><line x1="25.200000000000003" y1="62" x2="101.20000000000002" y2="62" stroke="var(--muted)" stroke-width="1.5"/><text x="21.200000000000003" y="67" text-anchor="end" font-size="13">b</text><text x="105.20000000000002" y="67" font-size="13">b</text><line x1="25.200000000000003" y1="102" x2="101.20000000000002" y2="102" stroke="var(--muted)" stroke-width="1.5"/><text x="21.200000000000003" y="107" text-anchor="end" font-size="13">c</text><text x="105.20000000000002" y="107" font-size="13">c⊕ab</text><line x1="66.2" y1="22" x2="66.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="66.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="66.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="66.2" cy="102" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="55.2" y1="102" x2="77.2" y2="102" stroke="var(--ang)" stroke-width="2"/><line x1="66.2" y1="91" x2="66.2" y2="113" stroke="var(--ang)" stroke-width="2"/></svg></div></div>
+  <p>The Toffoli (CCX, CCNOT) flips the target only if both controls are 1. As an 8×8 matrix it is the identity except that it swaps |110⟩ ↔ |111⟩. With the wire recipe from <a href="../14-tensor-products/#wires">tensor products</a>:</p>
+  <div class="formula">CCX = (I − P₁⊗P₁)⊗I + P₁⊗P₁⊗X</div>
+  <p><b>Open controls</b> fire on 0 instead of 1. An open circle is just X before and after:</p>
+  <div class="circrow"><div><svg viewBox="0 0 117.2 124" role="img" aria-label="Toffoli with an open control on the middle wire" style="width:146px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="105.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="62" x2="105.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="102" x2="105.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><line x1="66.2" y1="22" x2="66.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="66.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="66.2" cy="62" r="5.5" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><circle cx="66.2" cy="102" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="55.2" y1="102" x2="77.2" y2="102" stroke="var(--ang)" stroke-width="2"/><line x1="66.2" y1="91" x2="66.2" y2="113" stroke="var(--ang)" stroke-width="2"/></svg></div><span class="eq">=</span><div><svg viewBox="0 0 233.2 124" role="img" aria-label="X, Toffoli, X" style="width:292px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="221.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="62" x2="221.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="102" x2="221.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><rect x="51.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="66.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text><line x1="124.2" y1="22" x2="124.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="124.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="124.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="124.2" cy="102" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="113.2" y1="102" x2="135.2" y2="102" stroke="var(--ang)" stroke-width="2"/><line x1="124.2" y1="91" x2="124.2" y2="113" stroke="var(--ang)" stroke-width="2"/><rect x="167.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="182.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text></svg></div></div>
+  <p>With n controls it is CⁿX (<span class="m">mcx</span> in Qiskit). No hardware has a native Toffoli; it is built from about six CNOTs and seven T-type gates (<a href="../19-reversible-logic-and-oracles/#cost">cost</a>).</p>
+</section>
+
+<section id="measure">
+  <h2>Measuring in another basis: rotate first</h2>
+  <p>Hardware only measures Z. To measure in the basis {U|0⟩, U|1⟩}, <b>apply U† and then measure</b>. Why: the Born rule in the new basis is</p>
+  <div class="formula">P(k) = |(U|k⟩)†|ψ⟩|² = |⟨k|U†|ψ⟩|²</div>
+  <div class="scroll"><table>
+    <tr><th>Basis</th><th>States</th><th>Apply first</th></tr>
+    <tr><td>Z</td><td class="sym">|0⟩, |1⟩</td><td>nothing</td></tr>
+    <tr><td>X</td><td class="sym">|+⟩, |−⟩</td><td>H</td></tr>
+    <tr><td>Y</td><td class="sym">|+i⟩, |−i⟩</td><td>S†, then H   <span class="pill">|±i⟩ = SH|0/1⟩, so U† = HS†</span></td></tr>
+  </table></div>
+  <div class="scroll"><table>
+    <tr><th>State</th><th>Z basis</th><th>X basis</th><th>Y basis</th></tr>
+    <tr><td class="sym">|+⟩</td><td>50/50</td><td>always 0</td><td>50/50</td></tr>
+    <tr><td class="sym">|+i⟩</td><td>50/50</td><td>50/50</td><td>always 0</td></tr>
+  </table></div>
+  <p>In the Z basis the two states look identical. Ask the right question and each one is certain. On the Bloch sphere, "apply U†" turns the chosen diameter onto the z-axis (<a href="../13-one-qubit-big-picture/#bases">page 13</a>).</p>
+</section>
+
+<section id="classical">
+  <h2>Classically controlled gates, and deferred measurement</h2>
+  <p>A gate can be chosen <i>while the circuit runs</i>: measure, then apply X only if the bit was 1 (<span class="m">with qc.if_test((qc.clbits[0], 1)): qc.x(1)</span> in Qiskit). On hardware this needs fast classical electronics next to the chip. You will meet it in teleportation, error correction, and resetting a qubit to reuse it.</p>
+  <div class="circrow"><div><svg viewBox="0 0 240.8 84" role="img" aria-label="H, measure, then X on the second wire if the bit was 1" style="width:301px;max-width:100%;height:auto;margin:0 auto"><line x1="32.8" y1="22" x2="228.8" y2="22" stroke="var(--muted)" stroke-width="1.5"/><text x="28.799999999999997" y="27" text-anchor="end" font-size="13">|0⟩</text><line x1="32.8" y1="62" x2="228.8" y2="62" stroke="var(--muted)" stroke-width="1.5"/><text x="28.799999999999997" y="67" text-anchor="end" font-size="13">|0⟩</text><rect x="58.8" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="73.8" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="116.80000000000001" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M122.80000000000001 28A10 10 0 0 1 140.8 28M131.8 28L138.8 15" fill="none" stroke="var(--cos)" stroke-width="1.8"/><rect x="174.8" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="189.8" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text></svg></div><span class="eq">=</span><div><svg viewBox="0 0 240.8 84" role="img" aria-label="H, CNOT, then measure" style="width:301px;max-width:100%;height:auto;margin:0 auto"><line x1="32.8" y1="22" x2="228.8" y2="22" stroke="var(--muted)" stroke-width="1.5"/><text x="28.799999999999997" y="27" text-anchor="end" font-size="13">|0⟩</text><line x1="32.8" y1="62" x2="228.8" y2="62" stroke="var(--muted)" stroke-width="1.5"/><text x="28.799999999999997" y="67" text-anchor="end" font-size="13">|0⟩</text><rect x="58.8" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="73.8" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="131.8" y1="22" x2="131.8" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="131.8" cy="22" r="5.5" fill="var(--ang)"/><circle cx="131.8" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="120.80000000000001" y1="62" x2="142.8" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="131.8" y1="51" x2="131.8" y2="73" stroke="var(--ang)" stroke-width="2"/><rect x="174.8" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M180.8 28A10 10 0 0 1 198.8 28M189.8 28L196.8 15" fill="none" stroke="var(--cos)" stroke-width="1.8"/></svg></div></div>
+  <div class="key"><b>Deferred measurement principle.</b> A measurement followed by a classically controlled gate gives the same statistics as the quantum-controlled gate followed by the measurement. Both circuits above give 00 or 11, half the time each. So in theory you may assume every measurement is at the end; on hardware, measuring early lets you reset and reuse a qubit.</div>
+</section>
+
+<section id="ident1">
+  <h2>Circuit identities I: one wire</h2>
+  <div class="steps">Self-inverse:              XX = YY = ZZ = HH = I
+Conjugating by H swaps X and Z:  HXH = Z,  HZH = X,  HYH = −Y
+The phase ladder:          TT = S,  SS = Z,  SS† = I,  SXS† = Y
+<span class="n">Mind the order: the matrix S X S† is the circuit "S†, then X, then S".</span></div>
+  <p>A compiler's optimisation pass looks for exactly these patterns and replaces them with fewer gates.</p>
+</section>
+
+<section id="ident2">
+  <h2>Circuit identities II: two wires</h2>
+  <h3>Turn a CNOT round</h3>
+  <div class="circrow"><div><svg viewBox="0 0 233.2 84" role="img" aria-label="CNOT sandwiched by Hadamards on both wires" style="width:292px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="221.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="62" x2="221.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><rect x="51.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="66.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="51.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="66.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="124.2" y1="22" x2="124.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="124.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="124.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="113.2" y1="62" x2="135.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="124.2" y1="51" x2="124.2" y2="73" stroke="var(--ang)" stroke-width="2"/><rect x="167.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="182.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="167.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="182.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text></svg></div><span class="eq">=</span><div><svg viewBox="0 0 117.2 84" role="img" aria-label="CNOT with control and target swapped" style="width:146px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="105.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="62" x2="105.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="66.2" y1="22" x2="66.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="66.2" cy="22" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="55.2" y1="22" x2="77.2" y2="22" stroke="var(--ang)" stroke-width="2"/><line x1="66.2" y1="11" x2="66.2" y2="33" stroke="var(--ang)" stroke-width="2"/><circle cx="66.2" cy="62" r="5.5" fill="var(--ang)"/></svg></div></div>
+  <div class="steps">(H⊗H) CX₁₂ (H⊗H) = |+⟩⟨+|⊗I + |−⟩⟨−|⊗Z
+  use |±⟩⟨±| = (I ± X)/2:  = I⊗(I+Z)/2 + X⊗(I−Z)/2 = I⊗P₀ + X⊗P₁ = CX₂₁ ✓</div>
+  <h3>SWAP from three CNOTs</h3>
+  <div class="circrow"><div><svg viewBox="0 0 233.2 84" role="img" aria-label="three alternating CNOTs" style="width:292px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="221.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="62" x2="221.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="66.2" y1="22" x2="66.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="66.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="66.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="55.2" y1="62" x2="77.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="66.2" y1="51" x2="66.2" y2="73" stroke="var(--ang)" stroke-width="2"/><line x1="124.2" y1="22" x2="124.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="124.2" cy="22" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="113.2" y1="22" x2="135.2" y2="22" stroke="var(--ang)" stroke-width="2"/><line x1="124.2" y1="11" x2="124.2" y2="33" stroke="var(--ang)" stroke-width="2"/><circle cx="124.2" cy="62" r="5.5" fill="var(--ang)"/><line x1="182.2" y1="22" x2="182.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="182.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="182.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="171.2" y1="62" x2="193.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="182.2" y1="51" x2="182.2" y2="73" stroke="var(--ang)" stroke-width="2"/></svg></div><span class="eq">=</span><div><svg viewBox="0 0 117.2 84" role="img" aria-label="SWAP" style="width:146px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="105.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="62" x2="105.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="66.2" y1="22" x2="66.2" y2="62" stroke="var(--ang)" stroke-width="2"/><path d="M59.2 15L73.2 29M73.2 15L59.2 29" stroke="var(--ang)" stroke-width="2.5"/><path d="M59.2 55L73.2 69M73.2 55L59.2 69" stroke="var(--ang)" stroke-width="2.5"/></svg></div></div>
+  <div class="steps">|a, b⟩ →CX₁₂→ |a, a⊕b⟩ →CX₂₁→ |a⊕a⊕b, a⊕b⟩ = |b, a⊕b⟩ →CX₁₂→ |b, b⊕a⊕b⟩ = |b, a⟩
+<span class="n">True on every basis state, so by linearity on every state.</span></div>
+  <h3>Pushing Paulis through a CNOT</h3>
+  <div class="circrow"><div><svg viewBox="0 0 175.2 84" role="img" aria-label="X on control before a CNOT" style="width:219px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="163.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="62" x2="163.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><rect x="51.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="66.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text><line x1="124.2" y1="22" x2="124.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="124.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="124.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="113.2" y1="62" x2="135.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="124.2" y1="51" x2="124.2" y2="73" stroke="var(--ang)" stroke-width="2"/></svg></div><span class="eq">=</span><div><svg viewBox="0 0 175.2 84" role="img" aria-label="CNOT then X on both wires" style="width:219px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="163.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="62" x2="163.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="66.2" y1="22" x2="66.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="66.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="66.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="55.2" y1="62" x2="77.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="66.2" y1="51" x2="66.2" y2="73" stroke="var(--ang)" stroke-width="2"/><rect x="109.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="124.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text><rect x="109.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="124.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text></svg></div></div>
+  <div class="circrow"><div><svg viewBox="0 0 175.2 84" role="img" aria-label="Z on target before a CNOT" style="width:219px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="163.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="62" x2="163.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><rect x="51.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="66.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">Z</text><line x1="124.2" y1="22" x2="124.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="124.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="124.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="113.2" y1="62" x2="135.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="124.2" y1="51" x2="124.2" y2="73" stroke="var(--ang)" stroke-width="2"/></svg></div><span class="eq">=</span><div><svg viewBox="0 0 175.2 84" role="img" aria-label="CNOT then Z on both wires" style="width:219px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="163.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.200000000000003" y1="62" x2="163.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="66.2" y1="22" x2="66.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="66.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="66.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="55.2" y1="62" x2="77.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="66.2" y1="51" x2="66.2" y2="73" stroke="var(--ang)" stroke-width="2"/><rect x="109.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="124.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">Z</text><rect x="109.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="124.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">Z</text></svg></div></div>
+  <div class="steps">CX (X⊗I) CX = X⊗X     <span class="n">X on the control spreads to the target</span>
+CX (I⊗Z) CX = Z⊗Z     <span class="n">Z on the target spreads to the control</span>
+CX (I⊗X) CX = I⊗X     CX (Z⊗I) CX = Z⊗I     <span class="n">these pass straight through</span></div>
+  <p>X spreads from control to target; Z spreads from target to control. This is how errors travel through a circuit, and it is the basis of error correction later on.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><b>Writing matrices in circuit order.</b> The circuit A, B, C is the matrix C B A.</li>
+    <li><b>Judging two gates by one input.</b> H and Ry(π/2) agree on |0⟩ but not on |1⟩.</li>
+    <li><b>Measuring in Y with "H, then S†".</b> The order is S† first, then H.</li>
+    <li><b>Thinking a CNOT only acts on its target.</b> With a superposed control and an eigenvector target, it changes the control (kickback).</li>
+    <li><b>Trusting Qiskit bit strings left-to-right.</b> Qiskit prints q1 q0; <span class="m">Operator.equiv</span> does not care, but your reading of counts does.</li>
+  </ul>
+</section>
+
+<section id="practice">
+  <h2>Practice</h2>
+  <ol>
+    <li>Write CP(φ) as a sum of P₀, P₁ tensors, and show it is symmetric.</li>
+    <li>What does CNOT do to |−⟩|−⟩? Which qubit changes?</li>
+    <li>Use the Pauli-pushing rules to simplify CX (Z⊗Z) CX.</li>
+    <li>You want to measure in the basis {|0⟩ ± e<sup>iπ/4</sup>|1⟩}/√2. What do you apply before the meter?</li>
+  </ol>
+  <details><summary>Show worked solutions</summary><div>
+    <div class="steps">1.  CP(φ) = P₀⊗I + P₁⊗P(φ) = I⊗P₀ + P(φ)⊗P₁: both are diag(1, 1, 1, e^(iφ)), so swapping the qubits changes nothing.
+2.  |−⟩ is the −1 eigenvector of X, so CNOT (a|0⟩ + b|1⟩)|−⟩ = (a|0⟩ − b|1⟩)|−⟩.
+    With control |−⟩: (|0⟩ + |1⟩)/√2 |−⟩ = |+⟩|−⟩. The control flips from |−⟩ to |+⟩; the target is unchanged.
+3.  CX (Z⊗Z) CX = CX (Z⊗I) CX · CX (I⊗Z) CX = (Z⊗I)(Z⊗Z) = I⊗Z
+4.  The basis is T|±⟩ = TH|0/1⟩, so U = TH and U† = H T†: apply T†, then H, then measure.</div>
+  </div></details>
+</section>
+
+<section id="numpy">
+  <h2>Check it in NumPy (or Qiskit)</h2>
+<pre>import numpy as np
+I, X, Z = np.eye(2), np.array([[0, 1], [1, 0]]), np.diag([1, -1]); H = np.array([[1, 1], [1, -1]])/np.sqrt(2)
+P0, P1 = np.diag([1, 0]), np.diag([0, 1]); k = np.kron
+CX, CX21, CZ = k(P0, I) + k(P1, X), k(I, P0) + k(X, P1), np.diag([1, 1, 1, -1])
+print(np.allclose(k(I, H) @ CZ @ k(I, H), CX))            # CNOT from CZ
+print(np.allclose(k(H, H) @ CX @ k(H, H), CX21))          # turn a CNOT round
+print(np.allclose(CX @ CX21 @ CX, np.eye(4)[[0, 2, 1, 3]]))   # SWAP from three CNOTs
+# Qiskit:  Operator(a).equiv(Operator(b))  compares two circuits up to a global phase</pre>
+</section>
+
+</div>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 18 of 22</span></div><div><a href="../15-entanglement-and-qiskit/">← Entanglement and your first Qiskit circuit</a> · <a href="../21-universal-gates-and-costs/">Universal gate sets and what circuits cost →</a></div></nav>
+</body></html>

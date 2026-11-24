@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bernstein–Vazirani and Simon: finding a hidden string</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+ color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
+ padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cnav:not(.bottom){margin-bottom:22px}
+.cnav.bottom{border-bottom:0;border-top:1px solid var(--cn-rule);margin-top:32px}
+.cnav a{color:var(--cn-a);text-decoration:none}.cnav a:hover{text-decoration:underline}
+.cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
+:root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
+</style>
+
+<style>
+/* Toolkit pages: one reading column; colour carries meaning throughout: cos / real part = blue, sin / imaginary part = magenta, angle / phase = amber. */
+:root{
+  --bg:#f4f6f9; --paper:#ffffff; --ink:#1a2330; --muted:#59667a; --line:#d6dde6; --soft:#eef2f7;
+  --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e;
+  --cos-soft:#e3ecfb; --sin-soft:#f8e3ec; --ang-soft:#fbeedd; --ok-soft:#e1f2e8; --bad-soft:#fbe4e2;
+  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px;display:flex;flex-direction:column;gap:38px}
+header{display:flex;flex-direction:column;gap:10px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,2.7rem)}
+h2{font-size:1.45rem}
+h3{font-size:1.1rem;margin-top:6px}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+a{color:var(--cos)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cos);outline-offset:2px;border-radius:4px}
+.eyebrow{font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);font-size:1.07rem}
+.m{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+.c{color:var(--cos);font-weight:600}.s{color:var(--sin);font-weight:600}.a{color:var(--ang);font-weight:600}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.key{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
+.why{background:var(--ang-soft);border-left:4px solid var(--ang);border-radius:0 10px 10px 0;padding:12px 14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td.sym{font-family:var(--mono)}
+td.say{font-style:italic}
+.steps{font-family:var(--mono);font-size:.86rem;line-height:1.8;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cos);border-radius:0 10px 10px 0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+.steps .n{font-family:var(--body);color:var(--muted);font-size:.9rem}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.6vw,1.6rem);text-align:center;padding:20px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-wrap:balance}
+.aloud{color:var(--muted);text-align:center;margin-top:-4px}
+.aloud b{color:var(--ink)}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:.92rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+svg .mut{fill:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ctl label{font-family:var(--mono);font-size:.92rem}
+.ctl input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--ang)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 .86rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--ang)}
+button[aria-pressed=true]{background:var(--ang-soft);border-color:var(--ang)}
+.readout{font-family:var(--mono);font-size:.9rem;line-height:1.7;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+details>div{display:flex;flex-direction:column;gap:10px}
+pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font:400 .86rem/1.55 var(--mono)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:12px}
+.grid2>*{min-width:0}
+.box .m,.key .m,.warn .m,.why .m{white-space:normal}
+.pill{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);vertical-align:2px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem}
+
+.box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
+.key ul,.warn ul{margin-top:6px}
+.circrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px}
+.circrow>div{flex:0 1 auto;min-width:0;max-width:100%}
+.circrow svg{max-width:100%;height:auto}
+.circrow .eq{font:600 1.4rem var(--mono);color:var(--muted)}
+p .m,li .m{white-space:normal;overflow-wrap:anywhere}
+select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+
+</style><style>.links{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}footer a{color:var(--cos)}button{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}</style>
+</head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 20 of 22</span></div><div><a href="../19-reversible-logic-and-oracles/">← Reversible logic and oracles</a> · <a href="../22-quantum-fourier-transform/">The quantum Fourier transform →</a></div></nav>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Concept 20 · Part E · Algorithms</div>
+  <h1>Bernstein–Vazirani and Simon: finding a hidden string</h1>
+  <p class="lede">Deutsch–Jozsa answered a yes/no question about a black box. Here the box hides a whole <i>string</i> of bits and we want it back. Bernstein–Vazirani recovers it in one query, with exactly the same circuit as Deutsch–Jozsa. Simon's problem hides the string more cleverly, and the quantum algorithm needs about n queries where every classical method, randomised ones included, needs about 2<sup>n/2</sup>. Along the way: why randomness matters when comparing speed-ups, and what it means to measure only part of a register.</p>
+  <div class="toc"><a href="#basics">Back to basics</a><a href="#bv">Bernstein–Vazirani</a><a href="#bvwhy">Why it works</a><a href="#bvex">Worked: s = 101</a><a href="#bvplay">Try it</a><a href="#random">Randomness</a><a href="#simon">Simon's problem</a><a href="#simonq">The quantum circuit</a><a href="#simonex">Worked: s = 110</a><a href="#simonplay">Try it</a><a href="#table">Side by side</a></div>
+</header>
+
+<section id="symbols">
+  <h2>Symbols on this page</h2>
+  <div class="scroll"><table>
+    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+    <tr><td class="sym">x ∈ {0,1}ⁿ</td><td class="say">x is an n-bit string</td><td>For n = 3: 000, 001, …, 111.</td></tr>
+    <tr><td class="sym">x ⊕ y</td><td class="say">x XOR y</td><td>Bit-by-bit addition mod 2. 101 ⊕ 110 = 011.</td></tr>
+    <tr><td class="sym">s · x</td><td class="say">s dot x</td><td>s₁x₁ ⊕ … ⊕ sₙxₙ: the <b>parity</b> of the bits of x that sit under a 1 in s. 110 · 011 = 0 ⊕ 1 ⊕ 0 = 1.</td></tr>
+    <tr><td class="sym">(−1)<sup>s·x</sup></td><td class="say">minus one to the s dot x</td><td>+1 if s·x is 0, −1 if it is 1.</td></tr>
+    <tr><td class="sym">H<sup>⊗n</sup></td><td class="say">H on every wire</td><td>The Hadamard transform on n qubits.</td></tr>
+    <tr><td class="sym">U<sub>f</sub></td><td class="say">U f</td><td>The oracle |x⟩|y⟩ → |x⟩|y ⊕ f(x)⟩. Its calls are what we count.</td></tr>
+  </table></div>
+</section>
+
+<section id="basics">
+  <h2>Back to basics: two tools used throughout</h2>
+  <h3>1. The Hadamard identity and the cancelling lemma</h3>
+  <p>From the <a href="../16-deutsch-algorithm/">Deutsch–Jozsa page</a>: H on |0⟩ opens two routes, and for n wires</p>
+  <div class="formula">H<sup>⊗n</sup>|x⟩ = (1/√2ⁿ) Σ<sub>z</sub> (−1)<sup>x·z</sup> |z⟩</div>
+  <p>Both algorithms below rest on one more fact. Take any non-zero string u. Exactly half of all x have u·x = 0 and half have u·x = 1, so</p>
+  <div class="formula">Σ<sub>x</sub> (−1)<sup>u·x</sup> = 0 &nbsp; if u ≠ 0, &nbsp;&nbsp; = 2ⁿ &nbsp; if u = 0</div>
+  <p>Signs that split evenly cancel completely. This is the whole mechanism of interference in these algorithms: the amplitude of an outcome is a sum of ±1's, and it is either all +1's (the outcome survives) or a perfectly even mix (it vanishes).</p>
+  <h3>2. Measuring only part of a register</h3>
+  <p>Suppose two registers are entangled, Σ<sub>x</sub> |x⟩|f(x)⟩, and you measure just the second one and see the value w. The state collapses to the terms consistent with w, renormalised: only the x with f(x) = w survive. The first register is <i>not</i> measured; it is left in a superposition of exactly those x. Simon's algorithm leans on this.</p>
+</section>
+
+<section id="bv">
+  <h2>Bernstein–Vazirani: the hidden-string problem</h2>
+  <p><b>The promise.</b> The box computes f(x) = s · x for some secret n-bit string s. <b>The task:</b> find s.</p>
+  <div class="scroll"><table>
+    <tr><th>Method</th><th>Queries</th><th>How</th></tr>
+    <tr><td>Classical</td><td>n</td><td>Ask for x = 100…0, 010…0, …: the answer to the i-th is sᵢ. Each answer is one bit and s has n bits, so n queries are needed, even with random choices.</td></tr>
+    <tr><td>Quantum</td><td>1</td><td>The Deutsch–Jozsa circuit, read differently.</td></tr>
+  </table></div>
+  <div class="key"><b>The circuit is Deutsch–Jozsa, unchanged.</b>
+<div class="steps">inputs  |0…0⟩  ──  H⊗n  ──┐          ┌──  H⊗n  ──  measure  →  s
+                                   │   U_f    │
+helper  |1⟩     ──  H    ──┘          └──  (left alone)</div>
+    <p>Same wires, same one oracle call, same final H on the input wires. Only the question changes: Deutsch–Jozsa reads "all zeros or not"; here the readout is the string itself.</p></div>
+</section>
+
+<section id="bvwhy">
+  <h2>Why one query is enough</h2>
+  <p>Follow the three moves from <a href="../16-deutsch-algorithm/">Deutsch's algorithm</a>: spread, mark, interfere.</p>
+  <div class="steps">1  spread:     H⊗n on the inputs, helper at |−⟩
+              (1/√2ⁿ) Σₓ |x⟩ |−⟩
+2  mark:       phase kickback, the oracle multiplies |x⟩ by (−1)^f(x) = (−1)^(s·x)
+              (1/√2ⁿ) Σₓ (−1)^(s·x) |x⟩ |−⟩
+3  interfere:  H⊗n on the inputs again
+              amp(z) = (1/2ⁿ) Σₓ (−1)^(s·x) (−1)^(x·z) = (1/2ⁿ) Σₓ (−1)^((s⊕z)·x)</div>
+  <p>By the cancelling lemma, the last sum is 1 when s ⊕ z = 0, that is z = s, and 0 for every other z.</p>
+  <div class="why"><b>The same fact in one sentence.</b> Compare the state after step 2 with the Hadamard identity: it is exactly H<sup>⊗n</sup>|s⟩. The oracle has written s onto the signs, in disguise; since H<sup>⊗n</sup> is its own inverse, applying it once more undoes the disguise and leaves |s⟩. Measuring gives s with probability 1.</div>
+</section>
+
+<section id="bvex">
+  <h2>Worked example: n = 3, s = 101</h2>
+  <p>The kicked signs (−1)<sup>s·x</sup> for each input x:</p>
+  <div class="scroll"><table>
+    <tr><th>x</th><td class="m">000</td><td class="m">001</td><td class="m">010</td><td class="m">011</td><td class="m">100</td><td class="m">101</td><td class="m">110</td><td class="m">111</td></tr>
+    <tr><th>s·x</th><td class="m">0</td><td class="m">1</td><td class="m">0</td><td class="m">1</td><td class="m">1</td><td class="m">0</td><td class="m">1</td><td class="m">0</td></tr>
+    <tr><th>sign</th><td class="m">+</td><td class="m">−</td><td class="m">+</td><td class="m">−</td><td class="m">−</td><td class="m">+</td><td class="m">−</td><td class="m">+</td></tr>
+  </table></div>
+  <p>Check one by hand: x = 011 picks the bits x₂ = 1 and x₃ = 1; s = 101 only looks at the first and third bit, so s·x = 0·1 ⊕ 1·1 = 1, sign −. The state before the last H is (1/√8)(+, −, +, −, −, +, −, +). After H<sup>⊗3</sup>:</p>
+  <div class="steps">amp(101) = (1/8) Σₓ (−1)^(s·x)(−1)^(s·x) = (1/8)(8) = 1       ← every term is +1
+amp(001) = (1/8) Σₓ (−1)^(s·x)(−1)^(001·x) : the signs split 4 and 4 → 0
+<span class="n">Measuring returns 101 every time, after a single call to the oracle. Classically: three queries (100, 010, 001).</span></div>
+</section>
+
+<section id="bvplay">
+  <h2>Try it: any 3-bit secret</h2>
+  <div class="box">
+    <div class="ctl"><label for="bv-s">secret s =</label><select id="bv-s"></select></div>
+    <div class="readout" id="bv-out" aria-live="polite"></div>
+  </div>
+  <p>Whatever s you pick, one outcome has amplitude 1 and the other seven are 0.</p>
+</section>
+
+<section id="random">
+  <h2>Why "randomised" changes the scoreboard</h2>
+  <p>A <b>randomised algorithm</b> flips coins and is right with high probability, not certainty. Speed-ups should be measured against the best algorithm of that kind too, and this changes the picture for Deutsch–Jozsa.</p>
+  <p><b>Randomised Deutsch–Jozsa.</b> Ask the box k random inputs. If any two answers differ, the function is certainly balanced. If all agree, answer "constant". That is wrong only for a balanced function whose k answers all happened to agree, with probability at most 2<sup>1−k</sup>:</p>
+  <div class="scroll"><table>
+    <tr><th>k queries</th><th>Chance of a wrong answer</th></tr>
+    <tr><td>5</td><td class="m">1/16 = 6.25%</td></tr>
+    <tr><td>10</td><td class="m">1/512 ≈ 0.2%</td></tr>
+    <tr><td>20</td><td class="m">2⁻¹⁹ ≈ 1.9 × 10⁻⁶</td></tr>
+  </table></div>
+  <p>So against a randomised classical computer the Deutsch–Jozsa speed-up shrinks from "exponential" to "about 20 queries versus 1". The quantum algorithm's real advantage there is that it is <i>exact</i>, with no error at all, against deterministic classical methods.</p>
+  <div class="warn"><b>Bernstein–Vazirani survives this test, weakly: randomness doesn't help.</b> Each query reveals one bit, so even a randomised classical algorithm needs on the order of n queries. The gap is n versus 1: real, but only polynomial. <b>Simon's problem is the first to give an exponential gap even against randomised algorithms</b>, which is why it matters historically.</div>
+</section>
+
+<section id="simon">
+  <h2>Simon's problem: a string hidden in a collision</h2>
+  <p>Now f takes n bits in and gives n bits out, f: {0,1}ⁿ → {0,1}ⁿ.</p>
+  <p><b>The promise.</b> There is a secret non-zero string s such that f(x) = f(y) exactly when y = x or y = x ⊕ s. So f is <b>two-to-one</b>: inputs come in pairs {x, x ⊕ s} that share an output, and different pairs have different outputs. <b>The task:</b> find s.</p>
+  <h3>Example, n = 3 and s = 110</h3>
+  <div class="scroll"><table>
+    <tr><th>pair {x, x⊕s}</th><td class="m">000, 110</td><td class="m">001, 111</td><td class="m">010, 100</td><td class="m">011, 101</td></tr>
+    <tr><th>shared f value</th><td class="m">101</td><td class="m">010</td><td class="m">111</td><td class="m">000</td></tr>
+  </table></div>
+  <p>Check one pair: 011 ⊕ 110 = 101, so f(011) = f(101). Any labels would do, as long as each pair has its own.</p>
+  <h3>Classical cost: you need a collision</h3>
+  <p>Finding two different inputs with the same output gives s = x ⊕ y at once, and nothing short of a collision reveals s. There are 2ⁿ⁻¹ different outputs, so:</p>
+  <ul>
+    <li><b>Deterministic, worst case:</b> 2ⁿ⁻¹ + 1 queries (pigeonhole: that many queries must repeat an output).</li>
+    <li><b>Random queries:</b> q queries make about q²/2 pairs, and each pair collides with probability about 1/2ⁿ, so you need q ≈ 2<sup>n/2</sup>. This is the <b>birthday paradox</b>: with only 23 people the chance that two share a birthday is already above 50%, because 23 people make 253 pairs. It is the best that any classical algorithm can do, randomised or not.</li>
+  </ul>
+  <p>For n = 40 that is about 2²⁰ ≈ 10⁶ queries. For n = 100 it is 2⁵⁰ ≈ 10¹⁵.</p>
+</section>
+
+<section id="simonq">
+  <h2>The quantum circuit: collect equations, then solve</h2>
+  <p>Two n-qubit registers: the input register and an output register, both starting at |0…0⟩.</p>
+  <div class="steps">1  spread:    H⊗n on the input register
+             (1/√2ⁿ) Σₓ |x⟩|0⟩
+2  query:     U_f writes f(x) into the output register
+             (1/√2ⁿ) Σₓ |x⟩|f(x)⟩                       <span class="n">(entangled: every x with its own f(x))</span>
+3  measure the output register, see some value w. Only the pair {x₀, x₀⊕s} with f = w survives:
+             (|x₀⟩ + |x₀⊕s⟩)/√2                        <span class="n">(the input register is left in a two-term superposition)</span>
+4  interfere: H⊗n on the input register
+5  measure the input register → a string z</div>
+  <h3>What z looks like</h3>
+  <p>Apply the Hadamard identity to both terms of step 3. The amplitude of |z⟩ is</p>
+  <div class="formula">(1/√2ⁿ⁺¹) [ (−1)<sup>x₀·z</sup> + (−1)<sup>(x₀⊕s)·z</sup> ] = (1/√2ⁿ⁺¹) (−1)<sup>x₀·z</sup> [ 1 + (−1)<sup>s·z</sup> ]</div>
+  <p>using (x₀ ⊕ s)·z = x₀·z ⊕ s·z. The bracket is 2 if s·z = 0 and 0 if s·z = 1. So</p>
+  <div class="key"><b>Every run returns a uniformly random z with s · z = 0.</b>
+    <p>Each of the 2ⁿ⁻¹ such strings has probability 1/2ⁿ⁻¹, and no string with s·z = 1 ever appears. A single run does <i>not</i> give s. It gives one linear equation that s must satisfy, z₁s₁ ⊕ … ⊕ zₙsₙ = 0, with no mention of the x₀ that happened to be picked.</p></div>
+  <p><b>Solving.</b> Run the circuit again and again, collecting z₁, z₂, …. Once you hold n − 1 independent equations, solve them (Gaussian elimination, with addition replaced by XOR). The solutions are 0…0 and one other string, which is s. After m = n − 1 + t runs, the chance of still being short of n − 1 independent equations is below 2<sup>−t</sup>, so about n runs, plus a few spare, suffice. Total: about n oracle calls, plus ordinary classical arithmetic.</p>
+  <div class="why"><b>Measuring the output register is optional.</b> If you skip step 3 and just run steps 4 and 5, z has the same distribution. Measuring it first only makes the story easier to follow.</div>
+</section>
+
+<section id="simonex">
+  <h2>Worked example: n = 3, s = 110</h2>
+  <p>The strings z with s·z = 0 are those where z₁ ⊕ z₂ = 0:</p>
+  <div class="formula">000, 001, 110, 111 &nbsp;(each with probability 1/4)</div>
+  <p>Suppose two runs return z = 001 and z = 111.</p>
+  <div class="steps">z = 001 :  s·z = s₃ = 0                      →  s₃ = 0
+z = 111 :  s·z = s₁ ⊕ s₂ ⊕ s₃ = 0           →  s₁ ⊕ s₂ = 0, so s₁ = s₂
+s ≠ 000 and s₃ = 0 and s₁ = s₂   →   s = 110  ✓
+<span class="n">The run that returns z = 000 tells you nothing (it satisfies every equation), and repeating a z adds nothing new.</span></div>
+  <p>Two runs happen to be enough when they return two different non-zero strings: with n = 3 that happens with probability (3/4)(2/4) = 3/8. Otherwise you run again.</p>
+</section>
+
+<section id="simonplay">
+  <h2>Try it: run Simon's algorithm</h2>
+  <div class="box">
+    <div class="ctl"><label for="sm-s">secret s =</label><select id="sm-s"></select><button id="sm-run" type="button">Run once</button><button id="sm-reset" type="button">Reset</button></div>
+    <div class="readout" id="sm-out" aria-live="polite"></div>
+  </div>
+  <p>Each press samples z the way the circuit would, uniformly among the strings with s·z = 0, then lists every non-zero s that fits all the equations so far. When one candidate is left, that is the secret.</p>
+</section>
+
+<section id="table">
+  <h2>Side by side: how many oracle calls?</h2>
+  <div class="scroll"><table>
+    <tr><th>Problem</th><th>Classical, deterministic (worst case)</th><th>Classical, randomised</th><th>Quantum</th></tr>
+    <tr><td>Deutsch (n = 1)</td><td>2</td><td>2</td><td>1</td></tr>
+    <tr><td>Deutsch–Jozsa</td><td class="m">2ⁿ⁻¹ + 1</td><td>about 10–20, for error under 0.2%</td><td>1, exact</td></tr>
+    <tr><td>Bernstein–Vazirani</td><td class="m">n</td><td>order n</td><td>1, exact</td></tr>
+    <tr><td>Simon</td><td class="m">2ⁿ⁻¹ + 1</td><td class="m">about 2<sup>n/2</sup></td><td>about n</td></tr>
+  </table></div>
+  <p>All four use the same pattern, <b>spread, mark, interfere</b>. Only the thing hidden in the signs changes: a constant-or-balanced property, a string s, or a period s. Simon's trick, "find the hidden shift by sampling strings that are perpendicular to it", is the seed of Shor's period-finding, where the same recipe runs over integers instead of bit strings.</p>
+  <div class="warn"><b>"One query" counts calls to the oracle, nothing else.</b> The oracle is itself a circuit (<a href="../19-reversible-logic-and-oracles/">concept 19</a>), and the speed-up only matters when calling it is the expensive part.</div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><b>Expecting one Simon run to reveal s.</b> Each run gives one equation, s·z = 0. The secret appears only after about n runs are combined.</li>
+    <li><b>Expecting z = s in Simon's algorithm.</b> That is Bernstein–Vazirani. Simon returns strings <i>perpendicular</i> to s.</li>
+    <li><b>Thinking Simon's algorithm is a search.</b> No searching is done. The speed-up comes from interference (the cancelling lemma) plus classical linear algebra.</li>
+    <li><b>Believing the quantum computer "tries every input and reads the best one".</b> Measuring returns one random outcome. The algorithms work because interference arranges which outcomes can occur.</li>
+    <li><b>Comparing only against deterministic classical algorithms.</b> Against randomised ones Deutsch–Jozsa's gap almost vanishes; Simon's does not.</li>
+  </ul>
+</section>
+
+<section id="practice">
+  <h2>Practice</h2>
+  <ol>
+    <li>Bernstein–Vazirani with n = 4 and s = 1011. Compute s·x for x = 0110. What does the algorithm output?</li>
+    <li>Simon with n = 2 and s = 11. List the pairs, the strings z with s·z = 0, and say how many equations you need.</li>
+    <li>How many oracle calls does Bernstein–Vazirani need for n = 50, classically and quantumly?</li>
+    <li>Simon with n = 3 returns z = 100 and z = 011. Is s determined?</li>
+  </ol>
+  <details><summary>Show worked solutions</summary><div>
+    <div class="steps">1.  s = 1011, x = 0110:  s₁x₁ = 1·0 = 0,  s₂x₂ = 0·1 = 0,  s₃x₃ = 1·1 = 1,  s₄x₄ = 1·0 = 0
+    s·x = 0 ⊕ 0 ⊕ 1 ⊕ 0 = 1.   The algorithm outputs 1011 with certainty.
+2.  Pairs {00, 11} and {01, 10}.  z with z₁ ⊕ z₂ = 0: 00 and 11.  Only z = 11 is informative.
+    n − 1 = 1 equation is enough: s₁ ⊕ s₂ = 0, and s ≠ 00, so s = 11.
+3.  Classical: 50.   Quantum: 1.
+4.  z = 100: s₁ = 0.   z = 011: s₂ ⊕ s₃ = 0, so s₂ = s₃.   s ≠ 000 → s = 011.
+    Yes: two independent equations pin down s when n = 3.</div>
+  </div></details>
+</section>
+
+<section>
+  <h2>Run it in Qiskit</h2>
+  <p>Bernstein–Vazirani for the secret 110 (Qiskit's bit order puts the rightmost bit on qubit 0, so the string reads the same as on this page):</p>
+  <div class="steps">from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+s = "110"; n = len(s)
+qc = QuantumCircuit(n + 1)          # qubit n is the helper
+qc.x(n); qc.h(range(n + 1))         # inputs |+…+⟩, helper |−⟩
+for i, bit in enumerate(reversed(s)):
+    if bit == "1": qc.cx(i, n)      # the oracle: one CNOT per 1 in s
+qc.h(range(n))
+print(Statevector(qc).probabilities_dict(range(n)))    # {'110': 1.0}</div>
+  <p>The oracle is one CNOT from each input wire where s has a 1, because s·x is the XOR of those input bits.</p>
+</section>
+
+<section>
+  <h2>Go deeper</h2>
+  <ul class="links">
+    <li>Mermin, <i>Quantum Computer Science</i>, chapter 2: Deutsch, Bernstein–Vazirani and Simon in full Dirac algebra.</li>
+    <li>E. Bernstein and U. Vazirani, "Quantum complexity theory" (1993/1997), and D. Simon, "On the power of quantum computation" (1994/1997): the original papers.</li>
+    <li><a href="https://algassert.com/quirk">Quirk</a>: build the Bernstein–Vazirani circuit for any secret and watch the input wires land on s.</li>
+    <li><a href="../../reference/checks/algorithms-check.py">algorithms-check.py</a>: every number on this page, including full state-vector runs of both algorithms.</li>
+    <li><a href="../../reference/reading-maths-symbols.html">Symbol dictionary: how to read maths symbols</a></li>
+  </ul>
+</section>
+
+<footer>
+  <span>Study time: 75 min</span>
+  <a href="../../../">All concepts</a>
+</footer>
+
+<script>
+(function(){
+  const dot=(a,b)=>{let v=a&b,p=0;while(v){p^=v&1;v>>=1}return p};
+  const bits=(v,n)=>v.toString(2).padStart(n,'0');
+  // Bernstein-Vazirani
+  const S=document.getElementById('bv-s'),O=document.getElementById('bv-out');
+  for(let i=0;i<8;i++)S.add(new Option(bits(i,3),i));S.value=5;
+  function bv(){
+    const s=+S.value,L=[];
+    L.push('x     s·x  sign');
+    for(let x=0;x<8;x++)L.push(bits(x,3)+'   '+dot(s,x)+'    '+(dot(s,x)?'−':'+'));
+    L.push('');L.push('amplitude of each z after the last H:');
+    for(let z=0;z<8;z++){let a=0;for(let x=0;x<8;x++)a+=(dot(s,x)?-1:1)*(dot(z,x)?-1:1);a/=8;L.push('z = '+bits(z,3)+'   '+(Math.abs(a)<1e-9?'0':a.toFixed(0)));}
+    L.push('');L.push('measure → '+bits(s,3)+' with probability 1');
+    O.textContent=L.join('\n');
+  }
+  S.onchange=bv;bv();
+  // Simon, n = 3
+  const T=document.getElementById('sm-s'),R=document.getElementById('sm-run'),Z=document.getElementById('sm-reset'),W=document.getElementById('sm-out');
+  for(let i=1;i<8;i++)T.add(new Option(bits(i,3),i));T.value=6;
+  let zs=[];
+  function show(){
+    const s=+T.value,L=[];
+    L.push('allowed z (those with s·z = 0): '+[0,1,2,3,4,5,6,7].filter(z=>dot(s,z)===0).map(z=>bits(z,3)).join(', '));
+    L.push('runs so far: '+(zs.length?zs.map(z=>bits(z,3)).join(', '):'none'));
+    const c=[1,2,3,4,5,6,7].filter(c=>zs.every(z=>dot(c,z)===0));
+    L.push('non-zero s that fit every equation: '+c.map(v=>bits(v,3)).join(', '));
+    if(c.length===1)L.push('→ the secret is '+bits(c[0],3)+(c[0]===s?'  ✓':'  ✗'));
+    W.textContent=L.join('\n');
+  }
+  R.onclick=()=>{const s=+T.value,ok=[0,1,2,3,4,5,6,7].filter(z=>dot(s,z)===0);zs.push(ok[Math.floor(Math.random()*ok.length)]);show();};
+  Z.onclick=()=>{zs=[];show();};
+  T.onchange=()=>{zs=[];show();};
+  show();
+})();
+</script>
+
+</div>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 20 of 22</span></div><div><a href="../19-reversible-logic-and-oracles/">← Reversible logic and oracles</a> · <a href="../22-quantum-fourier-transform/">The quantum Fourier transform →</a></div></nav>
+</body></html>

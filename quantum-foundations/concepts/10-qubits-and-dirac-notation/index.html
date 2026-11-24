@@ -9,7 +9,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 10 of 17</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../09-probability/">← Probability and expectation</a> · <a href="../11-bloch-sphere/">The Bloch sphere →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 10 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../09-probability/">← Probability and expectation</a> · <a href="../11-bloch-sphere/">The Bloch sphere →</a></div></nav>
 <title>Qubits and Dirac notation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -485,6 +485,12 @@ P(0) = 0.750, P(1) = 0.250, total = 1.000</div>
   <p>The three states are identical in the Z basis and completely different in the X basis. That is what "relative phase is observable" means. Hardware measures only in Z, so <b>to measure in X, apply H and then measure</b>. That is the job of the last H in <a href="../16-deutsch-algorithm/">Deutsch's circuit</a>. <a href="../13-one-qubit-big-picture/#bases">One qubit, the whole picture</a> shows every basis as a diameter of the Bloch sphere.</p>
 </section>
 
+<section class="xt" id="watch">
+  <h2>Watch it</h2>
+<figure style="margin:0;display:flex;flex-direction:column;gap:8px"><video controls playsinline preload="none" poster="../../videos/measurement.jpg" style="width:100%;height:auto;display:block;border-radius:10px;background:#0f141b"><source src="../../videos/measurement.mp4" type="video/mp4"></video><figcaption style="font-size:.9rem;opacity:.8">Measuring as a shadow on a diameter, with simulated shots; then measuring in X by applying H first (35 s).</figcaption></figure>
+</section>
+
+
 
 <section class="xt" id="filters">
   <h2>The three-filter puzzle</h2>
@@ -597,4 +603,4 @@ print(np.vdot(plus, plus))             <span class="cm"># 1.0 -> normalised (vdo
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 10 of 17</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../09-probability/">← Probability and expectation</a> · <a href="../11-bloch-sphere/">The Bloch sphere →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 10 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../09-probability/">← Probability and expectation</a> · <a href="../11-bloch-sphere/">The Bloch sphere →</a></div></nav></body></html>

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The quantum Fourier transform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+ color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
+ padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cnav:not(.bottom){margin-bottom:22px}
+.cnav.bottom{border-bottom:0;border-top:1px solid var(--cn-rule);margin-top:32px}
+.cnav a{color:var(--cn-a);text-decoration:none}.cnav a:hover{text-decoration:underline}
+.cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
+:root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
+</style>
+
+<style>
+/* Toolkit pages: one reading column; colour carries meaning throughout: cos / real part = blue, sin / imaginary part = magenta, angle / phase = amber. */
+:root{
+  --bg:#f4f6f9; --paper:#ffffff; --ink:#1a2330; --muted:#59667a; --line:#d6dde6; --soft:#eef2f7;
+  --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e;
+  --cos-soft:#e3ecfb; --sin-soft:#f8e3ec; --ang-soft:#fbeedd; --ok-soft:#e1f2e8; --bad-soft:#fbe4e2;
+  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px;display:flex;flex-direction:column;gap:38px}
+header{display:flex;flex-direction:column;gap:10px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,2.7rem)}
+h2{font-size:1.45rem}
+h3{font-size:1.1rem;margin-top:6px}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+a{color:var(--cos)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cos);outline-offset:2px;border-radius:4px}
+.eyebrow{font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);font-size:1.07rem}
+.m{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+.c{color:var(--cos);font-weight:600}.s{color:var(--sin);font-weight:600}.a{color:var(--ang);font-weight:600}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.key{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
+.why{background:var(--ang-soft);border-left:4px solid var(--ang);border-radius:0 10px 10px 0;padding:12px 14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td.sym{font-family:var(--mono)}
+td.say{font-style:italic}
+.steps{font-family:var(--mono);font-size:.86rem;line-height:1.8;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cos);border-radius:0 10px 10px 0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+.steps .n{font-family:var(--body);color:var(--muted);font-size:.9rem}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.6vw,1.6rem);text-align:center;padding:20px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-wrap:balance}
+.aloud{color:var(--muted);text-align:center;margin-top:-4px}
+.aloud b{color:var(--ink)}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:.92rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+svg .mut{fill:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ctl label{font-family:var(--mono);font-size:.92rem}
+.ctl input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--ang)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 .86rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--ang)}
+button[aria-pressed=true]{background:var(--ang-soft);border-color:var(--ang)}
+.readout{font-family:var(--mono);font-size:.9rem;line-height:1.7;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+details>div{display:flex;flex-direction:column;gap:10px}
+pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font:400 .86rem/1.55 var(--mono)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:12px}
+.grid2>*{min-width:0}
+.box .m,.key .m,.warn .m,.why .m{white-space:normal}
+.pill{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);vertical-align:2px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem}
+
+.box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
+.key ul,.warn ul{margin-top:6px}
+.circrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px}
+.circrow>div{flex:0 1 auto;min-width:0;max-width:100%}
+.circrow svg{max-width:100%;height:auto}
+.circrow .eq{font:600 1.4rem var(--mono);color:var(--muted)}
+p .m,li .m{white-space:normal;overflow-wrap:anywhere}
+select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+
+</style><style>.links{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}footer a{color:var(--cos)}button{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}</style>
+</head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 22 of 22</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon</a> · <a href="../17-ml-maths-bridge/">AI/ML maths bridge →</a></div></nav>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Concept 22 · Part E · Algorithms</div>
+  <h1>The quantum Fourier transform</h1>
+  <p class="lede">Concept 20 used the Hadamard transform to read a hidden <i>bit-string</i> shift. The <b>quantum Fourier transform</b> (QFT) is the same idea for shifts in ordinary numbers: it changes basis from "which number x?" to "which wave g?", so that a repeating pattern turns into a few sharp peaks. It is the engine of period finding and so of factoring. This page builds it from roots of unity, works two examples by hand, shows the circuit, and counts the gates.</p>
+  <div class="toc"><a href="#basics">Back to basics</a><a href="#idea">The idea</a><a href="#def">The definition</a><a href="#small">N = 2 and 4</a><a href="#ex8">Worked: N = 8</a><a href="#period">Period ↔ frequency</a><a href="#play">Try it</a><a href="#circuit">The circuit</a><a href="#catch">The catch</a></div>
+</header>
+
+<section id="symbols">
+  <h2>Symbols on this page</h2>
+  <div class="scroll"><table>
+    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+    <tr><td class="sym">N, n</td><td class="say">capital N, little n</td><td>N is the number of basis states, N = 2<sup>n</sup> for n qubits.</td></tr>
+    <tr><td class="sym">ω = e<sup>2πi/N</sup></td><td class="say">omega</td><td>The first N-th root of unity: ω<sup>N</sup> = 1. For N = 8 it is e<sup>iπ/4</sup>, an eighth of a turn.</td></tr>
+    <tr><td class="sym">ω<sup>gx</sup></td><td class="say">omega to the g times x</td><td>The number at angle 2π·gx/N on the unit circle. g is the wave number, x the position.</td></tr>
+    <tr><td class="sym">|f<sub>g</sub>⟩</td><td class="say">ket f g</td><td>The g-th <b>wave</b>: (1/√N) Σ<sub>x</sub> ω<sup>gx</sup> |x⟩.</td></tr>
+    <tr><td class="sym">F<sub>N</sub></td><td class="say">F N</td><td>The Fourier matrix; F<sub>N</sub>|x⟩ = |f<sub>x</sub>⟩.</td></tr>
+    <tr><td class="sym">â<sub>g</sub></td><td class="say">a hat g</td><td>The Fourier coefficient: how much of wave g the state contains, â<sub>g</sub> = ⟨f<sub>g</sub>|ψ⟩.</td></tr>
+    <tr><td class="sym">x mod N</td><td class="say">x mod N</td><td>The remainder after dividing by N: the clock that wraps from N − 1 back to 0.</td></tr>
+    <tr><td class="sym">R<sub>k</sub></td><td class="say">R k</td><td>The phase gate diag(1, e<sup>2πi/2<sup>k</sup></sup>). R<sub>2</sub> = S, R<sub>3</sub> = T.</td></tr>
+  </table></div>
+</section>
+
+<section id="basics">
+  <h2>Back to basics</h2>
+  <h3>1. Roots of unity</h3>
+  <p>The N-th roots of unity are the N solutions of z<sup>N</sup> = 1. They sit evenly spaced on the unit circle, the first one being ω = e<sup>2πi/N</sup> and the others its powers. For N = 8:</p>
+  <figure><svg viewBox="0 0 320 224" role="img" aria-label="The eight 8th roots of unity on the unit circle"><circle cx="160" cy="112" r="88" fill="none" stroke="var(--muted)" stroke-width="1.5"/><line x1="40" y1="112" x2="280" y2="112" stroke="var(--muted)" stroke-dasharray="3 4"/><line x1="160" y1="10" x2="160" y2="214" stroke="var(--muted)" stroke-dasharray="3 4"/><line x1="160" y1="112" x2="248.0" y2="112.0" stroke="var(--line)"/><circle cx="248.0" cy="112.0" r="5.5" fill="var(--ang)"/><text x="270.0" y="112.0" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">0</tspan></text><line x1="160" y1="112" x2="222.2" y2="49.8" stroke="var(--line)"/><circle cx="222.2" cy="49.8" r="5.5" fill="var(--ang)"/><text x="237.8" y="34.2" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">1</tspan></text><line x1="160" y1="112" x2="160.0" y2="24.0" stroke="var(--line)"/><circle cx="160.0" cy="24.0" r="5.5" fill="var(--ang)"/><text x="160.0" y="2.0" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">2</tspan></text><line x1="160" y1="112" x2="97.8" y2="49.8" stroke="var(--line)"/><circle cx="97.8" cy="49.8" r="5.5" fill="var(--ang)"/><text x="82.2" y="34.2" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">3</tspan></text><line x1="160" y1="112" x2="72.0" y2="112.0" stroke="var(--line)"/><circle cx="72.0" cy="112.0" r="5.5" fill="var(--ang)"/><text x="50.0" y="112.0" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">4</tspan></text><line x1="160" y1="112" x2="97.8" y2="174.2" stroke="var(--line)"/><circle cx="97.8" cy="174.2" r="5.5" fill="var(--ang)"/><text x="82.2" y="189.8" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">5</tspan></text><line x1="160" y1="112" x2="160.0" y2="200.0" stroke="var(--line)"/><circle cx="160.0" cy="200.0" r="5.5" fill="var(--ang)"/><text x="160.0" y="222.0" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">6</tspan></text><line x1="160" y1="112" x2="222.2" y2="174.2" stroke="var(--line)"/><circle cx="222.2" cy="174.2" r="5.5" fill="var(--ang)"/><text x="237.8" y="189.8" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">7</tspan></text></svg><figcaption>ω<sup>0</sup> = 1, ω<sup>1</sup> = e<sup>iπ/4</sup>, ω<sup>2</sup> = i, …, ω<sup>4</sup> = −1, …, ω<sup>7</sup> = e<sup>−iπ/4</sup>. After ω<sup>7</sup> the next power wraps to ω<sup>8</sup> = 1.</figcaption></figure>
+  <div class="key"><b>The cancelling fact.</b> If ω<sup>j</sup> ≠ 1 then 1 + ω<sup>j</sup> + ω<sup>2j</sup> + … + ω<sup>(N−1)j</sup> = 0. Why: the sum equals (1 − ω<sup>jN</sup>)/(1 − ω<sup>j</sup>) = (1 − 1)/(1 − ω<sup>j</sup>) = 0. Picture: N equal arrows around a circle cancel out. This one fact makes every wave below orthogonal to every other.</div>
+  <h3>2. Clock arithmetic</h3>
+  <p>Work mod N: positions 0, 1, …, N − 1 on a clock face that wraps. Adding 3 to position 6 on an 8-clock lands on 9 mod 8 = 1.</p>
+  <h3>3. A change of basis you already know</h3>
+  <p>One qubit has two bases, |0⟩, |1⟩ and |+⟩, |−⟩. The same state ψ = c<sub>0</sub>|0⟩ + c<sub>1</sub>|1⟩ = c<sub>+</sub>|+⟩ + c<sub>−</sub>|−⟩ has two sets of coordinates, c<sub>±</sub> = ⟨±|ψ⟩, and H converts one set into the other. The QFT does the same for N-dimensional states with a different, wave-shaped, basis.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: same sound, two descriptions</h2>
+  <p>A C-major chord written in time looks complicated: a wiggly curve. Written in frequency it is three spikes. A short click needs many frequencies; a pure tone is a single spike. The Fourier transform is the change of basis from "the value at each moment" to "how much of each wave".</p>
+  <h3>Which waves?</h3>
+  <p>We want waves that respect addition mod N: a function χ with χ(x + y) = χ(x)·χ(y) and χ(0) = 1. Then χ(1)<sup>N</sup> = χ(N) = χ(0) = 1, so χ(1) must be an N-th root of unity. That gives exactly N waves:</p>
+  <div class="formula">χ<sub>g</sub>(x) = ω<sup>gx</sup>,   g = 0, 1, …, N − 1</div>
+  <div class="aloud"><b>Read it aloud:</b> "wave number g, at position x, has the value omega to the g times x."</div>
+  <p>Wave 0 is constant, wave 1 goes once round the circle as x runs from 0 to N, wave 2 goes round twice, and so on. For bit strings with XOR the waves were χ<sub>g</sub>(x) = (−1)<sup>g·x</sup> and the transform was H<sup>⊗n</sup> (concept 20); the QFT swaps XOR for addition mod N, and the signs ±1 for roots of unity.</p>
+</section>
+
+<section id="def">
+  <h2>The definition</h2>
+  <div class="formula">F<sub>N</sub>|x⟩ = (1/√N) Σ<sub>g=0</sub><sup>N−1</sup> ω<sup>gx</sup> |g⟩</div>
+  <div class="aloud"><b>Read it aloud:</b> "F N sends the basis state x to an equal mix of all g, where the g-th term is turned by omega to the g x."</div>
+  <p>So the matrix has entry ω<sup>gx</sup>/√N in row g, column x, and column x is the wave |f<sub>x</sub>⟩. Three facts, all provable from the cancelling fact:</p>
+  <div class="steps"><b>Orthonormal.</b> ⟨f<sub>g</sub>|f<sub>h</sub>⟩ = (1/N) Σ<sub>x</sub> ω<sup>(h−g)x</sup> = 1 if g = h (each term is 1, N terms, divided by N),
+             and 0 if g ≠ h (the cancelling fact).
+<b>Unitary.</b>    So the columns are an orthonormal basis and F<sub>N</sub>†F<sub>N</sub> = I. Probabilities stay summing to 1.
+<b>Inverse.</b>    F<sub>N</sub><sup>−1</sup> = F<sub>N</sub>† has entries ω<sup>−gx</sup>/√N.</div>
+  <div class="why"><b>Sign convention.</b> Texts differ on the sign in the exponent and on the factor in front (1, 1/N or 1/√N). Here the <i>coefficients</i> of a state are â<sub>g</sub> = ⟨f<sub>g</sub>|ψ⟩ = (1/√N) Σ<sub>x</sub> ω<sup>−gx</sup> a<sub>x</sub> (the minus sign comes from the conjugate on the left of the inner product), while the <i>gate</i> F<sub>N</sub> carries ω<sup>+gx</sup>, as in Qiskit. The 1/√N makes the map unitary, so Parseval holds: Σ|a<sub>x</sub>|² = Σ|â<sub>g</sub>|² = 1.</div>
+</section>
+
+<section id="small">
+  <h2>N = 2 and N = 4</h2>
+  <p><b>N = 2.</b> ω = e<sup>iπ</sup> = −1, so F<sub>2</sub> = (1/√2)[1 1 ; 1 −1] = H. The one-qubit QFT is the Hadamard gate: the waves are |+⟩ and |−⟩.</p>
+  <p><b>N = 4.</b> ω = e<sup>iπ/2</sup> = i, and the entries are powers of i:</p>
+  <div class="steps">F<sub>4</sub> = (1/2) [ 1   1    1    1  ]        row g, column x holds i<sup>gx</sup>:
+        [ 1   i   −1   −i  ]        row 1: i<sup>0</sup>, i<sup>1</sup>, i<sup>2</sup>, i<sup>3</sup> = 1, i, −1, −i
+        [ 1  −1    1   −1  ]        row 2: i<sup>0</sup>, i<sup>2</sup>, i<sup>4</sup>, i<sup>6</sup> = 1, −1, 1, −1
+        [ 1  −i   −1    i  ]        row 3: i<sup>0</sup>, i<sup>3</sup>, i<sup>6</sup>, i<sup>9</sup> = 1, −i, −1, i
+<span class="n">Column 1 is F<sub>4</sub>|1⟩ = (1/2)(1, i, −1, −i): the wave that turns a quarter-turn per step.</span></div>
+  <p>Notice F<sub>4</sub> is symmetric but <b>not</b> equal to its conjugate transpose (entry (1,1) is i/2, its conjugate −i/2), so it is unitary without being Hermitian.</p>
+</section>
+
+<section id="ex8">
+  <h2>Worked example: N = 8, two spikes</h2>
+  <p>Take the state with two equal spikes four apart, (|0⟩ + |4⟩)/√2. The amplitude of |g⟩ after F<sub>8</sub> is</p>
+  <div class="steps">(1/√2)(1/√8) (ω<sup>0</sup> + ω<sup>4g</sup>) = (1/4)(1 + ω<sup>4g</sup>)        <span class="n">ω<sup>4</sup> = e<sup>iπ</sup> = −1, so ω<sup>4g</sup> = (−1)<sup>g</sup></span>
+                              = (1/4)(1 + (−1)<sup>g</sup>)
+g even:  (1/4)(1 + 1) = 1/2        g odd:  (1/4)(1 − 1) = 0
+<b>Result:</b>  F<sub>8</sub>(|0⟩ + |4⟩)/√2 = (1/2)(|0⟩ + |2⟩ + |4⟩ + |6⟩)
+<span class="n">Check: 4 terms of size 1/2 → probabilities 4 × 1/4 = 1. ✓  Spikes 4 apart in x became peaks 2 = N/4 apart in g.</span></div>
+  <p>Flip the relative sign, (|0⟩ − |4⟩)/√2:</p>
+  <div class="steps">(1/4)(1 − ω<sup>4g</sup>) = (1/4)(1 − (−1)<sup>g</sup>)
+g even: 0        g odd: (1/4)(1 + 1) = 1/2
+<b>Result:</b>  (1/2)(|1⟩ + |3⟩ + |5⟩ + |7⟩)
+<span class="n">The waves with ω<sup>4g</sup> = −1 (odd g) now match the input, and the even ones cancel.</span></div>
+</section>
+
+<section id="period">
+  <h2>Period ↔ frequency</h2>
+  <div class="key"><b>The rule.</b> If a state is spread evenly over positions that repeat every r steps (r divides N), then after the QFT it is spread evenly over g = 0, N/r, 2N/r, …: exactly r peaks, each with probability 1/r, spaced N/r apart. A <i>small</i> spacing in x gives a <i>large</i> spacing in g, and vice versa.</div>
+  <p>Where the pattern starts (the offset 0, 1, …, r − 1) changes only phases, never the peak positions or probabilities. That is the <b>shift rule</b>: shifting the input by a multiplies the output coefficient g by ω<sup>ga</sup>, a number of length 1.</p>
+  <p>This is why the QFT finds periods. A function with an unknown period r produces (after the preparation steps of Shor's algorithm) a state of exactly this repeating shape. Measuring after the QFT returns one of the r peaks, which hands you N/r and hence r.</p>
+</section>
+
+<section id="play">
+  <h2>Try it: N = 16</h2>
+  <div class="box">
+    <div class="ctl"><label for="q-r">period r =</label><select id="q-r"><option>2</option><option selected>4</option><option>8</option></select>
+    <label for="q-o">offset =</label><input id="q-o" type="range" min="0" max="3" value="1"><span class="m" id="q-ov">1</span></div>
+    <div class="readout" id="q-out" aria-live="polite"></div>
+  </div>
+  <p>The input has equal amplitude on positions offset, offset + r, offset + 2r, … Slide the offset: the peaks never move.</p>
+</section>
+
+<section id="circuit">
+  <h2>The circuit</h2>
+  <p>On n qubits (N = 2<sup>n</sup>) the QFT is built from Hadamards and controlled phase gates, then a row of swaps. For n = 3, with q₀ the most significant bit:</p>
+  <div class="scroll" style="padding:8px"><svg viewBox="0 0 446 140" role="img" aria-label="The 3-qubit quantum Fourier transform circuit" style="min-width:560px"><text x="4" y="28" font-size="13" dominant-baseline="middle">q₀</text><line x1="42" y1="28" x2="440" y2="28" stroke="var(--muted)" stroke-width="1.5"/><text x="4" y="70" font-size="13" dominant-baseline="middle">q₁</text><line x1="42" y1="70" x2="440" y2="70" stroke="var(--muted)" stroke-width="1.5"/><text x="4" y="112" font-size="13" dominant-baseline="middle">q₂</text><line x1="42" y1="112" x2="440" y2="112" stroke="var(--muted)" stroke-width="1.5"/><rect x="64.0" y="14" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="79.0" y="28" font-size="13" text-anchor="middle" dominant-baseline="middle">H</text><line x1="133.0" y1="70" x2="133.0" y2="28" stroke="var(--ink)" stroke-width="1.5"/><circle cx="133.0" cy="70" r="4.5" fill="var(--ink)"/><rect x="117.0" y="14" width="32" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="133.0" y="28" font-size="13" text-anchor="middle" dominant-baseline="middle">R₂</text><line x1="187.0" y1="112" x2="187.0" y2="28" stroke="var(--ink)" stroke-width="1.5"/><circle cx="187.0" cy="112" r="4.5" fill="var(--ink)"/><rect x="171.0" y="14" width="32" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="187.0" y="28" font-size="13" text-anchor="middle" dominant-baseline="middle">R₃</text><rect x="226.0" y="56" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="241.0" y="70" font-size="13" text-anchor="middle" dominant-baseline="middle">H</text><line x1="295.0" y1="112" x2="295.0" y2="70" stroke="var(--ink)" stroke-width="1.5"/><circle cx="295.0" cy="112" r="4.5" fill="var(--ink)"/><rect x="279.0" y="56" width="32" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="295.0" y="70" font-size="13" text-anchor="middle" dominant-baseline="middle">R₂</text><rect x="334.0" y="98" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="349.0" y="112" font-size="13" text-anchor="middle" dominant-baseline="middle">H</text><line x1="403.0" y1="28" x2="403.0" y2="112" stroke="var(--ink)" stroke-width="1.5"/><line x1="396.0" y1="21" x2="410.0" y2="35" stroke="var(--ink)" stroke-width="2"/><line x1="396.0" y1="35" x2="410.0" y2="21" stroke="var(--ink)" stroke-width="2"/><line x1="396.0" y1="105" x2="410.0" y2="119" stroke="var(--ink)" stroke-width="2"/><line x1="396.0" y1="119" x2="410.0" y2="105" stroke="var(--ink)" stroke-width="2"/></svg></div>
+  <figure><figcaption>H on a qubit, then a controlled R<sub>k</sub> from every lower qubit (R<sub>2</sub> from the next one down, R<sub>3</sub> from the one after, …); repeat on the next qubit; finish by reversing the order of the wires.</figcaption></figure>
+  <p>The swaps are needed because the circuit writes the answer with the bits in reverse order. This circuit was multiplied out numerically for n = 1 to 5 and equals F<sub>2<sup>n</sup></sub> exactly (it is the standard construction, Nielsen &amp; Chuang §5.1).</p>
+  <div class="steps"><b>Gate count</b> for n qubits:   n Hadamards + n(n − 1)/2 controlled phases + ⌊n/2⌋ swaps   (about n²/2)
+n = 3:   3 + 3 + 1 = 7 gates
+n = 4:   4 + 6 + 2 = 12 gates
+n = 10:  10 + 45 + 5 = 60 gates     <span class="n">for a 1024 × 1024 matrix</span>
+<span class="n">Classically, the fast Fourier transform needs about N log₂N operations: for N = 1024 that is 1024 × 10 = 10 240.</span></div>
+  <div class="warn"><b>Compare like with like.</b> The quantum count grows like n², the classical like N log N = n·2<sup>n</sup>. Writing the classical cost as "n log n" mixes up n and N.</div>
+</section>
+
+<section id="catch">
+  <h2>The catch: what you can read out</h2>
+  <p>The QFT acts on all 2<sup>n</sup> amplitudes at once, but a measurement returns only <b>one</b> outcome g, sampled with probability |â<sub>g</sub>|². You cannot print the Fourier transform of an arbitrary list. The trick of period finding is to prepare a state whose transform has only a few large peaks, so that one sample already tells you something useful, and repeat a few times. Direct evaluation of the transform costs N² multiplications, the FFT about N log N, the quantum circuit about n² gates, but only the last of these leaves you with just a sample.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><b>Dropping the conjugate.</b> The coefficient â<sub>g</sub> uses ω<sup>−gx</sup>; the QFT gate uses ω<sup>+gx</sup>. Mixing them gives the inverse transform.</li>
+    <li><b>Expecting to read out the whole transform.</b> One run returns one g.</li>
+    <li><b>Thinking the offset matters for the peaks.</b> A shift of the input changes phases only; the probabilities are untouched.</li>
+    <li><b>Forgetting the swaps.</b> Without them the circuit computes the transform with the output bits in reverse order.</li>
+    <li><b>Believing the QFT alone is a speed-up.</b> It is a fast basis change; the advantage comes from combining it with a state whose structure it can expose.</li>
+  </ul>
+</section>
+
+<section id="practice">
+  <h2>Practice</h2>
+  <ol>
+    <li>Write F<sub>4</sub>|2⟩ as a column.</li>
+    <li>N = 8, input (|1⟩ + |5⟩)/√2. Find the output state and the probabilities.</li>
+    <li>N = 16 with period 4: which g can be measured, and with what probability each?</li>
+    <li>How many gates does the QFT circuit need on 5 qubits?</li>
+  </ol>
+  <details><summary>Show worked solutions</summary><div>
+    <div class="steps">1.  Column x = 2 of F<sub>4</sub>: entries i<sup>2g</sup>/2 for g = 0..3 = (1, −1, 1, −1)/2.
+2.  Amplitude of |g⟩: (1/√2)(1/√8)(ω<sup>g</sup> + ω<sup>5g</sup>) = (1/4) ω<sup>g</sup> (1 + ω<sup>4g</sup>) = (1/4) ω<sup>g</sup> (1 + (−1)<sup>g</sup>).
+    Odd g give 0. Even g give (1/2) ω<sup>g</sup>.   Output = (1/2)(|0⟩ + ω²|2⟩ + ω⁴|4⟩ + ω⁶|6⟩) = (1/2)(|0⟩ + i|2⟩ − |4⟩ − i|6⟩).
+    Each of g = 0, 2, 4, 6 has probability 1/4. Same peaks as the offset-0 case: only phases changed.
+3.  Peaks at multiples of N/r = 16/4 = 4:  g = 0, 4, 8, 12, each with probability 1/4.
+4.  n = 5:  5 + 5·4/2 + ⌊5/2⌋ = 5 + 10 + 2 = 17 gates.</div>
+  </div></details>
+</section>
+
+<section>
+  <h2>Run it in Python</h2>
+  <div class="steps">import numpy as np
+N = 8
+w = np.exp(2j*np.pi/N)
+F = np.array([[w**(g*x) for x in range(N)] for g in range(N)]) / np.sqrt(N)
+v = np.zeros(N, complex); v[0] = v[4] = 1/np.sqrt(2)      # (|0> + |4>)/sqrt(2)
+print(np.round(F @ v, 3))                                  # 0.5 at g = 0, 2, 4, 6
+print(np.allclose(F.conj().T @ F, np.eye(N)))              # True: unitary</div>
+  <p>Every number on this page, including the circuit for n = 1 to 5, is checked in <a href="../../reference/checks/universality-and-qft-check.py">universality-and-qft-check.py</a>.</p>
+</section>
+
+<section>
+  <h2>Go deeper</h2>
+  <ul class="links">
+    <li>Nielsen &amp; Chuang §5.1 (the quantum Fourier transform and its circuit) and §5.2 (phase estimation); Mermin's treatment of the Fourier transform and period finding.</li>
+    <li><a href="../20-bernstein-vazirani-and-simon/">Concept 20</a>: the same idea over bit strings. <a href="../12-gates/">Concept 12</a>: the phase gates S and T that appear as R<sub>2</sub> and R<sub>3</sub>.</li>
+    <li><a href="https://algassert.com/quirk">Quirk</a> has a QFT gate: feed it a periodic input and watch the peaks.</li>
+    <li><a href="../../reference/reading-maths-symbols.html">Symbol dictionary: how to read maths symbols</a></li>
+  </ul>
+</section>
+
+<footer>
+  <span>Study time: 70 min</span>
+  <a href="../../../">All concepts</a>
+</footer>
+
+<script>
+
+(function(){
+  const g=id=>document.getElementById(id);
+  const R=g('q-r'),O=g('q-o'),out=g('q-out'),N=16;
+  function run(){
+    const r=+R.value; O.max=r-1; if(+O.value>r-1)O.value=r-1; const off=+O.value; g('q-ov').textContent=off;
+    const v=new Array(N).fill(0),m=N/r;
+    for(let x=off;x<N;x+=r)v[x]=1/Math.sqrt(m);
+    const L=['position x:  '+v.map((a,x)=>a?x:'.').join(' '),'','g    probability'];
+    const peaks=[];
+    for(let k=0;k<N;k++){
+      let re=0,im=0;
+      for(let x=0;x<N;x++){const a=2*Math.PI*k*x/N;re+=v[x]*Math.cos(a);im+=v[x]*Math.sin(a);}
+      const p=(re*re+im*im)/N;
+      if(p>1e-9)peaks.push(k);
+      L.push(String(k).padStart(2,' ')+'   '+p.toFixed(3)+'  '+'█'.repeat(Math.round(p*40)));
+    }
+    L.push('');L.push('peaks at g = '+peaks.join(', ')+'   (multiples of N/r = '+(N/r)+')');
+    out.textContent=L.join('\n');
+  }
+  R.onchange=run;O.oninput=run;run();
+})();
+
+</script>
+
+</div>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 22 of 22</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon</a> · <a href="../17-ml-maths-bridge/">AI/ML maths bridge →</a></div></nav>
+</body></html>

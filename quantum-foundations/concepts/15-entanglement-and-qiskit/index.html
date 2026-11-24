@@ -9,7 +9,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 15 of 17</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../14-tensor-products/">← Two qubits and tensor products</a> · <a href="../16-deutsch-algorithm/">Deutsch's algorithm →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 15 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../14-tensor-products/">← Two qubits and tensor products</a> · <a href="../18-multi-qubit-gates/">Multi-qubit gates and circuit identities →</a></div></nav>
 <title>Entanglement and your first Qiskit circuit</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -457,6 +457,12 @@ P(11) = (1/√2)² = 1/2</div>
   <p>The circuit that builds it, step by step, with linearity doing the work: (H ⊗ I)|00⟩ = (1/√2)(|00⟩ + |10⟩), then CNOT|00⟩ = |00⟩ and CNOT|10⟩ = |11⟩, so the result is (1/√2)(|00⟩ + |11⟩). H ⊗ I alone keeps the state a product; only the CNOT creates the entanglement.</p>
 </section>
 
+<section class="xt" id="watch">
+  <h2>Watch it</h2>
+<figure style="margin:0;display:flex;flex-direction:column;gap:8px"><video controls playsinline preload="none" poster="../../videos/entanglement.jpg" style="width:100%;height:auto;display:block;border-radius:10px;background:#0f141b"><source src="../../videos/entanglement.mp4" type="video/mp4"></video><figcaption style="font-size:.9rem;opacity:.8">Building |Φ⁺⟩ with H and CNOT, the product test, and perfectly agreeing shots in two bases (43 s).</figcaption></figure>
+</section>
+
+
 
 
 <section>
@@ -617,4 +623,4 @@ assert set(counts) <= {"00", "11"}   # no 01 or 10</pre>
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 15 of 17</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../14-tensor-products/">← Two qubits and tensor products</a> · <a href="../16-deutsch-algorithm/">Deutsch's algorithm →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 15 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../14-tensor-products/">← Two qubits and tensor products</a> · <a href="../18-multi-qubit-gates/">Multi-qubit gates and circuit identities →</a></div></nav></body></html>

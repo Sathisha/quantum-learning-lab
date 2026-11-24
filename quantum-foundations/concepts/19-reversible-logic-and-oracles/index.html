@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reversible logic and oracles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+ color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
+ padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cnav:not(.bottom){margin-bottom:22px}
+.cnav.bottom{border-bottom:0;border-top:1px solid var(--cn-rule);margin-top:32px}
+.cnav a{color:var(--cn-a);text-decoration:none}.cnav a:hover{text-decoration:underline}
+.cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
+:root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
+</style>
+
+<style>
+/* Toolkit pages: one reading column; colour carries meaning throughout: cos / real part = blue, sin / imaginary part = magenta, angle / phase = amber. */
+:root{
+  --bg:#f4f6f9; --paper:#ffffff; --ink:#1a2330; --muted:#59667a; --line:#d6dde6; --soft:#eef2f7;
+  --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e;
+  --cos-soft:#e3ecfb; --sin-soft:#f8e3ec; --ang-soft:#fbeedd; --ok-soft:#e1f2e8; --bad-soft:#fbe4e2;
+  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px;display:flex;flex-direction:column;gap:38px}
+header{display:flex;flex-direction:column;gap:10px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,2.7rem)}
+h2{font-size:1.45rem}
+h3{font-size:1.1rem;margin-top:6px}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+a{color:var(--cos)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cos);outline-offset:2px;border-radius:4px}
+.eyebrow{font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);font-size:1.07rem}
+.m{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+.c{color:var(--cos);font-weight:600}.s{color:var(--sin);font-weight:600}.a{color:var(--ang);font-weight:600}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.key{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
+.why{background:var(--ang-soft);border-left:4px solid var(--ang);border-radius:0 10px 10px 0;padding:12px 14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td.sym{font-family:var(--mono)}
+td.say{font-style:italic}
+.steps{font-family:var(--mono);font-size:.86rem;line-height:1.8;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cos);border-radius:0 10px 10px 0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+.steps .n{font-family:var(--body);color:var(--muted);font-size:.9rem}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.6vw,1.6rem);text-align:center;padding:20px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-wrap:balance}
+.aloud{color:var(--muted);text-align:center;margin-top:-4px}
+.aloud b{color:var(--ink)}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:.92rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+svg .mut{fill:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ctl label{font-family:var(--mono);font-size:.92rem}
+.ctl input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--ang)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 .86rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--ang)}
+button[aria-pressed=true]{background:var(--ang-soft);border-color:var(--ang)}
+.readout{font-family:var(--mono);font-size:.9rem;line-height:1.7;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+details>div{display:flex;flex-direction:column;gap:10px}
+pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font:400 .86rem/1.55 var(--mono)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:12px}
+.grid2>*{min-width:0}
+.box .m,.key .m,.warn .m,.why .m{white-space:normal}
+.pill{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);vertical-align:2px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem}
+
+.box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
+.key ul,.warn ul{margin-top:6px}
+.circrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px}
+.circrow>div{flex:0 1 auto;min-width:0;max-width:100%}
+.circrow svg{max-width:100%;height:auto}
+.circrow .eq{font:600 1.4rem var(--mono);color:var(--muted)}
+p .m,li .m{white-space:normal;overflow-wrap:anywhere}
+select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+
+</style></head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 19 of 22</span></div><div><a href="../16-deutsch-algorithm/">← Deutsch's algorithm</a> · <a href="../20-bernstein-vazirani-and-simon/">Bernstein–Vazirani and Simon →</a></div></nav>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Concept 19 · Part E · Algorithms</div>
+  <h1>Reversible logic and oracles</h1>
+  <p class="lede">Deutsch's algorithm treated the oracle U<sub>f</sub> as a black box. This page opens the box: why ordinary logic gates like AND cannot be quantum gates, how the Toffoli gate fixes that, how to turn any Boolean function into a clean oracle (and why "clean" matters for interference), and a working quantum adder for 3 + 4, with what it really costs.</p>
+  <div class="toc"><a href="#models">Three models</a><a href="#and">Why not AND</a><a href="#zoo">Gate zoo</a><a href="#ancilla">Ancillas</a><a href="#esop">Synthesis</a><a href="#garbage">Garbage</a><a href="#uncompute">Uncompute</a><a href="#mark">Marking a state</a><a href="#adder">3 + 4</a><a href="#cost">Cost</a></div>
+</header>
+
+<section id="symbols">
+  <h2>Symbols on this page</h2>
+  <div class="scroll"><table>
+    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+    <tr><td class="sym">a⊕b</td><td class="say">a XOR b</td><td>Addition mod 2; 1 ⊕ 1 = 0.</td></tr>
+    <tr><td class="sym">ab, ā</td><td class="say">a AND b, NOT a</td><td>Boolean product and complement.</td></tr>
+    <tr><td class="sym">a∨b</td><td class="say">a OR b</td><td>1 if either is 1.</td></tr>
+    <tr><td class="sym">U<sub>f</sub></td><td class="say">U f</td><td>The bit oracle |x⟩|y⟩ → |x⟩|y ⊕ f(x)⟩.</td></tr>
+    <tr><td class="sym">ancilla</td><td class="say">an-SILL-a</td><td>An extra helper qubit prepared in a known state.</td></tr>
+    <tr><td class="sym">CⁿX</td><td class="say">n-controlled X</td><td>Flip the target only if all n controls are 1.</td></tr>
+  </table></div>
+</section>
+
+<section id="models">
+  <h2>Three ways to program a quantum computer</h2>
+  <div class="scroll"><table>
+    <tr><th></th><th>Query model</th><th>Circuit model</th><th>Annealing</th></tr>
+    <tr><td>You write</td><td>an algorithm around a black box U<sub>f</sub></td><td>a sequence of gates on wires</td><td>an energy function E(z) = Σ hᵢzᵢ + Σ Jᵢⱼzᵢzⱼ</td></tr>
+    <tr><td>The machine</td><td>calls U<sub>f</sub></td><td>applies unitaries, then measures</td><td>morphs an easy energy landscape into yours and reads out a low-energy z</td></tr>
+    <tr><td>Cost</td><td>oracle calls</td><td>gates, depth, qubits</td><td>anneal time</td></tr>
+    <tr><td>Gives you</td><td>provable speed-ups</td><td>universal computation</td><td>good answers, no guarantee</td></tr>
+  </table></div>
+  <p>They fit together. The query model lives <i>inside</i> the circuit model: an oracle is just a sub-circuit, and this page builds them. Counting calls is how speed-ups get proved (<a href="../16-deutsch-algorithm/">Deutsch–Jozsa</a>: 1 call instead of 2ⁿ⁻¹ + 1). Ideal adiabatic computing and circuits can simulate each other with polynomial overhead; commercial annealers are a restricted version with no proven speed-up, used as optimisers. Their qubit counts (thousands) and gate-model qubit counts (hundreds) are different currencies.</p>
+</section>
+
+<section id="and">
+  <h2>Why AND cannot be a quantum gate</h2>
+  <p>Gates are unitary, so they are invertible: different inputs must give different outputs. AND is many-to-one:</p>
+  <div class="formula">00, 01, 10  ⟶  0</div>
+  <p>Seeing output 0, you cannot tell which input it came from. Information is erased, so there is no inverse and no unitary.</p>
+  <div class="key"><b>The fix (Bennett, 1973): keep the inputs, and write the answer into a fresh bit.</b>
+    <p class="m" style="font-size:1.05rem">(a, b, c) ⟼ (a, b, c ⊕ ab)</p>
+    <p>This is a permutation of the 8 inputs, so it is reversible, and it is exactly the <a href="../18-multi-qubit-gates/#toffoli">Toffoli gate</a>. Landauer's principle adds a physical reason to care: erasing one bit costs at least k<sub>B</sub>T ln 2 of energy, and reversible logic erases nothing.</p></div>
+</section>
+
+<section id="zoo">
+  <h2>The reversible gate zoo</h2>
+  <div class="scroll"><table>
+    <tr><th>Gate</th><th>Action</th><th>Qiskit</th></tr>
+    <tr><td>NOT (X)</td><td class="sym">a → ā</td><td class="sym">x</td></tr>
+    <tr><td>CNOT</td><td class="sym">(a, b) → (a, a⊕b)</td><td class="sym">cx</td></tr>
+    <tr><td>Toffoli</td><td class="sym">(a, b, c) → (a, b, c⊕ab)</td><td class="sym">ccx</td></tr>
+    <tr><td>Fredkin</td><td>swap x and y if the control c = 1</td><td class="sym">cswap</td></tr>
+  </table></div>
+  <p>Every gate here is its own inverse: run it twice and you are back where you started. <b>Universality (classical):</b> with a few extra bits fixed to 0 or 1, Toffoli alone can compute any Boolean function reversibly, and so can Fredkin.</p>
+</section>
+
+<section id="ancilla">
+  <h2>Boolean gates from Toffoli plus ancillas</h2>
+  <p>An <b>ancilla</b> is an extra qubit prepared in a known state. Write the answer into it:</p>
+  <div class="circrow"><div><svg viewBox="0 0 139.6 124" role="img" aria-label="Toffoli computing AND into a fresh ancilla" style="width:174px;max-width:100%;height:auto;margin:0 auto"><line x1="32.8" y1="22" x2="108.8" y2="22" stroke="var(--muted)" stroke-width="1.5"/><text x="28.799999999999997" y="27" text-anchor="end" font-size="13">a</text><text x="112.8" y="27" font-size="13">a</text><line x1="32.8" y1="62" x2="108.8" y2="62" stroke="var(--muted)" stroke-width="1.5"/><text x="28.799999999999997" y="67" text-anchor="end" font-size="13">b</text><text x="112.8" y="67" font-size="13">b</text><line x1="32.8" y1="102" x2="108.8" y2="102" stroke="var(--muted)" stroke-width="1.5"/><text x="28.799999999999997" y="107" text-anchor="end" font-size="13">|0⟩</text><text x="112.8" y="107" font-size="13">ab</text><line x1="73.8" y1="22" x2="73.8" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="73.8" cy="22" r="5.5" fill="var(--ang)"/><circle cx="73.8" cy="62" r="5.5" fill="var(--ang)"/><circle cx="73.8" cy="102" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="62.8" y1="102" x2="84.8" y2="102" stroke="var(--ang)" stroke-width="2"/><line x1="73.8" y1="91" x2="73.8" y2="113" stroke="var(--ang)" stroke-width="2"/></svg></div></div>
+  <div class="scroll"><table>
+    <tr><th>Want</th><th>Build</th><th>Result</th></tr>
+    <tr><td>NOT</td><td>X</td><td class="sym">ā</td></tr>
+    <tr><td>XOR</td><td>CNOT</td><td class="sym">a⊕b</td></tr>
+    <tr><td>AND</td><td>Toffoli onto |0⟩</td><td class="sym">ab</td></tr>
+    <tr><td>NAND</td><td>Toffoli onto |1⟩</td><td class="sym">1⊕ab</td></tr>
+    <tr><td>OR</td><td>X on a and b; Toffoli onto |1⟩; X on a and b</td><td class="sym">1⊕āb̄ = a∨b (De Morgan)</td></tr>
+    <tr><td>copy</td><td>CNOT onto |0⟩</td><td class="sym">a, a</td></tr>
+  </table></div>
+  <div class="warn"><b>Copying is not cloning.</b> CNOT copies a basis bit, |a⟩|0⟩ → |a⟩|a⟩. On a superposition, (α|0⟩ + β|1⟩)|0⟩ → α|00⟩ + β|11⟩: an entangled state, not two copies of the input. No operation can copy an unknown quantum state at all: this is the <b>no-cloning theorem</b>.</div>
+</section>
+
+<section id="esop">
+  <h2>Reversible synthesis: one multi-controlled X per term</h2>
+  <p>To build the oracle |x⟩|y⟩ → |x⟩|y ⊕ f(x)⟩:</p>
+  <ol>
+    <li>Write f as an XOR of AND terms (an "exclusive sum of products", ESOP).</li>
+    <li>Use one multi-controlled X per term, all targeting y.</li>
+  </ol>
+  <p>Example, the majority of three bits: MAJ(x₁, x₂, x₃) = x₁x₂ ⊕ x₁x₃ ⊕ x₂x₃.</p>
+  <div class="circrow"><div><svg viewBox="0 0 273.2 164" role="img" aria-label="majority of three bits from three Toffolis" style="width:342px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="217.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><text x="21.200000000000003" y="27" text-anchor="end" font-size="13">x₁</text><text x="221.2" y="27" font-size="13">x₁</text><line x1="25.200000000000003" y1="62" x2="217.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><text x="21.200000000000003" y="67" text-anchor="end" font-size="13">x₂</text><text x="221.2" y="67" font-size="13">x₂</text><line x1="25.200000000000003" y1="102" x2="217.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><text x="21.200000000000003" y="107" text-anchor="end" font-size="13">x₃</text><text x="221.2" y="107" font-size="13">x₃</text><line x1="25.200000000000003" y1="142" x2="217.2" y2="142" stroke="var(--muted)" stroke-width="1.5"/><text x="21.200000000000003" y="147" text-anchor="end" font-size="13">y</text><text x="221.2" y="147" font-size="13">y⊕MAJ</text><line x1="66.2" y1="22" x2="66.2" y2="142" stroke="var(--ang)" stroke-width="2"/><circle cx="66.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="66.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="66.2" cy="142" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="55.2" y1="142" x2="77.2" y2="142" stroke="var(--ang)" stroke-width="2"/><line x1="66.2" y1="131" x2="66.2" y2="153" stroke="var(--ang)" stroke-width="2"/><line x1="124.2" y1="22" x2="124.2" y2="142" stroke="var(--ang)" stroke-width="2"/><circle cx="124.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="124.2" cy="102" r="5.5" fill="var(--ang)"/><circle cx="124.2" cy="142" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="113.2" y1="142" x2="135.2" y2="142" stroke="var(--ang)" stroke-width="2"/><line x1="124.2" y1="131" x2="124.2" y2="153" stroke="var(--ang)" stroke-width="2"/><line x1="182.2" y1="62" x2="182.2" y2="142" stroke="var(--ang)" stroke-width="2"/><circle cx="182.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="182.2" cy="102" r="5.5" fill="var(--ang)"/><circle cx="182.2" cy="142" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="171.2" y1="142" x2="193.2" y2="142" stroke="var(--ang)" stroke-width="2"/><line x1="182.2" y1="131" x2="182.2" y2="153" stroke="var(--ang)" stroke-width="2"/></svg></div></div>
+  <div class="steps">Check 111: 1 ⊕ 1 ⊕ 1 = 1 ✓     110: 1 ⊕ 0 ⊕ 0 = 1 ✓     100: 0 ⊕ 0 ⊕ 0 = 0 ✓
+<span class="n">No ancilla needed. Real synthesis tools search for cheaper circuits, but the output is always a list of multi-controlled X's like this one.</span></div>
+</section>
+
+<section id="garbage">
+  <h2>The garbage problem: junk destroys interference</h2>
+  <p>Longer functions need scratch bits. A careless circuit leaves them dirty: |x⟩|0⟩|0⟩ → |x⟩|g(x)⟩|f(x)⟩. Run Deutsch–Jozsa with such an oracle and, after the kickback, the state is</p>
+  <div class="formula">Σₓ (−1)<sup>f(x)</sup> |x⟩|g(x)⟩</div>
+  <p>If g(x) differs for different x, every branch carries a label saying which input it was. The final H's can no longer make the branches interfere, because amplitudes only add when they end on the <i>same</i> basis state, and the labels keep them apart.</p>
+  <div class="why"><b>Worst case, g(x) = x.</b> The state is Σₓ (−1)<sup>f(x)</sup>|x⟩|x⟩. The top register on its own is completely random, so the algorithm reads noise for every f, constant or balanced. Garbage is "which-path" information, and interference needs the paths to be indistinguishable.</div>
+</section>
+
+<section id="uncompute">
+  <h2>Compute, copy, uncompute</h2>
+  <ol>
+    <li><b>Compute</b> f into a work register (with garbage).</li>
+    <li><b>Copy</b> the answer out with a CNOT.</li>
+    <li><b>Uncompute:</b> run the same gates in reverse order. Each Toffoli and CNOT is its own inverse, so U<sub>f</sub>† is just U<sub>f</sub> played backwards.</li>
+  </ol>
+  <h3>Worked: a 3-input AND with one clean ancilla</h3>
+  <div class="circrow"><div><svg viewBox="0 0 321.2 204" role="img" aria-label="three-input AND with one clean ancilla: compute, copy, uncompute" style="width:402px;max-width:100%;height:auto;margin:0 auto"><line x1="48.0" y1="22" x2="240.0" y2="22" stroke="var(--muted)" stroke-width="1.5"/><text x="44.0" y="27" text-anchor="end" font-size="13">x₁</text><text x="244.0" y="27" font-size="13">x₁</text><line x1="48.0" y1="62" x2="240.0" y2="62" stroke="var(--muted)" stroke-width="1.5"/><text x="44.0" y="67" text-anchor="end" font-size="13">x₂</text><text x="244.0" y="67" font-size="13">x₂</text><line x1="48.0" y1="102" x2="240.0" y2="102" stroke="var(--muted)" stroke-width="1.5"/><text x="44.0" y="107" text-anchor="end" font-size="13">x₃</text><text x="244.0" y="107" font-size="13">x₃</text><line x1="48.0" y1="142" x2="240.0" y2="142" stroke="var(--muted)" stroke-width="1.5"/><text x="44.0" y="147" text-anchor="end" font-size="13">w |0⟩</text><text x="244.0" y="147" font-size="13">|0⟩</text><line x1="48.0" y1="182" x2="240.0" y2="182" stroke="var(--muted)" stroke-width="1.5"/><text x="44.0" y="187" text-anchor="end" font-size="13">y</text><text x="244.0" y="187" font-size="13">y⊕x₁x₂x₃</text><line x1="89.0" y1="22" x2="89.0" y2="142" stroke="var(--ang)" stroke-width="2"/><circle cx="89.0" cy="22" r="5.5" fill="var(--ang)"/><circle cx="89.0" cy="62" r="5.5" fill="var(--ang)"/><circle cx="89.0" cy="142" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="78.0" y1="142" x2="100.0" y2="142" stroke="var(--ang)" stroke-width="2"/><line x1="89.0" y1="131" x2="89.0" y2="153" stroke="var(--ang)" stroke-width="2"/><line x1="147.0" y1="102" x2="147.0" y2="182" stroke="var(--ang)" stroke-width="2"/><circle cx="147.0" cy="102" r="5.5" fill="var(--ang)"/><circle cx="147.0" cy="142" r="5.5" fill="var(--ang)"/><circle cx="147.0" cy="182" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="136.0" y1="182" x2="158.0" y2="182" stroke="var(--ang)" stroke-width="2"/><line x1="147.0" y1="171" x2="147.0" y2="193" stroke="var(--ang)" stroke-width="2"/><line x1="205.0" y1="22" x2="205.0" y2="142" stroke="var(--ang)" stroke-width="2"/><circle cx="205.0" cy="22" r="5.5" fill="var(--ang)"/><circle cx="205.0" cy="62" r="5.5" fill="var(--ang)"/><circle cx="205.0" cy="142" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="194.0" y1="142" x2="216.0" y2="142" stroke="var(--ang)" stroke-width="2"/><line x1="205.0" y1="131" x2="205.0" y2="153" stroke="var(--ang)" stroke-width="2"/></svg></div></div>
+  <div class="steps">1  compute:   w ⊕= x₁x₂        <span class="n">(Toffoli onto the clean ancilla w)</span>
+2  copy:      y ⊕= w·x₃        <span class="n">(Toffoli onto the output)</span>
+3  uncompute: w ⊕= x₁x₂        <span class="n">(the first Toffoli again: w returns to 0)</span>
+Result: |x⟩|0⟩|y⟩ → |x⟩|0⟩|y ⊕ x₁x₂x₃⟩.  Input kept, work register clean, answer out.</div>
+  <p>The price is about twice the gates. Clean answers are not free, but interference works again.</p>
+</section>
+
+<section id="mark">
+  <h2>Marking one state: a phase oracle for |101⟩</h2>
+  <p>A <b>phase oracle</b> puts the answer in the sign instead of a target bit: |x⟩ → (−1)<sup>f(x)</sup>|x⟩. To mark only x = 101, make all three wires read 1 exactly on that input (an X on the middle wire), apply CCZ (which adds −1 only when all three are 1), and undo the X:</p>
+  <div class="circrow"><div><svg viewBox="0 0 233.2 124" role="img" aria-label="phase oracle marking 101: X on the middle wire, CCZ, X" style="width:292px;max-width:100%;height:auto;margin:0 auto"><line x1="25.200000000000003" y1="22" x2="221.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><text x="21.200000000000003" y="27" text-anchor="end" font-size="13">x₁</text><line x1="25.200000000000003" y1="62" x2="221.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><text x="21.200000000000003" y="67" text-anchor="end" font-size="13">x₂</text><line x1="25.200000000000003" y1="102" x2="221.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><text x="21.200000000000003" y="107" text-anchor="end" font-size="13">x₃</text><rect x="51.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="66.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text><line x1="124.2" y1="22" x2="124.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="124.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="124.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="124.2" cy="102" r="5.5" fill="var(--ang)"/><rect x="167.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="182.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text></svg></div></div>
+  <div class="steps">Start from H⊗H⊗H|000⟩: every amplitude is +1/√8.
+After the oracle: every amplitude +1/√8, except |101⟩: −1/√8 ✓
+<span class="n">Qiskit: qc.h([0,1,2]); qc.x(1); qc.ccz(0,1,2); qc.x(1)</span></div>
+  <p>This is exactly the oracle Grover's search calls: "marking" a state means flipping its sign.</p>
+</section>
+
+<section id="ancillas">
+  <h2>Clean and dirty ancillas: qubits versus gates</h2>
+  <ul>
+    <li><b>Clean:</b> starts in |0⟩ and must be returned as |0⟩.</li>
+    <li><b>Dirty (borrowed):</b> starts in an unknown state and must be returned unchanged. Any idle qubit can lend itself.</li>
+  </ul>
+  <p>A CⁿX with n − 2 clean ancillas (the "V-chain") takes 2n − 3 Toffolis. With no ancillas it is still possible, but needs many more gates.</p>
+  <div class="scroll"><table>
+    <tr><th>Controls n</th><th>Clean ancillas</th><th>Toffolis</th></tr>
+    <tr><td>3</td><td>1</td><td>3</td></tr>
+    <tr><td>4</td><td>2</td><td>5</td></tr>
+    <tr><td>10</td><td>8</td><td>17</td></tr>
+  </table></div>
+  <p>Qubits are scarce and gates are noisy, so every compiler weighs one against the other.</p>
+</section>
+
+<section id="adder">
+  <h2>"Can a quantum computer add 3 + 4?" Yes</h2>
+  <p>A ripple-carry adder on 9 qubits: the three bits of a, the three bits of b (the sum overwrites b), two carry ancillas c₁, c₂, and one output s₃ for the final carry. Bit 0 is a half adder (Toffoli, CNOT); bits 1 and 2 are full adders (Toffoli, CNOT, Toffoli, CNOT). Pick any a and b to trace it:</p>
+  <div class="box">
+    <div class="ctl"><label for="ad-a">a =</label><select id="ad-a"></select><label for="ad-b">b =</label><select id="ad-b"></select></div>
+    <div class="readout" id="ad-out" aria-live="polite"></div>
+  </div>
+  <p>Every one of the 64 sums of two 3-bit numbers comes out right (checked in <span class="m">gates-and-circuits-check.py</span>). The adder uses 5 Toffolis and 5 CNOTs, and leaves c₁ and c₂ as garbage: cleaning them up costs more Toffolis.</p>
+</section>
+
+<section id="cost">
+  <h2>What did that cost? Universal is not the same as useful</h2>
+  <p>No chip has a native Toffoli. Compiled to the usual gate set it becomes</p>
+  <div class="formula">1 Toffoli = 6 CNOT + 4 T + 3 T† + 2 H</div>
+  <p>So the adder's "5 Toffolis" are really about 35 CNOTs and 35 T-type gates, before the chip's wiring adds SWAPs. A classical adder does 3 + 4 in a nanosecond for almost no energy. A quantum computer only wins on special problems: factoring, search, simulating molecules. Why T is the expensive gate, and how to count it, comes next in the course.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><b>Leaving garbage.</b> An oracle that is correct on every input can still ruin an algorithm if its scratch qubits stay entangled with the input.</li>
+    <li><b>Thinking CNOT clones.</b> It copies basis bits only; on superpositions it entangles.</li>
+    <li><b>Uncomputing in the same order.</b> Reverse the gate order. (For self-inverse gates the gates are the same; the order is what changes.)</li>
+    <li><b>Counting Toffolis as one gate.</b> On hardware each one is about fifteen gates.</li>
+  </ul>
+</section>
+
+<section id="practice">
+  <h2>Practice</h2>
+  <ol>
+    <li>Build XNOR (1 when a = b) reversibly into a fresh |0⟩ ancilla.</li>
+    <li>Write f(x₁, x₂) = x₁ ∨ x₂ as an ESOP, and give its bit oracle.</li>
+    <li>Mark the state |011⟩ with a phase oracle on three wires.</li>
+    <li>Trace the adder for 6 + 7. Which carries end up as 1?</li>
+  </ol>
+  <details><summary>Show worked solutions</summary><div>
+    <div class="steps">1.  CNOT a → anc, CNOT b → anc gives a⊕b; then X on anc gives 1⊕a⊕b = XNOR.
+2.  x₁ ∨ x₂ = x₁ ⊕ x₂ ⊕ x₁x₂  →  CNOT(x₁→y), CNOT(x₂→y), Toffoli(x₁,x₂→y).
+3.  X on the first wire, CCZ on all three, X on the first wire again.
+4.  6 = 110, 7 = 111.  bit 0: c₁ = 0·1 = 0, s₀ = 1.  bit 1: c₂ = MAJ(1,1,0) = 1, s₁ = 0.
+    bit 2: s₃ = MAJ(1,1,1) = 1, s₂ = 1.   Result 1101 = 13;  c₂ and s₃ are 1.</div>
+  </div></details>
+</section>
+
+<script>
+(function(){
+  const A=document.getElementById('ad-a'),B=document.getElementById('ad-b'),out=document.getElementById('ad-out');
+  for(let i=0;i<8;i++){A.add(new Option(i+' = '+i.toString(2).padStart(3,'0'),i));B.add(new Option(i+' = '+i.toString(2).padStart(3,'0'),i));}
+  A.value=3;B.value=4;
+  function run(){
+    const a=+A.value,b=+B.value,q={a0:a&1,b0:b&1,c1:0,a1:a>>1&1,b1:b>>1&1,c2:0,a2:a>>2&1,b2:b>>2&1,s3:0},L=[];
+    const T=(x,y,t,why)=>{q[t]^=q[x]&q[y];L.push(`Toffoli(${x},${y} → ${t})   ${t} = ${q[t]}   ${why}`)};
+    const C=(x,t,why)=>{q[t]^=q[x];L.push(`CNOT(${x} → ${t})       ${t} = ${q[t]}   ${why}`)};
+    L.push('bit 0 · half adder');T('a0','b0','c1','carry = a0·b0');C('a0','b0','s0 = a0⊕b0');
+    [[1,'c1','c2'],[2,'c2','s3']].forEach(([i,ci,co])=>{L.push(`bit ${i} · full adder`);T('a'+i,'b'+i,co,'carry gets a·b');C('a'+i,'b'+i,`b${i} = a${i}⊕b${i}`);T('b'+i,ci,co,'carry ⊕= (a⊕b)·c: the majority');C(ci,'b'+i,`s${i} = a⊕b⊕c`);});
+    const s=q.b0+2*q.b1+4*q.b2+8*q.s3;
+    L.push(`result  s3 s2 s1 s0 = ${q.s3}${q.b2}${q.b1}${q.b0} = ${s}   (${a} + ${b} = ${a+b} ${s===a+b?'✓':'✗'})`);
+    L.push(`carries left as garbage: c1 = ${q.c1}, c2 = ${q.c2}`);
+    out.textContent=L.join('\n');
+  }
+  A.onchange=run;B.onchange=run;run();
+})();
+</script>
+
+</div>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 19 of 22</span></div><div><a href="../16-deutsch-algorithm/">← Deutsch's algorithm</a> · <a href="../20-bernstein-vazirani-and-simon/">Bernstein–Vazirani and Simon →</a></div></nav>
+</body></html>

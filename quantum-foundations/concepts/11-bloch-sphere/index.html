@@ -9,7 +9,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 11 of 17</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../10-qubits-and-dirac-notation/">← Qubits and Dirac notation</a> · <a href="../12-gates/">Gates as matrices →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 11 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../10-qubits-and-dirac-notation/">← Qubits and Dirac notation</a> · <a href="../12-gates/">Gates as matrices →</a></div></nav>
 <title>The Bloch sphere</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -334,6 +334,12 @@ cos² + sin² = (1/√2)² + (1/√2)²
   <p class="why"><b>Rule:</b> 180° on the sphere is 90° in ℂ². More generally, if two Bloch arrows are an angle γ apart, |⟨χ|ψ⟩|² = cos²(γ/2). The proof for every point, and what it means for measurements, is on <a href="../13-one-qubit-big-picture/#why-half">One qubit, the whole picture</a>.</p>
 </section>
 
+<section class="xt" id="watch">
+  <h2>Watch it</h2>
+<figure style="margin:0;display:flex;flex-direction:column;gap:8px"><video controls playsinline preload="none" poster="../../videos/bases-are-diameters.jpg" style="width:100%;height:auto;display:block;border-radius:10px;background:#0f141b"><source src="../../videos/bases-are-diameters.mp4" type="video/mp4"></video><figcaption style="font-size:.9rem;opacity:.8">Bases are diameters: θ/2 makes opposite points orthogonal, and the Z, X and Y bases are the three axes (39 s).</figcaption></figure>
+</section>
+
+
 
 <section>
   <h2>Key formula</h2>
@@ -587,4 +593,4 @@ for name, t, p in [("|0>", 0, 0), ("|1>", np.pi, 0), ("|+>", np.pi/2, 0), ("|->"
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 11 of 17</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../10-qubits-and-dirac-notation/">← Qubits and Dirac notation</a> · <a href="../12-gates/">Gates as matrices →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 11 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../10-qubits-and-dirac-notation/">← Qubits and Dirac notation</a> · <a href="../12-gates/">Gates as matrices →</a></div></nav></body></html>

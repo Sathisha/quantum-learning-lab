@@ -9,7 +9,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 06 of 17</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../05-vector-spaces/">← Vector spaces</a> · <a href="../07-matrices-and-linear-maps/">Matrices and linear maps →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 06 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../05-vector-spaces/">← Vector spaces</a> · <a href="../07-matrices-and-linear-maps/">Matrices and linear maps →</a></div></nav>
 <title>Vectors and Inner Products</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -569,6 +569,16 @@ footer b { color: var(--ink); }
     <span class="ok">sum = [[1, 0], [0, 1]] = I ✓</span>
   </div>
   <p class="ql"><b>Quantum link:</b> in Dirac notation this "completeness relation" is written Σ |i⟩⟨i| = I, and each |i⟩⟨i| is the projector a measurement uses. The Hadamard version is worked out in the next section.</p>
+  <p><b>Closest point: distance from a vector to a line or subspace</b></p>
+  <p>The projection is also the <b>nearest point</b>. If W is a subspace with an orthonormal basis e₁, …, e_k, the closest point of W to v is the sum of its projections, and the distance is the length of what is left over:</p>
+  <div class="fml">distance(v, W) = ‖v − Σ ⟨eᵢ, v⟩ eᵢ‖</div>
+  <p>Why nearest: the leftover r is perpendicular to every vector in W. For any other point w in W, v − w = r + (p − w) with p the projection, and p − w lies in W, so Pythagoras gives ‖v − w‖² = ‖r‖² + ‖p − w‖² ≥ ‖r‖², with equality only when w = p.</p>
+  <div class="steps">
+    <span>Example: v = (3, 4) and the line W = span of e = (1, 1)/√2 in ℝ².</span>
+    <span>⟨e, v⟩ = 7/√2, so the projection is (7/√2)·(1, 1)/√2 = (3.5, 3.5)</span>
+    <span>leftover r = (3, 4) − (3.5, 3.5) = (−0.5, 0.5), and ‖r‖ = √0.5 ≈ 0.707</span>
+    <span class="ok">Pythagoras: ‖v‖² = 25 = 24.5 + 0.5 = ‖projection‖² + ‖r‖² ✓</span>
+  </div>
 
   <h3>6. Spin the basis; the length stays</h3>
   <figure>
@@ -945,4 +955,4 @@ print(np.round(H @ H, 12))                     # identity: H twice undoes itself
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 06 of 17</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../05-vector-spaces/">← Vector spaces</a> · <a href="../07-matrices-and-linear-maps/">Matrices and linear maps →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 06 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../05-vector-spaces/">← Vector spaces</a> · <a href="../07-matrices-and-linear-maps/">Matrices and linear maps →</a></div></nav></body></html>

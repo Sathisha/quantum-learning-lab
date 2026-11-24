@@ -9,7 +9,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 12 of 17</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../11-bloch-sphere/">← The Bloch sphere</a> · <a href="../13-one-qubit-big-picture/">One qubit, the whole picture →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 12 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../11-bloch-sphere/">← The Bloch sphere</a> · <a href="../13-one-qubit-big-picture/">One qubit, the whole picture →</a></div></nav>
 <title>Gates as matrices</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -894,6 +894,68 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
   <p class="why"><b>The general rule:</b> U(Σ λₖ|vₖ⟩⟨vₖ|)U† = Σ λₖ|Uvₖ⟩⟨Uvₖ|. Conjugating by U moves the eigenvectors and keeps the eigenvalues: the same turn about a moved axis. H swaps the z and x axes, so HZH = X and HXH = Z. In circuits, a Z between two H's is an X, and an H on each side of a CNOT's target turns it into a controlled-Z. <a href="../13-one-qubit-big-picture/#eigen-axis">One qubit, the whole picture</a> reads the turning angle off the eigenvalues.</p>
 </section>
 
+<section class="xt" id="watch">
+  <h2>Watch it</h2>
+<figure style="margin:0;display:flex;flex-direction:column;gap:8px"><video controls playsinline preload="none" poster="../../videos/gates-are-rotations.jpg" style="width:100%;height:auto;display:block;border-radius:10px;background:#0f141b"><source src="../../videos/gates-are-rotations.mp4" type="video/mp4"></video><figcaption style="font-size:.9rem;opacity:.8">Each gate turns the sphere about the axis through its eigenvectors, by the phase between its eigenvalues (51 s).</figcaption></figure>
+</section>
+
+<section class="xt" id="pauli-algebra">
+  <h2>The three Paulis, and why order matters</h2>
+  <div class="box scroll"><table>
+    <tr><th>Gate</th><th>Matrix</th><th>On |0⟩, |1⟩</th><th>Sphere</th></tr>
+    <tr><td class="m">X</td><td class="m">[0 1; 1 0]</td><td class="m">|0⟩ ↔ |1⟩</td><td>half turn about x</td></tr>
+    <tr><td class="m">Y</td><td class="m">[0 −i; i 0]</td><td class="m">|0⟩ → i|1⟩,  |1⟩ → −i|0⟩</td><td>half turn about y</td></tr>
+    <tr><td class="m">Z</td><td class="m">[1 0; 0 −1]</td><td class="m">|0⟩ → |0⟩,  |1⟩ → −|1⟩</td><td>half turn about z</td></tr>
+  </table></div>
+  <div class="steps">
+    <span>X² = Y² = Z² = I          <span class="note">each is its own inverse: two half turns make a full turn</span></span>
+    <span>XY = iZ,   YZ = iX,   ZX = iY     <span class="note">cyclic order x → y → z → x</span></span>
+    <span>XZ = −ZX,  XY = −YX,  YZ = −ZY    <span class="note">any two different Paulis anticommute</span></span>
+  </div>
+  <p><b>X is the classical NOT. Z has no classical meaning at all:</b> it only changes a relative phase, which the Z basis cannot see. <b>Order matters:</b> a circuit is read left to right, but the matrices multiply right to left.</p>
+  <div class="steps">
+    <span>circuit "S then H":  H S |0⟩ = H |0⟩ = |+⟩</span>
+    <span>circuit "H then S":  S H |0⟩ = S |+⟩ = |+i⟩</span>
+  </div>
+</section>
+
+<section class="xt" id="rotation-gates">
+  <h2>Rotation gates: turn by any angle about x, y or z</h2>
+  <p>X, Y and Z are half turns. The rotation gates turn by any angle θ. They are matrix exponentials, which work as on the <a href="../08-eigenvalues/#powers">eigenvalues page</a>: since X² = I, the power series collapses to a cos part and a sin part.</p>
+  <div class="steps">
+    <span><b>Rx(θ) = e^(−iθX/2) = cos(θ/2) I − i sin(θ/2) X</b>      and the same for Ry, Rz</span>
+    <span>Ry(θ) = [cos θ/2  −sin θ/2; sin θ/2  cos θ/2]          <span class="note">real entries: the rotation matrix of the half angle</span></span>
+    <span>Rz(φ) = [e^(−iφ/2)  0; 0  e^(iφ/2)] = e^(−iφ/2) · P(φ)  <span class="note">the phase gate, up to a global phase</span></span>
+  </div>
+  <p class="why"><b>Why θ/2 again?</b> The angle on the Bloch sphere is twice the angle inside the ket (<a href="../11-bloch-sphere/#why-half">why θ/2</a>). Rx(θ) turns the <i>sphere</i> by θ, so the matrix entries carry θ/2. A useful consequence: <b>Ry(θ)|0⟩ = cos(θ/2)|0⟩ + sin(θ/2)|1⟩</b>, which reaches every state with real amplitudes.</p>
+  <h3>Same gate, up to a global phase?</h3>
+  <div class="steps">
+    <span>Rz(π/2) = e^(−iπ/4) S     <span class="ok">same gate as S</span></span>
+    <span>Rz(π)   = −i Z           <span class="ok">same gate as Z</span></span>
+    <span>Rx(π)   = −i X           <span class="ok">same gate as X</span></span>
+    <span>Ry(π/2)|0⟩ = |+⟩ = H|0⟩, but Ry(π/2)|1⟩ = −|−⟩ while H|1⟩ = +|−⟩    <span class="note">a relative sign: NOT the same gate</span></span>
+    <span>In fact H = X · Ry(π/2)   <span class="note">(circuit: Ry(π/2), then X)</span></span>
+  </div>
+  <p class="why"><b>Agreeing on one input proves nothing.</b> Two gates are the same only if their whole matrices agree up to one global phase. Qiskit's <span class="m">Operator(a).equiv(Operator(b))</span> makes exactly this test (it ignores global phase); use <span class="m">==</span> on the operators for an exact match.</p>
+</section>
+
+<section class="xt" id="every-rotation">
+  <h2>Every single-qubit gate is a rotation</h2>
+  <p>Any 2×2 unitary U can be written as <b>U = e<sup>iα</sup> R<sub>n̂</sub>(θ)</b>: a global phase times a turn by θ about some axis n̂. The axis is the line through U's eigenvectors and θ is the phase between its eigenvalues (<a href="../13-one-qubit-big-picture/#eigen-axis">page 13</a>).</p>
+  <div class="box scroll"><table>
+    <tr><th>Gate</th><th>Axis</th><th>Angle</th><th>Qiskit</th></tr>
+    <tr><td class="m">X, Y, Z</td><td>x, y, z</td><td>180°</td><td class="m">x y z</td></tr>
+    <tr><td class="m">H</td><td>(x + z)/√2</td><td>180°</td><td class="m">h</td></tr>
+    <tr><td class="m">S, T</td><td>z</td><td>90°, 45°</td><td class="m">s t (sdg tdg)</td></tr>
+    <tr><td class="m">Rx, Ry, Rz, P</td><td>x, y, z, z</td><td>θ</td><td class="m">rx ry rz p</td></tr>
+  </table></div>
+  <p>T is also called the "π/8 gate", because T = e<sup>iπ/8</sup>·diag(e<sup>−iπ/8</sup>, e<sup>iπ/8</sup>). Any turn can be built from Rz, Ry, Rz (the ZYZ decomposition); that comes next in the course.</p>
+  <p>Gates on two or more wires (CZ, controlled-U, Toffoli) and the identities for rewriting circuits are on <a href="../18-multi-qubit-gates/">Multi-qubit gates and circuit identities</a>.</p>
+
+</section>
+
+
+
 
 
 <section>
@@ -1029,4 +1091,4 @@ print(np.allclose(S @ S, [[1, 0], [0, -1]]))     # True: S·S = Z</pre>
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 12 of 17</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../11-bloch-sphere/">← The Bloch sphere</a> · <a href="../13-one-qubit-big-picture/">One qubit, the whole picture →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 12 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../11-bloch-sphere/">← The Bloch sphere</a> · <a href="../13-one-qubit-big-picture/">One qubit, the whole picture →</a></div></nav></body></html>
