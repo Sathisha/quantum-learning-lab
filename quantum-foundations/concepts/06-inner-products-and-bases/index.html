@@ -1,4 +1,17 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body><style>
 .cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
  display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
  color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
@@ -9,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 06 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../05-vector-spaces/">← Vector spaces</a> · <a href="../07-matrices-and-linear-maps/">Matrices and linear maps →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 06 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../05-vector-spaces/">← Vector spaces over ℂ</a> · <a href="../07-matrices-and-linear-maps/">Linear algebra 2: matrices →</a></div></nav>
 <title>Vectors and Inner Products</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -483,7 +496,7 @@ footer b { color: var(--ink); }
 
 <section class="xt" id="onb-deep">
   <h2>Orthonormal bases, more deeply</h2>
-  <p>If the end of the inner-product lecture felt slippery, the gap is usually one level down: what a basis is and why perpendicular vectors are independent. This section rebuilds orthonormal bases from those pieces, then shows the tools you will use all course: the matrix test, projections, completeness and Gram–Schmidt.</p>
+  <p>If the end of the inner-product section felt slippery, the gap is usually one level down: what a basis is and why perpendicular vectors are independent. This section rebuilds orthonormal bases from those pieces, then shows the tools you will use everywhere: the matrix test, projections, completeness and Gram–Schmidt.</p>
 
   <h3>1. What the name promises</h3>
   <div class="box">
@@ -716,7 +729,7 @@ footer b { color: var(--ink); }
     </tbody>
   </table></div>
   <p>Every entry is 1/2. Knowing a state is e₁ tells you <i>nothing</i> about whether a ± measurement gives + or −, and the other way round. Two bases with this property are called <b>mutually unbiased</b>. The circular basis is unbiased to both of them as well: for example |⟨h₊, c₊⟩|² = |(1 + i)/2|² = (1² + 1²)/4 = 2/4 = 1/2. That is why the three bases sit on three perpendicular axes of the <a href="../11-bloch-sphere/">Bloch sphere</a>.</p>
-  <p class="ql"><b>Quantum link:</b> quantum key distribution (BB84, later in the course) switches at random between the standard and the Hadamard basis. An eavesdropper who measures in the wrong one gets pure coin flips, and disturbs the state in a way that can be detected.</p>
+  <p class="ql"><b>Quantum link:</b> quantum key distribution (BB84) switches at random between the standard and the Hadamard basis. An eavesdropper who measures in the wrong one gets pure coin flips, and disturbs the state in a way that can be detected.</p>
 
   <h3>6. Hadamard twice: a first look at interference</h3>
   <div class="steps">
@@ -884,6 +897,24 @@ footer b { color: var(--ink); }
   </details>
 </section>
 
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Compute ⟨+|−⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">½ (1·1 + 1·(−1)) = 0</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>What is ⟨+|0⟩, and what does it mean?</p><details><summary>Show worked answer</summary><div><div class="steps">⟨+|0⟩ = 1/√2
+The coordinate of |0⟩ along |+⟩;
+P(+) when measuring |0⟩ in the ± basis = ½</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Write |0⟩ in the {|+⟩, |−⟩} basis.</p><details><summary>Show worked answer</summary><div><div class="steps">|+⟩ + |−⟩ = 2|0⟩/√2 = √2|0⟩
+|0⟩ = (|+⟩ + |−⟩)/√2</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Check that (1, i)/√2 and (1, −i)/√2 form an orthonormal basis.</p><details><summary>Show worked answer</summary><div><div class="steps">Inner product: (1·1 + (−i)(−i))/2
+= (1 + i²)/2 = 0 ✓
+lengths: (1 + 1)/2 = 1 ✓</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Check Cauchy–Schwarz for u = (1, 2), v = (3, 4).</p><details><summary>Show worked answer</summary><div><div class="steps">|⟨u, v⟩| = 3 + 8 = 11
+‖u‖‖v‖ = √5 · 5 ≈ 11.18
+11 ≤ 11.18 ✓</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Apply Gram–Schmidt to (1, 1, 0) and (1, 0, 1).</p><details><summary>Show worked answer</summary><div><div class="steps">e₁ = (1, 1, 0)/√2
+⟨e₁, v₂⟩ = 1/√2
+v₂ − (1/√2)e₁ = (1, 0, 1) − (½, ½, 0) = (½, −½, 1)
+length = √(¼ + ¼ + 1) = √1.5
+e₂ = (1, −1, 2)/√6</div></div></details></div></div>
+</section>
+
+
 <section>
   <h2>Check it in NumPy</h2>
 <pre><code>import numpy as np
@@ -955,4 +986,4 @@ print(np.round(H @ H, 12))                     # identity: H twice undoes itself
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 06 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../05-vector-spaces/">← Vector spaces</a> · <a href="../07-matrices-and-linear-maps/">Matrices and linear maps →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 06 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../05-vector-spaces/">← Vector spaces over ℂ</a> · <a href="../07-matrices-and-linear-maps/">Linear algebra 2: matrices →</a></div></nav></body></html>

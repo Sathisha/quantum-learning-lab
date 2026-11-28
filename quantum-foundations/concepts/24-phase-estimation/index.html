@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Phase estimation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+ color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
+ padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cnav:not(.bottom){margin-bottom:22px}
+.cnav.bottom{border-bottom:0;border-top:1px solid var(--cn-rule);margin-top:32px}
+.cnav a{color:var(--cn-a);text-decoration:none}.cnav a:hover{text-decoration:underline}
+.cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
+:root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
+</style>
+
+<style>
+/* Toolkit pages: one reading column; colour carries meaning throughout: cos / real part = blue, sin / imaginary part = magenta, angle / phase = amber. */
+:root{
+  --bg:#f4f6f9; --paper:#ffffff; --ink:#1a2330; --muted:#59667a; --line:#d6dde6; --soft:#eef2f7;
+  --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e;
+  --cos-soft:#e3ecfb; --sin-soft:#f8e3ec; --ang-soft:#fbeedd; --ok-soft:#e1f2e8; --bad-soft:#fbe4e2;
+  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px;display:flex;flex-direction:column;gap:38px}
+header{display:flex;flex-direction:column;gap:10px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,2.7rem)}
+h2{font-size:1.45rem}
+h3{font-size:1.1rem;margin-top:6px}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+a{color:var(--cos)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cos);outline-offset:2px;border-radius:4px}
+.eyebrow{font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);font-size:1.07rem}
+.m{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+.c{color:var(--cos);font-weight:600}.s{color:var(--sin);font-weight:600}.a{color:var(--ang);font-weight:600}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.key{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
+.why{background:var(--ang-soft);border-left:4px solid var(--ang);border-radius:0 10px 10px 0;padding:12px 14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td.sym{font-family:var(--mono)}
+td.say{font-style:italic}
+.steps{font-family:var(--mono);font-size:.86rem;line-height:1.8;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cos);border-radius:0 10px 10px 0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+.steps .n{font-family:var(--body);color:var(--muted);font-size:.9rem}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.6vw,1.6rem);text-align:center;padding:20px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-wrap:balance}
+.aloud{color:var(--muted);text-align:center;margin-top:-4px}
+.aloud b{color:var(--ink)}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:.92rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+svg .mut{fill:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ctl label{font-family:var(--mono);font-size:.92rem}
+.ctl input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--ang)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 .86rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--ang)}
+button[aria-pressed=true]{background:var(--ang-soft);border-color:var(--ang)}
+.readout{font-family:var(--mono);font-size:.9rem;line-height:1.7;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+details>div{display:flex;flex-direction:column;gap:10px}
+pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font:400 .86rem/1.55 var(--mono)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:12px}
+.grid2>*{min-width:0}
+.box .m,.key .m,.warn .m,.why .m{white-space:normal}
+.pill{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);vertical-align:2px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem}
+
+.box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
+.key ul,.warn ul{margin-top:6px}
+.circrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px}
+.circrow>div{flex:0 1 auto;min-width:0;max-width:100%}
+.circrow svg{max-width:100%;height:auto}
+.circrow .eq{font:600 1.4rem var(--mono);color:var(--muted)}
+p .m,li .m{white-space:normal;overflow-wrap:anywhere}
+select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+
+</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 24 of 25</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Concept 24 · Part E</div>
+  <h1>Phase estimation</h1>
+  <p class="lede">Reading the eigenvalue of a gate as a binary number. Phase kickback writes the phase onto control qubits, powers of the gate spread it over many qubits, and the inverse QFT turns it into bits you can measure. It is the engine inside Shor's algorithm, quantum counting and quantum chemistry. <span class="pill">Preview</span></p>
+  <div class="toc"><a href="#problem">The problem</a><a href="#one">One qubit</a><a href="#circuit">Full circuit</a><a href="#approx">Inexact φ</a><a href="#explore">Try it</a><a href="#superpos">Non-eigenvectors</a><a href="#shor">Toward Shor</a><a href="#exercises">Exercises</a></div>
+</header>
+
+<section id="symbols">
+  <h2>Symbols on this page</h2>
+  <div class="scroll"><table>
+<tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr><tr><td class="sym">φ</td><td class="say">phi</td><td>The phase to find, as a fraction of a full turn: 0 ≤ φ < 1.</td></tr><tr><td class="sym">U|u⟩ = e<sup>2πiφ</sup>|u⟩</td><td class="say">U on u is e to the two pi i phi times u</td><td>|u⟩ is an eigenvector of U; its eigenvalue is a point on the unit circle at angle 2πφ.</td></tr><tr><td class="sym">t</td><td class="say">t</td><td>Number of counting qubits; the answer comes out as a t-bit fraction.</td></tr><tr><td class="sym">N = 2ᵗ</td><td class="say">N equals two to the t</td><td>Number of possible outcomes y = 0 … N − 1.</td></tr><tr><td class="sym">y / N</td><td class="say">y over N</td><td>The estimate of φ read off the counting register.</td></tr><tr><td class="sym">0.φ₁φ₂φ₃</td><td class="say">binary point phi one phi two phi three</td><td>A binary fraction: φ₁/2 + φ₂/4 + φ₃/8.</td></tr><tr><td class="sym">QFT†</td><td class="say">inverse QFT</td><td>The inverse quantum Fourier transform, F<sub>N</sub>† (<a href="../22-quantum-fourier-transform/#inverse">page 22</a>).</td></tr></table></div>
+</section>
+
+<section id="basics">
+  <h2>Back to basics: binary fractions</h2>
+  <p>Decimal 0.375 means 3/10 + 7/100 + 5/1000. Binary works the same way with halves, quarters, eighths:</p>
+  <div class="steps">0.011 (binary) = 0/2 + 1/4 + 1/8 = 3/8 = 0.375
+0.001 (binary) = 1/8 = 0.125
+A t-bit fraction is an integer y divided by 2ᵗ:
+0.011 = 3/8, because 011 = 3 and 2³ = 8</div>
+  <p>A phase φ that is exactly a t-bit fraction can be found exactly with t counting qubits. Any other φ is found approximately, to the nearest t-bit fraction, most of the time.</p>
+</section>
+
+<section id="problem">
+  <h2>The problem</h2>
+  <p>Every gate U is unitary, so its eigenvalues sit on the unit circle (<a href="../13-one-qubit-big-picture/#eigen-axis">page 13</a>): U|u⟩ = e<sup>2πiφ</sup>|u⟩. <b>Phase estimation</b> takes a circuit for U and a copy of |u⟩, and outputs the bits of φ.</p>
+  <div class="formula">U|u⟩ = e<sup>2πiφ</sup>|u⟩  →  measure y with y/2ᵗ ≈ φ</div>
+  <p class="aloud">Read it aloud: <b>"if u is an eigenvector of U with phase phi, the circuit reads out phi to t bits."</b></p>
+  <p>Examples you know: T|1⟩ = e<sup>iπ/4</sup>|1⟩, so φ = 1/8. S|1⟩ = i|1⟩, so φ = 1/4. Z|1⟩ = −|1⟩, so φ = 1/2. Why care? <b>Shor's factoring algorithm, quantum counting, amplitude estimation and quantum chemistry all reduce to phase estimation</b> for a cleverly chosen U.</p>
+</section>
+
+<section id="one">
+  <h2>One counting qubit: kickback turns phase into a bias</h2>
+  <p>Put a control in |+⟩ and the eigenvector |u⟩ under a controlled-U. As on <a href="../18-multi-qubit-gates/#cu">page 18</a>, the target doesn't change; the phase moves to the control:</p>
+  <div class="circrow"><div><svg viewBox="0 0 333.2 84" role="img" aria-label="One-ancilla phase estimation" style="width:416px;max-width:100%;height:auto;margin:0 auto"><text x="49.2" y="27" text-anchor="end" font-size="13">|0⟩</text><text x="49.2" y="67" text-anchor="end" font-size="13">|u⟩</text><line x1="55.2" y1="22" x2="321.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="62" x2="321.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><rect x="84.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="99.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="157.2" y1="22" x2="157.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="157.2" cy="22" r="5.5" fill="var(--ang)"/><rect x="142.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="157.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">U</text><rect x="200.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="215.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="258.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M264.2 28A10 10 0 0 1 282.2 28" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="273.2" y1="29" x2="281.2" y2="14" stroke="var(--cos)" stroke-width="1.6"/></svg></div></div>
+  <div class="steps"><span class="n">After H:</span>
+(|0⟩ + |1⟩)/√2 ⊗ |u⟩
+<span class="n">After controlled-U (kickback):</span>
+(|0⟩ + e^(2πiφ)|1⟩)/√2 ⊗ |u⟩
+<span class="n">After H:</span>
+½[(1 + e^(2πiφ))|0⟩
+ + (1 − e^(2πiφ))|1⟩] ⊗ |u⟩
+<span class="n">P(read 0):</span>
+|1 + e^(2πiφ)|² / 4 = cos²(πφ)</div>
+  <p>φ = 0 always gives 0; φ = 1/2 always gives 1; anything in between gives a biased coin. One qubit only tells you one bit for sure. To get more bits, use more counting qubits, each with a different power of U.</p>
+</section>
+
+<section id="circuit">
+  <h2>The full circuit</h2>
+  <p>Use t counting qubits, all starting in |+⟩. Counting qubit j controls U<sup>2ʲ</sup>: U once, U², U⁴, and so on. Because U<sup>k</sup>|u⟩ = e<sup>2πiφk</sup>|u⟩ (the "p(A) acts as p(λ)" rule from <a href="../08-eigenvalues/#powers">page 08</a>), qubit j picks up the phase e<sup>2πiφ·2ʲ</sup>.</p>
+  <div class="circrow"><div><svg viewBox="0 0 473.2 164" role="img" aria-label="Phase estimation with three counting qubits" style="width:521px;max-width:100%;height:auto;margin:0 auto"><text x="73.2" y="27" text-anchor="end" font-size="13">|0⟩ y₂</text><text x="73.2" y="67" text-anchor="end" font-size="13">|0⟩ y₁</text><text x="73.2" y="107" text-anchor="end" font-size="13">|0⟩ y₀</text><text x="73.2" y="147" text-anchor="end" font-size="13">|u⟩</text><line x1="79.2" y1="22" x2="461.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="79.2" y1="62" x2="461.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="79.2" y1="102" x2="461.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><line x1="79.2" y1="142" x2="461.2" y2="142" stroke="var(--muted)" stroke-width="1.5"/><rect x="108.19999999999999" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="123.19999999999999" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="108.19999999999999" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="123.19999999999999" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="108.19999999999999" y="88" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="123.19999999999999" y="107" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="181.2" y1="102" x2="181.2" y2="142" stroke="var(--ang)" stroke-width="2"/><circle cx="181.2" cy="102" r="5.5" fill="var(--ang)"/><rect x="166.2" y="128" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="181.2" y="147" text-anchor="middle" font-size="13" style="fill:var(--ang)">U</text><line x1="239.2" y1="62" x2="239.2" y2="142" stroke="var(--ang)" stroke-width="2"/><circle cx="239.2" cy="62" r="5.5" fill="var(--ang)"/><rect x="224.2" y="128" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="239.2" y="147" text-anchor="middle" font-size="13" style="fill:var(--ang)">U²</text><line x1="297.2" y1="22" x2="297.2" y2="142" stroke="var(--ang)" stroke-width="2"/><circle cx="297.2" cy="22" r="5.5" fill="var(--ang)"/><rect x="282.2" y="128" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="297.2" y="147" text-anchor="middle" font-size="13" style="fill:var(--ang)">U⁴</text><rect x="331.2" y="8" width="48" height="108" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="355.2" y="67.0" text-anchor="middle" font-size="13" style="fill:var(--ang)">QFT†</text><rect x="398.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M404.2 28A10 10 0 0 1 422.2 28" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="413.2" y1="29" x2="421.2" y2="14" stroke="var(--cos)" stroke-width="1.6"/><rect x="398.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M404.2 68A10 10 0 0 1 422.2 68" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="413.2" y1="69" x2="421.2" y2="54" stroke="var(--cos)" stroke-width="1.6"/><rect x="398.2" y="88" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M404.2 108A10 10 0 0 1 422.2 108" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="413.2" y1="109" x2="421.2" y2="94" stroke="var(--cos)" stroke-width="1.6"/></svg></div></div>
+  <p>Reading the counting register as one integer y = y₀ + 2y₁ + 4y₂, the kickbacks combine (the product form from <a href="../22-quantum-fourier-transform/#product">page 22</a>, read backwards):</p>
+  <div class="steps">(1/√N) Σ_y e^(2πiφy) |y⟩ ⊗ |u⟩
+with N = 2ᵗ</div>
+  <p>If φ = x/N exactly, that is (1/√N) Σ ω<sup>xy</sup>|y⟩ with ω = e<sup>2πi/N</sup>: the Fourier wave |f<sub>x</sub>⟩ = F<sub>N</sub>|x⟩. So the <b>inverse QFT turns it back into the single basis state |x⟩</b>, and we read x = Nφ with certainty.</p>
+  <div class="key"><b>Three ideas in one circuit.</b> Kickback (page 18) writes φ into the phases, powers of U (page 08) spread it over t qubits, and the inverse QFT (page 22) converts those phases into a number you can measure.</div>
+  <h3>Worked example: T, with t = 3</h3>
+  <div class="steps">T|1⟩ = e^(iπ/4)|1⟩ = e^(2πi·1/8)|1⟩
+→ φ = 1/8 = 0.001 (binary)
+y₀ controls T   → phase e^(2πi·1/8)
+y₁ controls T²  → phase e^(2πi·2/8)
+y₂ controls T⁴  → phase e^(2πi·4/8) = −1
+Register = (1/√8) Σ_y e^(2πi·y/8)|y⟩
+         = F₈|1⟩
+Inverse QFT → |1⟩ = |y₂y₁y₀⟩ = |001⟩
+φ = 1/8 ✓ with probability 1</div>
+</section>
+
+<section id="approx">
+  <h2>When φ isn't a t-bit fraction</h2>
+  <p>Take φ = 1/3 = 0.0101… (binary, forever) with t = 3. No 3-bit fraction equals it; the nearest are 2/8 = 0.25 and 3/8 = 0.375. The inverse QFT now spreads the result:</p>
+  <div class="formula">P(y) = sin²(πNδ) / (N² sin²(πδ))<br>δ = φ − y/N</div>
+  <p class="aloud">Read it aloud: <b>"the chance of outcome y depends only on how far y over N is from phi."</b></p>
+  <div class="steps">φ = 1/3, t = 3:
+y = 3 (0.375): P ≈ 0.688  nearest
+y = 2 (0.250): P ≈ 0.175  next
+nearest two:   P ≈ 0.863
+all others:    P ≈ 0.137</div>
+  <ul>
+    <li><b>The nearest t-bit fraction always has probability at least 4/π² ≈ 0.405.</b> Repeat a few times and take the most common answer.</li>
+    <li><b>More counting qubits sharpen the peak.</b> To get n correct bits with failure chance at most ε, use t = n + ⌈log₂(2 + 1/(2ε))⌉ counting qubits. For n = 3 and ε = 0.1: t = 3 + 3 = 6.</li>
+    <li><b>The cost is in the powers.</b> U<sup>2ᵗ⁻¹</sup> needs 2ᵗ⁻¹ copies of U unless U has a short cut. For modular multiplication (Shor), repeated squaring gives that short cut, and that is what makes factoring fast.</li>
+  </ul>
+</section>
+
+<section id="explore">
+  <h2>Try it: the outcome distribution</h2>
+  <p>Move φ and the number of counting qubits. The orange bar is the nearest t-bit fraction.</p>
+  <div class="ctl"><label for="qphi">φ = <span id="qphiv">0.333</span></label><input id="qphi" type="range" min="0" max="1000" value="333"></div>
+  <div class="ctl"><label for="qt">t = <span id="qtv">3</span></label><input id="qt" type="range" min="1" max="6" value="3"></div>
+  <div class="bars" id="qbars" aria-label="Outcome probabilities"></div>
+  <div class="readout" id="qout" aria-live="polite"></div>
+</section>
+
+<section id="superpos">
+  <h2>If the input isn't an eigenvector</h2>
+  <p>Write the input as a combination of eigenvectors, |ψ⟩ = Σ c<sub>k</sub>|u<sub>k</sub>⟩. By linearity, each piece runs its own phase estimation, so you get the phase φ<sub>k</sub> of eigenvector k with probability |c<sub>k</sub>|², and the target collapses to |u<sub>k</sub>⟩. Example: T with input |+⟩ = (|0⟩ + |1⟩)/√2 gives 000 (φ = 0, from |0⟩) or 001 (φ = 1/8, from |1⟩), half the time each. <b>Phase estimation is a measurement in U's eigenbasis that also tells you the eigenvalue.</b></p>
+</section>
+
+<section id="shor">
+  <h2>Where it leads: Shor's algorithm in one paragraph</h2>
+  <p>To factor N = 15, pick a = 7 and look for the <b>order</b> r: the smallest r with 7ʳ mod 15 = 1. Classically: 7, 4, 13, 1, so r = 4. Then 7² = 49 = 4 (mod 15), and gcd(4 − 1, 15) = 3, gcd(4 + 1, 15) = 5: the factors. Finding r is the hard part for big N. The gate U|y⟩ = |7y mod 15⟩ has eigenphases s/r, so phase estimation returns a random fraction s/4 (0, 1/4, 2/4 or 3/4), and a classical step (continued fractions) recovers r. The QFT is what turns the hidden period into readable bits, exactly the "period r becomes spacing N/r" fact on <a href="../22-quantum-fourier-transform/#period">page 22</a>.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><b>Using QFT instead of QFT†.</b> The register holds F<sub>N</sub>|Nφ⟩, so you need F<sub>N</sub>† to get |Nφ⟩ back. With F<sub>N</sub> you read −Nφ mod N.</li>
+    <li><b>Mixing up which qubit gets which power.</b> The qubit for the least significant bit y₀ controls U¹; the most significant controls U<sup>2ᵗ⁻¹</sup>. Swap them and the bits come out reversed.</li>
+    <li><b>Forgetting the 2π.</b> φ is a fraction of a full turn. T's eigenvalue e<sup>iπ/4</sup> means φ = 1/8, not π/4.</li>
+    <li><b>Expecting |u⟩ to change.</b> The target stays |u⟩; all the information is kicked back to the counting qubits.</li>
+  </ul>
+</section>
+
+<section id="practice">
+  <h2>Practice</h2>
+  <ol>
+    <li>What does phase estimation with t = 2 output for S and target |1⟩?</li>
+    <li>With one counting qubit and Z on |1⟩, what does the circuit read, and with what probability?</li>
+    <li>For φ = 0.3 and t = 1, compute P(read 0) from the one-qubit formula.</li>
+    <li>Why does Shor's algorithm only work if U<sup>2ʲ</sup> can be built cheaply?</li>
+  </ol>
+  <details><summary>Show worked solutions</summary><div>
+    <div class="steps">1.  S|1⟩ = i|1⟩ = e^(2πi·1/4)|1⟩
+    φ = 1/4 = 0.01 (binary)
+    reads y = 01 (= 1), probability 1
+2.  Z|1⟩ = −|1⟩ → φ = 1/2
+    P(0) = cos²(π/2) = 0 → reads 1, always
+3.  P(0) = cos²(0.3π) = cos²(54°)
+         = 0.5878² ≈ 0.345
+4.  The last control needs U^(2^(t−1)).
+    Naively that is 2^(t−1) copies of U:
+    exponentially many. Modular
+    multiplication has a short cut:
+    a^(2^j) mod N by j repeated squarings,
+    so each power costs polynomially
+    many gates.</div>
+  </div></details>
+</section>
+
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>What is φ for Z on |1⟩?</p><details><summary>Show worked answer</summary><div><div class="steps">Z|1⟩ = −|1⟩ = e^(2πi·½)|1⟩ → φ = ½</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Convert binary 0.101 to a fraction.</p><details><summary>Show worked answer</summary><div><div class="steps">½ + 0 + ⅛ = 5/8</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Phase estimation with t = 3 on T† and |1⟩. What is read?</p><details><summary>Show worked answer</summary><div><div class="steps">T†|1⟩ = e^(−iπ/4)|1⟩ = e^(2πi·7/8)|1⟩
+φ = 7/8 = 0.111 → reads 111</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>With one counting qubit and φ = ¼, what is P(read 0)?</p><details><summary>Show worked answer</summary><div><div class="steps">cos²(π/4) = ½</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>How many counting qubits find φ = 3/16 exactly? What is read?</p><details><summary>Show worked answer</summary><div><div class="steps">3/16 needs 4 binary places: 0.0011
+t = 4, reads 0011</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Rz(π/2) acting on |0⟩: find φ.</p><details><summary>Show worked answer</summary><div><div class="steps">Rz(π/2)|0⟩ = e^(−iπ/4)|0⟩ = e^(2πi·7/8)|0⟩ → φ = 7/8</div></div></details></div></div>
+</section>
+
+
+<section id="numpy">
+  <h2>Check it in NumPy</h2>
+<pre>import numpy as np
+phi, t = 1/3, 3
+N = 2**t; y = np.arange(N)
+reg = np.exp(2j*np.pi*phi*y) / np.sqrt(N)            # after the controlled powers
+F = np.exp(2j*np.pi*np.outer(y, y)/N) / np.sqrt(N)    # QFT matrix
+p = np.abs(F.conj().T @ reg)**2                       # inverse QFT, then measure
+print(np.round(p, 3))      # peak at y = 3 (0.375) with ≈ 0.688
+# Qiskit: from qiskit.circuit.library import PhaseEstimation</pre>
+  <p>Verified by <span class="m">reference/checks/protocols-qpe-grover-check.py</span>.</p>
+</section>
+
+<script>
+(()=>{
+const sp=document.getElementById('qphi'),st=document.getElementById('qt'),bars=document.getElementById('qbars'),out=document.getElementById('qout');
+function draw(){
+  const phi=sp.value/1000,t=+st.value,N=2**t;
+  document.getElementById('qphiv').textContent=phi.toFixed(3);document.getElementById('qtv').textContent=t;
+  const p=[];
+  for(let y=0;y<N;y++){let re=0,im=0;for(let k=0;k<N;k++){const a=2*Math.PI*(phi-y/N)*k;re+=Math.cos(a);im+=Math.sin(a)}p.push((re*re+im*im)/(N*N))}
+  const near=Math.round(phi*N)%N,mx=Math.max(...p);
+  bars.innerHTML=p.map((v,y)=>`<div><i class="${y===near?'hl':''}" style="height:${(v/Math.max(mx,1e-9)*100).toFixed(1)}%"></i><span>${N<=16?y.toString(2).padStart(t,'0'):(y%8?'':y)}</span></div>`).join('');
+  out.textContent=`Nearest ${t}-bit fraction: y = ${near} → ${near}/${N} = ${(near/N).toFixed(4)}  (P = ${p[near].toFixed(3)})
+`+
+    `Exact φ = ${phi.toFixed(3)}; error of the estimate = ${Math.abs(phi-near/N).toFixed(4)}
+`+
+    `Guaranteed: P(nearest) ≥ 4/π² ≈ 0.405`;
+}
+sp.oninput=st.oninput=draw;draw();
+})();
+</script>
+</div>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 24 of 25</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
+</body></html>

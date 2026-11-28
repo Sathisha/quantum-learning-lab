@@ -1,4 +1,17 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body><style>
 .cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
  display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
  color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
@@ -9,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 12 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../11-bloch-sphere/">← The Bloch sphere</a> · <a href="../13-one-qubit-big-picture/">One qubit, the whole picture →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 12 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../11-bloch-sphere/">← The Bloch sphere</a> · <a href="../13-one-qubit-big-picture/">One qubit, the whole picture →</a></div></nav>
 <title>Gates as matrices</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -949,10 +962,58 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
     <tr><td class="m">S, T</td><td>z</td><td>90°, 45°</td><td class="m">s t (sdg tdg)</td></tr>
     <tr><td class="m">Rx, Ry, Rz, P</td><td>x, y, z, z</td><td>θ</td><td class="m">rx ry rz p</td></tr>
   </table></div>
-  <p>T is also called the "π/8 gate", because T = e<sup>iπ/8</sup>·diag(e<sup>−iπ/8</sup>, e<sup>iπ/8</sup>). Any turn can be built from Rz, Ry, Rz (the ZYZ decomposition); that comes next in the course.</p>
+  <p>T is also called the "π/8 gate", because T = e<sup>iπ/8</sup>·diag(e<sup>−iπ/8</sup>, e<sup>iπ/8</sup>). Any turn can be built from Rz, Ry, Rz (the ZYZ decomposition); that is on <a href="../21-universal-gates-and-costs/">page 21</a>.</p>
   <p>Gates on two or more wires (CZ, controlled-U, Toffoli) and the identities for rewriting circuits are on <a href="../18-multi-qubit-gates/">Multi-qubit gates and circuit identities</a>.</p>
 
 </section>
+
+<section class="xt" id="more-gates">
+  <h2>More one-qubit gates you will meet in Qiskit</h2>
+  <h3>√X, the "SX" gate</h3>
+  <div class="formula">SX = ½ [ 1+i  1−i ; 1−i  1+i ]</div>
+  <p class="aloud">Read it aloud: <b>"square root of X: do it twice and you get X."</b></p>
+  <div class="steps">SX · SX = X
+  (two halves of a 180° turn about x)
+SX = e^(iπ/4) · Rx(π/2)
+  (a 90° turn about x, up to phase)
+SX = H S H
+  (S turns 90° about z; H swaps z and x)
+SX|0⟩ = (e^(iπ/4)/√2)(|0⟩ − i|1⟩)
+  → the point −y on the Bloch sphere</div>
+  <p>Why it matters: IBM's chips don't have an H gate. Their native one-qubit gates are <b>Rz(θ)</b> (free: done in software), <b>SX</b> and <b>X</b>. Everything else is rewritten into those, for example</p>
+  <div class="formula">H = e<sup>iπ/4</sup> · Rz(π/2) · SX · Rz(π/2)</div>
+  <p>That's what you see when you print a transpiled circuit (<span class="m">transpile(qc, backend)</span>): your H becomes rz, sx, rz.</p>
+
+  <h3>The general one-qubit gate U(θ, φ, λ)</h3>
+  <p>Qiskit's <span class="m">u</span> gate can produce any one-qubit gate (up to global phase) from three angles:</p>
+  <div class="formula">U(θ,φ,λ) = [ cos(θ/2)   −e<sup>iλ</sup> sin(θ/2) ; e<sup>iφ</sup> sin(θ/2)   e<sup>i(φ+λ)</sup> cos(θ/2) ]</div>
+  <p>It's the ZYZ decomposition (<a href="../21-universal-gates-and-costs/#zyz">page 21</a>) with a fixed phase: U(θ,φ,λ) = e<sup>i(φ+λ)/2</sup> Rz(φ) Ry(θ) Rz(λ). Its first column, U|0⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩, is exactly the Bloch-sphere point (θ, φ) from <a href="../11-bloch-sphere/">page 11</a>.</p>
+  <div class="box scroll"><table>
+    <tr><th>Gate</th><th>As U(θ, φ, λ)</th></tr>
+    <tr><td class="m">X</td><td class="m">U(π, 0, π)</td></tr>
+    <tr><td class="m">Y</td><td class="m">U(π, π/2, π/2)</td></tr>
+    <tr><td class="m">H</td><td class="m">U(π/2, 0, π)</td></tr>
+    <tr><td class="m">P(λ), S, T</td><td class="m">U(0, 0, λ), λ = π/2, π/4</td></tr>
+    <tr><td class="m">Ry(θ)</td><td class="m">U(θ, 0, 0)</td></tr>
+  </table></div>
+
+  <h3>The complete one-qubit gate list</h3>
+  <div class="box scroll"><table>
+    <tr><th>Gate</th><th>Matrix</th><th>On the Bloch sphere</th><th>Qiskit</th></tr>
+    <tr><td class="m">I</td><td class="m">[1 0; 0 1]</td><td>nothing</td><td class="m">id</td></tr>
+    <tr><td class="m">X</td><td class="m">[0 1; 1 0]</td><td>180° about x (bit flip)</td><td class="m">x</td></tr>
+    <tr><td class="m">Y</td><td class="m">[0 −i; i 0]</td><td>180° about y</td><td class="m">y</td></tr>
+    <tr><td class="m">Z</td><td class="m">[1 0; 0 −1]</td><td>180° about z (phase flip)</td><td class="m">z</td></tr>
+    <tr><td class="m">H</td><td class="m">[1 1; 1 −1]/√2</td><td>180° about (x+z)/√2</td><td class="m">h</td></tr>
+    <tr><td class="m">S, S†</td><td class="m">diag(1, ±i)</td><td>±90° about z</td><td class="m">s, sdg</td></tr>
+    <tr><td class="m">T, T†</td><td class="m">diag(1, e<sup>±iπ/4</sup>)</td><td>±45° about z</td><td class="m">t, tdg</td></tr>
+    <tr><td class="m">SX, SX†</td><td class="m">½[1±i 1∓i; 1∓i 1±i]</td><td>±90° about x</td><td class="m">sx, sxdg</td></tr>
+    <tr><td class="m">P(φ)</td><td class="m">diag(1, e<sup>iφ</sup>)</td><td>φ about z</td><td class="m">p</td></tr>
+    <tr><td class="m">Rx, Ry, Rz(θ)</td><td class="m">e<sup>−iθσ/2</sup></td><td>θ about x, y, z</td><td class="m">rx, ry, rz</td></tr>
+    <tr><td class="m">U(θ,φ,λ)</td><td>above</td><td>any turn</td><td class="m">u</td></tr>
+  </table></div>
+</section>
+
 
 
 
@@ -993,6 +1054,20 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
     </div>
   </details>
 </section>
+
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Compute X|1⟩ and Z|+⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">X|1⟩ = |0⟩
+Z|+⟩ = (|0⟩ − |1⟩)/√2 = |−⟩</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Compute H|−⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">H|−⟩ = (H|0⟩ − H|1⟩)/√2 = (|+⟩ − |−⟩)/√2 = |1⟩</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Compute S|+⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">S|+⟩ = (|0⟩ + i|1⟩)/√2 = |+i⟩ (a quarter turn about z)</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Show T² = S and S² = Z.</p><details><summary>Show worked answer</summary><div><div class="steps">T² = diag(1, e^(iπ/4)²) = diag(1, i) = S
+S² = diag(1, i²) = diag(1, −1) = Z</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Compute Rz(π/2)|+⟩. Which state is it, up to phase?</p><details><summary>Show worked answer</summary><div><div class="steps">Rz(π/2) = diag(e^(−iπ/4), e^(iπ/4))
+Rz(π/2)|+⟩ = e^(−iπ/4)(|0⟩ + i|1⟩)/√2
+= e^(−iπ/4)|+i⟩ → |+i⟩</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Find angles with U(θ, φ, λ) equal to SX up to a global phase.</p><details><summary>Show worked answer</summary><div><div class="steps">SX is a 90° turn about x: Rx(π/2) up to phase.
+Rx(π/2) = Rz(−π/2) Ry(π/2) Rz(π/2)
+U(θ,φ,λ) = e^(i(φ+λ)/2) Rz(φ) Ry(θ) Rz(λ)
+→ U(π/2, −π/2, π/2) = Rx(π/2), and SX = e^(iπ/4) Rx(π/2)</div></div></details></div></div>
+</section>
+
 
 
 
@@ -1091,4 +1166,4 @@ print(np.allclose(S @ S, [[1, 0], [0, -1]]))     # True: S·S = Z</pre>
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 12 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../11-bloch-sphere/">← The Bloch sphere</a> · <a href="../13-one-qubit-big-picture/">One qubit, the whole picture →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 12 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../11-bloch-sphere/">← The Bloch sphere</a> · <a href="../13-one-qubit-big-picture/">One qubit, the whole picture →</a></div></nav></body></html>

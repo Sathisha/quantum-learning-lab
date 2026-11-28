@@ -1,4 +1,17 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body><style>
 .cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
  display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
  color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
@@ -9,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 09 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../08-eigenvalues/">← Eigenvalues and eigenvectors</a> · <a href="../10-qubits-and-dirac-notation/">Qubits and Dirac notation →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 09 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../08-eigenvalues/">← Eigenvalues and eigenvectors</a> · <a href="../10-qubits-and-dirac-notation/">Qubits and Dirac notation →</a></div></nav>
 <title>Probability and Expectation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -368,6 +381,18 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
   </details>
 </section>
 
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Expected value of a fair six-sided die?</p><details><summary>Show worked answer</summary><div><div class="steps">(1 + 2 + 3 + 4 + 5 + 6)/6 = 21/6 = 3.5</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>A qubit has amplitudes (0.6, 0.8i). Give P(0) and P(1).</p><details><summary>Show worked answer</summary><div><div class="steps">P(0) = 0.6² = 0.36
+P(1) = |0.8i|² = 0.64
+sum = 1 ✓</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>For that qubit, outcomes 0 and 1 are worth +1 and −1. Expected value?</p><details><summary>Show worked answer</summary><div><div class="steps">0.36·(+1) + 0.64·(−1) = −0.28</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>And the variance?</p><details><summary>Show worked answer</summary><div><div class="steps">E[X²] = 1 (both outcomes square to 1)
+Var = 1 − (−0.28)² = 1 − 0.0784 = 0.9216</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Measure |+⟩ 1000 times. Expected count of 0, and its standard deviation?</p><details><summary>Show worked answer</summary><div><div class="steps">mean = 1000 × ½ = 500
+sd = √(1000 × ½ × ½) = √250 ≈ 15.8</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Two independent qubits are each |+⟩. P(both 1)? P(at least one 1)?</p><details><summary>Show worked answer</summary><div><div class="steps">P(both 1) = ½ × ½ = ¼
+P(at least one 1) = 1 − P(both 0) = 1 − ¼ = ¾</div></div></details></div></div>
+</section>
+
+
 <section>
   <h2>Check it in NumPy</h2>
 <pre>import numpy as np
@@ -449,4 +474,4 @@ print(np.dot([+1, -1], p))                       # E[X] = 0.0</pre>
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 09 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../08-eigenvalues/">← Eigenvalues and eigenvectors</a> · <a href="../10-qubits-and-dirac-notation/">Qubits and Dirac notation →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 09 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../08-eigenvalues/">← Eigenvalues and eigenvectors</a> · <a href="../10-qubits-and-dirac-notation/">Qubits and Dirac notation →</a></div></nav></body></html>

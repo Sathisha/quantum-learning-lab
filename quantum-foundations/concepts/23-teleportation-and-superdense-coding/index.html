@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Teleportation, superdense coding and no-cloning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+ color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
+ padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cnav:not(.bottom){margin-bottom:22px}
+.cnav.bottom{border-bottom:0;border-top:1px solid var(--cn-rule);margin-top:32px}
+.cnav a{color:var(--cn-a);text-decoration:none}.cnav a:hover{text-decoration:underline}
+.cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
+:root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
+</style>
+
+<style>
+/* Toolkit pages: one reading column; colour carries meaning throughout: cos / real part = blue, sin / imaginary part = magenta, angle / phase = amber. */
+:root{
+  --bg:#f4f6f9; --paper:#ffffff; --ink:#1a2330; --muted:#59667a; --line:#d6dde6; --soft:#eef2f7;
+  --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e;
+  --cos-soft:#e3ecfb; --sin-soft:#f8e3ec; --ang-soft:#fbeedd; --ok-soft:#e1f2e8; --bad-soft:#fbe4e2;
+  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px;display:flex;flex-direction:column;gap:38px}
+header{display:flex;flex-direction:column;gap:10px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,2.7rem)}
+h2{font-size:1.45rem}
+h3{font-size:1.1rem;margin-top:6px}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+a{color:var(--cos)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cos);outline-offset:2px;border-radius:4px}
+.eyebrow{font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);font-size:1.07rem}
+.m{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+.c{color:var(--cos);font-weight:600}.s{color:var(--sin);font-weight:600}.a{color:var(--ang);font-weight:600}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.key{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
+.why{background:var(--ang-soft);border-left:4px solid var(--ang);border-radius:0 10px 10px 0;padding:12px 14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td.sym{font-family:var(--mono)}
+td.say{font-style:italic}
+.steps{font-family:var(--mono);font-size:.86rem;line-height:1.8;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cos);border-radius:0 10px 10px 0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+.steps .n{font-family:var(--body);color:var(--muted);font-size:.9rem}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.6vw,1.6rem);text-align:center;padding:20px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-wrap:balance}
+.aloud{color:var(--muted);text-align:center;margin-top:-4px}
+.aloud b{color:var(--ink)}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:.92rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+svg .mut{fill:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ctl label{font-family:var(--mono);font-size:.92rem}
+.ctl input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--ang)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 .86rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--ang)}
+button[aria-pressed=true]{background:var(--ang-soft);border-color:var(--ang)}
+.readout{font-family:var(--mono);font-size:.9rem;line-height:1.7;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+details>div{display:flex;flex-direction:column;gap:10px}
+pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font:400 .86rem/1.55 var(--mono)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:12px}
+.grid2>*{min-width:0}
+.box .m,.key .m,.warn .m,.why .m{white-space:normal}
+.pill{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);vertical-align:2px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem}
+
+.box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
+.key ul,.warn ul{margin-top:6px}
+.circrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px}
+.circrow>div{flex:0 1 auto;min-width:0;max-width:100%}
+.circrow svg{max-width:100%;height:auto}
+.circrow .eq{font:600 1.4rem var(--mono);color:var(--muted)}
+p .m,li .m{white-space:normal;overflow-wrap:anywhere}
+select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+
+</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 23 of 25</span></div><div><a href="../18-multi-qubit-gates/">← Multi-qubit gates and circuit identities</a> · <a href="../21-universal-gates-and-costs/">Universal gate sets and what circuits cost →</a></div></nav>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Concept 23 · Part D</div>
+  <h1>Teleportation, superdense coding and no-cloning</h1>
+  <p class="lede">What a shared Bell pair is good for. No gate can copy an unknown qubit, yet one Bell pair plus two ordinary bits can move one from Alice to Bob, and one Bell pair plus one qubit can carry two bits. Neither lets anyone signal faster than light. Then the CHSH game: a test that any classical strategy loses at least 25% of the time, and entangled qubits only about 15%.</p>
+  <div class="toc"><a href="#basics">Bell states</a><a href="#nocl">No-cloning</a><a href="#teleport">Teleportation</a><a href="#explore">Try it</a><a href="#deferred">Without measurement</a><a href="#nosignal">No signalling</a><a href="#superdense">Superdense coding</a><a href="#chsh">CHSH game</a><a href="#exercises">Exercises</a></div>
+</header>
+
+<section id="symbols">
+  <h2>Symbols on this page</h2>
+  <div class="scroll"><table>
+<tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr><tr><td class="sym">|Φ⁺⟩, |Φ⁻⟩</td><td class="say">phi plus, phi minus</td><td>(|00⟩ ± |11⟩)/√2: the two Bell states where the qubits agree.</td></tr><tr><td class="sym">|Ψ⁺⟩, |Ψ⁻⟩</td><td class="say">psi plus, psi minus</td><td>(|01⟩ ± |10⟩)/√2: the two Bell states where they disagree.</td></tr><tr><td class="sym">m₀, m₁</td><td class="say">m nought, m one</td><td>Alice's two measured bits: m₀ from qubit 0, m₁ from qubit 1.</td></tr><tr><td class="sym">Xᵐ</td><td class="say">X to the m</td><td>Apply X if m = 1, do nothing if m = 0 (X⁰ = I).</td></tr><tr><td class="sym">ebit</td><td class="say">e-bit</td><td>One shared Bell pair: one unit of entanglement.</td></tr><tr><td class="sym">cos²(π/8)</td><td class="say">cos squared of pi by eight</td><td>≈ 0.854: the best quantum win rate in the CHSH game.</td></tr></table></div>
+</section>
+
+<section id="basics">
+  <h2>Back to basics: the four Bell states</h2>
+  <p>You met |Φ⁺⟩ = (|00⟩ + |11⟩)/√2 on <a href="../15-entanglement-and-qiskit/">page 15</a>: H on the top qubit, then CNOT. There are four Bell states, and they form an <a href="../06-inner-products-and-bases/">orthonormal basis</a> of two qubits, just like |00⟩, |01⟩, |10⟩, |11⟩.</p>
+  <div class="scroll"><table>
+    <tr><th>Bell state</th><th>Amplitudes</th><th>From |Φ⁺⟩ by acting on qubit 0 alone</th></tr>
+    <tr><td class="sym">|Φ⁺⟩</td><td>(|00⟩ + |11⟩)/√2</td><td>I (nothing)</td></tr>
+    <tr><td class="sym">|Φ⁻⟩</td><td>(|00⟩ − |11⟩)/√2</td><td>Z</td></tr>
+    <tr><td class="sym">|Ψ⁺⟩</td><td>(|01⟩ + |10⟩)/√2</td><td>X</td></tr>
+    <tr><td class="sym">|Ψ⁻⟩</td><td>(|01⟩ − |10⟩)/√2</td><td>Z X (X first, then Z), up to a sign</td></tr>
+  </table></div>
+  <p>The last column is the whole secret of this page: <b>one person, touching only their own qubit, can turn a shared Bell pair into any of the four Bell states.</b></p>
+  <div class="circrow"><div><svg viewBox="0 0 217.2 84" role="img" aria-label="Make a Bell pair: H then CNOT" style="width:272px;max-width:100%;height:auto;margin:0 auto"><text x="49.2" y="27" text-anchor="end" font-size="13">|0⟩</text><text x="49.2" y="67" text-anchor="end" font-size="13">|0⟩</text><line x1="55.2" y1="22" x2="205.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="62" x2="205.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><rect x="84.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="99.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="157.2" y1="22" x2="157.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="157.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="157.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="146.2" y1="62" x2="168.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="157.2" y1="51" x2="157.2" y2="73" stroke="var(--ang)" stroke-width="2"/></svg></div></div>
+  <h3>Measuring in the Bell basis</h3>
+  <p>Hardware only measures 0/1 (<a href="../18-multi-qubit-gates/#measure">page 18</a>), so to ask "which Bell state?" we undo the Bell-pair circuit first: CNOT, then H on the top qubit, then measure. Read left to right, this is the Bell-pair circuit run backwards.</p>
+  <div class="circrow"><div><svg viewBox="0 0 245.2 84" role="img" aria-label="Bell measurement: CNOT, H, measure both" style="width:306px;max-width:100%;height:auto;margin:0 auto"><line x1="25.2" y1="22" x2="233.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.2" y1="62" x2="233.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="69.2" y1="22" x2="69.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="69.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="69.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="58.2" y1="62" x2="80.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="69.2" y1="51" x2="69.2" y2="73" stroke="var(--ang)" stroke-width="2"/><rect x="112.19999999999999" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="127.19999999999999" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="170.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M176.2 28A10 10 0 0 1 194.2 28" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="185.2" y1="29" x2="193.2" y2="14" stroke="var(--cos)" stroke-width="1.6"/><rect x="170.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M176.2 68A10 10 0 0 1 194.2 68" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="185.2" y1="69" x2="193.2" y2="54" stroke="var(--cos)" stroke-width="1.6"/></svg></div></div>
+  <div class="steps">|Φ⁺⟩ → 00     |Ψ⁺⟩ → 01
+|Φ⁻⟩ → 10     |Ψ⁻⟩ → 11     (read as q0 q1)</div>
+</section>
+
+<section id="nocl">
+  <h2>No-cloning: why you cannot just copy a qubit</h2>
+  <p>A CNOT with its target in |0⟩ copies a classical bit: |0⟩|0⟩ → |0⟩|0⟩ and |1⟩|0⟩ → |1⟩|1⟩. Try it on |+⟩:</p>
+  <div class="circrow"><div><svg viewBox="0 0 159.2 84" role="img" aria-label="CNOT copy attempt" style="width:199px;max-width:100%;height:auto;margin:0 auto"><text x="49.2" y="27" text-anchor="end" font-size="13">|ψ⟩</text><text x="49.2" y="67" text-anchor="end" font-size="13">|0⟩</text><line x1="55.2" y1="22" x2="147.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="62" x2="147.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="99.2" y1="22" x2="99.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="99.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="99.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="88.2" y1="62" x2="110.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="99.2" y1="51" x2="99.2" y2="73" stroke="var(--ang)" stroke-width="2"/></svg></div></div>
+  <div class="steps">CNOT (|+⟩|0⟩) = CNOT (|00⟩ + |10⟩)/√2
+              = (|00⟩ + |11⟩)/√2  ← Bell pair
+|+⟩|+⟩ = (|00⟩ + |01⟩ + |10⟩ + |11⟩)/2
+         ← what a copy would be
+These are different states.</div>
+  <div class="formula">No unitary U has U|ψ⟩|0⟩ = |ψ⟩|ψ⟩ for every |ψ⟩</div>
+  <p class="aloud">Read it aloud: <b>"no gate copies an unknown state."</b></p>
+  <p><b>Proof in three lines.</b> Suppose U copies two states |ψ⟩ and |φ⟩. Gates keep inner products (<a href="../07-matrices-and-linear-maps/#unitary">page 07</a>), and the inner product of two-qubit products multiplies (<a href="../14-tensor-products/#rules">page 14</a>):</p>
+  <div class="steps">before:  ⟨ψ|φ⟩ · ⟨0|0⟩ = ⟨ψ|φ⟩
+after:   ⟨ψ|φ⟩ · ⟨ψ|φ⟩ = ⟨ψ|φ⟩²
+so       ⟨ψ|φ⟩ = ⟨ψ|φ⟩²
+→ ⟨ψ|φ⟩ is 0 or 1</div>
+  <p>So a copier can only work on states that are identical or orthogonal, like |0⟩ and |1⟩. That is exactly what CNOT does, and why "copying" in <a href="../19-reversible-logic-and-oracles/">reversible logic</a> only ever copies basis states.</p>
+  <div class="why"><b>Why it matters.</b> No-cloning is why teleportation must destroy the original (below), why quantum key distribution can detect an eavesdropper, and why quantum error correction cannot just keep backup copies.</div>
+</section>
+
+<section id="teleport">
+  <h2>Teleportation: one Bell pair + two bits = one qubit</h2>
+  <p>Alice holds an unknown qubit |ψ⟩ = α|0⟩ + β|1⟩. She and Bob share a Bell pair made earlier. She can send Bob only ordinary bits. Can Bob end up with |ψ⟩? Yes:</p>
+  <div class="circrow"><div><svg viewBox="0 0 565.2 148" role="img" aria-label="Teleportation circuit" style="width:565px;max-width:100%;height:auto;margin:0 auto"><text x="49.2" y="27" text-anchor="end" font-size="13">|ψ⟩</text><text x="49.2" y="67" text-anchor="end" font-size="13">|0⟩</text><text x="49.2" y="107" text-anchor="end" font-size="13">|0⟩</text><line x1="55.2" y1="22" x2="553.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="62" x2="553.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="102" x2="553.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><rect x="84.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="99.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="157.2" y1="62" x2="157.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="157.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="157.2" cy="102" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="146.2" y1="102" x2="168.2" y2="102" stroke="var(--ang)" stroke-width="2"/><line x1="157.2" y1="91" x2="157.2" y2="113" stroke="var(--ang)" stroke-width="2"/><line x1="215.2" y1="6" x2="215.2" y2="118" stroke="var(--muted)" stroke-dasharray="4 4"/><line x1="273.2" y1="22" x2="273.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="273.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="273.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="262.2" y1="62" x2="284.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="273.2" y1="51" x2="273.2" y2="73" stroke="var(--ang)" stroke-width="2"/><rect x="316.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="331.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="374.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M380.2 28A10 10 0 0 1 398.2 28" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="389.2" y1="29" x2="397.2" y2="14" stroke="var(--cos)" stroke-width="1.6"/><rect x="374.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M380.2 68A10 10 0 0 1 398.2 68" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="389.2" y1="69" x2="397.2" y2="54" stroke="var(--cos)" stroke-width="1.6"/><rect x="432.2" y="88" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="447.2" y="107" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text><text x="447.2" y="132" text-anchor="middle" font-size="11" class="mut">if m₁</text><rect x="490.20000000000005" y="88" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="505.20000000000005" y="107" text-anchor="middle" font-size="13" style="fill:var(--ang)">Z</text><text x="505.20000000000005" y="132" text-anchor="middle" font-size="11" class="mut">if m₀</text></svg></div></div>
+  <ol>
+    <li><b>Share a Bell pair</b> on q1 (Alice) and q2 (Bob): H, then CNOT.</li>
+    <li><b>Alice does a Bell measurement</b> on her two qubits q0 and q1: CNOT q0→q1, H on q0, measure. She gets two bits m₀ m₁.</li>
+    <li><b>She sends m₀ m₁</b> to Bob by phone, email, anything classical.</li>
+    <li><b>Bob fixes his qubit</b>: X if m₁ = 1, then Z if m₀ = 1. Now q2 is |ψ⟩.</li>
+  </ol>
+  <h3>Worked through, every step shown</h3>
+  <div class="steps"><span class="n">Start (q0 q1 q2):</span>
+(α|0⟩ + β|1⟩) ⊗ (|00⟩ + |11⟩)/√2
+= (1/√2) [ α|000⟩ + α|011⟩
+         + β|100⟩ + β|111⟩ ]
+
+<span class="n">CNOT q0 → q1 (flip q1 where q0 = 1):</span>
+= (1/√2) [ α|000⟩ + α|011⟩
+         + β|110⟩ + β|101⟩ ]
+
+<span class="n">H on q0 (|0⟩ → (|0⟩+|1⟩)/√2, |1⟩ → (|0⟩−|1⟩)/√2):</span>
+= (1/2) [ α|000⟩ + α|100⟩
+        + α|011⟩ + α|111⟩
+        + β|010⟩ − β|110⟩
+        + β|001⟩ − β|101⟩ ]
+
+<span class="n">Group by Alice's bits m₀ m₁ (q0 q1):</span>
+= (1/2) [ |00⟩ (α|0⟩ + β|1⟩)
+        + |01⟩ (α|1⟩ + β|0⟩)
+        + |10⟩ (α|0⟩ − β|1⟩)
+        + |11⟩ (α|1⟩ − β|0⟩) ]</div>
+  <p>Each of Alice's four outcomes has probability (1/2)² = 1/4, <b>whatever α and β are</b>. Bob's qubit is |ψ⟩ with a known Pauli error on it:</p>
+  <div class="scroll"><table>
+    <tr><th>Alice reads m₀ m₁</th><th>Bob holds</th><th>Bob applies</th><th>Result</th></tr>
+    <tr><td class="sym">00</td><td>α|0⟩ + β|1⟩</td><td>nothing</td><td>|ψ⟩</td></tr>
+    <tr><td class="sym">01</td><td>α|1⟩ + β|0⟩ = X|ψ⟩</td><td>X</td><td>|ψ⟩</td></tr>
+    <tr><td class="sym">10</td><td>α|0⟩ − β|1⟩ = Z|ψ⟩</td><td>Z</td><td>|ψ⟩</td></tr>
+    <tr><td class="sym">11</td><td>α|1⟩ − β|0⟩ = XZ|ψ⟩</td><td>X, then Z</td><td>|ψ⟩</td></tr>
+  </table></div>
+  <div class="key"><b>Three things teleportation does not do.</b>
+    <ul><li><b>It doesn't copy.</b> Alice's measurement leaves her qubits in |m₀⟩|m₁⟩; the original is gone, as no-cloning demands.</li>
+    <li><b>It doesn't move anything faster than light.</b> Bob needs the two bits, which travel at light speed or slower (next section).</li>
+    <li><b>Nobody learns α and β.</b> Alice's bits are random, 1/4 each, and say nothing about the state.</li></ul></div>
+</section>
+
+<section id="explore">
+  <h2>Try it: pick a state and an outcome</h2>
+  <p>Choose the state Alice sends with the Bloch angles θ and φ (|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩, <a href="../11-bloch-sphere/">page 11</a>), then pick which outcome her measurement gave.</p>
+  <div class="ctl"><label for="tth">θ = <span id="tthv">60</span>°</label><input id="tth" type="range" min="0" max="180" value="60"></div>
+  <div class="ctl"><label for="tph">φ = <span id="tphv">45</span>°</label><input id="tph" type="range" min="0" max="359" value="45"></div>
+  <div class="chips" role="group" aria-label="Alice's outcome"><button data-m="00" aria-pressed="true">m₀m₁ = 00</button><button data-m="01" aria-pressed="false">01</button><button data-m="10" aria-pressed="false">10</button><button data-m="11" aria-pressed="false">11</button></div>
+  <div class="readout" id="tout" aria-live="polite"></div>
+</section>
+
+<section id="deferred">
+  <h2>The same circuit with no measurement in the middle</h2>
+  <p>"Measure, then apply X if the bit is 1" gives the same results as "apply a CNOT from that qubit, then measure (or never measure)". This is the <b>deferred measurement principle</b> from <a href="../18-multi-qubit-gates/#classical">page 18</a>. For teleportation, the classically controlled X and Z become a CNOT from q1 and a CZ from q0:</p>
+  <div class="circrow"><div><svg viewBox="0 0 449.2 124" role="img" aria-label="Teleportation with the corrections as gates" style="width:562px;max-width:100%;height:auto;margin:0 auto"><text x="49.2" y="27" text-anchor="end" font-size="13">|ψ⟩</text><text x="49.2" y="67" text-anchor="end" font-size="13">|0⟩</text><text x="49.2" y="107" text-anchor="end" font-size="13">|0⟩</text><line x1="55.2" y1="22" x2="437.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="62" x2="437.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="102" x2="437.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><rect x="84.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="99.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="157.2" y1="62" x2="157.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="157.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="157.2" cy="102" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="146.2" y1="102" x2="168.2" y2="102" stroke="var(--ang)" stroke-width="2"/><line x1="157.2" y1="91" x2="157.2" y2="113" stroke="var(--ang)" stroke-width="2"/><line x1="215.2" y1="22" x2="215.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="215.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="215.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="204.2" y1="62" x2="226.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="215.2" y1="51" x2="215.2" y2="73" stroke="var(--ang)" stroke-width="2"/><rect x="258.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="273.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="331.2" y1="62" x2="331.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="331.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="331.2" cy="102" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="320.2" y1="102" x2="342.2" y2="102" stroke="var(--ang)" stroke-width="2"/><line x1="331.2" y1="91" x2="331.2" y2="113" stroke="var(--ang)" stroke-width="2"/><line x1="389.2" y1="22" x2="389.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="389.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="389.2" cy="102" r="5.5" fill="var(--ang)"/></svg></div></div>
+  <p>Now the whole thing is one unitary on three qubits, and q2 ends up as |ψ⟩ in all four branches. This form is easier to check in a simulator with <span class="m">Statevector</span>, and it's the form used when teleportation is a building block inside a larger circuit. (It is no longer "teleportation at a distance", since the CNOT and CZ need the qubits side by side.)</p>
+</section>
+
+<section id="nosignal">
+  <h2>Why entanglement can't send a message</h2>
+  <p>Before Alice's bits arrive, what does Bob see if he measures his qubit? Add up the four branches, each with probability 1/4:</p>
+  <div class="steps">P(Bob reads 0), one term per branch:
+= ¼ [ |α|² + |β|² + |α|² + |β|² ]
+= ¼ · 2(|α|² + |β|²) = ½</div>
+  <p>A fair coin, <b>whatever |ψ⟩ is</b>. The same holds in any basis Bob picks: his qubit alone looks completely random. Alice's choice of state, or her choice of what to measure, changes nothing Bob can detect on his own. Only when the two bits arrive does the information appear.</p>
+  <div class="why"><b>The general rule (no-signalling).</b> Nothing done on one half of an entangled pair changes the measurement statistics of the other half. Entanglement produces correlations that only show up when the two sides compare notes, and comparing notes needs ordinary communication.</div>
+</section>
+
+<section id="superdense">
+  <h2>Superdense coding: the reverse trade</h2>
+  <p>Teleportation spends 1 Bell pair + 2 bits to send 1 qubit. Superdense coding spends 1 Bell pair + 1 qubit to send 2 bits. Alice holds q0, Bob holds q1. To send the bits m₁ m₀, Alice applies X if m₁ = 1, then Z if m₀ = 1, to her qubit only, and posts it to Bob. Bob then does a Bell measurement.</p>
+  <div class="circrow"><div><svg viewBox="0 0 615.2 84" role="img" aria-label="Superdense coding" style="width:677px;max-width:100%;height:auto;margin:0 auto"><text x="41.2" y="27" text-anchor="end" font-size="13">q0</text><text x="41.2" y="67" text-anchor="end" font-size="13">q1</text><line x1="47.2" y1="22" x2="603.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="47.2" y1="62" x2="603.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><rect x="76.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="91.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="149.2" y1="22" x2="149.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="149.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="149.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="138.2" y1="62" x2="160.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="149.2" y1="51" x2="149.2" y2="73" stroke="var(--ang)" stroke-width="2"/><line x1="207.2" y1="6" x2="207.2" y2="78" stroke="var(--muted)" stroke-dasharray="4 4"/><rect x="245.7" y="8" width="39" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="265.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">Xᵐ¹</text><rect x="303.7" y="8" width="39" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="323.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">Zᵐ⁰</text><line x1="381.2" y1="6" x2="381.2" y2="78" stroke="var(--muted)" stroke-dasharray="4 4"/><line x1="439.2" y1="22" x2="439.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="439.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="439.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="428.2" y1="62" x2="450.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="439.2" y1="51" x2="439.2" y2="73" stroke="var(--ang)" stroke-width="2"/><rect x="482.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="497.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="540.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M546.2 28A10 10 0 0 1 564.2 28" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="555.2" y1="29" x2="563.2" y2="14" stroke="var(--cos)" stroke-width="1.6"/><rect x="540.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M546.2 68A10 10 0 0 1 564.2 68" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="555.2" y1="69" x2="563.2" y2="54" stroke="var(--cos)" stroke-width="1.6"/></svg></div></div>
+  <div class="scroll"><table>
+    <tr><th>Message m₁ m₀</th><th>Alice applies</th><th>Pair becomes</th><th>Bob reads q0 q1</th></tr>
+    <tr><td class="sym">00</td><td>I</td><td>|Φ⁺⟩</td><td class="sym">00</td></tr>
+    <tr><td class="sym">01</td><td>Z</td><td>|Φ⁻⟩</td><td class="sym">10</td></tr>
+    <tr><td class="sym">10</td><td>X</td><td>|Ψ⁺⟩</td><td class="sym">01</td></tr>
+    <tr><td class="sym">11</td><td>X, then Z</td><td>|Ψ⁻⟩ (up to sign)</td><td class="sym">11</td></tr>
+  </table></div>
+  <p>Bob's q0 carries m₀ and his q1 carries m₁. (Qiskit prints bit strings as q1 q0, so its counts show <span class="m">m₁m₀</span> in the order Alice wrote them.)</p>
+  <div class="key"><b>The resource sums.</b> 1 ebit + 2 bits ≥ 1 qubit (teleportation). 1 ebit + 1 qubit ≥ 2 bits (superdense coding). Without the shared pair, one qubit can carry at most one bit (Holevo's bound).</div>
+</section>
+
+<section id="chsh">
+  <h2>The CHSH game: a test that classical physics fails</h2>
+  <p>A referee sends a random bit x to Alice and a random bit y to Bob. Without talking, they answer bits a and b. <b>They win if a ⊕ b = x AND y</b>: their answers must differ only when both questions are 1.</p>
+  <h3>Best classical strategy: 3/4</h3>
+  <p>A deterministic strategy fixes Alice's answer for x = 0, 1 and Bob's for y = 0, 1: 2² × 2² = 16 strategies. "Both always answer 0" wins on (0,0), (0,1), (1,0) and loses on (1,1): 3 out of 4. Checking all 16 shows none wins all four, because the four conditions</p>
+  <div class="steps">a₀ ⊕ b₀ = 0     a₀ ⊕ b₁ = 0
+a₁ ⊕ b₀ = 0     a₁ ⊕ b₁ = 1
+XOR the four left sides: each a and b
+appears twice → 0
+XOR the four right sides → 1
+0 ≠ 1, so at most three can hold.</div>
+  <p>Shared randomness doesn't help: a random mix of strategies can't beat the best one. So <b>any classical strategy wins at most 75%</b>.</p>
+  <h3>Quantum strategy: cos²(π/8) ≈ 85.4%</h3>
+  <p>Share |Φ⁺⟩. Each player measures along an angle in the x–z plane of the Bloch sphere (rotate with R<sub>y</sub>(−2·angle), then measure): Alice uses 0 for x = 0 and π/4 for x = 1; Bob uses π/8 for y = 0 and −π/8 for y = 1. For |Φ⁺⟩, the chance that the two results agree is cos²(difference of the angles):</p>
+  <div class="steps">(0,0): angles 0, π/8
+       P(agree) = cos²(π/8)   want agree ✓
+(0,1): angles 0, −π/8
+       P(agree) = cos²(π/8)   want agree ✓
+(1,0): angles π/4, π/8
+       P(agree) = cos²(π/8)   want agree ✓
+(1,1): angles π/4, −π/8 (3π/8 apart)
+       P(disagree) = sin²(3π/8)
+                   = cos²(π/8) want differ ✓
+Every round: cos²(π/8) = (2+√2)/4 ≈ 0.854</div>
+  <p>The usual way to state it is the CHSH number S, with win rate = 1/2 + S/8: classical strategies give S ≤ 2 (75%), entangled qubits reach S = 2√2 ≈ 2.83 (85.4%), and no quantum strategy can do better (Tsirelson's bound). Measured values above 2 on real hardware are the experimental proof that nature isn't classical (Nobel Prize 2022).</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><b>Mixing up which bit controls which fix.</b> With Alice's CNOT q0→q1 then H on q0: m₁ (from q1) controls X, m₀ (from q0) controls Z.</li>
+    <li><b>Applying the fixes in the wrong order.</b> Bob holds XZ|ψ⟩ when both bits are 1, so he undoes X first, then Z. The other order gives −|ψ⟩: only a global phase, so harmless here, but it shows the order is not arbitrary.</li>
+    <li><b>Thinking teleportation is faster than light.</b> Without the two bits Bob has a fair coin.</li>
+    <li><b>Thinking CNOT copies.</b> It copies |0⟩ and |1⟩ only; on a superposition it makes entanglement.</li>
+    <li><b>Reading Qiskit counts left to right as q0 q1.</b> Qiskit prints q1 q0 (and q2 q1 q0).</li>
+  </ul>
+</section>
+
+<section id="practice">
+  <h2>Practice</h2>
+  <ol>
+    <li>Alice teleports |ψ⟩ = |+⟩ and measures m₀m₁ = 01. Write Bob's qubit before and after his fix.</li>
+    <li>Show that the Bell measurement circuit (CNOT, then H on q0) sends |Ψ⁻⟩ to |11⟩ (up to sign).</li>
+    <li>In superdense coding Alice applies Z only. Which Bell state is shared, and what does Bob read?</li>
+    <li>In the CHSH game, the players answer randomly (a, b each 0 or 1 with probability ½). What's their win rate?</li>
+  </ol>
+  <details><summary>Show worked solutions</summary><div>
+    <div class="steps">1.  Branch 01: Bob holds α|1⟩ + β|0⟩
+    with α = β = 1/√2 → |+⟩ already.
+    X|+⟩ = |+⟩, so after the fix: |+⟩.
+    (|+⟩ is X's +1 eigenvector, so this
+    branch's error is invisible.)
+2.  |Ψ⁻⟩ = (|01⟩ − |10⟩)/√2
+    CNOT q0→q1: (|01⟩ − |11⟩)/√2
+              = |−⟩|1⟩
+    H on q0: |1⟩|1⟩ = |11⟩ ✓
+3.  Z on q0: (|00⟩ − |11⟩)/√2 = |Φ⁻⟩
+    Bob reads q0 q1 = 10: m₀ = 1, m₁ = 0
+4.  a ⊕ b is 0 or 1, ½ each, whatever
+    x and y are → win rate ½
+    (worse than the classical ¾)</div>
+  </div></details>
+</section>
+
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>How many Bell pairs and classical bits does it take to teleport 3 qubits?</p><details><summary>Show worked answer</summary><div><div class="steps">3 Bell pairs and 3 × 2 = 6 bits</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Alice reads m₀m₁ = 10. What does Bob apply?</p><details><summary>Show worked answer</summary><div><div class="steps">Z (m₀ = 1 controls Z, m₁ = 0 so no X)</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Alice teleports |1⟩ and reads 11. Follow Bob's qubit through the fix.</p><details><summary>Show worked answer</summary><div><div class="steps">α = 0, β = 1. Branch 11: α|1⟩ − β|0⟩ = −|0⟩
+X: −|1⟩
+Z: −(−|1⟩) = |1⟩ ✓</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>In superdense coding Alice applies X then Z (message 11). What does Bob read?</p><details><summary>Show worked answer</summary><div><div class="steps">ZX on q0 of |Φ⁺⟩ gives |Ψ⁻⟩ (up to sign)
+Bell measurement → q0 q1 = 11</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>In the CHSH game, Alice answers a = x and Bob b = y. Win rate?</p><details><summary>Show worked answer</summary><div><div class="steps">win needs x ⊕ y = x AND y
+(0,0): 0 = 0 ✓   (0,1): 1 ≠ 0 ✗
+(1,0): 1 ≠ 0 ✗   (1,1): 0 ≠ 1 ✗
+→ 1/4</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Use ⟨ψ|φ⟩ = ⟨ψ|φ⟩² to decide whether one gate could copy both |0⟩ and |+⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">⟨0|+⟩ = 1/√2 ≈ 0.707, but (1/√2)² = 0.5
+0.707 ≠ 0.5 → no gate copies both</div></div></details></div></div>
+</section>
+
+
+<section id="numpy">
+  <h2>Check it in Qiskit</h2>
+<pre>import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, partial_trace
+theta = 1.0
+qc = QuantumCircuit(3)
+qc.ry(theta, 0)                   # the state to send
+qc.h(1); qc.cx(1, 2)              # Bell pair
+qc.cx(0, 1); qc.h(0)              # Alice
+qc.cx(1, 2); qc.cz(0, 2)          # corrections as gates (deferred measurement)
+qc.ry(-theta, 2)                  # undo the state on Bob's qubit
+print(Statevector(qc).probabilities([2]))    # [1. 0.]: Bob had exactly ry(theta)|0>
+</pre>
+  <p>All the numbers on this page are verified by <span class="m">reference/checks/protocols-qpe-grover-check.py</span>.</p>
+</section>
+
+<script>
+(()=>{
+const th=document.getElementById('tth'),ph=document.getElementById('tph'),out=document.getElementById('tout');
+let m='00';
+const f=(x)=>(Math.abs(x)<5e-4?0:x).toFixed(3);
+const c=(re,im)=>{re=+f(re);im=+f(im);if(im===0)return `${re}`;if(re===0)return `${im}i`;return `(${re} ${im<0?'−':'+'} ${Math.abs(im)}i)`};
+function draw(){
+  const t=th.value*Math.PI/180,p=ph.value*Math.PI/180;
+  document.getElementById('tthv').textContent=th.value;document.getElementById('tphv').textContent=ph.value;
+  const a=[Math.cos(t/2),0],b=[Math.sin(t/2)*Math.cos(p),Math.sin(t/2)*Math.sin(p)];
+  const neg=v=>[-v[0],-v[1]];
+  const bob={'00':[a,b],'01':[b,a],'10':[a,neg(b)],'11':[neg(b),a]}[m];
+  const fix={'00':'nothing','01':'X','10':'Z','11':'X, then Z'}[m];
+  out.textContent=`Alice sends  |ψ⟩ = ${c(...a)}|0⟩ + ${c(...b)}|1⟩
+`+
+   `P(each outcome) = 1/4, whatever θ and φ are
+
+`+
+   `Outcome ${m}: Bob holds ${c(...bob[0])}|0⟩ + ${c(...bob[1])}|1⟩
+`+
+   `Bob applies ${fix} → ${c(...a)}|0⟩ + ${c(...b)}|1⟩ = |ψ⟩
+
+`+
+   `Before the bits arrive: P(Bob reads 0) = ¼(${f(a[0]**2)} + ${f(b[0]**2+b[1]**2)} + ${f(a[0]**2)} + ${f(b[0]**2+b[1]**2)}) = 0.500`;
+}
+th.oninput=ph.oninput=draw;
+document.querySelectorAll('[data-m]').forEach(bt=>bt.onclick=()=>{m=bt.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===bt));draw()});
+draw();
+})();
+</script>
+</div>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 23 of 25</span></div><div><a href="../18-multi-qubit-gates/">← Multi-qubit gates and circuit identities</a> · <a href="../21-universal-gates-and-costs/">Universal gate sets and what circuits cost →</a></div></nav>
+</body></html>

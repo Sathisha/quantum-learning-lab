@@ -95,14 +95,27 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 .box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
 .key ul,.warn ul{margin-top:6px}
 
-</style></head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 13 of 22</span></div><div><a href="../12-gates/">← Gates as matrices</a> · <a href="../14-tensor-products/">Two qubits and tensor products →</a></div></nav>
+</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 13 of 25</span></div><div><a href="../12-gates/">← Gates as matrices</a> · <a href="../14-tensor-products/">Two qubits and tensor products →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 13 · Part C · One qubit</div>
   <h1>One qubit, the whole picture</h1>
   <p class="lede">The first three weeks gave us one qubit in four languages: a column vector in ℂ², a ket, an arrow on the Bloch sphere, and a gate as a turn of that sphere. This page joins them up. Orthonormal bases become opposite points, measurements become diameters, gates become rotations, a gate's eigenvectors become its axis, and its eigenvalues become the angle it turns through. It is where the trigonometry, e<sup>iθ</sup>, inner product and eigenvalue pages all meet.</p>
-  <div class="toc"><a href="#dictionary">Dictionary</a><a href="#state">State = point</a><a href="#why-half">Why θ/2</a><a href="#bases">Bases = diameters</a><a href="#gates">Gates = rotations</a><a href="#eigen-axis">Eigen = axis + angle</a><a href="#watch">Videos</a><a href="#explore">Explorer</a><a href="#conjugation">HZH = X</a><a href="#trace">One trace</a><a href="#recap">Weeks 1–3 recap</a></div>
+  <div class="toc"><a href="#dictionary">Dictionary</a><a href="#state">State = point</a><a href="#why-half">Why θ/2</a><a href="#bases">Bases = diameters</a><a href="#gates">Gates = rotations</a><a href="#eigen-axis">Eigen = axis + angle</a><a href="#watch">Videos</a><a href="#explore">Explorer</a><a href="#conjugation">HZH = X</a><a href="#trace">One trace</a><a href="#recap">Weeks 1–3 recap</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
@@ -121,7 +134,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 
 <section id="dictionary">
   <h2>The dictionary: pictures ↔ symbols</h2>
-  <p>The first quantum lectures used pictures; the third proved each one in symbols. Here is the full translation in one table. The rest of the page goes through it row by row.</p>
+  <p>The first quantum pages used pictures; this one proved each one in symbols. Here is the full translation in one table. The rest of the page goes through it row by row.</p>
   <div class="scroll"><table>
     <tr><th>Picture</th><th>Symbol</th><th>Section</th></tr>
     <tr><td>An arrow on the Bloch sphere</td><td class="sym">cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩</td><td><a href="#state">State</a></td></tr>
@@ -332,6 +345,20 @@ Y basis:  ⟨+i|+i⟩ = ½(1·1 + conj(i)·i) = ½(1 + 1) = 1     <span class="n
   </div></details>
 </section>
 
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Which Pauli gate has |+⟩ and |−⟩ as eigenvectors?</p><details><summary>Show worked answer</summary><div><div class="steps">X: X|+⟩ = |+⟩, X|−⟩ = −|−⟩</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>What is H's rotation axis on the Bloch sphere?</p><details><summary>Show worked answer</summary><div><div class="steps">The line through its eigenvectors: (x + z)/√2,
+halfway between +x and +z. H turns 180° about it.</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Compute HYH.</p><details><summary>Show worked answer</summary><div><div class="steps">H swaps x and z and flips y: HYH = −Y
+check on |0⟩: H|0⟩ = |+⟩
+Y|+⟩ = (i|1⟩ − i|0⟩)/√2 = −i|−⟩
+H(−i|−⟩) = −i|1⟩ = −Y|0⟩ ✓</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Compute S X S†.</p><details><summary>Show worked answer</summary><div><div class="steps">S turns 90° about z, carrying x to y:
+S X S† = Y</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Which gate has eigenvectors |±i⟩ with eigenvalues ±1?</p><details><summary>Show worked answer</summary><div><div class="steps">Y (its axis is the y axis)</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Write X in spectral form and check it.</p><details><summary>Show worked answer</summary><div><div class="steps">X = |+⟩⟨+| − |−⟩⟨−|
+|+⟩⟨+| = ½[1 1; 1 1], |−⟩⟨−| = ½[1 −1; −1 1]
+difference = [0 1; 1 0] = X ✓</div></div></details></div></div>
+</section>
+
+
 <section id="numpy">
   <h2>Check it in NumPy</h2>
 <pre>import numpy as np
@@ -399,5 +426,5 @@ print(np.allclose(H @ Z @ H, X), np.allclose(S @ X @ S.conj().T, [[0, -1j], [1j,
 </script>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 13 of 22</span></div><div><a href="../12-gates/">← Gates as matrices</a> · <a href="../14-tensor-products/">Two qubits and tensor products →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 13 of 25</span></div><div><a href="../12-gates/">← Gates as matrices</a> · <a href="../14-tensor-products/">Two qubits and tensor products →</a></div></nav>
 </body></html>

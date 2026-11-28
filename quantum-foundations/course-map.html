@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Course Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;600&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool: calm, exact, built to be explored for months
+   IDEA a lab poster of the whole course, drawn as a living mind-map you can unfold
+   PICTURE the map itself: 4 phase branches, 16 modules, every idea as a node; magenta threads join ideas across modules
+   COLOUR oxford blue band, white/deep-navy ground, one hue per phase, magenta for selection and threads
+   TYPE Red Hat Display for titles, Red Hat Text for reading, STIX Two for formulas
+   LAYOUT laptop: map left, idea panel right; phone: map fills the screen, the panel rises as a sheet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0b1f4b,#e8edf9);--mut:light-dark(#5b6785,#97a3c2);--line:light-dark(#dfe4ef,#1d2a4d);--panel:light-dark(#f4f6fb,#0c1838);--band:#0b1f4b;--acc:#e0115f;--p1:light-dark(#1d4ed8,#6f9bff);--p2:light-dark(#7c3aed,#b18cff);--p3:light-dark(#d9480f,#ff9a5c);--p4:light-dark(#0b8a7c,#3fd6c3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{background:var(--band);color:#fff;padding:14px max(2.5vw,16px) 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end}
+h1{font:800 clamp(24px,3vw,34px)/1.05 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:#c9d4f2;font-size:14px;margin-top:4px}
+.prog{display:flex;flex-direction:column;gap:6px;min-width:260px}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#1b326b}
+.bar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#dbe3f8}
+.leg b{font-weight:600;color:#fff}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid #fff}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(2.5vw,16px);border-bottom:1px solid var(--line)}
+.srch{position:relative;flex:1 1 220px;max-width:340px}
+.srch input{width:100%;height:40px;font:16px "Red Hat Text",sans-serif;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.srch input:focus{outline:2px solid var(--acc);outline-offset:1px}
+#res{position:absolute;z-index:9;top:44px;left:0;right:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002;max-height:320px;overflow:auto;display:none}
+#res button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:9px 12px;font:15px "Red Hat Text",sans-serif;cursor:pointer}
+#res button:hover,#res button:focus{background:var(--panel)}
+#res small{color:var(--mut);display:block;font-size:13px}
+.btn{height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 14px "Red Hat Text",sans-serif;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}.btn:focus-visible{outline:2px solid var(--acc)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.threads{display:flex;gap:6px;overflow-x:auto;padding:8px max(2.5vw,16px);border-bottom:1px solid var(--line);align-items:center;scrollbar-width:thin}
+
+.threads span{flex:none;font:600 14px "Red Hat Display",sans-serif;white-space:nowrap;margin-right:4px}
+.threads .btn{height:34px;font-size:13px;flex:none;border-radius:17px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 390px;min-height:0}
+.fig{position:relative;min-height:420px;overflow:hidden;touch-action:none;cursor:grab}
+.fig.drag{cursor:grabbing}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.zoom .btn{width:44px;height:44px;padding:0;font-size:20px;background:var(--bg)}
+svg text{font-family:"Red Hat Text",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;fill:var(--ink)}
+.n{cursor:pointer}.n:focus{outline:none}.n:focus-visible circle.c{stroke:var(--acc);stroke-width:4px}
+.n.ahead text.t{fill:var(--mut)}
+.n.dim{opacity:.22}.e.dim{opacity:.1}
+.n.hit text.t{fill:var(--acc);font-weight:600}
+.n.sel text.t{font-weight:700}
+.ring{fill:none;stroke:var(--acc);stroke-width:3}
+.cnt{fill:var(--mut);font-size:12px}
+.xl{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:5 5;opacity:.85}
+.th{fill:none;stroke:var(--acc);stroke-width:3.5;opacity:.85}
+.num{fill:var(--acc);stroke:var(--bg);stroke-width:2}
+.numt{fill:#fff;stroke:none;font:700 11px "Red Hat Text",sans-serif}
+.fade{animation:fd .35s ease-out}
+@keyframes fd{from{opacity:0;transform:translateX(-14px)}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:20px 22px 28px}
+.crumb{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 6px}
+.crumb a{color:var(--mut);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+h2{font:800 clamp(24px,2.6vw,30px)/1.08 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:8px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 13px "Red Hat Text",sans-serif;padding:4px 10px;border-radius:14px;border:1.5px solid currentColor;white-space:nowrap}
+.st-done{color:var(--p4)}.st-part{color:var(--p1)}.st-next{color:var(--acc)}.st-ahead{color:var(--mut)}
+.desc{margin:14px 0}
+.key{font:19px/1.45 "STIX Two Text",serif;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--pc,var(--acc));padding:10px 14px;border-radius:4px;margin:12px 0;overflow-x:auto}
+h3{font:600 15px "Red Hat Display",sans-serif;margin:18px 0 8px}
+.go{display:flex;flex-wrap:wrap;gap:6px}
+.go button{font:500 14px "Red Hat Text",sans-serif;padding:7px 11px;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.go button:hover,.go button:focus-visible{border-color:var(--acc);outline:none}
+.go button i{font-style:normal;display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.got{display:flex;align-items:center;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-weight:600;cursor:pointer}
+.got input{width:22px;height:22px;accent-color:var(--acc)}
+.lnk{color:var(--acc);font-weight:600}
+.close{display:none}
+sup,sub{font-size:.72em;line-height:0}
+@media(max-width:600px){.sub{display:none}header{padding-block:10px}.tools{flex-wrap:nowrap;overflow-x:auto;padding-block:8px}.tools .btn{flex:none;height:38px;font-size:13px}.srch{flex:0 0 200px}#res{position:fixed;top:auto;left:16px;right:16px}}
+.tip{font-size:13px;color:var(--mut);margin-top:16px}
+@media(max-width:820px){
+ header{grid-template-columns:1fr}.prog{min-width:0}
+ main{grid-template-columns:1fr}
+ .fig{min-height:60svh}
+ aside{position:fixed;left:0;right:0;bottom:0;max-height:58svh;border-left:0;border-top:3px solid var(--acc);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px #0004;transform:translateY(105%);transition:transform .25s ease;z-index:20;padding-top:12px}
+ aside.open{transform:none}
+ .close{display:block;margin-left:auto;width:44px;height:36px;border:0;background:none;color:var(--ink);font-size:24px;cursor:pointer}
+}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <h1>Quantum course map</h1>
+  <div class="sub">Quantum computing &amp; AI · 16 topic groups in 4 phases. Covered ideas are opened up and link to their study pages.</div>
+ </div>
+ <div class="prog">
+  <div class="bar" id="bar"></div>
+  <div class="leg" id="leg"></div>
+ </div>
+</header>
+<div class="tools">
+ <div class="srch"><input id="q" type="search" placeholder="Find an idea: kickback, QFT, Bell…" aria-label="Search ideas" autocomplete="off"><div id="res" role="listbox"></div></div>
+ <button class="btn" id="bMods">Modules view</button>
+ <button class="btn" id="bDone">Open what I've covered</button>
+ <button class="btn" id="bAll">Open everything</button>
+ <button class="btn" id="bFit">Fit to screen</button>
+</div>
+<div class="threads" id="threads"><span>Connect the dots:</span></div>
+<main>
+ <div class="fig" id="fig"><svg id="svg" aria-label="Mind-map of the course"><g id="vp"></g></svg>
+  <div class="zoom"><button class="btn" id="zi" aria-label="Zoom in">+</button><button class="btn" id="zo" aria-label="Zoom out">−</button></div>
+ </div>
+ <aside id="panel" aria-live="polite"></aside>
+</main>
+<script>
+{
+const B='https://sathisha.github.io/quantum-learning-lab/quantum-foundations/concepts/';
+// [id,parent,label,status,where,description,key formula,links,page]
+const D=[
+['root','','Quantum computing & AI','part','Six-month road map','The whole road map: 156 hours across 16 modules in 4 phases, with four mini-capstones that build to one final hybrid quantum-AI project. Click any node to open it; the magenta thread buttons above draw the ideas that run across modules, which is where most of the understanding lives.','Understand → Apply → Master',['P1','P2','P3','P4']],
+['P1','root','Phase 1 · Foundations','part','Modules 1–4','Maths, qubits, gates and your first quantum programs. Everything later is built from four facts learnt here: states are unit vectors, gates are unitary matrices, measurement follows the Born rule, and systems combine with the tensor product.','state = vector · gate = unitary · measure = |amplitude|²',[]],
+['P2','root','Phase 2 · Algorithms','part','Modules 5–9','Core algorithms, search, walks, optimisation and an honest account of quantum advantage. Each algorithm is the same engine: spread the amplitudes, mark the answer with a phase, then interfere so wrong answers cancel.','spread → mark → interfere',[]],
+['P3','root','Phase 3 · Hardware & security','ahead','Modules 10–13','From noisy real chips to error correction, quantum key distribution and the migration to post-quantum cryptography. This is where the cost models from gate design meet physics, and where Shor’s algorithm becomes a security problem.','',[]],
+['P4','root','Phase 4 · Quantum-AI & industry','ahead','Modules 14–16','Where quantum and AI meet: an ML refresher, quantum kernels and parametrised circuits as models, ML used to build and correct quantum circuits, then industry case studies and the final capstone.','',[]],
+
+['M1','P1','M1 · Maths foundations','done','12 hrs · Weeks 1–3','The toolkit: complex numbers, vector spaces, inner products, linear maps, eigenvalues, probability, tensor products and a bridge to ML maths. Your learning path pages 01–09, 14 and 17 cover it.','',[]],
+['trig','M1','Trigonometry','done','Toolkit · page 01','Angles on the unit circle: a point at angle θ sits at (cos θ, sin θ). It returns twice later: as the amplitudes cos(θ/2), sin(θ/2) of a qubit, and as the rotation angles of gates.','cos²θ + sin²θ = 1',['bloch','rot'],'01-trigonometry/'],
+['cx','M1','Complex numbers','done','Week 1 · page 02','A complex number a + bi is a point in the plane. Multiplying two of them multiplies lengths and adds angles, so multiplication is rotate-and-scale. The conjugate flips the sign of i, and |z|² = z z* is always real and non-negative, which is why probabilities come out real.','z = a + bi = r e^{iθ},  |z|² = z z*',['euler','r2c','born'],'02-complex-numbers/'],
+['euler','M1','e^(iθ) and phase','done','Toolkit · page 03','Euler’s formula turns an angle into a unit complex number. Multiplying by e^{iθ} rotates without changing length, so it changes phase but never probability. That one fact explains global phase, relative phase, phase gates and the Fourier transform.','e^{iθ} = cos θ + i sin θ',['relph','phase','qft'],'03-euler-and-phase/'],
+['roots','euler','Roots of unity','done','Week 1, used again Week 4','The N solutions of zᴺ = 1 sit evenly round the circle: ω = e^{2πi/N} and its powers. They sum to zero, which is the cancellation that makes the QFT pick out a period.','ω = e^{2πi/N},  1 + ω + … + ω^{N−1} = 0',['qft','fourier'],'03-euler-and-phase/'],
+['r2c','M1','Real → complex conventions','done','Toolkit · page 04','Moving from ℝ to ℂ changes three habits: transpose becomes conjugate transpose (†), the inner product conjugates its first vector, and probabilities are |α|² not α². Forgetting the conjugate is the most common mistake; it hides until an i appears.','⟨u|v⟩ = Σ uᵢ* vᵢ',['inner','qubit'],'04-real-to-complex/'],
+['vs','M1','Vector spaces','done','Week 1 · page 05','Span, linear independence, basis and dimension. A qubit lives in ℂ², n qubits in ℂ^{2ⁿ}. A subspace always contains the origin, and any n independent vectors in an n-dimensional space form a basis.','dim(n qubits) = 2ⁿ',['qubit','tensor'],'05-vector-spaces/'],
+['inner','M1','Inner products & orthonormal bases','done','Week 1 · page 06','The inner product measures overlap: length, angle, orthogonality. In an orthonormal basis the coordinates of a vector are just inner products with the basis vectors, and Parseval says lengths are preserved. In ML this is cosine similarity.','|ψ⟩ = Σ ⟨eᵢ|ψ⟩ |eᵢ⟩',['born','mlb','kernel'],'06-inner-products-and-bases/'],
+['lin','M1','Matrices & linear maps','done','Week 2 · page 07','A linear map acts on a superposition term by term, which is why gates can act on many basis states at once. The matrix is built from where the basis vectors go.','A(αu + βv) = αAu + βAv',['pauli','luni'],'07-matrices-and-linear-maps/'],
+['lcol','lin','Column j = image of eⱼ','done','Week 2','The single most useful recipe for writing a gate matrix: send |0⟩ and |1⟩ through the gate and write the results down as columns. X, Z and H all fall out in one line each.','X = [ X|0⟩  X|1⟩ ] = [[0,1],[1,0]]',['pauli'],'07-matrices-and-linear-maps/#linear-maps'],
+['lord','lin','Order rule','done','Week 2','Circuits read left to right, but matrix products read right to left: a circuit A then B is the matrix BA. HXH = Z and XZ = −ZX show that order matters.','circuit A → B  ⇔  matrix BA',['circ'],'07-matrices-and-linear-maps/#order-rule'],
+['lout','lin','Outer products & projectors','done','Weeks 2–3','|u⟩⟨v| is a matrix. Projectors P = |e⟩⟨e| keep the part of a vector along e; P² = P. Every gate can be written as Σ|uⱼ⟩⟨j|, and measurement is a set of projectors that sum to I.','P = |e⟩⟨e|,  P² = P,  Σ Pₖ = I',['born','cu'],'07-matrices-and-linear-maps/#outer'],
+['ladj','lin','Adjoint & Hermitian','done','Week 2','A† is the conjugate transpose, with (AB)† = B†A†. Hermitian means A† = A: real diagonal, real eigenvalues, orthogonal eigenvectors. Observables (things you measure) are Hermitian; X, Y, Z and H are, S is not.','A Hermitian ⇔ A† = A',['eig','vqe'],'07-matrices-and-linear-maps/#hermitian'],
+['luni','lin','Unitary','done','Week 2','U†U = I: the map keeps every inner product, so total probability stays 1 and the map can be undone. Every gate is unitary; measurement is not.','U†U = I',['pauli','oracle'],'07-matrices-and-linear-maps/#unitary'],
+['lcob','lin','Change of basis','done','Week 2','The same operator looks different in a different basis: [A]new = U†AU. X written in the Hadamard basis is Z. Diagonalising a matrix is choosing the basis where it is simplest.','HXH = Z',['diag','hadamard'],'07-matrices-and-linear-maps/#change-basis'],
+['eig','M1','Eigenvalues & eigenvectors','done','Weeks 2–3 · page 08','The directions a map only stretches. For a gate they are the states it leaves alone apart from a phase, and they are its rotation axis on the Bloch sphere. This idea returns in kickback, phase estimation, VQE and error-correction stabilisers.','Av = λv,  v ≠ 0',['big','cu','qpe','vqe'],'08-eigenvalues/'],
+['eigr','eig','Finding them','done','Week 2','Solve det(A − λI) = 0. For 2×2 use the shortcut: λ² − (trace)λ + det = 0. Paulis have eigenvalues ±1; a rotation by θ has e^{±iθ}.','λ² − tr(A) λ + det(A) = 0',['pauli'],'08-eigenvalues/#recipe'],
+['diag','eig','Diagonalise & spectral form','done','Week 3','With an eigenvector basis, A = VDV⁻¹. For Hermitian or unitary A the eigenvectors are orthonormal, V is unitary, and A = Σ λₖ|vₖ⟩⟨vₖ|. A gate is fixed by its eigenvectors and eigenvalues.','A = Σ λₖ |vₖ⟩⟨vₖ|',['big','conj'],'08-eigenvalues/#diagonalise'],
+['epow','eig','Functions of matrices','done','Week 3','On an eigenvector, any polynomial or function of A acts as the same function of λ: Aᵏv = λᵏv. This is how e^{−iθσ/2} defines rotation gates, and how U^{2ᵏ} in phase estimation multiplies the phase.','f(A) v = f(λ) v',['rot','qpe'],'08-eigenvalues/#powers'],
+['prob','M1','Probability','done','Page 09','Distributions, expectation and variance. A quantum circuit is a machine that outputs a distribution; you only ever see samples (shots). The error of an estimated probability shrinks like 1/√shots.','σ(p̂) = √(p(1−p)/N)',['born','mc1','ae'],'09-probability/'],
+['tensor','M1','Tensor products','done','Weeks 2–3 · page 14','How systems combine. Two qubits live in ℂ²⊗ℂ² = ℂ⁴ with basis |00⟩…|11⟩; dimensions multiply, which is the exponential state space. Gates on separate wires are A⊗B.','(A⊗B)(C⊗D) = AC ⊗ BD',['ent','cnot'],'14-tensor-products/'],
+['tprod','tensor','Product vs entangled test','done','Week 2','a|00⟩ + b|01⟩ + c|10⟩ + d|11⟩ is a product state exactly when ad − bc = 0. Bell states fail the test, so they cannot be written as one qubit times another.','product ⇔ ad − bc = 0',['ent'],'14-tensor-products/#product-vs-entangled'],
+['tmeas','tensor','Measuring one qubit','done','Weeks 2–3','To measure only the first qubit use Pₐ ⊗ I: the probability is the squared length of the matching half, and the rest renormalises. This is how Bell correlations and teleportation are computed.','P(a) = ‖(Pₐ⊗I)|ψ⟩‖²',['ent','tele'],'14-tensor-products/#measure-one'],
+['thn','tensor','H on n qubits','done','Week 3','H⊗ⁿ sends |x⟩ to an equal superposition with signs (−1)^{x·z}. It is the Fourier transform over bit strings, and the engine of Deutsch–Jozsa, Bernstein–Vazirani and Simon.','H^{⊗n}|x⟩ = 2^{−n/2} Σ_z (−1)^{x·z} |z⟩',['dj','bv','fourier'],'14-tensor-products/#hadamard-n'],
+['mlb','M1','AI/ML maths bridge','done','Page 17','The same linear algebra runs ML: embeddings are vectors, similarity is an inner product, layers are matrices, softmax turns scores into probabilities. Quantum kernels later reuse exactly this: a kernel is an overlap of feature states.','cos sim = ⟨u,v⟩ / ‖u‖‖v‖',['kernel','attn'],'17-ml-maths-bridge/'],
+
+['M2','P1','M2 · QC foundations','part','8 hrs · Weeks 2–3','Qubits, superposition, measurement, Dirac notation and entanglement, then the first speed-up. Teleportation, no-signalling and no-cloning are still to come.','',[]],
+['qubit','M2','Qubit & Dirac notation','done','Week 2 · page 10','A qubit is a unit vector in ℂ². A ket |ψ⟩ is a column, a bra ⟨ψ| is its conjugate transpose, and ⟨φ|ψ⟩ is their inner product. A bit is 0 or 1; a qubit is one definite state that is generally neither.','|ψ⟩ = α|0⟩ + β|1⟩,  |α|² + |β|² = 1',['vs','r2c'],'10-qubits-and-dirac-notation/'],
+['sup','M2','Superposition','done','Week 2','Not “in two places at once” and not a hidden coin flip: |+⟩ gives 50/50 like a coin, but applying H returns it to |0⟩ every time. That return is interference, which a coin cannot do.','|+⟩ = (|0⟩ + |1⟩)/√2,  H|+⟩ = |0⟩',['hadamard','pattern'],'10-qubits-and-dirac-notation/'],
+['born','M2','Measurement & Born rule','done','Weeks 2–3','Measuring in an orthonormal basis gives outcome k with probability |⟨k|ψ⟩|², and the state becomes |k⟩. The randomness is fundamental, not ignorance. The three-filter puzzle (25% through 0°, 45°, 90°) is the Born rule twice.','P(k) = |⟨k|ψ⟩|²',['inner','prob','meas'],'10-qubits-and-dirac-notation/#born'],
+['relph','M2','Global vs relative phase','done','Weeks 2–3','e^{iγ}|ψ⟩ is physically the same state: global phase is invisible. Relative phase between |0⟩ and |1⟩ is not; it changes what you see after another gate. Latitude sets the odds, longitude sets the interference.','|0⟩ + e^{iφ}|1⟩: φ is observable',['euler','phase','bloch'],'03-euler-and-phase/#qubit'],
+['bloch','M2','Bloch sphere','done','Weeks 2–3 · page 11','Every qubit state is a point on a sphere. θ/2 appears because orthogonal states (180° apart on the sphere) are 90° apart in ℂ². The six key states sit at the ends of the X, Y and Z axes.','|ψ⟩ = cos(θ/2)|0⟩ + e^{iφ} sin(θ/2)|1⟩',['trig','rot','big'],'11-bloch-sphere/'],
+['big','M2','One qubit, the whole picture','done','Week 3 · page 13','The dictionary from pictures to symbols. Bases are pairs of opposite points; a gate is a rotation whose axis is its eigenvectors; conjugating a gate (UAU†) moves its axis but keeps its eigenvalues.','eigenvectors = rotation axis',['eig','rot','diag'],'13-one-qubit-big-picture/'],
+['conj','big','Conjugation','done','Week 3','U A U† is A with its eigenvectors moved by U. HZH = X in three lines, and it is the trick you will see everywhere: change basis, act, change back.','U(Σλ|v⟩⟨v|)U† = Σλ|Uv⟩⟨Uv|',['lcob','ident'],'13-one-qubit-big-picture/#conjugation'],
+['ent','M2','Entanglement','done','Weeks 2–3 · page 15','H then CNOT turns |00⟩ into a Bell state, which cannot be factored into two single-qubit states. The outcomes agree in every basis, more strongly than any shared classical recipe allows. It is correlation, not telepathy: nothing can be signalled with it.','|Φ⁺⟩ = (|00⟩ + |11⟩)/√2',['tprod','cnot','chsh','e91'],'15-entanglement-and-qiskit/'],
+['chsh','ent','Bell inequality (CHSH)','done','Week 4 · page 23','A number that separates classical from quantum: any local hidden-variable model gives S ≤ 2, entangled qubits reach 2√2 ≈ 2.83. You will measure it for your Bell state in MC1, and it underpins entanglement-based QKD.','|S| ≤ 2 classically,  quantum up to 2√2',['mc1','e91'],'23-teleportation-and-superdense-coding/#chsh'],
+['tele','M2','Teleportation & no-signalling','done','Week 4 · page 23','One shared Bell pair plus two classical bits moves an unknown qubit state from Alice to Bob. Bob needs the two bits (sent at light speed or slower) to apply X and/or Z, which is why entanglement cannot send messages faster than light.','1 Bell pair + 2 bits → 1 qubit',['ent','tmeas','classical'],'23-teleportation-and-superdense-coding/#teleport'],
+['nocl','M2','No-cloning','done','Week 4 · page 23','No gate copies an unknown state. If U|ψ⟩|0⟩ = |ψ⟩|ψ⟩ for all ψ, inner products would satisfy ⟨ψ|φ⟩ = ⟨ψ|φ⟩², forcing 0 or 1. This is why reversible “copying” only copies basis states, and why an eavesdropper on BB84 must disturb.','⟨ψ|φ⟩ = ⟨ψ|φ⟩² ⇒ 0 or 1',['toff','bb84'],'23-teleportation-and-superdense-coding/#nocl'],
+
+['M3','P1','M3 · Gates & circuit design','done','10 hrs · Weeks 3–4','The full gate set, how to read and simplify circuits, how classical logic runs inside a quantum circuit, and what a gate really costs. Pages 12, 18, 19 and 21.','',[]],
+['circ','M3','Reading a circuit','done','Week 3 · page 18','Wires start in |0⟩, time runs left to right, a meter is a Z-basis measurement giving a classical bit. Cost is counted in gates, depth (layers) and qubits.','cost = gates · depth · qubits',['lord','cost'],'18-multi-qubit-gates/#circuit'],
+['pauli','M3','Pauli gates','done','Week 3 · page 12','X flips, Z flips the phase of |1⟩, Y = iXZ does both. Each squares to I, any two anticommute, and XY = iZ. They are also the errors that error correction fights.','X² = Y² = Z² = I,  XY = iZ',['eigr','noise'],'12-gates/#pauli-algebra'],
+['hadamard','M3','Hadamard','done','Weeks 2–3','H swaps the Z basis and the X basis: |0⟩ ↔ |+⟩, |1⟩ ↔ |−⟩. Applied twice it is the identity, because the two paths to |1⟩ cancel. It is a reflection at 22.5° in the real plane.','H = (X + Z)/√2,  H² = I',['sup','lcob','thn'],'12-gates/#hh'],
+['phase','M3','Phase ladder: Z, S, T','done','Week 3','P(φ) adds phase e^{iφ} to |1⟩. Z = P(π), S = P(π/2), T = P(π/4), so T² = S and T⁸ = I. T is the gate that makes the set universal, and also the expensive one.','P(φ) = diag(1, e^{iφ})',['euler','cliff'],'12-gates/#rotation-gates'],
+['rot','M3','Rotations: every gate is one','done','Week 3','Rₓ, R_y, R_z are e^{−iθσ/2}. Any single-qubit gate is a rotation about some axis times a global phase; the axis is its eigenvectors. R_y(θ)|0⟩ reaches every real state.','U = e^{iα} R_n(θ),  R_n(θ) = e^{−iθ n·σ/2}',['bloch','epow','zyz'],'12-gates/#every-rotation'],
+['cnot','M3','CNOT & CZ','done','Weeks 2–3 · page 18','CNOT flips the target when the control is 1; CZ adds a minus sign to |11⟩ and is symmetric. CNOT = (I⊗H)CZ(I⊗H). Product gates keep product states product; these are what create entanglement.','CNOT = P₀⊗I + P₁⊗X',['ent','tensor'],'18-multi-qubit-gates/#cz'],
+['cu','M3','Controlled-U & phase kickback','done','Weeks 2–3','CU applies U only when the control is 1. If the target is an eigenvector of U, the target does not change; the eigenvalue’s phase moves onto the control instead. That is all kickback is, and it powers Deutsch, Grover oracles and phase estimation.','CU |c⟩|u⟩ = e^{icφ}|c⟩|u⟩  when U|u⟩ = e^{iφ}|u⟩',['eig','dj','qpe','oracle'],'18-multi-qubit-gates/#cu'],
+['meas','M3','Measuring in other bases','done','Week 3','Hardware only measures Z, so rotate first: apply U† then measure. X basis: H. Y basis: S† then H. Same state, different question.','measure in X = H, then measure Z',['born','hadamard'],'18-multi-qubit-gates/#measure'],
+['classical','M3','Classical control & deferred measurement','done','Week 3','Gates can be conditioned on a measured bit (if_test), qubits can be reset and reused, and any mid-circuit measurement can be moved to the end by replacing classical control with quantum control.','classically controlled X ≡ CNOT then measure',['tele'],'18-multi-qubit-gates/#classical'],
+['ident','M3','Circuit identities','done','Week 3','HXH = Z, HYH = −Y, SXS† = Y; a CNOT turned round by Hadamards; SWAP from three CNOTs; Paulis pushed through a CNOT. Check equality on whole matrices: agreeing on one input proves nothing.','SWAP = CNOT₁₂ CNOT₂₁ CNOT₁₂',['conj','compile'],'18-multi-qubit-gates/#ident1'],
+['toff','M3','Toffoli & reversible logic','done','Week 3 · page 19','AND loses information, so it cannot be a gate. Toffoli (CCX) computes AND reversibly into a fresh bit. Leftover “garbage” is which-path information that kills interference, so compute, copy the answer, then uncompute. A 3-bit adder needs 9 qubits.','CCX |a,b,c⟩ = |a, b, c ⊕ ab⟩',['oracle','shor','nocl'],'19-reversible-logic-and-oracles/'],
+['oracle','M3','Oracles','done','Weeks 2–3 · page 19','A black box for f: the bit oracle |x⟩|y⟩ ↦ |x⟩|y⊕f(x)⟩ is a self-inverse permutation. With the target in |−⟩ it becomes a phase oracle that multiplies |x⟩ by (−1)^{f(x)}; that is how algorithms mark answers.','U_f |x⟩|−⟩ = (−1)^{f(x)} |x⟩|−⟩',['cu','dj','grover'],'19-reversible-logic-and-oracles/'],
+['univ','M3','Universality','done','Week 4 · page 21','Exactly universal: any unitary from CNOT plus all one-qubit gates. Approximately universal: a finite set gets arbitrarily close. A generic n-qubit unitary still needs about 4ⁿ gates, so universal is not the same as useful.','generic n-qubit U ≈ 4ⁿ gates',['zyz','cliff','honest'],'21-universal-gates-and-costs/#universal'],
+['zyz','univ','ZYZ, ABC and KAK','done','Week 4','Every one-qubit gate is e^{iα}R_z(β)R_y(γ)R_z(δ). Any controlled-U takes two CNOTs plus A, B, C with ABC = I. Any two-qubit gate needs at most 3 CNOTs; SWAP needs all three.','U = e^{iα} R_z(β) R_y(γ) R_z(δ)',['rot','compile'],'21-universal-gates-and-costs/#zyz'],
+['cliff','univ','Clifford + T, Solovay–Kitaev','done','Week 4','H, S and CNOT (Clifford) map Paulis to Paulis, so Gottesman–Knill says they are cheap to simulate classically. Adding T makes the set universal, and Solovay–Kitaev says a short Clifford+T word approximates any gate.','Clifford + T = universal',['phase','ft','surface'],'21-universal-gates-and-costs/#clifford'],
+['cost','M3','What circuits cost','done','Week 4 · page 21','Two cost models. On noisy chips: CNOT count and depth, because two-qubit gates are the noisiest. On error-corrected machines: T-count, because each T needs a distilled magic state. A Toffoli is 6 CNOT + 7 T + 2 H.','Toffoli = 6 CNOT + 7 T/T† + 2 H',['nisq','ft','compile','mc2'],'21-universal-gates-and-costs/#models'],
+
+['M4','P1','M4 · Programming lab','part','10 hrs · Qiskit, PennyLane, IBM','A structured lab with real runs on IBM Quantum’s free tier. You have used Quirk and Qiskit notebooks alongside each topic; real-hardware runs and PennyLane are ahead.','',[]],
+['qiskit','M4','Qiskit essentials','part','Weeks 2–4','QuantumCircuit to build, Statevector to see amplitudes, Operator to compare whole gates (Operator.equiv ignores global phase, == does not), sampler and shots to measure. Note Qiskit orders qubits right to left.','Operator(a).equiv(Operator(b))',['ident','tensor'],'15-entanglement-and-qiskit/'],
+['ibm','M4','Running on IBM hardware','ahead','Module 4','Real runs on the 127-qubit free tier: transpile to the chip’s native gates and coupling map, queue a job, and compare noisy counts with the simulator. The gap you see is what Modules 10–11 are about.','ideal ≠ noisy: measure the gap',['compile','nisq','mc1'],''],
+['penny','M4','PennyLane','ahead','Module 4','A library for differentiable circuits: gradients of circuit outputs come out automatically (parameter-shift), so circuits plug into ML training loops. It is the bridge to variational methods and quantum ML.','∂f/∂θ = [f(θ+π/2) − f(θ−π/2)] / 2',['vqa','qnn'],''],
+['mc1','P1','Mini-capstone 1','ahead','After Module 4','Quantum coin flipper and Bell state explorer: fair and biased coins from H and R_y, 1024-shot distributions on IBM hardware, then a Bell pair checked with CHSH. Deliver a notebook, plots and a one-page note on what classical systems cannot reproduce.','biased coin: R_y(θ)|0⟩ → P(1) = sin²(θ/2)',['chsh','prob','ibm'],''],
+
+['M5','P2','M5 · Core algorithms I','part','12 hrs · Weeks 2–4','Deutsch–Jozsa, Bernstein–Vazirani, Simon and the QFT are covered. Phase estimation is next, then Shor, which uses every one of them.','',[]],
+['pattern','M5','Spread, mark, interfere','done','Week 2','The shared skeleton of every algorithm here: Hadamards spread amplitude over all inputs, an oracle marks them with phases, a second transform makes the wrong answers cancel. Quantum parallelism alone is useless; the cancellation is the speed-up.','H^{⊗n} → U_f → H^{⊗n} (or QFT⁻¹) → measure',['sup','oracle','grover'],'16-deutsch-algorithm/'],
+['dj','M5','Deutsch & Deutsch–Jozsa','done','Weeks 2–3 · page 16','Is f constant or balanced? Classically up to 2^{n−1}+1 queries for certainty; quantumly one, because kickback writes f into signs and H⊗ⁿ adds them up. The all-zero outcome appears with amplitude (1/2ⁿ)Σ(−1)^{f(x)}.','amp(0…0) = 2^{−n} Σₓ (−1)^{f(x)}',['cu','thn','oracle'],'16-deutsch-algorithm/'],
+['bv','M5','Bernstein–Vazirani','done','Week 4 · page 20','f(x) = s·x mod 2 hides a string s. Classically n queries, one bit each; quantumly one query, because H⊗ⁿ turns the phase pattern (−1)^{s·x} straight back into |s⟩.','H^{⊗n} Σₓ (−1)^{s·x}|x⟩ ∝ |s⟩',['thn','fourier'],'20-bernstein-vazirani-and-simon/'],
+['simon','M5','Simon’s algorithm','done','Week 4 · page 20','f(x) = f(x⊕s) hides a period s under XOR. Classically about 2^{n/2} queries (birthday collisions); quantumly about n runs, each giving a random z with z·s = 0, then linear algebra mod 2. The first exponential separation and the blueprint for Shor.','each run: z · s = 0 (mod 2)',['fourier','shor','query'],'20-bernstein-vazirani-and-simon/'],
+['fourier','M5','Characters: the Fourier idea','done','Week 4','A character turns addition into multiplication: (−1)^{x·z} for bit strings, ω^{gx} for integers mod N. Fourier transforms rewrite a function in these waves, and a shift becomes a phase. That is why periods show up as peaks.','χ(x + y) = χ(x) χ(y)',['roots','thn','qft'],'22-quantum-fourier-transform/#idea'],
+['qft','M5','Quantum Fourier transform','done','Week 4 · page 22','The change of basis to waves ω^{gx}. N = 2 is just H. A state with period r turns into peaks at multiples of N/r. The circuit is n Hadamards, n(n−1)/2 controlled phase rotations and swaps: about n² gates against N log N for the classical FFT, though you cannot read all the outputs.','F_N|x⟩ = N^{−1/2} Σ_g ω^{gx} |g⟩',['roots','fourier','qpe','shor'],'22-quantum-fourier-transform/'],
+['qpe','M5','Phase estimation','next','Up next · preview page 24','Given U and an eigenvector |u⟩ with U|u⟩ = e^{2πiφ}|u⟩, controlled-U^{2ᵏ} gates kick phases 2ᵏφ onto a register, and the inverse QFT reads φ out as binary digits. Kickback plus functions of matrices plus QFT, in one circuit.','U|u⟩ = e^{2πiφ}|u⟩ → read φ to t bits',['cu','epow','qft','shor','ae'],'24-phase-estimation/'],
+['shor','M5','Shor’s algorithm','ahead','Module 5','Factoring N reduces to finding the order r of a mod N. Phase estimation on “multiply by a mod N” returns s/r; continued fractions recover r; gcd(a^{r/2} ± 1, N) gives factors. Its modular arithmetic is built from reversible adders. Recent estimates put RSA-2048 at under a million noisy qubits running about a week (Gidney, 2025).','aʳ ≡ 1 (mod N) → gcd(a^{r/2} ± 1, N)',['qpe','simon','toff','threat'],''],
+
+['M6','P2','M6 · Search & estimation','ahead','8 hrs','Grover’s search and its generalisations, run on a real dataset on IBM Quantum. Quadratic, not exponential, but it applies to almost any search or sampling problem.','',[]],
+['grover','M6','Grover’s search','ahead','Module 6 · preview page 25','Find a marked item among N with about (π/4)√N oracle calls instead of N/2. The oracle flips the marked item’s sign; the diffusion step reflects about the mean. Two reflections make a rotation, so amplitude climbs toward the answer, and too many steps overshoot.','iterations ≈ (π/4) √(N/M)',['oracle','pattern','query','threat'],'25-grover-search/'],
+['aa','M6','Amplitude amplification','ahead','Module 6','Grover with any preparation A instead of H⊗ⁿ: if A succeeds with probability p, about 1/√p rounds boost it near 1 instead of 1/p classical repeats.','~1/√p rounds instead of ~1/p',['grover'],''],
+['ae','M6','Amplitude estimation','ahead','Module 6','Phase estimation applied to the Grover operator estimates a probability to error ~1/M with M oracle calls, against ~1/√M for Monte Carlo sampling. This is the quadratic speed-up behind quantum finance (option pricing, risk).','error ~ 1/M vs 1/√M',['qpe','prob','domains'],''],
+
+['M7','P2','M7 · Walks, graphs & networks','ahead','8 hrs','Quantum walks are the quantum version of random walks; interference makes them spread faster and, on some graphs, find exits exponentially faster.','',[]],
+['dwalk','M7','Discrete-time walks','ahead','Module 7','A coin qubit (often a Hadamard) decides the step, then a shift moves the walker. Paths interfere, so the walker spreads in proportion to t rather than √t.','spread ∝ t (classical ∝ √t)',['hadamard'],''],
+['cwalk','M7','Continuous-time walks','ahead','Module 7','Evolve with the graph’s adjacency matrix as a Hamiltonian, e^{−iAt}: a function of a matrix again. On the glued-trees graph this gives a provable exponential speed-up.','|ψ(t)⟩ = e^{−iAt} |ψ(0)⟩',['epow','query'],''],
+['gai','M7','Graph algorithms & graph AI','ahead','Module 7','Walk-based search on graphs, element distinctness, routing, and links to graph-based ML such as graph neural networks.','',['ml'],''],
+
+['M8','P2','M8 · Optimisation & variational','ahead','10–12 hrs','Hybrid loops where a short quantum circuit is tuned by a classical optimiser: the main NISQ-era approach, tested against classical baselines on Max-Cut and portfolio problems.','',[]],
+['vqa','M8','The variational loop','ahead','Module 8','Prepare |ψ(θ)⟩, measure a cost, let a classical optimiser (COBYLA, SPSA) pick new θ, repeat. Gradients come from the parameter-shift rule. Watch for barren plateaus, where gradients vanish as circuits grow.','θ ← θ − η ∇⟨H⟩_θ',['penny','qnn'],''],
+['vqe','M8','VQE','ahead','Module 8','Minimise the energy ⟨ψ(θ)|H|ψ(θ)⟩ of a Hermitian H; the variational principle says it never goes below the lowest eigenvalue. Used for molecules and materials.','⟨ψ(θ)|H|ψ(θ)⟩ ≥ λ_min',['ladj','eig','domains'],''],
+['qaoa','M8','QAOA & QUBO','ahead','Module 8','Write the problem as a cost Hamiltonian (Max-Cut, portfolio selection, scheduling as QUBO), then alternate e^{−iγC} and a mixer e^{−iβB} for p layers. Deeper p is better in theory and noisier in practice.','|γ,β⟩ = Π e^{−iβB} e^{−iγC} |+⟩^{⊗n}',['mc2','domains'],''],
+['ansatz','M8','Ansatz design','ahead','Mini-capstone 2','Hardware-efficient, UCCSD-inspired, alternating-operator and brick-wall circuits trade expressibility against depth, parameter count and trainability.','',['mc2','cost'],''],
+
+['M9','P2','M9 · Complexity & advantage','ahead','8 hrs','What quantum computers can and cannot do: the honest picture.','',[]],
+['bqp','M9','BQP and friends','ahead','Module 9','BQP is what quantum computers solve efficiently with bounded error. P ⊆ BPP ⊆ BQP ⊆ PSPACE. Factoring is in BQP; NP-complete problems are not believed to be.','P ⊆ BPP ⊆ BQP ⊆ PSPACE',['shor'],''],
+['qma','M9','QMA','ahead','Module 9','Quantum NP: a quantum proof a quantum verifier can check. The local Hamiltonian problem (find a ground energy) is QMA-complete, which is why VQE has no guarantee.','',['vqe'],''],
+['query','M9','Query complexity','ahead','Module 9','Counting oracle calls makes speed-ups provable: Deutsch–Jozsa (1 vs 2^{n−1}+1), Simon (n vs 2^{n/2}), and a lower bound showing Grover’s √N is optimal for unstructured search.','search needs Ω(√N) queries',['dj','simon','grover'],''],
+['honest','M9','The honest picture','ahead','Module 9','Advantage needs structure. Loading data, reading out answers and noise can erase a speed-up, and some quantum ML results were later matched classically (“dequantised”). A quantum computer computes nothing a classical one can’t; sometimes it is far faster.','universal ≠ useful',['univ','kernel'],''],
+['mc2','P2','Mini-capstone 2','ahead','Week 10','Quantum optimisation on a real industry problem against classical. One version is an “ansatz zoo”: 3–4 ansatz families on 4–6 qubits, compared on expressibility, depth and convergence.','',['qaoa','ansatz','compile'],''],
+
+['M10','P3','M10 · Hardware, NISQ & cloud','ahead','12 hrs','How qubits are actually built, what limits them, and the software stack that turns your circuit into pulses on a chip.','',[]],
+['nisq','M10','NISQ','ahead','Module 10','Noisy intermediate-scale quantum: tens to hundreds of qubits with no error correction. T1 (energy loss) and T2 (phase loss) times and two-qubit gate errors set a depth budget.','useful depth ≈ coherence / gate time',['cost','noise'],''],
+['hw','M10','Qubit technologies','ahead','Module 10','Superconducting (fast gates, fixed neighbours, needs SWAPs), trapped ions (all-to-all, very accurate, slower), photonic (room temperature, flying qubits), and semiconductor spin qubits (made like chips).','',['compile'],''],
+['compile','M10','Transpiling & routing','next','Up next','Rewriting your circuit for a real chip: decompose into native gates (often CZ or ECR plus rotations), route around the coupling map with SWAPs (3 CNOTs each), and run optimisation passes that cancel and merge gates.','each SWAP = 3 CNOTs',['zyz','ident','cost','mc2'],''],
+['cloud','M10','Cloud stack','ahead','Module 10','IBM Quantum and AWS Braket: jobs, shots, sessions and queues, and how simulators and devices share one API.','',['ibm'],''],
+
+['M11','P3','M11 · Error correction & noise mitigation','ahead','8 hrs','Protecting quantum information without looking at it, plus AI-driven ways to model and undo noise. Bit flip, phase flip and logical qubits were previewed in your page 21.','',[]],
+['noise','M11','Noise and errors','ahead','Module 11','Errors are Paulis in disguise: bit flip X, phase flip Z, both Y. Decoherence and depolarising noise mix them. Fidelity measures how close the result is to the ideal.','any error = mix of I, X, Y, Z',['pauli','nisq'],''],
+['rep','M11','Repetition code & syndromes','ahead','Module 11','Encode |0⟩ → |000⟩, |1⟩ → |111⟩. Measure parities Z₁Z₂ and Z₂Z₃ (not the qubits) to find which bit flipped without learning the data. The Shor 9-qubit code adds phase-flip protection.','syndrome = (Z₁Z₂, Z₂Z₃)',['nocl','eig'],''],
+['surface','M11','Stabilisers & surface code','ahead','Module 11','Codes defined by Pauli checks whose +1 eigenspace is the code. The surface code is a 2D grid tolerating about 1% physical error; a distance-d patch uses about 2d² qubits. In late 2024 Google showed errors falling as the code grew.','threshold ≈ 1% physical error',['cliff','eig','ml4q'],''],
+['ft','M11','Fault tolerance & magic states','ahead','Module 11','Clifford gates are cheap on a surface code; T is not and needs magic-state distillation. That is why fault-tolerant cost is counted in T gates.','cost ≈ T-count',['cost','cliff'],''],
+['mit','M11','Noise mitigation with ML','ahead','Mini-capstone 3','Without full correction: zero-noise extrapolation (run at amplified noise, extrapolate to zero), measurement-error mitigation, and ML models of device noise and decoders.','ZNE: fit E(λ), report E(0)',['ml4q','mc3'],''],
+
+['M12','P3','M12 · Quantum cryptography & QKD','ahead','10 hrs','Key exchange whose security rests on physics rather than hard maths, with a walkthrough of a live QKD testbed.','',[]],
+['bb84','M12','BB84','ahead','Module 12','Alice sends bits in random Z or X bases; Bob measures in random bases; they keep the matches. An eavesdropper cannot copy the qubits (no-cloning) and wrong-basis guesses cause about 25% errors on the bits checked, revealing her.','eavesdropping → ~25% error on sifted bits',['nocl','meas','born'],''],
+['e91','M12','Entanglement-based QKD','ahead','Module 12','Shared Bell pairs give correlated keys; a CHSH test on some pairs certifies no one else holds the correlations.','S > 2 ⇒ secure correlations',['ent','chsh'],''],
+['qkdp','M12','Applied QKD','ahead','Module 12','Loss limits fibre distance, so real networks use trusted nodes or free-space links.','',['bb84'],''],
+
+['M13','P3','M13 · Post-quantum crypto & migration','ahead','8 hrs','Replacing RSA and elliptic curves with algorithms believed safe against quantum attacks, and planning the move in a real enterprise.','',[]],
+['threat','M13','The quantum threat','ahead','Module 13','Shor breaks RSA and elliptic-curve crypto. Grover only halves symmetric key strength, which is why long-lived systems move to AES-256. “Harvest now, decrypt later” makes long-lived secrets urgent today.','Shor → RSA/ECC; Grover → keys ÷ 2 bits',['shor','grover'],''],
+['lattice','M13','Lattice, code & hash-based schemes','ahead','Module 13','NIST standards (Aug 2024): ML-KEM (Kyber) for key exchange, ML-DSA (Dilithium) and SLH-DSA (SPHINCS+) for signatures; HQC, code-based, was picked as a backup in 2025. Lattice schemes rest on learning with errors.','LWE: find s from A·s + e',['lin'],''],
+['agile','M13','Crypto-agility & migration audit','ahead','Mini-capstone 4 (alternative)','Inventory where crypto is used, prioritise long-lived data, deploy hybrid classical + PQC key exchange, and design systems so algorithms can be swapped.','',['threat'],''],
+['mc3','P3','Mini-capstone 3','ahead','Week 16','QEC plus AI-driven noise mitigation on a real device. One version is QAOA on a real combinatorial problem at p = 1, 2, noisy vs ideal, with zero-noise extrapolation or measurement-error mitigation.','',['mit','qaoa','ibm'],''],
+
+['M14','P4','M14 · AI foundations','ahead','10 hrs','Classical ML refresher, deep-learning intuition, transformers and LLMs at a high level. Home ground for you; the point is to see the shared maths.','',[]],
+['ml','M14','Classical ML refresher','ahead','Module 14','Supervised learning, SVMs and the kernel trick (similarity in a feature space without computing the features), bias and variance.','k(x, x′) = ⟨φ(x), φ(x′)⟩',['kernel','mlb'],''],
+['dl','M14','Deep learning intuition','ahead','Module 14','Layers as matrices with non-linearities, trained by gradient descent and backpropagation; the same loop variational circuits use.','',['vqa'],''],
+['attn','M14','Transformers & LLMs','ahead','Module 14','Attention is softmax over dot products of query and key vectors: inner products deciding where to look.','softmax(QKᵀ/√d) V',['mlb','inner'],''],
+
+['M15','P4','M15 · Quantum-AI convergence','ahead','14 hrs','Quantum circuits as ML models, and ML used to design and correct quantum circuits.','',[]],
+['embed','M15','Encoding data','ahead','Module 15','Angle encoding (features as rotation angles), amplitude encoding (features as amplitudes) and feature maps like ZZFeatureMap. Loading data can cost more than the speed-up saves.','x → R_y(x)|0⟩',['rot','honest'],''],
+['kernel','M15','Quantum kernels & QSVM','ahead','Module 15','Map each data point to a state |φ(x)⟩ and use the overlap as the kernel: the same inner product from Module 1, estimated with shots. Then train an ordinary SVM and compare with RBF and a small neural net.','k(x, x′) = |⟨φ(x)|φ(x′)⟩|²',['inner','ml','mc4'],''],
+['qnn','M15','Parametrised circuits as models','ahead','Module 15','Quantum neural networks: a variational circuit trained like a network, gradients from parameter shift.','',['vqa','penny'],''],
+['ml4q','M15','ML for quantum','ahead','Module 15','Learning circuit synthesis and compilation, and neural decoders for error-correcting codes.','',['surface','compile','mit'],''],
+['mc4','P4','Mini-capstone 4','ahead','Week 22','Quantum kernels meet a real classifier: feature map, QSVM, benchmark against classical RBF-SVM and a shallow network, and judge honestly whether the quantum kernel helps.','',['kernel','honest'],''],
+
+['M16','P4','M16 · Industry & final capstone','ahead','16 weeks','Case studies across AI/ML, cybersecurity, finance, drug discovery, materials and logistics, then your own end-to-end hybrid project defended to a panel.','',[]],
+['domains','M16','Industry case studies','ahead','Module 16','Finance (portfolio optimisation, option pricing via amplitude estimation), chemistry and materials (VQE), logistics (QAOA routing), cybersecurity (PQC migration, QKD), AI/ML (kernels).','',['ae','vqe','qaoa','agile'],''],
+['final','M16','Final hybrid capstone','ahead','Apr 2027','One portfolio-grade project integrating the full quantum-AI stack, built on mini-capstones 1–4.','',['mc1','mc2','mc3','mc4'],'']
+];
+const TH=[
+['Interference engine','pattern',['sup','hadamard','thn','oracle','dj','bv','simon','qft','grover','shor'],'Every speed-up is engineered cancellation: spread, mark with a phase, interfere.'],
+['Phase is everything','euler',['euler','relph','bloch','phase','cu','dj','qft','qpe'],'A unit complex number changes nothing you can see alone, and everything once paths combine.'],
+['Eigenvectors everywhere','eig',['eig','epow','big','rot','cu','qpe','vqe','rep','surface'],'Rotation axes, kickback, phase estimation, ground energies and error syndromes are one idea.'],
+['Inner products','inner',['inner','born','luni','mlb','attn','kernel'],'Probability, unitarity, attention and quantum kernels all measure overlap.'],
+['Fourier thread','fourier',['roots','thn','fourier','bv','simon','qft','qpe','shor'],'From roots of unity to factoring: periods become peaks.'],
+['Entanglement as a resource','ent',['tensor','tprod','cnot','ent','chsh','tele','e91','rep'],'Made by CNOT, tested by CHSH, spent in teleportation, QKD and codes.'],
+['Cost & noise reality','cost',['circ','toff','univ','cliff','cost','compile','nisq','noise','ft','honest'],'Qubits are scarce and gates are noisy: every design trades one for the other.'],
+['Shor to security','shor',['toff','simon','qft','qpe','shor','threat','lattice','agile'],'How an algorithm from Module 5 reshapes cryptography in Modules 12–13.'],
+['Hybrid quantum-AI','vqa',['penny','vqa','qaoa','vqe','qnn','embed','kernel','final'],'Classical optimisers steering quantum circuits, from labs to the final project.']
+];
+const N={},kids={};
+D.forEach(([i,p,l,s,w,d,k,c,pg])=>{N[i]={i,p,l,s,w,d,k,c:c||[],pg,ch:[]}});
+D.forEach(r=>{if(r[1])N[r[1]].ch.push(N[r[0]])});
+const ST={done:'Covered',part:'Partly covered',next:'Up next',ahead:'Ahead'};
+const depth=n=>n.p?depth(N[n.p])+1:0;
+const phaseOf=n=>{while(n.p&&n.p!=='root')n=N[n.p];return n.i};
+const PC={P1:'var(--p1)',P2:'var(--p2)',P3:'var(--p3)',P4:'var(--p4)',root:'var(--ink)'};
+const col=n=>PC[phaseOf(n)]||'var(--ink)';
+const fm=s=>esc(s).replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>').replace(/_\{([^}]*)\}/g,'<sub>$1</sub>').replace(/_([A-Za-z0-9])/g,'<sub>$1</sub>');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let got={};try{got=JSON.parse(localStorage.getItem('qmap-got')||'{}')}catch(e){}
+const saveGot=()=>{try{localStorage.setItem('qmap-got',JSON.stringify(got))}catch(e){}};
+let open=new Set(['root','P1','P2','P3','P4','M5']),sel='qft',thread=-1,hits=new Set(),fresh=new Set();
+const svg=document.getElementById('svg'),vp=document.getElementById('vp'),fig=document.getElementById('fig'),panel=document.getElementById('panel');
+const cv=document.createElement('canvas').getContext('2d');
+const tw=(t,d)=>{cv.font=(d<=2?'600 ':'400 ')+(d===0?17:d<=2?15:14)+'px "Red Hat Text",sans-serif';return cv.measureText(t).width};
+let view={x:40,y:0,k:1},POS={};
+const vis=n=>{let p=n.p;while(p){if(!open.has(p))return false;p=N[p].p}return true};
+const nearVis=id=>{let n=N[id];while(!vis(n))n=N[n.p];return n};
+function layout(){
+  POS={};let y=0;const colX=[0];const ROW=32;
+  const walk=(n,d)=>{POS[n.i]={d,w:tw(n.l,d)};if(open.has(n.i)&&n.ch.length){const ys=n.ch.map(c=>walk(c,d+1));POS[n.i].y=(ys[0]+ys[ys.length-1])/2}else{POS[n.i].y=y;y+=n.ch.length&&!open.has(n.i)?ROW:ROW;}return POS[n.i].y};
+  walk(N.root,0);
+  const mx=[];for(const id in POS){const p=POS[id];mx[p.d]=Math.max(mx[p.d]||0,p.w)}
+  for(let d=1;d<mx.length;d++)colX[d]=colX[d-1]+(mx[d-1]||0)+(d===1?70:56);
+  for(const id in POS)POS[id].x=colX[POS[id].d];
+}
+function draw(){
+  layout();
+  const thIds=thread>=0?new Set(TH[thread][2]):null;
+  let e='',nodes='',over='';
+  for(const id in POS){const n=N[id],p=POS[id];if(!n.p)continue;const q=POS[n.p];const x1=q.x+q.w+18,y1=q.y,x2=p.x-9,y2=p.y,mx=(x1+x2)/2;
+    const dim=thIds&&!thIds.has(id)&&!TH[thread][2].some(t=>isAnc(id,t));
+    e+=`<path class="e${dim?' dim':''}" d="M${x1},${y1}C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${col(n)}" stroke-width="${p.d<=2?2.2:1.4}" opacity=".55"/>`}
+  for(const id in POS){const n=N[id],p=POS[id],c=col(n),r=p.d===0?11:p.d===1?10:p.d===2?8:6;
+    const fill=n.s==='done'?c:n.s==='part'?`url(#h-${phaseOf(n)})`:'var(--bg)';
+    const dim=thIds&&!thIds.has(id)&&!TH[thread][2].some(t=>isAnc(id,t));
+    const fs=p.d===0?17:p.d<=2?15:14,fw=p.d<=2?600:400;
+    const more=n.ch.length&&!open.has(id)?`<text class="cnt" x="${p.x+p.w+20}" y="${p.y+4}">+${n.ch.length}</text>`:'';
+    nodes+=`<g class="n ${n.s}${dim?' dim':''}${hits.has(id)?' hit':''}${sel===id?' sel':''}${fresh.has(id)?' fade':''}" data-id="${id}" tabindex="0" role="button" aria-label="${esc(n.l)}, ${ST[n.s]}">`+
+      (sel===id?`<circle class="ring" cx="${p.x}" cy="${p.y}" r="${r+6}"/>`:'')+
+      `<circle class="c" cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${c}" stroke-width="2.5"/>`+
+      (got[id]?`<path d="M${p.x-3.5},${p.y} l2.5,2.5 l4.5,-5" stroke="${n.s==='done'?'var(--bg)':c}" stroke-width="2" fill="none"/>`:'')+
+      `<text class="t" x="${p.x+r+7}" y="${p.y+5}" font-size="${fs}" font-weight="${fw}">${esc(n.l)}</text>${more}</g>`}
+  if(sel&&thread<0){const a=POS[sel];N[sel].c.forEach(t=>{const b=POS[nearVis(t).i];if(!b||b===a)return;const dx=b.x-a.x,dy=b.y-a.y;const cx=(a.x+b.x)/2-dy*.25,cy=(a.y+b.y)/2+dx*.12;over+=`<path class="xl" d="M${a.x},${a.y}Q${cx},${cy} ${b.x},${b.y}"/>`})}
+  if(thread>=0){const ids=TH[thread][2];for(let i=1;i<ids.length;i++){const a=POS[ids[i-1]],b=POS[ids[i]];if(!a||!b)continue;const cx=(a.x+b.x)/2+(b.y-a.y)*.18,cy=(a.y+b.y)/2-(b.x-a.x)*.18;over+=`<path class="th" d="M${a.x},${a.y}Q${cx},${cy} ${b.x},${b.y}"/>`}
+    ids.forEach((id,i)=>{const a=POS[id];if(a)over+=`<circle class="num" cx="${a.x-15}" cy="${a.y-13}" r="9"/><text class="numt" x="${a.x-15}" y="${a.y-9}" text-anchor="middle">${i+1}</text>`})}
+  const defs='<defs>'+['P1','P2','P3','P4'].map(p=>`<linearGradient id="h-${p}" x1="0" x2="0" y1="0" y2="1"><stop offset=".5" stop-color="var(--bg)"/><stop offset=".5" stop-color="${PC[p]}"/></linearGradient>`).join('')+'</defs>';
+  vp.innerHTML=defs+e+over+nodes;fresh.clear();apply();
+}
+const isAnc=(a,b)=>{let n=N[b];while(n.p){if(n.p===a)return true;n=N[n.p]}return false};
+const apply=()=>vp.setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.k})`);
+function bounds(ids){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ids.forEach(id=>{const p=POS[id];if(!p)return;x0=Math.min(x0,p.x-20);x1=Math.max(x1,p.x+p.w+50);y0=Math.min(y0,p.y-20);y1=Math.max(y1,p.y+20)});return{x0,x1,y0,y1}}
+function fit(ids){const b=bounds(ids||Object.keys(POS)),W=fig.clientWidth,H=fig.clientHeight;const k=Math.max(.3,Math.min(1.15,Math.min((W-40)/(b.x1-b.x0),(H-40)/(b.y1-b.y0))));view={k,x:(W-(b.x1-b.x0)*k)/2-b.x0*k,y:(H-(b.y1-b.y0)*k)/2-b.y0*k};apply()}
+function center(id){const p=POS[id];if(!p)return;const W=fig.clientWidth,H=fig.clientHeight;if(view.k<.75)view.k=.9;view.x=W*.42-(p.x+p.w/2)*view.k;view.y=H/2-p.y*view.k;apply()}
+function openPath(id){let n=N[id];while(n.p){if(!open.has(n.p)){open.add(n.p);N[n.p].ch.forEach(c=>fresh.add(c.i))}n=N[n.p]}}
+function select(id,{toggle=false,move=true}={}){
+  const n=N[id];
+  if(toggle&&n.ch.length){if(open.has(id)&&sel===id){open.delete(id)}else{open.add(id);n.ch.forEach(c=>fresh.add(c.i))}}
+  openPath(id);sel=id;draw();renderPanel();if(move)center(id);
+  if(matchMedia('(max-width:820px)').matches)panel.classList.add('open');
+}
+const btn=(id,extra='')=>{const n=N[id];return `<button data-go="${id}"><i style="background:${col(n)}"></i>${esc(n.l)}${extra}</button>`};
+function renderPanel(){
+  const n=N[sel],c=col(n);const path=[];let m=n;while(m.p){m=N[m.p];path.unshift(m)}
+  const back=Object.values(N).filter(o=>o.c.includes(n.i)&&!n.c.includes(o.i)).map(o=>o.i);
+  const ths=TH.map((t,i)=>t[2].includes(n.i)?i:-1).filter(i=>i>=0);
+  const link=n.pg?`<p><a class="lnk" href="${B+n.pg}" target="_blank" rel="noopener">Open your study page →</a></p>`:'';
+  panel.style.setProperty('--pc',c);
+  panel.innerHTML=`<button class="close" aria-label="Close">×</button><div class="crumb">${path.map(p=>`<a data-go="${p.i}">${esc(p.l.replace(/ · .*/,''))}</a>`).join('<span>›</span>')}</div>
+  <h2 style="color:${c}">${esc(n.l)}</h2><div class="chips"><span class="chip st-${n.s}">${ST[n.s]}</span>${n.w?`<span class="chip" style="color:var(--mut)">${esc(n.w)}</span>`:''}</div>
+  <p class="desc">${fm(n.d)}</p>${n.k?`<div class="key">${fm(n.k)}</div>`:''}${link}
+  ${n.ch.length?`<h3>Inside (${n.ch.length})</h3><div class="go">${n.ch.map(o=>btn(o.i)).join('')}</div>`:''}
+  ${n.c.length?`<h3>Connects to</h3><div class="go">${n.c.map(i=>btn(i)).join('')}</div>`:''}
+  ${back.length?`<h3>Used by</h3><div class="go">${back.map(i=>btn(i)).join('')}</div>`:''}
+  ${ths.length?`<h3>Threads through here</h3><div class="go">${ths.map(i=>`<button data-th="${i}"><i style="background:var(--acc)"></i>${esc(TH[i][0])}</button>`).join('')}</div>`:''}
+  ${n.p?`<label class="got"><input type="checkbox" id="gotit" ${got[n.i]?'checked':''}> I’ve got this one</label>`:'<p class="tip">Drag to pan, scroll or pinch to zoom. Click a node to open it; click again to fold it. Magenta dashes show what the selected idea connects to.</p>'}`;
+}
+function renderThreads(){const el=document.getElementById('threads');el.innerHTML='<span>Connect the dots:</span>'+TH.map((t,i)=>`<button class="btn" data-th="${i}" aria-pressed="${thread===i}" title="${esc(t[3])}">${esc(t[0])}</button>`).join('')}
+function setThread(i){thread=thread===i?-1:i;if(thread>=0){TH[thread][2].forEach(openPath);sel=TH[thread][2][0];}draw();renderThreads();renderPanel();
+  if(thread>=0){fit(TH[thread][2]);const n=N[sel];panel.querySelector('.desc').insertAdjacentHTML('beforebegin',`<div class="key" style="--pc:var(--acc);font:600 15px 'Red Hat Text',sans-serif">Thread: ${esc(TH[thread][0])}. ${esc(TH[thread][3])} Follow the numbers 1 → ${TH[thread][2].length}.</div>`)}}
+function stats(){const leaves=Object.values(N).filter(n=>depth(n)>=3||(depth(n)===2&&!n.ch.length));const c={done:0,part:0,next:0,ahead:0};leaves.forEach(n=>c[n.s]++);const t=leaves.length,g=Object.keys(got).filter(k=>got[k]).length;
+  const cs={done:'#3fd6c3',part:'#6f9bff',next:'#e0115f',ahead:'#33477e'};
+  document.getElementById('bar').innerHTML=Object.keys(c).map(k=>`<i style="width:${c[k]/t*100}%;background:${cs[k]}"></i>`).join('');
+  document.getElementById('leg').innerHTML=Object.keys(c).map(k=>`<span><span class="dot" style="background:${cs[k]}"></span><b>${c[k]}</b> ${ST[k].toLowerCase()}</span>`).join('')+`<span>· <b>${g}</b> marked “got it”</span>`}
+// events
+vp.addEventListener('click',ev=>{const g=ev.target.closest('.n');if(g&&!moved)select(g.dataset.id,{toggle:true,move:false})});
+vp.addEventListener('keydown',ev=>{const g=ev.target.closest('.n');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();select(g.dataset.id,{toggle:true});setTimeout(()=>{const f=vp.querySelector(`[data-id="${g.dataset.id}"]`);f&&f.focus()},0)}});
+panel.addEventListener('click',ev=>{const g=ev.target.closest('[data-go]');if(g){if(thread>=0){thread=-1;renderThreads()}select(g.dataset.go);return}const t=ev.target.closest('[data-th]');if(t){setThread(+t.dataset.th);return}if(ev.target.closest('.close'))panel.classList.remove('open')});
+panel.addEventListener('change',ev=>{if(ev.target.id==='gotit'){got[sel]=ev.target.checked;saveGot();stats();draw()}});
+document.getElementById('threads').addEventListener('click',ev=>{const t=ev.target.closest('[data-th]');if(t)setThread(+t.dataset.th)});
+const ptrs=new Map();let moved=false,start=null,pinch=null;
+fig.addEventListener('pointerdown',ev=>{if(ev.target.closest('.zoom'))return;ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});moved=false;start={x:ev.clientX,y:ev.clientY,vx:view.x,vy:view.y};if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k,vx:view.x,vy:view.y,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}});
+fig.addEventListener('pointermove',ev=>{if(!ptrs.has(ev.pointerId))return;ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+  if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()],r=fig.getBoundingClientRect();const k=Math.max(.25,Math.min(2.5,pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));const cx=pinch.cx-r.left,cy=pinch.cy-r.top;view.x=cx-(cx-pinch.vx)*k/pinch.k;view.y=cy-(cy-pinch.vy)*k/pinch.k;view.k=k;moved=true;apply();return}
+  const dx=ev.clientX-start.x,dy=ev.clientY-start.y;if(Math.abs(dx)+Math.abs(dy)>5){moved=true;fig.classList.add('drag');if(!fig.hasPointerCapture(ev.pointerId))fig.setPointerCapture(ev.pointerId)}if(moved){view.x=start.vx+dx;view.y=start.vy+dy;apply()}});
+const up=ev=>{ptrs.delete(ev.pointerId);if(ptrs.size<2)pinch=null;fig.classList.remove('drag');setTimeout(()=>{moved=false},0)};
+fig.addEventListener('pointerup',up);fig.addEventListener('pointercancel',up);
+const zoomAt=(f,cx,cy)=>{const k=Math.max(.25,Math.min(2.5,view.k*f));view.x=cx-(cx-view.x)*k/view.k;view.y=cy-(cy-view.y)*k/view.k;view.k=k;apply()};
+fig.addEventListener('wheel',ev=>{ev.preventDefault();const r=fig.getBoundingClientRect();zoomAt(Math.exp(-ev.deltaY*.0015),ev.clientX-r.left,ev.clientY-r.top)},{passive:false});
+document.getElementById('zi').onclick=()=>zoomAt(1.25,fig.clientWidth/2,fig.clientHeight/2);
+document.getElementById('zo').onclick=()=>zoomAt(.8,fig.clientWidth/2,fig.clientHeight/2);
+document.getElementById('bFit').onclick=()=>fit();
+document.getElementById('bMods').onclick=()=>{open=new Set(['root','P1','P2','P3','P4']);thread=-1;renderThreads();draw();fit()};
+document.getElementById('bDone').onclick=()=>{open=new Set(['root','P1','P2','P3','P4']);Object.values(N).forEach(n=>{if(n.ch.length&&(n.s==='done'||n.s==='part')&&n.i!=='root')open.add(n.i)});thread=-1;renderThreads();draw();fit()};
+document.getElementById('bAll').onclick=()=>{Object.values(N).forEach(n=>n.ch.length&&open.add(n.i));thread=-1;renderThreads();draw();fit()};
+const q=document.getElementById('q'),res=document.getElementById('res');
+q.addEventListener('input',()=>{const s=q.value.trim().toLowerCase();hits=new Set();if(s.length<2){res.style.display='none';draw();return}
+  const m=Object.values(N).filter(n=>(n.l+' '+n.d+' '+n.k).toLowerCase().includes(s)).sort((a,b)=>(b.l.toLowerCase().includes(s))-(a.l.toLowerCase().includes(s)));
+  m.forEach(n=>{hits.add(n.i);openPath(n.i)});draw();
+  res.innerHTML=m.length?m.slice(0,10).map(n=>`<button data-go="${n.i}">${esc(n.l)}<small>${esc(ST[n.s])} · ${esc(N[n.p]?N[n.p].l:'')}</small></button>`).join(''):'<button disabled>No idea matches that yet</button>';res.style.display='block'});
+res.addEventListener('click',ev=>{const g=ev.target.closest('[data-go]');if(g){res.style.display='none';select(g.dataset.go)}});
+q.addEventListener('keydown',ev=>{if(ev.key==='Escape'){q.value='';hits=new Set();res.style.display='none';draw()}if(ev.key==='Enter'){const f=res.querySelector('[data-go]');f&&f.click()}});
+document.addEventListener('click',ev=>{if(!ev.target.closest('.srch'))res.style.display='none'});
+const ro=new ResizeObserver(()=>{});ro.observe(fig);
+const narrow=()=>matchMedia('(max-width:820px)').matches;
+const boot=()=>{draw();if(narrow()){view.k=.85;center(sel)}else fit()};
+renderThreads();stats();renderPanel();boot();
+document.fonts&&document.fonts.ready.then(boot);
+}
+</script>
+</body>
+</html>

@@ -10,11 +10,11 @@ Material is organised by concept, in learning order. Each concept folder holds:
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The illustrated page: symbols read aloud, back-to-basics, diagrams, a worked example, common mistakes, a practice question. Each page reads top to bottom in learning order, from basics to the deeper ideas. |
+| `index.html` | The illustrated page: symbols read aloud, back-to-basics, diagrams, a worked example, common mistakes, practice questions and six graded exercises with worked answers. Each page reads top to bottom in learning order, from basics to the deeper ideas. |
 | `notebook.html` | The tutorial notebook as a web page, with all results and plots (built by `tools/build_tutorials.py`) |
 | `notebook.ipynb` | The same tutorial to run yourself: explanations, plots, exercises, hidden solutions, automatic checks |
 
-| Part | # | Concept | In class | Page | Tutorial | Notebook |
+| Part | # | Concept | Studied | Page | Tutorial | Notebook |
 | --- | --- | --- | --- | --- | --- | --- |
 | A · Toolkit | 01 | Trigonometry refresher | new page (gap filler) | [page](concepts/01-trigonometry/index.html) | – | – |
 | A · Toolkit | 02 | Complex numbers | Week 1 | [page](concepts/02-complex-numbers/index.html) | [tutorial](concepts/02-complex-numbers/notebook.html) | [notebook](concepts/02-complex-numbers/notebook.ipynb) |
@@ -32,14 +32,17 @@ Material is organised by concept, in learning order. Each concept folder holds:
 | D · Many qubits | 14 | Two qubits and tensor products | Weeks 2–3 | [page](concepts/14-tensor-products/index.html) | [tutorial](concepts/14-tensor-products/notebook.html) | [notebook](concepts/14-tensor-products/notebook.ipynb) |
 | D · Many qubits | 15 | Entanglement and your first Qiskit circuit | Weeks 2–3 | [page](concepts/15-entanglement-and-qiskit/index.html) | [tutorial](concepts/15-entanglement-and-qiskit/notebook.html) | [notebook](concepts/15-entanglement-and-qiskit/notebook.ipynb) |
 | D · Many qubits | 18 | Multi-qubit gates and circuit identities | Week 3 | [page](concepts/18-multi-qubit-gates/index.html) | – | – |
+| D · Many qubits | 23 | Teleportation, superdense coding and no-cloning | Week 4 | [page](concepts/23-teleportation-and-superdense-coding/index.html) | – | – |
 | D · Many qubits | 21 | Universal gate sets and what circuits cost | Week 4 | [page](concepts/21-universal-gates-and-costs/index.html) | – | – |
 | E · Algorithms | 16 | Deutsch's algorithm | Weeks 2–3 | [page](concepts/16-deutsch-algorithm/index.html) | – | – |
 | E · Algorithms | 19 | Reversible logic and oracles | Week 3 | [page](concepts/19-reversible-logic-and-oracles/index.html) | – | – |
 | E · Algorithms | 20 | Bernstein–Vazirani and Simon | Week 4 | [page](concepts/20-bernstein-vazirani-and-simon/index.html) | – | – |
 | E · Algorithms | 22 | The quantum Fourier transform | Week 4 | [page](concepts/22-quantum-fourier-transform/index.html) | – | – |
+| E · Algorithms | 24 | Phase estimation | preview | [page](concepts/24-phase-estimation/index.html) | – | – |
+| E · Algorithms | 25 | Grover's search | preview | [page](concepts/25-grover-search/index.html) | – | – |
 | F · AI bridge | 17 | AI/ML maths bridge |  | [page](concepts/17-ml-maths-bridge/index.html) | [tutorial](concepts/17-ml-maths-bridge/notebook.html) | [notebook](concepts/17-ml-maths-bridge/notebook.ipynb) |
 
-**The learning path (since 31 Oct 2026).** Concepts are numbered in six parts, in the order the ideas build on each other: A, the toolkit (trigonometry, complex numbers, e^(iθ), and what changes from real to complex); B, linear algebra in the order the linear-algebra lectures teach it; C, one qubit, ending with page 13, which ties bases, the Bloch sphere, gates and eigenvalues together and recaps weeks 1–3; D, many qubits; E, algorithms; F, the AI bridge. New concepts go into the part they belong to and take the next number at the end, so the numbers are not always in reading order (18 and 21 sit in Part D, 19, 20 and 22 in Part E); the home page and the prev/next links follow the reading order. The old folder names (01-complex-numbers, …, 13-deutsch-algorithm) are kept as small redirect pages so old links still work.
+**The learning path (since 31 Oct 2026).** Concepts are numbered in six parts, in the order the ideas build on each other: A, the toolkit (trigonometry, complex numbers, e^(iθ), and what changes from real to complex); B, linear algebra; C, one qubit, ending with page 13, which ties bases, the Bloch sphere, gates and eigenvalues together and recaps everything so far; D, many qubits; E, algorithms; F, the AI bridge. New concepts go into the part they belong to and take the next number at the end, so the numbers are not always in reading order (18, 23 and 21 sit in Part D; 16, 19, 20, 22, 24 and 25 in Part E); the home page and the prev/next links follow the reading order. (The redirect pages for the pre-31 Oct folder names were removed on 28 Nov 2026.)
 
 **Shaky on the basics?** Read 01 → 03 → 04 → 08 → 13 first.
 
@@ -48,15 +51,17 @@ Material is organised by concept, in learning order. Each concept folder holds:
 | File | What it is |
 | --- | --- |
 | [reading-maths-symbols.html](reference/reading-maths-symbols.html) / [.ipynb](reference/reading-maths-symbols.ipynb) | Symbol dictionary with how to say each one aloud, plus a refresher on powers, roots, fractions, angles, sin/cos, Σ and slopes. Keep it open while you work. |
-| [glossary.html](reference/glossary.html) | 218 terms in reading order, each with a short definition, the key formula, a diagram where one helps, and links to the concept pages. Searchable. |
-| [checks/](reference/checks/) | NumPy scripts that verify the worked examples: `foundations-check.py` (concepts 02, 05–07), `quantum-basics-check.py` (concepts 10–16), `toolkit-and-synthesis-check.py` (concepts 01, 03, 04, 13 and the 31 Oct additions), `gates-and-circuits-check.py` (12, 18, 19), `algorithms-check.py` (20), `universality-and-qft-check.py` (21, 22) and `linear-maps-check.py` (linear maps, adjoints, eigenvalues and tensor products in 07, 08, 14) |
-| [prep-plan.md](reference/prep-plan.md) | The original 11-day pre-course plan (historical) |
+| [glossary.html](reference/glossary.html) | 261 terms in reading order, each with a short definition, the key formula, a diagram where one helps, and links to the concept pages. Searchable. |
+| [checks/](reference/checks/) | NumPy scripts that verify the worked examples: `foundations-check.py` (concepts 02, 05–07), `quantum-basics-check.py` (concepts 10–16), `toolkit-and-synthesis-check.py` (concepts 01, 03, 04, 13 and the 31 Oct additions), `gates-and-circuits-check.py` (12, 18, 19), `algorithms-check.py` (20), `universality-and-qft-check.py` (21, 22), `protocols-qpe-grover-check.py` (23, 24, 25 and the 28 Nov additions to 12, 15, 18, 20, 22), `exercises-check.py` (all Exercises sections) and `linear-maps-check.py` (linear maps, adjoints, eigenvalues and tensor products in 07, 08, 14) |
+| [exercises.html](exercises.html) | All 150 exercises in learning order, with worked answers |
+| [course-map.html](course-map.html) | Interactive mind map of the whole road map, linking each idea to its page |
+| [prep-plan.md](reference/prep-plan.md) | The original 11-day prep plan (historical) |
 
-## Each week
+## Adding new material
 
-1. Drop the class recordings and slides into `class-material/week-NN/`. That folder is never committed: the repo is public.
+1. Drop new recordings and slides into `class-material/` (git-ignored: never committed, the repo is public).
 2. Double-click `transcribe-new-recordings.bat` in the repo root ([how it works](../tools/class-pipeline/)).
-3. Ask Claude to "process week NN class material". Claude works the new material into the concept pages where it belongs in learning order (no separate class sections), adds new concept folders where needed, and checks every number in `reference/checks/`. Quizzes, homework, problem sheets and in-class puzzles are never published: their worked solutions go to the git-ignored `class-work/` folder in the repo root, and only the general knowledge they teach is added to the concept pages, with no reference to the questions. After any notebook change, `python tools/build_tutorials.py` rebuilds the tutorial pages.
+3. Ask Claude to fold the new material into the concept pages. New ideas go where they belong in learning order, new concept folders are added where needed, and every number is checked in `reference/checks/`. Graded problems and their worked solutions stay in the git-ignored `class-work/` folder; only the general knowledge they teach goes on the pages, with no reference to the questions. After any notebook change, `python tools/build_tutorials.py` rebuilds the tutorial pages.
 
 ## How to work through a notebook
 

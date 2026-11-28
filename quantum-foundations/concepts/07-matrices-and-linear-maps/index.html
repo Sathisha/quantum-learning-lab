@@ -1,4 +1,17 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body><style>
 .cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
  display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
  color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
@@ -9,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 07 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../06-inner-products-and-bases/">← Inner products and orthonormal bases</a> · <a href="../08-eigenvalues/">Eigenvalues and eigenvectors →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 07 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../06-inner-products-and-bases/">← Linear algebra 1: vectors and inner products</a> · <a href="../08-eigenvalues/">Eigenvalues and eigenvectors →</a></div></nav>
 <title>Linear algebra 2: matrices</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -517,7 +530,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
     <span>I = e₁e₁† + e₂e₂†</span>
     <span>Y = −i e₁e₂† + i e₂e₁†    <span class="note">(Y = [0 −i; i 0])</span></span>
   </div>
-  <p class="ql"><b>Quantum link:</b> in ket notation e₁e₂† is written |0⟩⟨1|. So X = |0⟩⟨1| + |1⟩⟨0| reads "send |1⟩ to |0⟩ and |0⟩ to |1⟩". The next QC Foundations lecture builds every gate this way.</p>
+  <p class="ql"><b>Quantum link:</b> in ket notation e₁e₂† is written |0⟩⟨1|. So X = |0⟩⟨1| + |1⟩⟨0| reads "send |1⟩ to |0⟩ and |0⟩ to |1⟩". <a href="../12-gates/#outer-form">Page 12</a> builds every gate this way.</p>
 </section>
 
 <section class="xt" id="projector">
@@ -652,7 +665,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
     <span>back to standard: (3/√2)h₊ + (1/√2)h₋ = (3/2 + 1/2, 3/2 − 1/2) = (2, 1)</span>
     <span class="ok">and A e₁ = (2, 1) directly ✓</span>
   </div>
-  <p class="ql"><b>Preview:</b> h₊ and h₋ are <a href="../08-eigenvalues/">eigenvectors</a> of X and of A. In a basis made of eigenvectors, a matrix becomes <b>diagonal</b>, with the eigenvalues on the diagonal. That is the next lecture's main idea.</p>
+  <p class="ql"><b>Preview:</b> h₊ and h₋ are <a href="../08-eigenvalues/">eigenvectors</a> of X and of A. In a basis made of eigenvectors, a matrix becomes <b>diagonal</b>, with the eigenvalues on the diagonal. That is the main idea of <a href="../08-eigenvalues/#diagonalise">page 08</a>.</p>
 </section>
 
 
@@ -848,4 +861,18 @@ print(dag(H) @ np.array([[0, 1], [1, 0]]) @ H)  # X in the Hadamard basis = Z</p
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 07 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../06-inner-products-and-bases/">← Inner products and orthonormal bases</a> · <a href="../08-eigenvalues/">Eigenvalues and eigenvectors →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 07 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../06-inner-products-and-bases/">← Linear algebra 1: vectors and inner products</a> · <a href="../08-eigenvalues/">Eigenvalues and eigenvectors →</a></div></nav></body></html
+
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Compute [1 2; 3 4] · (1, 1).</p><details><summary>Show worked answer</summary><div><div class="steps">(1 + 2, 3 + 4) = (3, 7)</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Compute XZ and ZX. How are they related?</p><details><summary>Show worked answer</summary><div><div class="steps">XZ = [0 −1; 1 0]
+ZX = [0 1; −1 0] = −XZ (they anticommute)</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Is [1 1; 0 1] unitary?</p><details><summary>Show worked answer</summary><div><div class="steps">No. Column 2 = (1, 1) has length √2 ≠ 1.
+(A shear does not keep lengths.)</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Write the matrix of the map e₁ → e₂, e₂ → −e₁. What does it do?</p><details><summary>Show worked answer</summary><div><div class="steps">Columns are the images:
+[0 −1; 1 0], a 90° anticlockwise rotation</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Find (SH)† in terms of S and H.</p><details><summary>Show worked answer</summary><div><div class="steps">(AB)† = B†A†
+(SH)† = H† S† = H S†  (H is Hermitian)</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Show that X written in the Hadamard basis is Z.</p><details><summary>Show worked answer</summary><div><div class="steps">[X]new = H† X H = H X H
+H X H |0⟩ = H X |+⟩ = H|+⟩ = |0⟩
+H X H |1⟩ = H X |−⟩ = −H|−⟩ = −|1⟩
+so H X H = diag(1, −1) = Z</div></div></details></div></div>
+</section>
+>

@@ -85,6 +85,19 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:12px}
 .grid2>div{min-width:0}
 </style>
+<style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
 </head><body><style>
 .cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
  display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -96,7 +109,7 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 05 of 22</span></div><div><a href="../04-real-to-complex/">← Real → complex: what changes</a> · <a href="../06-inner-products-and-bases/">Inner products and orthonormal bases →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 05 of 25</span></div><div><a href="../04-real-to-complex/">← Real → complex: what changes</a> · <a href="../06-inner-products-and-bases/">Linear algebra 1: vectors and inner products →</a></div></nav>
 <style id="xt-style">
 .xt{
   --bg:#eef1f5; --paper:#ffffff; --ink:#1b2430; --muted:#566275; --rule:#d3dae4; --grid:#e6ebf2;
@@ -346,4 +359,16 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
 
 <footer><span>Notebook: vectors are introduced in the <a href="https://github.com/Sathisha/quantum-learning-lab/blob/main/quantum-foundations/concepts/06-inner-products-and-bases/notebook.ipynb">inner products notebook</a></span><a href="#top">Back to top</a></footer>
 </main>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 05 of 22</span></div><div><a href="../04-real-to-complex/">← Real → complex: what changes</a> · <a href="../06-inner-products-and-bases/">Inner products and orthonormal bases →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 05 of 25</span></div><div><a href="../04-real-to-complex/">← Real → complex: what changes</a> · <a href="../06-inner-products-and-bases/">Linear algebra 1: vectors and inner products →</a></div></nav></body></html>
+
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Is (2, 4) in the span of (1, 2)?</p><details><summary>Show worked answer</summary><div><div class="steps">Yes: (2, 4) = 2·(1, 2)</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Are (1, 1) and (1, −1) linearly independent?</p><details><summary>Show worked answer</summary><div><div class="steps">det [1 1; 1 −1] = −1 − 1 = −2 ≠ 0 → yes</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Write (3, 1) in the basis {(1, 1), (1, −1)}.</p><details><summary>Show worked answer</summary><div><div class="steps">a(1, 1) + b(1, −1) = (3, 1)
+a + b = 3, a − b = 1
+a = 2, b = 1</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Are (1, 2, 3), (4, 5, 6), (7, 8, 9) independent?</p><details><summary>Show worked answer</summary><div><div class="steps">No: (7, 8, 9) = 2·(4, 5, 6) − (1, 2, 3)
+(check: 8 − 1 = 7, 10 − 2 = 8, 12 − 3 = 9)</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>What is the dimension of the state space of 2 qubits? Of 3?</p><details><summary>Show worked answer</summary><div><div class="steps">ℂ² ⊗ ℂ² = ℂ⁴ → 4
+three qubits: 2³ = 8</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Is the set of (a, b) with a + b = 1 a subspace of ℝ²?</p><details><summary>Show worked answer</summary><div><div class="steps">No: it does not contain (0, 0),
+since 0 + 0 ≠ 1. (Also (1,0) + (0,1) = (1,1) leaves it.)</div></div></details></div></div>
+</section>
+

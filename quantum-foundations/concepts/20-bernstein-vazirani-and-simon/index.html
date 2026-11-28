@@ -102,14 +102,27 @@ p .m,li .m{white-space:normal;overflow-wrap:anywhere}
 select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
 
 </style><style>.links{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}footer a{color:var(--cos)}button{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}</style>
+<style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 20 of 22</span></div><div><a href="../19-reversible-logic-and-oracles/">← Reversible logic and oracles</a> · <a href="../22-quantum-fourier-transform/">The quantum Fourier transform →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 20 of 25</span></div><div><a href="../19-reversible-logic-and-oracles/">← Reversible logic and oracles</a> · <a href="../22-quantum-fourier-transform/">The quantum Fourier transform →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 20 · Part E · Algorithms</div>
   <h1>Bernstein–Vazirani and Simon: finding a hidden string</h1>
   <p class="lede">Deutsch–Jozsa answered a yes/no question about a black box. Here the box hides a whole <i>string</i> of bits and we want it back. Bernstein–Vazirani recovers it in one query, with exactly the same circuit as Deutsch–Jozsa. Simon's problem hides the string more cleverly, and the quantum algorithm needs about n queries where every classical method, randomised ones included, needs about 2<sup>n/2</sup>. Along the way: why randomness matters when comparing speed-ups, and what it means to measure only part of a register.</p>
-  <div class="toc"><a href="#basics">Back to basics</a><a href="#bv">Bernstein–Vazirani</a><a href="#bvwhy">Why it works</a><a href="#bvex">Worked: s = 101</a><a href="#bvplay">Try it</a><a href="#random">Randomness</a><a href="#simon">Simon's problem</a><a href="#simonq">The quantum circuit</a><a href="#simonex">Worked: s = 110</a><a href="#simonplay">Try it</a><a href="#table">Side by side</a></div>
+  <div class="toc"><a href="#basics">Back to basics</a><a href="#bv">Bernstein–Vazirani</a><a href="#bvwhy">Why it works</a><a href="#bvex">Worked: s = 101</a><a href="#bvplay">Try it</a><a href="#random">Randomness</a><a href="#simon">Simon's problem</a><a href="#simonq">The quantum circuit</a><a href="#simonex">Worked: s = 110</a><a href="#simonplay">Try it</a><a href="#table">Side by side</a><a href="#pattern">The pattern</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
@@ -276,6 +289,22 @@ s ≠ 000 and s₃ = 0 and s₁ = s₂   →   s = 110  ✓
   <div class="warn"><b>"One query" counts calls to the oracle, nothing else.</b> The oracle is itself a circuit (<a href="../19-reversible-logic-and-oracles/">concept 19</a>), and the speed-up only matters when calling it is the expensive part.</div>
 </section>
 
+<section id="pattern">
+  <h2>The pattern behind all three: hidden symmetries</h2>
+  <p>Deutsch–Jozsa, Bernstein–Vazirani and Simon look like three tricks. They are one idea:</p>
+  <ol>
+    <li><b>Characters.</b> The functions χ<sub>z</sub>(x) = (−1)<sup>z·x</sup> turn XOR into multiplication: χ<sub>z</sub>(x ⊕ y) = χ<sub>z</sub>(x) χ<sub>z</sub>(y). They are the "waves" on bit strings.</li>
+    <li><b>Fourier sampling.</b> H<sup>⊗n</sup> is the change of basis from bit strings to those waves. Applying it and measuring returns wave z with probability |amplitude of wave z|².</li>
+    <li><b>Shift rule.</b> Shifting the amplitudes, x → x ⊕ a, multiplies wave z by (−1)<sup>z·a</sup>: a sign, so the probabilities don't change.</li>
+    <li><b>Symmetry becomes a constraint.</b> If f(x) = f(x ⊕ s), the state after measuring f(x) is (|x₀⟩ + |x₀ ⊕ s⟩)/√2: unchanged by the shift by s. Only waves with (−1)<sup>z·s</sup> = +1 survive, i.e. z·s = 0. The random x₀ only changes signs, never which z can appear.</li>
+  </ol>
+  <div class="steps">Simon, n = 3, s = 110, any starting pair:
+outcomes z with z·s = 0: 000, 001, 110, 111
+each with probability 1/4,  never the other four</div>
+  <p>The same four steps run Shor's algorithm, with XOR replaced by addition mod N, the waves (−1)<sup>z·x</sup> replaced by ω<sup>γx</sup>, and H<sup>⊗n</sup> replaced by the QFT (<a href="../22-quantum-fourier-transform/">page 22</a>). The general recipe has a name: the <b>hidden subgroup problem</b>. Every exponential quantum speedup on this site is an instance of it.</p>
+</section>
+
+
 <section id="mistakes">
   <h2>Common mistakes</h2>
   <ul>
@@ -305,6 +334,19 @@ s ≠ 000 and s₃ = 0 and s₁ = s₂   →   s = 110  ✓
     Yes: two independent equations pin down s when n = 3.</div>
   </div></details>
 </section>
+
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Bernstein–Vazirani with hidden s = 1011: what does one run output?</p><details><summary>Show worked answer</summary><div><div class="steps">1011, with certainty</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>How many classical queries does Bernstein–Vazirani need for n bits?</p><details><summary>Show worked answer</summary><div><div class="steps">n: query each single-bit input 100…0, 010…0, …</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Compute s·x mod 2 for s = 101, x = 111.</p><details><summary>Show worked answer</summary><div><div class="steps">1·1 + 0·1 + 1·1 = 2 → 0 (mod 2)</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>For Simon with s = 011, list every possible output z.</p><details><summary>Show worked answer</summary><div><div class="steps">Need z·s = z₂ ⊕ z₃ = 0:
+000, 011, 100, 111</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Simon with n = 3 gave z = 110 and z = 011. Find s.</p><details><summary>Show worked answer</summary><div><div class="steps">s·110 = 0 → s₁ = s₂
+s·011 = 0 → s₂ = s₃
+nonzero s → s = 111</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Simon with n = 4 gave 1010, 0110, 1111. Find s and check it.</p><details><summary>Show worked answer</summary><div><div class="steps">s₁ ⊕ s₃ = 0, s₂ ⊕ s₃ = 0 → s₁ = s₂ = s₃
+s₁ ⊕ s₂ ⊕ s₃ ⊕ s₄ = 0 → s₄ = s₁
+s = 1111
+check: 1010·1111 = 0, 0110·1111 = 0, 1111·1111 = 4 → 0 ✓</div></div></details></div></div>
+</section>
+
 
 <section>
   <h2>Run it in Qiskit</h2>
@@ -376,5 +418,5 @@ print(Statevector(qc).probabilities_dict(range(n)))    # {'110': 1.0}</div>
 </script>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 20 of 22</span></div><div><a href="../19-reversible-logic-and-oracles/">← Reversible logic and oracles</a> · <a href="../22-quantum-fourier-transform/">The quantum Fourier transform →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 20 of 25</span></div><div><a href="../19-reversible-logic-and-oracles/">← Reversible logic and oracles</a> · <a href="../22-quantum-fourier-transform/">The quantum Fourier transform →</a></div></nav>
 </body></html>

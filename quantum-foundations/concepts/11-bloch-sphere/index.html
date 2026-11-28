@@ -1,4 +1,17 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body><style>
 .cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
  display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
  color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
@@ -9,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 11 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../10-qubits-and-dirac-notation/">← Qubits and Dirac notation</a> · <a href="../12-gates/">Gates as matrices →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 11 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../10-qubits-and-dirac-notation/">← Qubits and Dirac notation</a> · <a href="../12-gates/">Gates as matrices →</a></div></nav>
 <title>The Bloch sphere</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -487,6 +500,19 @@ Check |−⟩:  cos(π/4)|0⟩ + e^(iπ) sin(π/4)|1⟩
   </details>
 </section>
 
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Give θ and φ for |+i⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">On the equator (θ = π/2), on the +y axis (φ = π/2)</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Which state has θ = π/2, φ = π?</p><details><summary>Show worked answer</summary><div><div class="steps">cos 45°|0⟩ + e^(iπ) sin 45°|1⟩ = (|0⟩ − |1⟩)/√2 = |−⟩</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Write the state with θ = π/3, φ = 0, and find P(0).</p><details><summary>Show worked answer</summary><div><div class="steps">cos 30°|0⟩ + sin 30°|1⟩ = (√3/2)|0⟩ + ½|1⟩
+P(0) = 3/4</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Find the Bloch vector (x, y, z) for θ = π/3, φ = π/2.</p><details><summary>Show worked answer</summary><div><div class="steps">x = sin θ cos φ = 0
+y = sin θ sin φ = √3/2 ≈ 0.866
+z = cos θ = 0.5</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Why does the formula use θ/2 and not θ?</p><details><summary>Show worked answer</summary><div><div class="steps">Opposite points must be orthogonal states.
+|0⟩ (θ = 0) and |1⟩ (θ = π) are 180° apart on the sphere,
+but 90° apart in ℂ²: the half angle converts one to the other.</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>A state has Bloch z-coordinate −0.6. Find P(0).</p><details><summary>Show worked answer</summary><div><div class="steps">P(0) = cos²(θ/2) = (1 + cos θ)/2 = (1 + z)/2
+= (1 − 0.6)/2 = 0.2</div></div></details></div></div>
+</section>
+
+
 <section>
   <h2>Check it in NumPy</h2>
   <pre class="code">import numpy as np
@@ -593,4 +619,4 @@ for name, t, p in [("|0>", 0, 0), ("|1>", np.pi, 0), ("|+>", np.pi/2, 0), ("|->"
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 11 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../10-qubits-and-dirac-notation/">← Qubits and Dirac notation</a> · <a href="../12-gates/">Gates as matrices →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 11 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../10-qubits-and-dirac-notation/">← Qubits and Dirac notation</a> · <a href="../12-gates/">Gates as matrices →</a></div></nav></body></html>

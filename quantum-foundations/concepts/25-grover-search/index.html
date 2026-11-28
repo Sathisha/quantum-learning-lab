@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grover&#x27;s search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+ color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
+ padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cnav:not(.bottom){margin-bottom:22px}
+.cnav.bottom{border-bottom:0;border-top:1px solid var(--cn-rule);margin-top:32px}
+.cnav a{color:var(--cn-a);text-decoration:none}.cnav a:hover{text-decoration:underline}
+.cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
+:root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
+</style>
+
+<style>
+/* Toolkit pages: one reading column; colour carries meaning throughout: cos / real part = blue, sin / imaginary part = magenta, angle / phase = amber. */
+:root{
+  --bg:#f4f6f9; --paper:#ffffff; --ink:#1a2330; --muted:#59667a; --line:#d6dde6; --soft:#eef2f7;
+  --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e;
+  --cos-soft:#e3ecfb; --sin-soft:#f8e3ec; --ang-soft:#fbeedd; --ok-soft:#e1f2e8; --bad-soft:#fbe4e2;
+  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px;display:flex;flex-direction:column;gap:38px}
+header{display:flex;flex-direction:column;gap:10px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,2.7rem)}
+h2{font-size:1.45rem}
+h3{font-size:1.1rem;margin-top:6px}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+a{color:var(--cos)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cos);outline-offset:2px;border-radius:4px}
+.eyebrow{font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);font-size:1.07rem}
+.m{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+.c{color:var(--cos);font-weight:600}.s{color:var(--sin);font-weight:600}.a{color:var(--ang);font-weight:600}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.key{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
+.why{background:var(--ang-soft);border-left:4px solid var(--ang);border-radius:0 10px 10px 0;padding:12px 14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td.sym{font-family:var(--mono)}
+td.say{font-style:italic}
+.steps{font-family:var(--mono);font-size:.86rem;line-height:1.8;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cos);border-radius:0 10px 10px 0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+.steps .n{font-family:var(--body);color:var(--muted);font-size:.9rem}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.6vw,1.6rem);text-align:center;padding:20px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-wrap:balance}
+.aloud{color:var(--muted);text-align:center;margin-top:-4px}
+.aloud b{color:var(--ink)}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:.92rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+svg .mut{fill:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ctl label{font-family:var(--mono);font-size:.92rem}
+.ctl input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--ang)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 .86rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--ang)}
+button[aria-pressed=true]{background:var(--ang-soft);border-color:var(--ang)}
+.readout{font-family:var(--mono);font-size:.9rem;line-height:1.7;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+details>div{display:flex;flex-direction:column;gap:10px}
+pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font:400 .86rem/1.55 var(--mono)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:12px}
+.grid2>*{min-width:0}
+.box .m,.key .m,.warn .m,.why .m{white-space:normal}
+.pill{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);vertical-align:2px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem}
+
+.box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
+.key ul,.warn ul{margin-top:6px}
+.circrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px}
+.circrow>div{flex:0 1 auto;min-width:0;max-width:100%}
+.circrow svg{max-width:100%;height:auto}
+.circrow .eq{font:600 1.4rem var(--mono);color:var(--muted)}
+p .m,li .m{white-space:normal;overflow-wrap:anywhere}
+select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+
+</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 25 of 25</span></div><div><a href="../24-phase-estimation/">← Phase estimation</a> · <a href="../17-ml-maths-bridge/">The AI/ML maths bridge →</a></div></nav>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Concept 25 · Part E</div>
+  <h1>Grover's search</h1>
+  <p class="lede">Finding a marked item among N with about √N questions instead of N/2. An oracle marks the answer with a minus sign; a second reflection turns that sign into a bigger amplitude. Each round is a small rotation toward the answer, which is why stopping at the right moment matters. <span class="pill">Preview</span></p>
+  <div class="toc"><a href="#problem">The problem</a><a href="#oracle">Oracle</a><a href="#diffusion">Diffusion</a><a href="#geometry">Rotation picture</a><a href="#explore">Try it</a><a href="#more">Many answers</a><a href="#honest">Honest view</a><a href="#exercises">Exercises</a></div>
+</header>
+
+<section id="symbols">
+  <h2>Symbols on this page</h2>
+  <div class="scroll"><table>
+<tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr><tr><td class="sym">N</td><td class="say">N</td><td>Number of items to search; with n qubits, N = 2ⁿ.</td></tr><tr><td class="sym">M</td><td class="say">M</td><td>Number of marked (good) items.</td></tr><tr><td class="sym">|s⟩</td><td class="say">ket s</td><td>The equal superposition H<sup>⊗n</sup>|0…0⟩ = (1/√N) Σ|x⟩.</td></tr><tr><td class="sym">O</td><td class="say">oracle</td><td>O|x⟩ = −|x⟩ if x is marked, +|x⟩ if not.</td></tr><tr><td class="sym">D = 2|s⟩⟨s| − I</td><td class="say">D equals two s s minus I</td><td>The diffusion step: reflect about |s⟩.</td></tr><tr><td class="sym">θ</td><td class="say">theta</td><td>sin θ = √(M/N): the starting angle between |s⟩ and the unmarked states.</td></tr><tr><td class="sym">k</td><td class="say">k</td><td>Number of Grover iterations (each one = O, then D).</td></tr><tr><td class="sym">ā</td><td class="say">a bar</td><td>The mean of all amplitudes.</td></tr></table></div>
+</section>
+
+<section id="basics">
+  <h2>Back to basics: two reflections make a rotation</h2>
+  <p>Reflect a picture in one mirror, then in a second mirror at angle θ to the first. The result is not a reflection; it is a <b>rotation by 2θ</b>. (Try it with the Z and H reflections from <a href="../07-matrices-and-linear-maps/#linear-test">page 07</a>: H is a reflection at 22.5°, Z at 0°, and HZ rotates by 45°.) Grover's algorithm is exactly this, in the plane spanned by "the answer" and "everything else".</p>
+</section>
+
+<section id="problem">
+  <h2>The problem: unstructured search</h2>
+  <p>A function f(x) is 1 for one marked x among N = 2ⁿ, and 0 for all others. You can only learn about f by calling it. Classically, you have to try items one by one: about N/2 calls on average, N − 1 in the worst case. Grover's algorithm needs about <b>(π/4)√N</b> calls.</p>
+  <div class="scroll"><table>
+    <tr><th>N</th><th>Classical (average)</th><th>Grover</th></tr>
+    <tr><td>4</td><td>about 2</td><td>1</td></tr>
+    <tr><td>1,000,000 (≈ 2²⁰)</td><td>500,000</td><td>≈ 804</td></tr>
+    <tr><td>10¹²</td><td>5 × 10¹¹</td><td>≈ 785,000</td></tr>
+  </table></div>
+  <p>That is a <b>quadratic</b> speedup, not an exponential one like Simon's (<a href="../20-bernstein-vazirani-and-simon/">page 20</a>). It is also provably the best possible: no quantum algorithm can search an unstructured list with fewer than about √N calls.</p>
+</section>
+
+<section id="oracle">
+  <h2>Step 1: the oracle marks the answer with a sign</h2>
+  <div class="formula">O|x⟩ = (−1)<sup>f(x)</sup>|x⟩</div>
+  <p class="aloud">Read it aloud: <b>"the oracle flips the sign of the marked state and leaves the rest alone."</b></p>
+  <p>This is the phase oracle from <a href="../19-reversible-logic-and-oracles/#mark">page 19</a>: a bit oracle |x⟩|y⟩ → |x⟩|y ⊕ f(x)⟩ with the helper in |−⟩ kicks the sign back onto |x⟩ (<a href="../16-deutsch-algorithm/#kickback-lemma">page 16</a>). A sign alone changes no probability, so measuring right after the oracle tells you nothing. The next step turns the sign into size.</p>
+</section>
+
+<section id="diffusion">
+  <h2>Step 2: diffusion, or inversion about the mean</h2>
+  <div class="formula">D = 2|s⟩⟨s| − I   :   a<sub>x</sub> → 2ā − a<sub>x</sub></div>
+  <p class="aloud">Read it aloud: <b>"each amplitude is flipped about the average of all of them."</b></p>
+  <p>Amplitudes above the mean drop below it by the same amount, and amplitudes below it rise above it. After the oracle, the marked amplitude is the only negative one, far below the mean, so it jumps up.</p>
+  <h3>Worked example: N = 4, marked item 2 (binary 10)</h3>
+  <div class="steps"><span class="n">Start |s⟩:</span>
+amplitudes  ½   ½   ½   ½      (x = 0,1,2,3)
+<span class="n">Oracle flips x = 2:</span>
+            ½   ½  −½   ½
+<span class="n">Mean:</span>  ā = (½ + ½ − ½ + ½)/4 = ¼
+<span class="n">Reflect, a → 2ā − a = ½ − a:</span>
+x = 0, 1, 3:  ½ − ½    = 0
+x = 2:        ½ − (−½) = 1
+<span class="n">Result:</span> |2⟩ with probability 1, after ONE call</div>
+  <p>How do you build D from gates? |s⟩ = H<sup>⊗n</sup>|0…0⟩, so D = H<sup>⊗n</sup>(2|0…0⟩⟨0…0| − I)H<sup>⊗n</sup>: Hadamards, then "flip the sign of everything except |0…0⟩" (up to an overall −1, that is X on every wire, a multi-controlled Z, X on every wire), then Hadamards again.</p>
+  <h3>The whole circuit for two qubits, searching for 11</h3>
+  <div class="circrow"><div><svg viewBox="0 0 623.2 84" role="img" aria-label="Two-qubit Grover search for 11" style="width:623px;max-width:100%;height:auto;margin:0 auto"><text x="49.2" y="27" text-anchor="end" font-size="13">|0⟩</text><text x="49.2" y="67" text-anchor="end" font-size="13">|0⟩</text><line x1="55.2" y1="22" x2="611.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="62" x2="611.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><rect x="84.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="99.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="84.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="99.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="157.2" y1="22" x2="157.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="157.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="157.2" cy="62" r="5.5" fill="var(--ang)"/><line x1="215.2" y1="6" x2="215.2" y2="78" stroke="var(--muted)" stroke-dasharray="4 4"/><rect x="258.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="273.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="258.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="273.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="316.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="331.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text><rect x="316.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="331.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text><line x1="389.2" y1="22" x2="389.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="389.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="389.2" cy="62" r="5.5" fill="var(--ang)"/><rect x="432.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="447.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text><rect x="432.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="447.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text><rect x="490.20000000000005" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="505.20000000000005" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="490.20000000000005" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="505.20000000000005" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="548.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M554.2 28A10 10 0 0 1 572.2 28" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="563.2" y1="29" x2="571.2" y2="14" stroke="var(--cos)" stroke-width="1.6"/><rect x="548.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M554.2 68A10 10 0 0 1 572.2 68" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="563.2" y1="69" x2="571.2" y2="54" stroke="var(--cos)" stroke-width="1.6"/></svg></div></div>
+  <p>Oracle (left of the dashed line): CZ puts a minus sign on |11⟩ only. Diffusion (right): H H, X X, CZ, X X, H H. The output is 11 with certainty.</p>
+</section>
+
+<section id="geometry">
+  <h2>The picture: a rotation by 2θ each time</h2>
+  <p>Split |s⟩ into its marked part |w⟩ and the normalised rest |r⟩:</p>
+  <div class="steps">|s⟩ = sin θ |w⟩ + cos θ |r⟩
+sin θ = √(M/N)   (one marked item: 1/√N)</div>
+  <p>The oracle reflects about |r⟩ (it flips the |w⟩ part). Diffusion reflects about |s⟩. Two reflections with an angle θ between the mirrors make a rotation by 2θ, toward |w⟩. After k iterations the state is at angle (2k + 1)θ from |r⟩:</p>
+  <div class="formula">P(success after k) = sin²((2k + 1)θ)</div>
+  <p class="aloud">Read it aloud: <b>"the chance of finding a marked item after k steps is sine squared of two k plus one times theta."</b></p>
+  <p>The best k makes (2k + 1)θ close to 90°: k ≈ π/(4θ) − ½ ≈ (π/4)√(N/M).</p>
+  <h3>Too many steps overshoot</h3>
+  <div class="steps">N = 16, one marked: θ = asin(1/4) ≈ 14.48°
+k = 1: sin²(43.4°)  ≈ 0.473
+k = 2: sin²(72.4°)  ≈ 0.908
+k = 3: sin²(101.4°) ≈ 0.961  ← best
+k = 4: sin²(130.3°) ≈ 0.582
+k = 5: sin²(159.3°) ≈ 0.125  ← overshot</div>
+  <p>This is the big difference from a classical search: running "longer" makes it worse once you pass the target. You must know (roughly) how many items are marked.</p>
+</section>
+
+<section id="explore">
+  <h2>Try it: amplitudes step by step</h2>
+  <p>Pick the number of qubits and marked items, then step through iterations. Orange bars are marked items; the rotation dial shows the angle (2k + 1)θ.</p>
+  <div class="ctl"><label for="gn">n = <span id="gnv">4</span> qubits (N = <span id="gNv">16</span>)</label><input id="gn" type="range" min="2" max="7" value="4"></div>
+  <div class="ctl"><label for="gm">M = <span id="gmv">1</span> marked</label><input id="gm" type="range" min="1" max="4" value="1"></div>
+  <div class="ctl"><label for="gk">k = <span id="gkv">0</span> iterations</label><input id="gk" type="range" min="0" max="12" value="0"></div>
+  <div class="bars" id="gbars" aria-label="Amplitudes"></div>
+  <figure><svg viewBox="0 0 220 130" id="gdial" role="img" aria-label="Rotation picture" style="max-width:260px;margin:0 auto"></svg></figure>
+  <div class="readout" id="gout" aria-live="polite"></div>
+</section>
+
+<section id="more">
+  <h2>More than one answer, or an unknown number</h2>
+  <ul>
+    <li><b>M marked items:</b> sin θ = √(M/N), and about (π/4)√(N/M) iterations. With N = 16 and M = 4, θ = 30° and one iteration finds a marked item with certainty.</li>
+    <li><b>M unknown:</b> pick k at random from a growing range and check the answer (still about √(N/M) calls on average), or estimate M first with <b>quantum counting</b>: phase estimation (<a href="../24-phase-estimation/">page 24</a>) on the Grover iteration, whose eigenphases are ±2θ.</li>
+    <li><b>Amplitude amplification:</b> replace H<sup>⊗n</sup> by any circuit A that finds a good answer with probability p. Grover-style reflections boost it to near 1 in about 1/√p rounds, instead of 1/p repeats.</li>
+  </ul>
+</section>
+
+<section id="honest">
+  <h2>An honest view of the speedup</h2>
+  <ul>
+    <li><b>The oracle must be built as a circuit.</b> If checking an answer takes C gates, Grover costs about C·√N gates, plus error correction overhead (T gates are expensive, <a href="../21-universal-gates-and-costs/#models">page 21</a>).</li>
+    <li><b>Quadratic speedups are fragile.</b> A classical machine running a billion checks per second with clever pruning often wins in practice, until N gets very large.</li>
+    <li><b>Security impact:</b> Grover halves the effective key length of symmetric ciphers (AES-128 → about 64-bit security), which is why AES-256 is recommended. It doesn't break hash functions or AES outright.</li>
+  </ul>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><b>"More iterations is safer."</b> No: past the best k the success probability falls again.</li>
+    <li><b>Thinking the oracle "knows the answer".</b> It only recognises an answer (like checking a password), which can be much easier than finding one.</li>
+    <li><b>Forgetting the diffusion's overall sign.</b> The X–CZ–X construction gives −D; a global sign doesn't change any probability.</li>
+    <li><b>Expecting an exponential speedup.</b> Grover is √N, and that is optimal for unstructured search.</li>
+  </ul>
+</section>
+
+<section id="practice">
+  <h2>Practice</h2>
+  <ol>
+    <li>N = 8, one marked item. Compute θ and the success probability after k = 1 and k = 2.</li>
+    <li>N = 4, one marked item. Why is the answer exact after one iteration? (Use θ.)</li>
+    <li>Run inversion about the mean on the amplitudes (0.5, 0.5, 0.5, −0.5) by hand.</li>
+    <li>About how many iterations for N = 2⁴⁰ with one marked item?</li>
+  </ol>
+  <details><summary>Show worked solutions</summary><div>
+    <div class="steps">1.  sin θ = 1/√8 = 0.3536 → θ ≈ 20.7°
+    k = 1: sin²(3θ) = sin²(62.1°) ≈ 0.781
+    k = 2: sin²(5θ) = sin²(103.5°) ≈ 0.945
+2.  sin θ = 1/√4 = ½ → θ = 30°
+    k = 1: (2·1 + 1)·30° = 90° → sin² = 1
+3.  mean = (0.5+0.5+0.5−0.5)/4 = 0.25
+    2·0.25 − a: 0, 0, 0, 1
+4.  (π/4)·√(2⁴⁰) = 0.785 × 2²⁰
+    ≈ 0.785 × 1,048,576 ≈ 823,550</div>
+  </div></details>
+</section>
+
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>About how many Grover iterations for N = 64 and one marked item?</p><details><summary>Show worked answer</summary><div><div class="steps">(π/4)·√64 = 0.785 × 8 ≈ 6.3 → 6</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>The oracle marks x = 0. Apply it to (½, ½, ½, ½).</p><details><summary>Show worked answer</summary><div><div class="steps">(−½, ½, ½, ½)</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>N = 8, one marked item. Do one iteration by hand on the amplitudes.</p><details><summary>Show worked answer</summary><div><div class="steps">start: all 1/√8 ≈ 0.354
+oracle: marked → −0.354
+mean = 6 × 0.354/8 ≈ 0.265
+unmarked: 2(0.265) − 0.354 ≈ 0.177
+marked: 2(0.265) + 0.354 ≈ 0.884
+P(marked) ≈ 0.884² ≈ 0.781</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>N = 16 with M = 4 marked. How many iterations?</p><details><summary>Show worked answer</summary><div><div class="steps">sin θ = √(4/16) = ½ → θ = 30°
+k = 1: (2+1)·30° = 90° → certain</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>N = 32, one marked. Best k and its success probability?</p><details><summary>Show worked answer</summary><div><div class="steps">θ = asin(1/√32) ≈ 10.18°
+k ≈ 90°/(2θ) − ½ ≈ 3.92 → 4
+P = sin²(9θ) = sin²(91.6°) ≈ 0.999</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Grover on a 256-bit key: about how many bits of security are left?</p><details><summary>Show worked answer</summary><div><div class="steps">√(2²⁵⁶) = 2¹²⁸ iterations → about 128 bits</div></div></details></div></div>
+</section>
+
+
+<section id="numpy">
+  <h2>Check it in NumPy</h2>
+<pre>import numpy as np
+n, marked = 4, 5
+N = 2**n; s = np.ones(N)/np.sqrt(N)
+O = np.diag([-1 if x == marked else 1 for x in range(N)])
+D = 2*np.outer(s, s) - np.eye(N)
+psi = s.copy()
+for k in range(1, 6):
+    psi = D @ O @ psi
+    print(k, round(psi[marked]**2, 3))   # 0.473 0.908 0.961 0.582 0.125
+# Qiskit: from qiskit.circuit.library import grover_operator</pre>
+  <p>Verified by <span class="m">reference/checks/protocols-qpe-grover-check.py</span>.</p>
+</section>
+
+<script>
+(()=>{
+const gn=document.getElementById('gn'),gm=document.getElementById('gm'),gk=document.getElementById('gk');
+const bars=document.getElementById('gbars'),out=document.getElementById('gout'),dial=document.getElementById('gdial');
+function draw(){
+  const n=+gn.value,N=2**n,M=Math.min(+gm.value,N-1),k=+gk.value;
+  document.getElementById('gnv').textContent=n;document.getElementById('gNv').textContent=N;
+  document.getElementById('gmv').textContent=M;document.getElementById('gkv').textContent=k;
+  const mk=new Set();for(let j=0;j<M;j++)mk.add((5+j*Math.max(1,Math.floor(N/M)))%N);
+  let a=new Array(N).fill(1/Math.sqrt(N));
+  for(let i=0;i<k;i++){a=a.map((v,x)=>mk.has(x)?-v:v);const m=a.reduce((p,c)=>p+c,0)/N;a=a.map(v=>2*m-v)}
+  const mx=Math.max(...a.map(Math.abs));
+  bars.innerHTML=a.map((v,x)=>`<div><i class="${mk.has(x)?'hl':(v<0?'neg':'')}" style="height:${(Math.abs(v)/mx*100).toFixed(1)}%"></i><span>${N<=16?x:''}</span></div>`).join('');
+  const th=Math.asin(Math.sqrt(M/N)),ang=(2*k+1)*th,p=Math.sin(ang)**2;
+  const best=Math.max(0,Math.round(Math.PI/(4*th)-0.5));
+  out.textContent=`θ = asin(√(${M}/${N})) = ${(th*180/Math.PI).toFixed(2)}°
+`+
+    `After k = ${k}: angle (2k+1)θ = ${(ang*180/Math.PI).toFixed(1)}°, P(marked) = ${p.toFixed(3)}
+`+
+    `Best k ≈ π/(4θ) − ½ → ${best} (P = ${(Math.sin((2*best+1)*th)**2).toFixed(3)})${k>best?'   ← overshot':''}`;
+  const cx=20,cy=115,R=95,x2=cx+R*Math.cos(ang),y2=cy-R*Math.sin(ang);
+  dial.innerHTML=`<line x1="${cx}" y1="${cy}" x2="${cx+R+10}" y2="${cy}" stroke="var(--muted)"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R-10}" stroke="var(--muted)"/>`+
+    `<text x="${cx+R+12}" y="${cy+4}" font-size="11">|r⟩</text><text x="${cx+4}" y="${cy-R-2}" font-size="11">|w⟩</text>`+
+    `<path d="M${cx} ${cy-R}A${R} ${R} 0 0 1 ${cx+R} ${cy}" fill="none" stroke="var(--line)"/>`+
+    `<line x1="${cx}" y1="${cy}" x2="${(cx+R*Math.cos(th)).toFixed(1)}" y2="${(cy-R*Math.sin(th)).toFixed(1)}" stroke="var(--muted)" stroke-dasharray="3 3"/>`+
+    `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--ang)" stroke-width="3"/>`+
+    `<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="4" fill="var(--ang)"/>`;
+}
+gn.oninput=gm.oninput=gk.oninput=draw;draw();
+})();
+</script>
+</div>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 25 of 25</span></div><div><a href="../24-phase-estimation/">← Phase estimation</a> · <a href="../17-ml-maths-bridge/">The AI/ML maths bridge →</a></div></nav>
+</body></html>

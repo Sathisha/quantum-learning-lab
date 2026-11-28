@@ -1,4 +1,17 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body><style>
 .cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
  display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
  color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
@@ -9,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 08 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../07-matrices-and-linear-maps/">← Matrices and linear maps</a> · <a href="../09-probability/">Probability and expectation →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 08 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../07-matrices-and-linear-maps/">← Linear algebra 2: matrices</a> · <a href="../09-probability/">the probability concept: Probability: distributions and expectation →</a></div></nav>
 <title>Eigenvalues and eigenvectors</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -380,7 +393,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
     <span class="ok">✓ λ = 3 with (1, 1) and λ = 1 with (1, −1), matching the green arrows in the diagram</span>
   </div>
   <p>Normalised, the two eigenvectors are h₊ = (1, 1)/√2 and h₋ = (1, −1)/√2, the Hadamard basis.</p>
-  <p id="hermitian-preview"><b>Notice:</b> the two eigenvectors are orthogonal: ⟨(1, 1), (1, −1)⟩ = 1 − 1 = 0. That is not an accident. A = [2 1; 1 2] is <a href="../07-matrices-and-linear-maps/#hermitian">Hermitian</a> (A† = A), and for Hermitian matrices the eigenvalues are always real and eigenvectors for different eigenvalues are always orthogonal. That result (the spectral theorem) is the next part of the course; it is why measurement outcomes are real numbers.</p>
+  <p id="hermitian-preview"><b>Notice:</b> the two eigenvectors are orthogonal: ⟨(1, 1), (1, −1)⟩ = 1 − 1 = 0. That is not an accident. A = [2 1; 1 2] is <a href="../07-matrices-and-linear-maps/#hermitian">Hermitian</a> (A† = A), and for Hermitian matrices the eigenvalues are always real and eigenvectors for different eigenvalues are always orthogonal. That result (the spectral theorem) comes up again and again; it is why measurement outcomes are real numbers.</p>
 </section>
 
 <section id="pauli-y">
@@ -531,6 +544,23 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
   </details>
 </section>
 
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Eigenvalues of diag(3, −2)?</p><details><summary>Show worked answer</summary><div><div class="steps">3 and −2 (diagonal entries), eigenvectors e₁ and e₂</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Is (1, 1) an eigenvector of [2 1; 1 2]?</p><details><summary>Show worked answer</summary><div><div class="steps">[2 1; 1 2](1, 1) = (3, 3) = 3·(1, 1) → yes, λ = 3</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Find the eigenvalues and eigenvectors of [4 1; 2 3].</p><details><summary>Show worked answer</summary><div><div class="steps">trace 7, det 12 − 2 = 10
+λ² − 7λ + 10 = 0 → λ = 5, 2
+λ = 5: (4−5)a + b = 0 → (1, 1)
+λ = 2: 2a + b = 0 → (1, −2)</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Show (1, i)/√2 is an eigenvector of Y.</p><details><summary>Show worked answer</summary><div><div class="steps">Y = [0 −i; i 0]
+Y(1, i) = (−i·i, i·1) = (1, i)
+→ eigenvalue +1</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>If M² = I, what can the eigenvalues of M be? Apply it to H.</p><details><summary>Show worked answer</summary><div><div class="steps">Mv = λv → M²v = λ²v = v → λ² = 1
+λ = ±1. H² = I, so H has eigenvalues ±1.</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Compute A¹⁰ for A = [2 1; 1 2] using eigenvalues.</p><details><summary>Show worked answer</summary><div><div class="steps">A = 3P₊ + 1P₋, P₊ = ½[1 1; 1 1], P₋ = ½[1 −1; −1 1]
+A¹⁰ = 3¹⁰P₊ + P₋
+3¹⁰ = 59049
+diagonal: (59049 + 1)/2 = 29525
+off-diagonal: (59049 − 1)/2 = 29524</div></div></details></div></div>
+</section>
+
+
 <section>
   <h2>Check it with NumPy</h2>
 <pre>import numpy as np
@@ -590,4 +620,4 @@ for name, M in (("X", X), ("Z", Z), ("Y", Y)):
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 08 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../07-matrices-and-linear-maps/">← Matrices and linear maps</a> · <a href="../09-probability/">Probability and expectation →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 08 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../07-matrices-and-linear-maps/">← Linear algebra 2: matrices</a> · <a href="../09-probability/">the probability concept: Probability: distributions and expectation →</a></div></nav></body></html>

@@ -95,14 +95,27 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 .box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
 .key ul,.warn ul{margin-top:6px}
 
-</style></head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 03 of 22</span></div><div><a href="../02-complex-numbers/">← Complex numbers</a> · <a href="../04-real-to-complex/">Real → complex: what changes →</a></div></nav>
+</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 03 of 25</span></div><div><a href="../02-complex-numbers/">← Complex numbers</a> · <a href="../04-real-to-complex/">Real → complex: what changes →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 03 · Part A · Toolkit</div>
   <h1>e<sup>iθ</sup> and phase</h1>
   <p class="lede">e<sup>iθ</sup> is the single most used expression in quantum computing. It is not exponential growth: it is a <b>point on the unit circle</b> at angle θ, and multiplying by it <b>turns</b> a complex number by θ. Once that clicks, phases, phase gates, global vs relative phase and the complex eigenvalues of rotations all become the same idea.</p>
-  <div class="toc"><a href="#idea">The idea</a><a href="#table">Special values</a><a href="#add">Multiply = add angles</a><a href="#rules">Four rules</a><a href="#cos-sin">cos and sin back out</a><a href="#qubit">Phase on a qubit</a><a href="#gates">Phase gates</a><a href="#eigen">As eigenvalues</a><a href="#roots">Roots of unity</a></div>
+  <div class="toc"><a href="#idea">The idea</a><a href="#table">Special values</a><a href="#add">Multiply = add angles</a><a href="#rules">Four rules</a><a href="#cos-sin">cos and sin back out</a><a href="#qubit">Phase on a qubit</a><a href="#gates">Phase gates</a><a href="#eigen">As eigenvalues</a><a href="#roots">Roots of unity</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
@@ -254,7 +267,7 @@ T·T  = diag(1, e^(iπ/2)) = S                    T⁸ = diag(1, e^(i2π)) = I</
   <p>The n solutions of zⁿ = 1 are the powers of <span class="m">ω = e<sup>2πi/n</sup></span>: n points spaced evenly round the circle. Their sum is 0, because the arrows balance:</p>
   <div class="steps">n = 4:  ω = e^(iπ/2) = i       1 + i + (−1) + (−i) = 0
 n = 2:  ω = e^(iπ) = −1        1 + (−1) = 0         <span class="n">← the cancellation in Deutsch–Jozsa</span></div>
-  <p>This balancing is the heart of the quantum Fourier transform later in the course.</p>
+  <p>This balancing is the heart of the quantum Fourier transform later (<a href="../22-quantum-fourier-transform/">page 22</a>).</p>
 </section>
 
 <section id="mistakes">
@@ -285,6 +298,24 @@ n = 2:  ω = e^(iπ) = −1        1 + (−1) = 0         <span class="n">← th
     (|0⟩ + i|1⟩)/√2 has a relative phase π/2: it is |+i⟩, a different state.</div>
   </div></details>
 </section>
+
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Evaluate e^(iπ/2), e^(iπ) and e^(2πi).</p><details><summary>Show worked answer</summary><div><div class="steps">e^(iπ/2) = cos 90° + i sin 90° = i
+e^(iπ) = −1
+e^(2πi) = 1</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Write e^(iπ/3) as a + bi.</p><details><summary>Show worked answer</summary><div><div class="steps">cos 60° + i sin 60° = ½ + i√3/2 ≈ 0.5 + 0.866i</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Multiply e^(iπ/4) · e^(iπ/2) and give the answer as a + bi.</p><details><summary>Show worked answer</summary><div><div class="steps">Angles add: e^(i3π/4)
+= cos 135° + i sin 135° = (−1 + i)/√2</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Is (|0⟩ + e^(iπ/3)|1⟩)/√2 the same state as |+⟩? Find |⟨+|ψ⟩|².</p><details><summary>Show worked answer</summary><div><div class="steps">No: the phase is relative (only on |1⟩).
+⟨+|ψ⟩ = (1 + e^(iπ/3))/2
+|1 + e^(iθ)|² = 2 + 2cos θ = 2 + 1 = 3
+|⟨+|ψ⟩|² = 3/4 = 0.75</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Show |1 + e^(iθ)|² = 2 + 2cos θ and evaluate it at θ = 2π/3.</p><details><summary>Show worked answer</summary><div><div class="steps">(1 + cos θ)² + sin²θ
+= 1 + 2cos θ + cos²θ + sin²θ = 2 + 2cos θ
+θ = 2π/3: 2 + 2(−½) = 1</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Show that the three cube roots of unity add to zero.</p><details><summary>Show worked answer</summary><div><div class="steps">1 + e^(2πi/3) + e^(4πi/3)
+real parts: 1 − ½ − ½ = 0
+imaginary parts: 0 + √3/2 − √3/2 = 0
+sum = 0 (arrows spread evenly cancel)</div></div></details></div></div>
+</section>
+
 
 <section id="numpy">
   <h2>Check it in NumPy</h2>
@@ -320,5 +351,5 @@ print(np.linalg.eigvals(R(0.7)), e(0.7), e(-0.7)) # eigenvalues are e^(±0.7i)</
 </script>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 03 of 22</span></div><div><a href="../02-complex-numbers/">← Complex numbers</a> · <a href="../04-real-to-complex/">Real → complex: what changes →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 03 of 25</span></div><div><a href="../02-complex-numbers/">← Complex numbers</a> · <a href="../04-real-to-complex/">Real → complex: what changes →</a></div></nav>
 </body></html>

@@ -101,14 +101,27 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 p .m,li .m{white-space:normal;overflow-wrap:anywhere}
 select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
 
-</style></head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 18 of 22</span></div><div><a href="../15-entanglement-and-qiskit/">← Entanglement and your first Qiskit circuit</a> · <a href="../21-universal-gates-and-costs/">Universal gate sets and what circuits cost →</a></div></nav>
+</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 18 of 25</span></div><div><a href="../15-entanglement-and-qiskit/">← Entanglement and your first Qiskit circuit</a> · <a href="../23-teleportation-and-superdense-coding/">Teleportation, superdense coding and no-cloning →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 18 · Part D · Many qubits</div>
   <h1>Multi-qubit gates and circuit identities</h1>
   <p class="lede">The gate toolbox for more than one qubit: how to read a circuit, CZ and the general controlled-U (and where phase kickback really comes from), the Toffoli gate, measuring in any basis, classically controlled gates, and the identities that let you rewrite one circuit as another. Every identity here is checked by matrix multiplication in <span class="m">reference/checks</span>.</p>
-  <div class="toc"><a href="#circuit">Reading a circuit</a><a href="#cz">CZ</a><a href="#cu">Controlled-U</a><a href="#toffoli">Toffoli</a><a href="#measure">Other bases</a><a href="#classical">Classical control</a><a href="#ident1">One-wire identities</a><a href="#ident2">Two-wire identities</a></div>
+  <div class="toc"><a href="#circuit">Reading a circuit</a><a href="#cz">CZ</a><a href="#cu">Controlled-U</a><a href="#toffoli">Toffoli</a><a href="#measure">Other bases</a><a href="#classical">Classical control</a><a href="#ident1">One-wire identities</a><a href="#ident2">Two-wire identities</a><a href="#more2">More gates</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
@@ -218,6 +231,36 @@ CX (I⊗X) CX = I⊗X     CX (Z⊗I) CX = Z⊗I     <span class="n">these pass s
   <p>X spreads from control to target; Z spreads from target to control. This is how errors travel through a circuit, and it is the basis of error correction later on.</p>
 </section>
 
+<section id="more2">
+  <h2>More two- and three-qubit gates</h2>
+  <h3>Controlled versions of every one-qubit gate</h3>
+  <p>Any one-qubit gate U has a controlled version CU = P₀⊗I + P₁⊗U. The ones Qiskit names, and how to make them from a CNOT:</p>
+  <div class="box scroll"><table>
+    <tr><th>Gate</th><th>Built from CNOT</th><th>Qiskit</th></tr>
+    <tr><td class="m">CY</td><td class="m">(I⊗S) CX (I⊗S†)</td><td class="m">cy</td></tr>
+    <tr><td class="m">CZ</td><td class="m">(I⊗H) CX (I⊗H)</td><td class="m">cz</td></tr>
+    <tr><td class="m">CH</td><td class="m">(I⊗Ry(−π/4)) CX (I⊗Ry(π/4))</td><td class="m">ch</td></tr>
+    <tr><td class="m">CP(φ), CRz, CRx, CRy</td><td>ABC trick, <a href="../21-universal-gates-and-costs/#abc">page 21</a></td><td class="m">cp crz crx cry</td></tr>
+  </table></div>
+  <p>The pattern: if U = V X V† for some V, then CU = (I⊗V) CX (I⊗V†). Y = S X S† and H = Ry(−π/4) X Ry(π/4) give the first and third rows.</p>
+
+  <h3>SWAP and iSWAP</h3>
+  <div class="formula">iSWAP: |01⟩ → i|10⟩, |10⟩ → i|01⟩<br>|00⟩, |11⟩ unchanged</div>
+  <p>SWAP exchanges two qubits (three CNOTs, above). <b>iSWAP</b> swaps |01⟩ and |10⟩ and multiplies each by i: iSWAP = SWAP · diag(1, i, i, 1). It is the natural two-qubit gate on some superconducting chips, because two coupled qubits exchange an excitation. Unlike SWAP it creates entanglement: iSWAP² = Z⊗Z.</p>
+
+  <h3>Two-qubit rotations: Rzz and Rxx</h3>
+  <div class="formula">Rzz(θ) = e<sup>−iθ Z⊗Z/2</sup><br>= diag(e<sup>−iθ/2</sup>, e<sup>iθ/2</sup>, e<sup>iθ/2</sup>, e<sup>−iθ/2</sup>)</div>
+  <p class="aloud">Read it aloud: <b>"a phase that depends only on whether the two bits agree."</b></p>
+  <div class="circrow"><div><svg viewBox="0 0 245.2 84" role="img" aria-label="Rzz from two CNOTs" style="width:306px;max-width:100%;height:auto;margin:0 auto"><line x1="25.2" y1="22" x2="233.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.2" y1="62" x2="233.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="69.2" y1="22" x2="69.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="69.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="69.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="58.2" y1="62" x2="80.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="69.2" y1="51" x2="69.2" y2="73" stroke="var(--ang)" stroke-width="2"/><rect x="98.69999999999999" y="48" width="57" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="127.19999999999999" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">Rz(θ)</text><line x1="185.2" y1="22" x2="185.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="185.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="185.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="174.2" y1="62" x2="196.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="185.2" y1="51" x2="185.2" y2="73" stroke="var(--ang)" stroke-width="2"/></svg></div></div>
+  <p>The CNOT writes "do the bits differ?" (a ⊕ b) onto the second wire, Rz puts the phase on it, and the second CNOT undoes the copy. Rxx(θ) = (H⊗H) Rzz(θ) (H⊗H). These gates are the building blocks of QAOA and of simulating magnets (Ising models), and the ZZ feature map used in quantum kernels.</p>
+
+  <h3>Fredkin: the controlled SWAP</h3>
+  <p>CSWAP swaps a and b only when c = 1. It's reversible and conserves the number of 1s (<a href="../19-reversible-logic-and-oracles/#zoo">page 19</a>). Built from one Toffoli and two CNOTs:</p>
+  <div class="circrow"><div><svg viewBox="0 0 143.2 124" role="img" aria-label="Controlled swap" style="width:179px;max-width:100%;height:auto;margin:0 auto"><text x="33.2" y="27" text-anchor="end" font-size="13">c</text><text x="33.2" y="67" text-anchor="end" font-size="13">a</text><text x="33.2" y="107" text-anchor="end" font-size="13">b</text><line x1="39.2" y1="22" x2="131.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="39.2" y1="62" x2="131.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="39.2" y1="102" x2="131.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><line x1="83.2" y1="22" x2="83.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="83.2" cy="22" r="5.5" fill="var(--ang)"/><path d="M76.2 55L90.2 69M90.2 55L76.2 69" stroke="var(--ang)" stroke-width="2.5"/><path d="M76.2 95L90.2 109M90.2 95L76.2 109" stroke="var(--ang)" stroke-width="2.5"/></svg></div><span class="eq">=</span><div><svg viewBox="0 0 259.2 124" role="img" aria-label="Fredkin from Toffoli" style="width:324px;max-width:100%;height:auto;margin:0 auto"><text x="33.2" y="27" text-anchor="end" font-size="13">c</text><text x="33.2" y="67" text-anchor="end" font-size="13">a</text><text x="33.2" y="107" text-anchor="end" font-size="13">b</text><line x1="39.2" y1="22" x2="247.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="39.2" y1="62" x2="247.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="39.2" y1="102" x2="247.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><line x1="83.2" y1="102" x2="83.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="83.2" cy="102" r="5.5" fill="var(--ang)"/><circle cx="83.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="72.2" y1="62" x2="94.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="83.2" y1="51" x2="83.2" y2="73" stroke="var(--ang)" stroke-width="2"/><line x1="141.2" y1="22" x2="141.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="141.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="141.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="141.2" cy="102" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="130.2" y1="102" x2="152.2" y2="102" stroke="var(--ang)" stroke-width="2"/><line x1="141.2" y1="91" x2="141.2" y2="113" stroke="var(--ang)" stroke-width="2"/><line x1="199.2" y1="102" x2="199.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="199.2" cy="102" r="5.5" fill="var(--ang)"/><circle cx="199.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="188.2" y1="62" x2="210.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="199.2" y1="51" x2="199.2" y2="73" stroke="var(--ang)" stroke-width="2"/></svg></div></div>
+  <p>Its best-known use is the <b>swap test</b>: put c in |+⟩, apply CSWAP to two states |a⟩, |b⟩, apply H to c and measure. P(c = 0) = (1 + |⟨a|b⟩|²)/2, so you can estimate how similar two states are without knowing either one.</p>
+</section>
+
+
 <section id="mistakes">
   <h2>Common mistakes</h2>
   <ul>
@@ -246,6 +289,20 @@ CX (I⊗X) CX = I⊗X     CX (Z⊗I) CX = Z⊗I     <span class="n">these pass s
   </div></details>
 </section>
 
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Compute CZ|11⟩ and CNOT|10⟩ (control on the left).</p><details><summary>Show worked answer</summary><div><div class="steps">CZ|11⟩ = −|11⟩
+CNOT|10⟩ = |11⟩</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Compute SWAP|01⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">|10⟩</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Compute CNOT(|+⟩|1⟩). Does anything change?</p><details><summary>Show worked answer</summary><div><div class="steps">(|01⟩ + |11⟩)/√2 → (|01⟩ + |10⟩)/√2
+Yes: it becomes |Ψ⁺⟩, an entangled state.</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Compute CNOT(|−⟩|−⟩). Which qubit changes?</p><details><summary>Show worked answer</summary><div><div class="steps">Target |−⟩ is X's −1 eigenvector → kickback
+control |−⟩ → Z|−⟩ = |+⟩
+result: |+⟩|−⟩ (the control changed)</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Write Rzz(π) as a matrix.</p><details><summary>Show worked answer</summary><div><div class="steps">diag(e^(−iπ/2), e^(iπ/2), e^(iπ/2), e^(−iπ/2))
+= diag(−i, i, i, −i) = −i Z⊗Z</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Apply iSWAP to |+⟩|0⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">(|00⟩ + |10⟩)/√2 → (|00⟩ + i|01⟩)/√2
+= |0⟩ ⊗ (|0⟩ + i|1⟩)/√2 = |0⟩|+i⟩
+The state moved to the second qubit, with a phase.</div></div></details></div></div>
+</section>
+
+
 <section id="numpy">
   <h2>Check it in NumPy (or Qiskit)</h2>
 <pre>import numpy as np
@@ -259,5 +316,5 @@ print(np.allclose(CX @ CX21 @ CX, np.eye(4)[[0, 2, 1, 3]]))   # SWAP from three 
 </section>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 18 of 22</span></div><div><a href="../15-entanglement-and-qiskit/">← Entanglement and your first Qiskit circuit</a> · <a href="../21-universal-gates-and-costs/">Universal gate sets and what circuits cost →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 18 of 25</span></div><div><a href="../15-entanglement-and-qiskit/">← Entanglement and your first Qiskit circuit</a> · <a href="../23-teleportation-and-superdense-coding/">Teleportation, superdense coding and no-cloning →</a></div></nav>
 </body></html>

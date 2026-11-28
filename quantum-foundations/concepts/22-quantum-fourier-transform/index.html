@@ -102,15 +102,28 @@ p .m,li .m{white-space:normal;overflow-wrap:anywhere}
 select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
 
 </style><style>.links{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}footer a{color:var(--cos)}button{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}</style>
+<style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 22 of 22</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon</a> · <a href="../17-ml-maths-bridge/">AI/ML maths bridge →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 22 of 25</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon: finding a hidden string</a> · <a href="../24-phase-estimation/">Phase estimation →</a></div></nav>
 <div class="wrap">
 
 <header>
   <div class="eyebrow">Concept 22 · Part E · Algorithms</div>
   <h1>The quantum Fourier transform</h1>
   <p class="lede">Concept 20 used the Hadamard transform to read a hidden <i>bit-string</i> shift. The <b>quantum Fourier transform</b> (QFT) is the same idea for shifts in ordinary numbers: it changes basis from "which number x?" to "which wave g?", so that a repeating pattern turns into a few sharp peaks. It is the engine of period finding and so of factoring. This page builds it from roots of unity, works two examples by hand, shows the circuit, and counts the gates.</p>
-  <div class="toc"><a href="#basics">Back to basics</a><a href="#idea">The idea</a><a href="#def">The definition</a><a href="#small">N = 2 and 4</a><a href="#ex8">Worked: N = 8</a><a href="#period">Period ↔ frequency</a><a href="#play">Try it</a><a href="#circuit">The circuit</a><a href="#catch">The catch</a></div>
+  <div class="toc"><a href="#basics">Back to basics</a><a href="#idea">The idea</a><a href="#def">The definition</a><a href="#small">N = 2 and 4</a><a href="#ex8">Worked: N = 8</a><a href="#period">Period ↔ frequency</a><a href="#play">Try it</a><a href="#circuit">The circuit</a><a href="#catch">The catch</a><a href="#inverse">Inverse QFT</a><a href="#product">Product form</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
@@ -196,6 +209,21 @@ g even: 0        g odd: (1/4)(1 + 1) = 1/2
   <p>This is why the QFT finds periods. A function with an unknown period r produces (after the preparation steps of Shor's algorithm) a state of exactly this repeating shape. Measuring after the QFT returns one of the r peaks, which hands you N/r and hence r.</p>
 </section>
 
+<section id="inverse">
+  <h2>The inverse QFT, and four useful facts</h2>
+  <div class="formula">F<sub>N</sub>† |f<sub>γ</sub>⟩ = |γ⟩     (wave → spike)</div>
+  <p class="aloud">Read it aloud: <b>"the inverse QFT turns each Fourier wave back into a single basis state."</b></p>
+  <p>F<sub>N</sub>† is the conjugate transpose: the same matrix with ω replaced by ω̄ = ω<sup>−1</sup>. As a circuit, run the QFT circuit backwards with every phase negated (R<sub>k</sub>† instead of R<sub>k</sub>). Applied to any state, it puts the Fourier coefficient â<sub>γ</sub> on |γ⟩, so measuring after F<sub>N</sub>† samples γ with probability |â<sub>γ</sub>|². This is how <a href="../24-phase-estimation/">phase estimation</a> ends.</p>
+  <ul>
+    <li><b>F applied twice negates:</b> F<sub>N</sub>²|x⟩ = |−x mod N⟩. So F<sub>N</sub>² ≠ I (for N &gt; 2), but <b>F<sub>N</sub>⁴ = I</b>. And F<sub>N</sub>|f<sub>γ</sub>⟩ = |−γ⟩: using F instead of F† gives the same outcome probabilities with γ relabelled as −γ.</li>
+    <li><b>Shift rule:</b> shifting the input amplitudes by k (x → x + k mod N) multiplies output amplitude γ by ω<sup>γk</sup>. Probabilities don't change, so a periodic pattern gives the same statistics wherever it starts. Example: F₈ (|1⟩ + |5⟩)/√2 = ½(|0⟩ + i|2⟩ − |4⟩ − i|6⟩): same positions as (|0⟩ + |4⟩)/√2, different phases.</li>
+    <li><b>Phases in, positions out:</b> (|0⟩ + |4⟩)/√2 and (|0⟩ − |4⟩)/√2 look identical when measured, but F₈ sends the first to the even outcomes and the second to the odd ones. The QFT converts phase information into position information and back.</li>
+    <li><b>Narrow in, wide out:</b> one spike becomes a flat spread over all N outcomes, and a pure wave becomes one spike. This trade-off is the same mathematics as the uncertainty principle between position and momentum.</li>
+  </ul>
+  <p>The QFT is defined for every N, not just powers of 2: for N = 12, the multiples of 3 (period 3) go to the multiples of 4 (= 12/3).</p>
+</section>
+
+
 <section id="play">
   <h2>Try it: N = 16</h2>
   <div class="box">
@@ -219,6 +247,29 @@ n = 10:  10 + 45 + 5 = 60 gates     <span class="n">for a 1024 × 1024 matrix</s
 <span class="n">Classically, the fast Fourier transform needs about N log₂N operations: for N = 1024 that is 1024 × 10 = 10 240.</span></div>
   <div class="warn"><b>Compare like with like.</b> The quantum count grows like n², the classical like N log N = n·2<sup>n</sup>. Writing the classical cost as "n log n" mixes up n and N.</div>
 </section>
+
+<section id="product">
+  <h2>Why the circuit works: the product form</h2>
+  <p>For N = 2ⁿ, write the output γ with its most significant bit first, γ = 2ⁿ⁻¹γ₀ + … + γ<sub>n−1</sub>. Then ω<sup>γx</sup> splits into one factor per output bit, and the QFT of a basis state is a <b>product state</b>:</p>
+  <div class="formula">F<sub>N</sub>|x⟩ = (|0⟩ + ω<sup>2ⁿ⁻¹x</sup>|1⟩)/√2 ⊗ (|0⟩ + ω<sup>2ⁿ⁻²x</sup>|1⟩)/√2 ⊗ … ⊗ (|0⟩ + ω<sup>x</sup>|1⟩)/√2</div>
+  <div class="steps">N = 4 (ω = i), x = 1:
+first factor:  (|0⟩ + i²|1⟩)/√2 = (|0⟩ − |1⟩)/√2
+second factor: (|0⟩ + i|1⟩)/√2
+product: ½(|00⟩ + i|01⟩ − |10⟩ − i|11⟩)
+       = ½(|0⟩ + i|1⟩ − |2⟩ − i|3⟩) = column 1 of F₄ ✓</div>
+  <p>Each factor is a single qubit with a phase that depends on some bits of x. The first factor's phase ω<sup>2ⁿ⁻¹x</sup> = (−1)<sup>x₀</sup> depends only on the lowest bit, which is why one Hadamard makes it; later factors need the controlled R<sub>k</sub> gates to add the finer phases from higher bits. Because the outputs come out in reverse order, the circuit ends with swaps (or you simply read the wires in reverse).</p>
+  <h3>The approximate QFT</h3>
+  <p>R<sub>k</sub> rotates by 2π/2<sup>k</sup>, which is tiny for large k: R₁₀ is a third of a degree. Dropping every controlled R<sub>k</sub> with k above some cut-off m changes the transform very little but saves most gates: about n·m instead of n²/2.</p>
+  <div class="steps">n = 6 qubits, average overlap with the exact QFT:
+keep k ≤ 2:  0.63
+keep k ≤ 3:  0.93
+keep k ≤ 4:  0.99
+(exact: 15 controlled phases; k ≤ 3 keeps 9)</div>
+  <p>Shor's algorithm only needs m around log₂n, and on noisy hardware the approximate QFT is often <i>more</i> accurate in practice, because the tiny rotations it drops would have added more noise than signal.</p>
+  <h3>Matching NumPy's FFT</h3>
+  <p>NumPy puts the minus sign in the forward transform. With our convention, F<sub>N</sub>x = <span class="m">np.fft.ifft(x) * √N</span> and F<sub>N</sub>†x = <span class="m">np.fft.fft(x) / √N</span>.</p>
+</section>
+
 
 <section id="catch">
   <h2>The catch: what you can read out</h2>
@@ -253,6 +304,16 @@ n = 10:  10 + 45 + 5 = 60 gates     <span class="n">for a 1024 × 1024 matrix</s
 4.  n = 5:  5 + 5·4/2 + ⌊5/2⌋ = 5 + 10 + 2 = 17 gates.</div>
   </div></details>
 </section>
+
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>What is F₂?</p><details><summary>Show worked answer</summary><div><div class="steps">F₂ = (1/√2)[1 1; 1 −1] = H</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>What is ω for N = 8?</p><details><summary>Show worked answer</summary><div><div class="steps">e^(2πi/8) = e^(iπ/4) = (1 + i)/√2</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Compute F₄|2⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">Column 2 of F₄, entries ½ i^(2γ) = ½(−1)^γ:
+½(|0⟩ − |1⟩ + |2⟩ − |3⟩)</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Compute F₈ applied to ½(|0⟩ + |2⟩ + |4⟩ + |6⟩).</p><details><summary>Show worked answer</summary><div><div class="steps">Period r = 2 → spikes spaced N/r = 4:
+(|0⟩ + |4⟩)/√2</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>After F₈, what are the outcome probabilities for (|3⟩ + |7⟩)/√2?</p><details><summary>Show worked answer</summary><div><div class="steps">It is (|0⟩ + |4⟩)/√2 shifted by 3: only phases change.
+Outcomes 0, 2, 4, 6, each ¼</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Count the gates in the QFT circuit for n = 8.</p><details><summary>Show worked answer</summary><div><div class="steps">8 H + 8·7/2 = 28 controlled phases + 4 swaps = 40</div></div></details></div></div>
+</section>
+
 
 <section>
   <h2>Run it in Python</h2>
@@ -308,5 +369,5 @@ print(np.allclose(F.conj().T @ F, np.eye(N)))              # True: unitary</div>
 </script>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 22 of 22</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon</a> · <a href="../17-ml-maths-bridge/">AI/ML maths bridge →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 22 of 25</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon: finding a hidden string</a> · <a href="../24-phase-estimation/">Phase estimation →</a></div></nav>
 </body></html>

@@ -1,4 +1,17 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body><style>
 .cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
  display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
  color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
@@ -9,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 15 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../14-tensor-products/">← Two qubits and tensor products</a> · <a href="../18-multi-qubit-gates/">Multi-qubit gates and circuit identities →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 15 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../14-tensor-products/">← Two qubits and tensor products</a> · <a href="../18-multi-qubit-gates/">Multi-qubit gates and circuit identities →</a></div></nav>
 <title>Entanglement and your first Qiskit circuit</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -496,6 +509,17 @@ P(11) = (1/√2)² = 1/2</div>
   </details>
 </section>
 
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Run H on q0, then CNOT, starting from |10⟩. Which Bell state comes out?</p><details><summary>Show worked answer</summary><div><div class="steps">H|1⟩ = |−⟩: (|00⟩ − |10⟩)/√2
+CNOT: (|00⟩ − |11⟩)/√2 = |Φ⁻⟩</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>In |Φ⁺⟩, what is P(01)?</p><details><summary>Show worked answer</summary><div><div class="steps">0: the qubits always agree</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Is ½(|00⟩ + |01⟩ + |10⟩ + |11⟩) entangled?</p><details><summary>Show worked answer</summary><div><div class="steps">ad − bc = ¼ − ¼ = 0 → product (it is |+⟩|+⟩), not entangled</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Measure |Ψ⁺⟩ = (|01⟩ + |10⟩)/√2 with both qubits in the X basis. Do they agree or disagree?</p><details><summary>Show worked answer</summary><div><div class="steps">(H⊗H)|Ψ⁺⟩ = (|00⟩ − |11⟩)/√2
+Only 00 and 11 appear → they always agree in X
+(while in Z they always disagree)</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>In the GHZ state, what is P(101)?</p><details><summary>Show worked answer</summary><div><div class="steps">0: only 000 and 111 appear, ½ each</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>How many CNOTs make a 5-qubit GHZ state? Write the state.</p><details><summary>Show worked answer</summary><div><div class="steps">One H, then a chain of 4 CNOTs (n − 1)
+(|00000⟩ + |11111⟩)/√2</div></div></details></div></div>
+</section>
+
+
 <section class="xt" id="other-bell">
   <h2>The other Bell states from the same circuit</h2>
   <p>One extra gate on the target wire turns the Bell circuit into a different Bell state. An X there (before or after the CNOT) gives the "always disagree" pair:</p>
@@ -510,6 +534,25 @@ P(11) = (1/√2)² = 1/2</div>
   </div>
   <p class="why">Now the qubits always <i>disagree</i> when measured: still perfectly correlated, just anti-correlated. A Z on either qubit after the CNOT flips the sign instead, giving Φ⁻ = (|00⟩ − |11⟩)/√2; X and Z together give Ψ⁻. All four Bell states are one or two single-qubit gates apart.</p>
 </section>
+
+<section class="xt" id="ghz">
+  <h2>Three qubits: GHZ and W states</h2>
+  <p>Add one more CNOT and the Bell pair grows into a three-qubit cat state, the <b>GHZ state</b>:</p>
+  <div class="circrow"><div><svg viewBox="0 0 275.2 124" role="img" aria-label="GHZ circuit" style="width:344px;max-width:100%;height:auto;margin:0 auto"><text x="49.2" y="27" text-anchor="end" font-size="13">|0⟩</text><text x="49.2" y="67" text-anchor="end" font-size="13">|0⟩</text><text x="49.2" y="107" text-anchor="end" font-size="13">|0⟩</text><line x1="55.2" y1="22" x2="263.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="62" x2="263.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="102" x2="263.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><rect x="84.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="99.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="157.2" y1="22" x2="157.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="157.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="157.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="146.2" y1="62" x2="168.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="157.2" y1="51" x2="157.2" y2="73" stroke="var(--ang)" stroke-width="2"/><line x1="215.2" y1="62" x2="215.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="215.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="215.2" cy="102" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="204.2" y1="102" x2="226.2" y2="102" stroke="var(--ang)" stroke-width="2"/><line x1="215.2" y1="91" x2="215.2" y2="113" stroke="var(--ang)" stroke-width="2"/></svg></div></div>
+  <div class="steps">H on q0:       (|000⟩ + |100⟩)/√2
+CNOT q0→q1:    (|000⟩ + |110⟩)/√2
+CNOT q1→q2:    (|000⟩ + |111⟩)/√2   = |GHZ⟩</div>
+  <p>All three always agree: 000 or 111, half the time each. Each extra qubit needs one more CNOT, so n qubits need n − 1.</p>
+  <p>The <b>W state</b> is a different kind of three-way entanglement: exactly one qubit is 1, but nobody knows which.</p>
+  <div class="formula">|W⟩ = (|001⟩ + |010⟩ + |100⟩)/√3</div>
+  <div class="box scroll"><table>
+    <tr><th>Measure q0 and get 0</th><th>GHZ</th><th>W</th></tr>
+    <tr><td>Probability</td><td>1/2</td><td>2/3</td></tr>
+    <tr><td>The other two are left in</td><td>|00⟩ (product: entanglement gone)</td><td>(|01⟩ + |10⟩)/√2 (still entangled)</td></tr>
+  </table></div>
+  <p>So GHZ is fragile (lose one qubit and the rest is unentangled), while W keeps pairwise entanglement. No local operations can turn one into the other: with three qubits there are two genuinely different kinds of entanglement.</p>
+</section>
+
 
 
 <section>
@@ -623,4 +666,4 @@ assert set(counts) <= {"00", "11"}   # no 01 or 10</pre>
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 15 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../14-tensor-products/">← Two qubits and tensor products</a> · <a href="../18-multi-qubit-gates/">Multi-qubit gates and circuit identities →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 15 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../14-tensor-products/">← Two qubits and tensor products</a> · <a href="../18-multi-qubit-gates/">Multi-qubit gates and circuit identities →</a></div></nav></body></html>

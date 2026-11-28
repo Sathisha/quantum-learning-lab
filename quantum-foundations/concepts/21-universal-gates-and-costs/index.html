@@ -102,15 +102,28 @@ p .m,li .m{white-space:normal;overflow-wrap:anywhere}
 select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
 
 </style><style>.links{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}footer a{color:var(--cos)}button{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}</style>
+<style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 21 of 22</span></div><div><a href="../18-multi-qubit-gates/">← Multi-qubit gates and circuit identities</a> · <a href="../16-deutsch-algorithm/">Deutsch's algorithm →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 21 of 25</span></div><div><a href="../23-teleportation-and-superdense-coding/">← Teleportation, superdense coding and no-cloning</a> · <a href="../16-deutsch-algorithm/">Deutsch's algorithm: your first quantum speedup →</a></div></nav>
 <div class="wrap">
 
 <header>
   <div class="eyebrow">Concept 21 · Part D · Many qubits</div>
   <h1>Universal gate sets and what circuits cost</h1>
   <p class="lede">Concept 18 built circuits out of whatever gates were convenient. Hardware offers a short menu, so two questions decide whether an idea is practical. <b>Can a small set of gates build everything?</b> (Yes, exactly with one-qubit gates plus CNOT, approximately with just H, T and CNOT.) And <b>what does a circuit cost</b> once it is written in that small set? (A Toffoli, the heart of every classical sub-routine, costs 6 CNOTs and 7 T gates, and which of those hurts most depends on the machine.)</p>
-  <div class="toc"><a href="#basics">Back to basics</a><a href="#universal">Three meanings of "universal"</a><a href="#zyz">ZYZ</a><a href="#abc">Adding a control</a><a href="#two">Two qubits</a><a href="#clifford">Clifford gates</a><a href="#approx">Approximating</a><a href="#toffoli">The Toffoli</a><a href="#metrics">Cost metrics</a><a href="#models">Two cost models</a><a href="#calc">Try it</a></div>
+  <div class="toc"><a href="#basics">Back to basics</a><a href="#universal">Three meanings of "universal"</a><a href="#zyz">ZYZ</a><a href="#abc">Adding a control</a><a href="#two">Two qubits</a><a href="#clifford">Clifford gates</a><a href="#approx">Approximating</a><a href="#toffoli">The Toffoli</a><a href="#metrics">Cost metrics</a><a href="#models">Two cost models</a><a href="#calc">Try it</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
@@ -348,6 +361,16 @@ T-type gates:  5 × 7 = 35
   </div></details>
 </section>
 
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Name the three Clifford gates in the standard set.</p><details><summary>Show worked answer</summary><div><div class="steps">H, S and CNOT</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>How many T or T† gates (T-count) does one Toffoli use?</p><details><summary>Show worked answer</summary><div><div class="steps">7</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>From |0⟩, how many different states can H and S reach?</p><details><summary>Show worked answer</summary><div><div class="steps">6: |0⟩, |1⟩, |+⟩, |−⟩, |+i⟩, |−i⟩ (the stabiliser states)</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>A circuit has 4 Toffolis. What is its T-count?</p><details><summary>Show worked answer</summary><div><div class="steps">4 × 7 = 28</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>What is the most CNOTs any two-qubit gate needs?</p><details><summary>Show worked answer</summary><div><div class="steps">3 (and SWAP needs all three)</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Why can't H, S and CNOT alone be universal for quantum computing?</p><details><summary>Show worked answer</summary><div><div class="steps">Gottesman–Knill: Clifford circuits can be simulated
+efficiently on a classical computer, by tracking how
+Paulis are mapped. A universal set must allow circuits
+that (we believe) cannot be simulated that way; T adds it.</div></div></details></div></div>
+</section>
+
+
 <section>
   <h2>Run it in Python</h2>
   <p>Check the Toffoli decomposition and the ABC trick with NumPy alone (rightmost matrix acts first):</p>
@@ -394,5 +417,5 @@ print(np.allclose(A @ X @ B @ X @ C, Ry(th)))     # True</div>
 </script>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 21 of 22</span></div><div><a href="../18-multi-qubit-gates/">← Multi-qubit gates and circuit identities</a> · <a href="../16-deutsch-algorithm/">Deutsch's algorithm →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 21 of 25</span></div><div><a href="../23-teleportation-and-superdense-coding/">← Teleportation, superdense coding and no-cloning</a> · <a href="../16-deutsch-algorithm/">Deutsch's algorithm: your first quantum speedup →</a></div></nav>
 </body></html>

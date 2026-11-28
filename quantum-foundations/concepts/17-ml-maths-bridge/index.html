@@ -1,4 +1,17 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body><style>
 .cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
  display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
  color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
@@ -9,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part F · Concept 17 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part F · Concept 17 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../25-grover-search/">← Grover's search</a></div></nav>
 <title>AI/ML maths bridge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -382,4 +395,15 @@ s = np.array([2, 1, 0]); print(np.exp(s) / np.exp(s).sum())  # [0.665 0.245 0.09
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part F · Concept 17 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part F · Concept 17 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../25-grover-search/">← Grover's search</a></div></nav></body></html
+
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Compute (1, 2, 3)·(4, 5, 6).</p><details><summary>Show worked answer</summary><div><div class="steps">4 + 10 + 18 = 32</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Cosine similarity of (1, 0) and (1, 1)?</p><details><summary>Show worked answer</summary><div><div class="steps">1/(1 · √2) = 1/√2 ≈ 0.707</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Two gradient-descent steps on f(w) = (w − 3)² from w = 0, learning rate 0.1.</p><details><summary>Show worked answer</summary><div><div class="steps">gradient 2(w − 3)
+step 1: 0 − 0.1·(−6) = 0.6
+step 2: 0.6 − 0.1·2(0.6 − 3) = 0.6 + 0.48 = 1.08</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Softmax of (1, 1, 1) and of (2, 0)?</p><details><summary>Show worked answer</summary><div><div class="steps">(1/3, 1/3, 1/3)
+(e²/(e² + 1), 1/(e² + 1)) ≈ (0.881, 0.119)</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Compute y = Wx + b for W = [1 2; 0 1], x = (1, 1), b = (0, −1).</p><details><summary>Show worked answer</summary><div><div class="steps">Wx = (3, 1); y = (3, 0)</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Angle encoding sends x to Ry(x)|0⟩. Find the kernel |⟨φ(x)|φ(x′)⟩|² for x = 0, x′ = π/2.</p><details><summary>Show worked answer</summary><div><div class="steps">⟨φ(x)|φ(x′)⟩ = cos((x − x′)/2)
+kernel = cos²(π/4) = ½</div></div></details></div></div>
+</section>
+>

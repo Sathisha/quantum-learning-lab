@@ -1,4 +1,17 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body><style>
 .cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
  display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
  color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
@@ -9,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 02 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../01-trigonometry/">← Trigonometry refresher</a> · <a href="../03-euler-and-phase/">e^(iθ) and phase →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 02 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../01-trigonometry/">← Trigonometry refresher</a> · <a href="../03-euler-and-phase/">e<sup>iθ</sup> and phase →</a></div></nav>
 <title>Complex numbers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Spectral:wght@500;700&display=swap">
@@ -606,6 +619,24 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
   </details>
 </section>
 
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Compute (3 + 2i) + (1 − 5i) and (3 + 2i)(1 − 5i).</p><details><summary>Show worked answer</summary><div><div class="steps">Sum: 4 − 3i
+Product: 3 − 15i + 2i − 10i²
+= 3 + 10 − 13i = 13 − 13i</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Find |3 − 4i| and the conjugate of 3 − 4i.</p><details><summary>Show worked answer</summary><div><div class="steps">|3 − 4i| = √(9 + 16) = 5
+conjugate: 3 + 4i</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Write (2 + i)/(1 − i) as a + bi.</p><details><summary>Show worked answer</summary><div><div class="steps">Multiply top and bottom by (1 + i):
+(2 + i)(1 + i) = 2 + 2i + i + i² = 1 + 3i
+(1 − i)(1 + i) = 1 − i² = 2
+Answer: 0.5 + 1.5i</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Give −1 + i in polar form.</p><details><summary>Show worked answer</summary><div><div class="steps">r = √(1 + 1) = √2
+point is in the second quadrant at 135°
+−1 + i = √2 e^(i3π/4)</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Find i⁷ and 1/i.</p><details><summary>Show worked answer</summary><div><div class="steps">i⁴ = 1, so i⁷ = i³ = −i
+1/i = −i (check: i·(−i) = −i² = 1)</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Let z = (1 + i)/√2. Find z² and z⁸.</p><details><summary>Show worked answer</summary><div><div class="steps">z² = (1 + 2i + i²)/2 = 2i/2 = i
+z⁸ = (z²)⁴ = i⁴ = 1
+(z = e^(iπ/4), the phase of the T gate)</div></div></details></div></div>
+</section>
+
+
 <section>
   <h2>Check it in NumPy</h2>
   <p>Python writes i as <span class="m">1j</span>.</p>
@@ -662,4 +693,4 @@ print(np.isclose(z, np.exp(1j * np.pi/4))) # True</pre>
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 02 of 22</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../01-trigonometry/">← Trigonometry refresher</a> · <a href="../03-euler-and-phase/">e^(iθ) and phase →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 02 of 25</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../01-trigonometry/">← Trigonometry refresher</a> · <a href="../03-euler-and-phase/">e<sup>iθ</sup> and phase →</a></div></nav></body></html>

@@ -42,6 +42,7 @@ a.main:hover,a.main:focus-visible{color:var(--re);text-decoration:underline}
 .sub a{color:var(--re)}
 .pill{font:600 .7rem var(--f-mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap;display:inline-block}
 .new{color:var(--ok);background:var(--soft)} .fresh{color:var(--amb);background:var(--soft)}
+.pill:not(.new):not(.fresh){color:var(--muted);background:var(--soft)}
 .route{background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--amb);border-radius:0 12px 12px 0;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .route ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
 .route a,footer a{color:var(--re)}
@@ -54,12 +55,13 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
 <header style="display:flex;flex-direction:column;gap:8px">
   <span class="eyebrow">Quantum computing · Study notes</span>
   <h1>Quantum Learning Lab</h1>
-  <p class="lede">One learning path in six parts, in the order the ideas build on each other. Each concept has an illustrated page with worked examples, and most have a tutorial notebook. Green tags show which class weeks covered a topic; amber tags mark pages added to fill gaps.</p>
+  <p class="lede">One learning path in six parts, in the order the ideas build on each other. Each concept has an illustrated page with worked examples, and most have a tutorial notebook. Green tags show the week a topic was studied; amber tags mark pages added to fill gaps; grey tags are previews of what comes next. Every page ends with exercises.</p>
 </header>
 
 <div class="route" style="border-left-color:var(--im)">
-  <b>See the whole course at once</b>
-  <span><a href="https://claude.ai/artifact/4gLXgdF3p3iQHRXu6xM58t">Interactive course map</a>: every module and idea as a mind-map, with what's covered, what's next, and threads that connect ideas across modules. Opens on claude.ai (private to me).</span>
+  <b>See the whole road map at once</b>
+  <span><a href="quantum-foundations/course-map.html">Interactive mind map</a>: every topic as a tree you can open and fold, with what's covered, what's next, and threads that connect ideas across topics. Each idea links to its page here.</span>
+  <span><a href="quantum-foundations/exercises.html">All 150 exercises</a> in one place, by part, with worked answers.</span>
 </div>
 
 <div class="route">
@@ -69,7 +71,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
     <li><a href="quantum-foundations/concepts/03-euler-and-phase/">03 e<sup>iθ</sup> and phase</a>: the expression behind every phase</li>
     <li><a href="quantum-foundations/concepts/04-real-to-complex/">04 Real → complex</a>: the conjugate habits, and bold ↔ ket ↔ NumPy</li>
     <li><a href="quantum-foundations/concepts/08-eigenvalues/">08 Eigenvalues</a>: recipe, rotations, diagonalisation</li>
-    <li><a href="quantum-foundations/concepts/13-one-qubit-big-picture/">13 One qubit, the whole picture</a>: bases, Bloch sphere, gates and eigenvalues together, plus a recap of weeks 1–3</li>
+    <li><a href="quantum-foundations/concepts/13-one-qubit-big-picture/">13 One qubit, the whole picture</a>: bases, Bloch sphere, gates and eigenvalues together, plus a recap of everything so far</li>
   </ol>
   <span>▶ <a href="quantum-foundations/concepts/13-one-qubit-big-picture/#watch">Four short animations</a>: bases, gates, measurement, entanglement</span>
 </div>
@@ -82,7 +84,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
       <a class="main" href="quantum-foundations/concepts/01-trigonometry/">Trigonometry refresher<span class="pill fresh">New</span></a>
       <span class="sub"><span>unit circle, radians, special values, addition and half-angle formulas, the rotation matrix</span></span></li>
     <li class="row"><span class="tag">02</span>
-      <a class="main" href="quantum-foundations/concepts/02-complex-numbers/">Complex numbers<span class="pill new">In class: Week 1</span></a>
+      <a class="main" href="quantum-foundations/concepts/02-complex-numbers/">Complex numbers<span class="pill new">Week 1</span></a>
       <span class="sub"><span>i, conjugate, polar form, Euler's formula, roots of unity</span><a href="quantum-foundations/concepts/02-complex-numbers/notebook.html">tutorial</a></span></li>
     <li class="row"><span class="tag">03</span>
       <a class="main" href="quantum-foundations/concepts/03-euler-and-phase/">e<sup>iθ</sup> and phase<span class="pill fresh">New</span></a>
@@ -95,19 +97,19 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
 
 <section>
   <h2>Part B · Linear algebra</h2>
-  <p class="lede">The maths of state vectors and gates, in the order the linear-algebra lectures teach it.</p>
+  <p class="lede">The maths of state vectors and gates, in the order the ideas build on each other.</p>
   <ul class="list">
     <li class="row"><span class="tag">05</span>
-      <a class="main" href="quantum-foundations/concepts/05-vector-spaces/">Vector spaces<span class="pill new">In class: Week 1</span></a>
+      <a class="main" href="quantum-foundations/concepts/05-vector-spaces/">Vector spaces<span class="pill new">Week 1</span></a>
       <span class="sub"><span>span, subspaces, independence, basis, dimension over ℂ vs ℝ</span></span></li>
     <li class="row"><span class="tag">06</span>
-      <a class="main" href="quantum-foundations/concepts/06-inner-products-and-bases/">Inner products and orthonormal bases<span class="pill new">In class: Week 1</span></a>
+      <a class="main" href="quantum-foundations/concepts/06-inner-products-and-bases/">Inner products and orthonormal bases<span class="pill new">Week 1</span></a>
       <span class="sub"><span>conjugate-first inner product, norms, Cauchy–Schwarz, orthonormal bases, Parseval</span><a href="quantum-foundations/concepts/06-inner-products-and-bases/notebook.html">tutorial</a></span></li>
     <li class="row"><span class="tag">07</span>
-      <a class="main" href="quantum-foundations/concepts/07-matrices-and-linear-maps/">Matrices and linear maps<span class="pill new">In class: Week 2</span></a>
+      <a class="main" href="quantum-foundations/concepts/07-matrices-and-linear-maps/">Matrices and linear maps<span class="pill new">Week 2</span></a>
       <span class="sub"><span>linear maps as matrices, outer products, projectors, adjoints, Hermitian and unitary, change of basis</span><a href="quantum-foundations/concepts/07-matrices-and-linear-maps/notebook.html">tutorial</a></span></li>
     <li class="row"><span class="tag">08</span>
-      <a class="main" href="quantum-foundations/concepts/08-eigenvalues/">Eigenvalues and eigenvectors<span class="pill new">In class: Weeks 2–3</span></a>
+      <a class="main" href="quantum-foundations/concepts/08-eigenvalues/">Eigenvalues and eigenvectors<span class="pill new">Weeks 2–3</span></a>
       <span class="sub"><span>characteristic equation, eigenspaces, rotations → e<sup>±iθ</sup>, diagonalisation, p(A)v = p(λ)v</span><a href="quantum-foundations/concepts/08-eigenvalues/notebook.html">tutorial</a></span></li>
     <li class="row"><span class="tag">09</span>
       <a class="main" href="quantum-foundations/concepts/09-probability/">Probability and expectation</a>
@@ -120,17 +122,17 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
   <p class="lede">A single qubit: its state, its picture, its gates, and how they all fit together.</p>
   <ul class="list">
     <li class="row"><span class="tag">10</span>
-      <a class="main" href="quantum-foundations/concepts/10-qubits-and-dirac-notation/">Qubits and Dirac notation<span class="pill new">In class: Weeks 2–3</span></a>
+      <a class="main" href="quantum-foundations/concepts/10-qubits-and-dirac-notation/">Qubits and Dirac notation<span class="pill new">Weeks 2–3</span></a>
       <span class="sub"><span>kets, bras, the Born rule, measuring in any basis, three polarising filters</span><a href="quantum-foundations/concepts/10-qubits-and-dirac-notation/notebook.html">tutorial</a></span></li>
     <li class="row"><span class="tag">11</span>
-      <a class="main" href="quantum-foundations/concepts/11-bloch-sphere/">The Bloch sphere<span class="pill new">In class: Weeks 2–3</span></a>
+      <a class="main" href="quantum-foundations/concepts/11-bloch-sphere/">The Bloch sphere<span class="pill new">Weeks 2–3</span></a>
       <span class="sub"><span>two angles; latitude sets the odds, longitude the phase; why θ/2</span><a href="quantum-foundations/concepts/11-bloch-sphere/notebook.html">tutorial</a></span></li>
     <li class="row"><span class="tag">12</span>
-      <a class="main" href="quantum-foundations/concepts/12-gates/">Gates as matrices<span class="pill new">In class: Weeks 2–3</span></a>
-      <span class="sub"><span>X, Z, H as half turns, Pauli algebra, rotation gates Rx Ry Rz, every gate is a rotation, HZH = X proved</span><a href="quantum-foundations/concepts/12-gates/notebook.html">tutorial</a></span></li>
+      <a class="main" href="quantum-foundations/concepts/12-gates/">Gates as matrices<span class="pill new">Weeks 2–3</span></a>
+      <span class="sub"><span>X, Z, H as half turns, Pauli algebra, rotation gates Rx Ry Rz, every gate is a rotation, √X and U(θ,φ,λ), the full gate table</span><a href="quantum-foundations/concepts/12-gates/notebook.html">tutorial</a></span></li>
     <li class="row"><span class="tag">13</span>
-      <a class="main" href="quantum-foundations/concepts/13-one-qubit-big-picture/">One qubit, the whole picture<span class="pill new">In class: Weeks 1–3</span><span class="pill fresh">New</span></a>
-      <span class="sub"><span>bases = diameters, gates = rotations, eigenvectors = axis, eigenvalues = angle; four animations; weeks 1–3 recap</span></span></li>
+      <a class="main" href="quantum-foundations/concepts/13-one-qubit-big-picture/">One qubit, the whole picture<span class="pill new">Weeks 1–3</span><span class="pill fresh">New</span></a>
+      <span class="sub"><span>bases = diameters, gates = rotations, eigenvectors = axis, eigenvalues = angle; four animations; recap</span></span></li>
   </ul>
 </section>
 
@@ -139,14 +141,17 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
   <p class="lede">How qubits combine, and what is new when they do.</p>
   <ul class="list">
     <li class="row"><span class="tag">14</span>
-      <a class="main" href="quantum-foundations/concepts/14-tensor-products/">Two qubits and tensor products<span class="pill new">In class: Weeks 2–3</span></a>
+      <a class="main" href="quantum-foundations/concepts/14-tensor-products/">Two qubits and tensor products<span class="pill new">Weeks 2–3</span></a>
       <span class="sub"><span>Kronecker product, A ⊗ B, product test, gates on wires, CNOT = P₀⊗I + P₁⊗X, H<sup>⊗n</sup> signs</span><a href="quantum-foundations/concepts/14-tensor-products/notebook.html">tutorial</a></span></li>
     <li class="row"><span class="tag">15</span>
-      <a class="main" href="quantum-foundations/concepts/15-entanglement-and-qiskit/">Entanglement and your first Qiskit circuit<span class="pill new">In class: Weeks 2–3</span></a>
-      <span class="sub"><span>CNOT, Bell states, why they cannot factor, no signalling, running a circuit</span><a href="quantum-foundations/concepts/15-entanglement-and-qiskit/notebook.html">tutorial</a></span></li>
+      <a class="main" href="quantum-foundations/concepts/15-entanglement-and-qiskit/">Entanglement and your first Qiskit circuit<span class="pill new">Weeks 2–3</span></a>
+      <span class="sub"><span>CNOT, Bell states, why they cannot factor, no signalling, running a circuit, GHZ and W states</span><a href="quantum-foundations/concepts/15-entanglement-and-qiskit/notebook.html">tutorial</a></span></li>
     <li class="row"><span class="tag">18</span>
-      <a class="main" href="quantum-foundations/concepts/18-multi-qubit-gates/">Multi-qubit gates and circuit identities<span class="pill new">In class: Week 3</span><span class="pill fresh">New</span></a>
-      <span class="sub"><span>CZ, controlled-U and kickback, Toffoli, measuring in any basis, deferred measurement, turning a CNOT round, SWAP, Pauli pushing</span></span></li>
+      <a class="main" href="quantum-foundations/concepts/18-multi-qubit-gates/">Multi-qubit gates and circuit identities<span class="pill new">Week 3</span><span class="pill fresh">New</span></a>
+      <span class="sub"><span>CZ, controlled-U and kickback, Toffoli, measuring in any basis, deferred measurement, circuit identities, CY/CH, iSWAP, Rzz/Rxx, Fredkin and the swap test</span></span></li>
+    <li class="row"><span class="tag">23</span>
+      <a class="main" href="quantum-foundations/concepts/23-teleportation-and-superdense-coding/">Teleportation, superdense coding and no-cloning<span class="pill new">Week 4</span><span class="pill fresh">New</span></a>
+      <span class="sub"><span>Bell basis and Bell measurement, why no gate copies a qubit, teleportation step by step, deferred measurement, no signalling, superdense coding, the CHSH game (75% vs 85%)</span></span></li>
     <li class="row"><span class="tag">21</span>
       <a class="main" href="quantum-foundations/concepts/21-universal-gates-and-costs/">Universal gate sets and what circuits cost<span class="pill new">Week 4</span><span class="pill fresh">New</span></a>
       <span class="sub"><span>three meanings of universal, ZYZ, the ABC trick for controlled gates, Clifford gates and Gottesman–Knill, approximating with H and T, Toffoli cost, T-count</span></span></li>
@@ -155,20 +160,26 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
 
 <section>
   <h2>Part E · Algorithms</h2>
-  <p class="lede">The first quantum speedups.</p>
+  <p class="lede">The first quantum speedups, the Fourier transform, and the two engines behind most later algorithms.</p>
   <ul class="list">
     <li class="row"><span class="tag">16</span>
-      <a class="main" href="quantum-foundations/concepts/16-deutsch-algorithm/">Deutsch's algorithm<span class="pill new">In class: Weeks 2–3</span></a>
+      <a class="main" href="quantum-foundations/concepts/16-deutsch-algorithm/">Deutsch's algorithm<span class="pill new">Weeks 2–3</span></a>
       <span class="sub"><span>oracles as matrices, phase kickback proved, Deutsch–Jozsa: one query instead of two</span></span></li>
     <li class="row"><span class="tag">19</span>
-      <a class="main" href="quantum-foundations/concepts/19-reversible-logic-and-oracles/">Reversible logic and oracles<span class="pill new">In class: Week 3</span><span class="pill fresh">New</span></a>
+      <a class="main" href="quantum-foundations/concepts/19-reversible-logic-and-oracles/">Reversible logic and oracles<span class="pill new">Week 3</span><span class="pill fresh">New</span></a>
       <span class="sub"><span>why AND is not a gate, Toffoli and ancillas, building any oracle, garbage and uncomputation, phase oracles, a quantum adder for 3 + 4</span></span></li>
     <li class="row"><span class="tag">20</span>
       <a class="main" href="quantum-foundations/concepts/20-bernstein-vazirani-and-simon/">Bernstein–Vazirani and Simon<span class="pill new">Week 4</span><span class="pill fresh">New</span></a>
-      <span class="sub"><span>a hidden string in one query, why randomised algorithms change the scoreboard, Simon's problem: about n queries versus 2<sup>n/2</sup></span></span></li>
+      <span class="sub"><span>a hidden string in one query, why randomised algorithms change the scoreboard, Simon's problem: about n queries versus 2<sup>n/2</sup>, the hidden-symmetry pattern</span></span></li>
     <li class="row"><span class="tag">22</span>
       <a class="main" href="quantum-foundations/concepts/22-quantum-fourier-transform/">The quantum Fourier transform<span class="pill new">Week 4</span><span class="pill fresh">New</span></a>
-      <span class="sub"><span>roots of unity, waves as a basis, F<sub>N</sub> by hand for N = 2, 4, 8, period ↔ frequency, the circuit and its gate count</span></span></li>
+      <span class="sub"><span>roots of unity, waves as a basis, F<sub>N</sub> by hand for N = 2, 4, 8, period ↔ frequency, inverse QFT, product form, the circuit, approximate QFT</span></span></li>
+    <li class="row"><span class="tag">24</span>
+      <a class="main" href="quantum-foundations/concepts/24-phase-estimation/">Phase estimation<span class="pill">Preview</span></a>
+      <span class="sub"><span>kickback + powers of U + inverse QFT, exact and inexact phases, the 4/π² guarantee, an interactive outcome chart, toward Shor</span></span></li>
+    <li class="row"><span class="tag">25</span>
+      <a class="main" href="quantum-foundations/concepts/25-grover-search/">Grover's search<span class="pill">Preview</span></a>
+      <span class="sub"><span>phase oracle, inversion about the mean, two reflections = a rotation, sin²((2k+1)θ), overshooting, many answers, an honest look at the speedup</span></span></li>
   </ul>
 </section>
 
@@ -189,7 +200,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
       <span class="sub"><span>Every symbol with how to say it aloud, plus the school-maths basics</span></span></li>
     <li class="row"><span class="tag">Gloss</span>
       <a class="main" href="quantum-foundations/reference/glossary.html">Glossary</a>
-      <span class="sub"><span>218 terms in reading order, with formulas, diagrams and links to the concept pages</span></span></li>
+      <span class="sub"><span>261 terms in reading order, with formulas, diagrams and links to the concept pages</span></span></li>
   </ul>
 </section>
 

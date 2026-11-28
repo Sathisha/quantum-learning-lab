@@ -101,14 +101,27 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 p .m,li .m{white-space:normal;overflow-wrap:anywhere}
 select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
 
-</style></head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 19 of 22</span></div><div><a href="../16-deutsch-algorithm/">← Deutsch's algorithm</a> · <a href="../20-bernstein-vazirani-and-simon/">Bernstein–Vazirani and Simon →</a></div></nav>
+</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 19 of 25</span></div><div><a href="../16-deutsch-algorithm/">← Deutsch's algorithm: your first quantum speedup</a> · <a href="../20-bernstein-vazirani-and-simon/">Bernstein–Vazirani and Simon: finding a hidden string →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 19 · Part E · Algorithms</div>
   <h1>Reversible logic and oracles</h1>
   <p class="lede">Deutsch's algorithm treated the oracle U<sub>f</sub> as a black box. This page opens the box: why ordinary logic gates like AND cannot be quantum gates, how the Toffoli gate fixes that, how to turn any Boolean function into a clean oracle (and why "clean" matters for interference), and a working quantum adder for 3 + 4, with what it really costs.</p>
-  <div class="toc"><a href="#models">Three models</a><a href="#and">Why not AND</a><a href="#zoo">Gate zoo</a><a href="#ancilla">Ancillas</a><a href="#esop">Synthesis</a><a href="#garbage">Garbage</a><a href="#uncompute">Uncompute</a><a href="#mark">Marking a state</a><a href="#adder">3 + 4</a><a href="#cost">Cost</a></div>
+  <div class="toc"><a href="#models">Three models</a><a href="#and">Why not AND</a><a href="#zoo">Gate zoo</a><a href="#ancilla">Ancillas</a><a href="#esop">Synthesis</a><a href="#garbage">Garbage</a><a href="#uncompute">Uncompute</a><a href="#mark">Marking a state</a><a href="#adder">3 + 4</a><a href="#cost">Cost</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
@@ -251,7 +264,7 @@ After the oracle: every amplitude +1/√8, except |101⟩: −1/√8 ✓
   <h2>What did that cost? Universal is not the same as useful</h2>
   <p>No chip has a native Toffoli. Compiled to the usual gate set it becomes</p>
   <div class="formula">1 Toffoli = 6 CNOT + 4 T + 3 T† + 2 H</div>
-  <p>So the adder's "5 Toffolis" are really about 35 CNOTs and 35 T-type gates, before the chip's wiring adds SWAPs. A classical adder does 3 + 4 in a nanosecond for almost no energy. A quantum computer only wins on special problems: factoring, search, simulating molecules. Why T is the expensive gate, and how to count it, comes next in the course.</p>
+  <p>So the adder's "5 Toffolis" are really about 35 CNOTs and 35 T-type gates, before the chip's wiring adds SWAPs. A classical adder does 3 + 4 in a nanosecond for almost no energy. A quantum computer only wins on special problems: factoring, search, simulating molecules. Why T is the expensive gate, and how to count it, is on <a href="../21-universal-gates-and-costs/">page 21</a>.</p>
 </section>
 
 <section id="mistakes">
@@ -281,6 +294,18 @@ After the oracle: every amplitude +1/√8, except |101⟩: −1/√8 ✓
   </div></details>
 </section>
 
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Apply a Toffoli to |110⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">Both controls are 1 → flip target: |111⟩</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Why can AND not be a reversible gate on its own?</p><details><summary>Show worked answer</summary><div><div class="steps">Three inputs (00, 01, 10) give the same output 0,
+so the input cannot be recovered.</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>A Toffoli acts on |a, b, 1⟩. What does the target hold afterwards?</p><details><summary>Show worked answer</summary><div><div class="steps">1 ⊕ ab = NOT(a AND b) = NAND(a, b)</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Apply a Fredkin (controlled SWAP, control first) to |1, 0, 1⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">Control 1 → swap the other two: |1, 1, 0⟩</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Why must helper qubits be uncomputed before interference?</p><details><summary>Show worked answer</summary><div><div class="steps">Leftover garbage records which path was taken;
+entangled with it, the paths can no longer interfere.</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>An AND of 4 inputs is built as a V-chain with clean ancillas. How many Toffolis?</p><details><summary>Show worked answer</summary><div><div class="steps">2n − 3 = 5 with n = 4 controls:
+2 Toffolis compute partial ANDs into ancillas,
+1 writes the result,
+2 uncompute the ancillas back to |0⟩</div></div></details></div></div>
+</section>
+
+
 <script>
 (function(){
   const A=document.getElementById('ad-a'),B=document.getElementById('ad-b'),out=document.getElementById('ad-out');
@@ -302,5 +327,5 @@ After the oracle: every amplitude +1/√8, except |101⟩: −1/√8 ✓
 </script>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 19 of 22</span></div><div><a href="../16-deutsch-algorithm/">← Deutsch's algorithm</a> · <a href="../20-bernstein-vazirani-and-simon/">Bernstein–Vazirani and Simon →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 19 of 25</span></div><div><a href="../16-deutsch-algorithm/">← Deutsch's algorithm: your first quantum speedup</a> · <a href="../20-bernstein-vazirani-and-simon/">Bernstein–Vazirani and Simon: finding a hidden string →</a></div></nav>
 </body></html>
