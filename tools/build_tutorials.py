@@ -2,6 +2,7 @@
 
   concepts/NN-name/notebook.ipynb      ->  concepts/NN-name/notebook.html
   reference/reading-maths-symbols.ipynb ->  reference/reading-maths-symbols.html
+  practice/NAME.ipynb                  ->  practice/NAME.html
 
 Run after adding or editing a notebook:   python tools/build_tutorials.py
 Needs:  pip install nbconvert
@@ -18,7 +19,7 @@ padding:9px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;
 <span style="color:#566275">Tutorial notebook · <a href="{ipynb}" style="color:#1d5bbd">download .ipynb</a></span></nav>"""
 
 def fix_links(html, in_concept):
-    up = "../../reference/" if in_concept else ""
+    up = "../../reference/" if in_concept is True else ""
     html = html.replace(f'href="{up}reading-maths-symbols.ipynb"', f'href="{up}reading-maths-symbols.html"')
     html = re.sub(r'href="(?:\.\./\.\./reference/)?prep-plan\.md"', f'href="{GH}reference/prep-plan.md"', html)
     return html
@@ -32,7 +33,10 @@ def build(nb, in_concept):
     name = re.sub(r"<[^>]+>|¶", "", h1.group(1)).strip() if h1 else "Tutorial"
     html = re.sub(r"<title>.*?</title>", f"<title>{name}: tutorial</title>", html, count=1, flags=re.S)
     html = html.replace('<img alt="No description has been provided for this image"', '<img alt="Plot produced by the cell above"')
-    if in_concept:
+    if in_concept == "practice":
+        bar = BAR.format(home="../../", page="../exercises.html", label="All exercises", ipynb=os.path.basename(nb))
+        bar = bar.replace("Tutorial notebook", "Practice notebook")
+    elif in_concept:
         bar = BAR.format(home="../../../", page="./", label="Back to the concept page", ipynb=os.path.basename(nb))
     else:
         bar = BAR.format(home="../../", page="../../", label="All concepts", ipynb=os.path.basename(nb))
@@ -43,3 +47,5 @@ def build(nb, in_concept):
 for nb in sorted(glob.glob(os.path.join(COURSE, "concepts", "*", "notebook.ipynb"))):
     build(nb, True)
 build(os.path.join(COURSE, "reference", "reading-maths-symbols.ipynb"), False)
+for nb in sorted(glob.glob(os.path.join(COURSE, "practice", "*.ipynb"))):
+    build(nb, "practice")

@@ -54,6 +54,7 @@ Material is organised by concept, in learning order. Each concept folder holds:
 | [glossary.html](reference/glossary.html) | 261 terms in reading order, each with a short definition, the key formula, a diagram where one helps, and links to the concept pages. Searchable. |
 | [checks/](reference/checks/) | NumPy scripts that verify the worked examples: `foundations-check.py` (concepts 02, 05–07), `quantum-basics-check.py` (concepts 10–16), `toolkit-and-synthesis-check.py` (concepts 01, 03, 04, 13 and the 31 Oct additions), `gates-and-circuits-check.py` (12, 18, 19), `algorithms-check.py` (20), `universality-and-qft-check.py` (21, 22), `protocols-qpe-grover-check.py` (23, 24, 25 and the 28 Nov additions to 12, 15, 18, 20, 22), `exercises-check.py` (all Exercises sections) and `linear-maps-check.py` (linear maps, adjoints, eigenvalues and tensor products in 07, 08, 14) |
 | [exercises.html](exercises.html) | All 150 exercises in learning order, with worked answers |
+| [practice/gates-and-algorithms.ipynb](practice/gates-and-algorithms.ipynb) ([web page](practice/gates-and-algorithms.html)) | Python practice notebook: build every gate, protocol and algorithm in NumPy; 35 exercises with automatic checks, hidden solutions and a scoreboard |
 | [course-map.html](course-map.html) | Interactive mind map of the whole road map, linking each idea to its page |
 | [prep-plan.md](reference/prep-plan.md) | The original 11-day prep plan (historical) |
 
