@@ -19,16 +19,6 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
-header{background:var(--band);color:#fff;padding:14px max(2.5vw,16px) 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end}
-h1{font:800 clamp(24px,3vw,34px)/1.05 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:0}
-.sub{color:#c9d4f2;font-size:14px;margin-top:4px}
-.prog{display:flex;flex-direction:column;gap:6px;min-width:260px}
-.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#1b326b}
-.bar i{display:block;height:100%}
-.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#dbe3f8}
-.leg b{font-weight:600;color:#fff}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid #fff}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(2.5vw,16px);border-bottom:1px solid var(--line)}
 .srch{position:relative;flex:1 1 220px;max-width:340px}
 .srch input{width:100%;height:40px;font:16px "Red Hat Text",sans-serif;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .srch input:focus{outline:2px solid var(--acc);outline-offset:1px}
@@ -39,15 +29,11 @@ h1{font:800 clamp(24px,3vw,34px)/1.05 "Red Hat Display",sans-serif;letter-spacin
 .btn{height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 14px "Red Hat Text",sans-serif;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:var(--ink)}.btn:focus-visible{outline:2px solid var(--acc)}
 .btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.threads{display:flex;gap:6px;overflow-x:auto;padding:8px max(2.5vw,16px);border-bottom:1px solid var(--line);align-items:center;scrollbar-width:thin}
 
-.threads span{flex:none;font:600 14px "Red Hat Display",sans-serif;white-space:nowrap;margin-right:4px}
-.threads .btn{height:34px;font-size:13px;flex:none;border-radius:17px}
-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 390px;min-height:0}
-.fig{position:relative;min-height:420px;overflow:hidden;touch-action:none;cursor:grab}
+.fig{flex:1;position:relative;min-height:300px;overflow:hidden;touch-action:none;cursor:grab}
 .fig.drag{cursor:grabbing}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.zoom{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
 .zoom .btn{width:44px;height:44px;padding:0;font-size:20px;background:var(--bg)}
 svg text{font-family:"Red Hat Text",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;fill:var(--ink)}
 .n{cursor:pointer}.n:focus{outline:none}.n:focus-visible circle.c{stroke:var(--acc);stroke-width:4px}
@@ -64,7 +50,6 @@ svg text{font-family:"Red Hat Text",sans-serif;paint-order:stroke;stroke:var(--b
 .fade{animation:fd .35s ease-out}
 @keyframes fd{from{opacity:0;transform:translateX(-14px)}}
 @media(prefers-reduced-motion:reduce){.fade{animation:none}}
-aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:20px 22px 28px}
 .crumb{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 6px}
 .crumb a{color:var(--mut);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 h2{font:800 clamp(24px,2.6vw,30px)/1.08 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:8px 0 10px}
@@ -81,41 +66,63 @@ h3{font:600 15px "Red Hat Display",sans-serif;margin:18px 0 8px}
 .got{display:flex;align-items:center;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-weight:600;cursor:pointer}
 .got input{width:22px;height:22px;accent-color:var(--acc)}
 .lnk{color:var(--acc);font-weight:600}
-.close{display:none}
 sup,sub{font-size:.72em;line-height:0}
-@media(max-width:600px){.sub{display:none}header{padding-block:10px}.tools{flex-wrap:nowrap;overflow-x:auto;padding-block:8px}.tools .btn{flex:none;height:38px;font-size:13px}.srch{flex:0 0 200px}#res{position:fixed;top:auto;left:16px;right:16px}}
 .tip{font-size:13px;color:var(--mut);margin-top:16px}
-@media(max-width:820px){
- header{grid-template-columns:1fr}.prog{min-width:0}
- main{grid-template-columns:1fr}
- .fig{min-height:60svh}
- aside{position:fixed;left:0;right:0;bottom:0;max-height:58svh;border-left:0;border-top:3px solid var(--acc);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px #0004;transform:translateY(105%);transition:transform .25s ease;z-index:20;padding-top:12px}
- aside.open{transform:none}
- .close{display:block;margin-left:auto;width:44px;height:36px;border:0;background:none;color:var(--ink);font-size:24px;cursor:pointer}
-}
+.top{background:var(--band);color:#fff;display:flex;align-items:center;gap:8px;padding:8px max(1.5vw,12px);flex:none;position:relative;z-index:30}
+.top h1{font:800 20px/1 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:0 8px 0 0;white-space:nowrap}
+.top .srch{flex:1 1 180px;max-width:360px}
+.top .srch input{height:38px;border-color:transparent}
+.hb{height:38px;padding:0 12px;border:1.5px solid #ffffff55;border-radius:8px;background:transparent;color:#fff;font:600 14px "Red Hat Text",sans-serif;cursor:pointer;white-space:nowrap}
+.hb:hover{border-color:#fff}
+.hb[aria-pressed=true],.hb[aria-expanded=true]{background:#fff;color:#0b1f4b}
+.hb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sm{display:none}
+.pop{position:relative}
+.menu{position:absolute;top:calc(100% + 8px);right:0;width:min(380px,92vw);max-height:72svh;overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #0003;padding:8px;display:none}
+.menu.show{display:block}
+.mi{display:block;width:100%;text-align:left;border:0;border-radius:6px;background:none;color:var(--ink);padding:10px 12px;font:600 15px "Red Hat Text",sans-serif;cursor:pointer}
+.mi small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.mi:hover,.mi:focus-visible{background:var(--panel);outline:none}
+.mi[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.mi[aria-pressed=true]::before{content:"● ";color:var(--acc)}
+.prog{padding:8px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}
+.leg b{color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note{font-size:13px;color:var(--mut);padding:8px 12px 4px;margin:0}
+.bar{display:flex;height:4px;background:#1b326b;flex:none}
+.bar i{display:block;height:100%}
+main{flex:1;position:relative;min-height:0;display:flex;overflow:hidden}
+.thchip{position:absolute;left:12px;top:12px;max-width:min(520px,calc(100% - 24px));background:var(--bg);border:1.5px solid var(--acc);border-radius:10px;padding:8px 40px 8px 12px;font-size:14px;box-shadow:0 6px 18px #0002;z-index:5;cursor:default}
+.thchip b{color:var(--acc)}
+.thchip button{position:absolute;right:4px;top:4px;width:32px;height:32px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer}
+aside{position:absolute;top:0;right:0;bottom:0;width:min(400px,92vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:-10px 0 30px #0002;overflow:auto;padding:8px 22px 28px;transform:translateX(105%);transition:transform .22s ease;z-index:10}
+aside.open{transform:none}
+.close{display:block;margin-left:auto;width:44px;height:36px;border:0;background:none;color:var(--ink);font-size:24px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+@media(max-width:820px){.top h1{font-size:16px}.lg{display:none}.sm{display:inline}aside{position:fixed;top:auto;left:0;width:auto;max-height:58svh;border-left:0;border-top:3px solid var(--acc);border-radius:14px 14px 0 0;transform:translateY(105%);z-index:20}aside.open{transform:none}.menu{position:fixed;left:8px;right:8px;top:58px;width:auto}}
+@media(max-width:520px){.top h1{display:none}}
 </style>
 </head>
 <body>
-<header>
- <div>
-  <h1>Quantum course map</h1>
-  <div class="sub">Quantum computing &amp; AI · 16 topic groups in 4 phases. Covered ideas are opened up and link to their study pages.</div>
- </div>
- <div class="prog">
-  <div class="bar" id="bar"></div>
-  <div class="leg" id="leg"></div>
- </div>
+<header class="top">
+ <h1>Quantum course map</h1>
+ <div class="srch"><input id="q" type="search" placeholder="Find an idea: kickback, QFT…" aria-label="Search ideas" autocomplete="off"><div id="res" role="listbox"></div></div>
+ <div class="pop"><button class="hb" id="bTh" aria-expanded="false"><span class="lg">Connect the dots</span><span class="sm">Threads</span></button>
+  <div class="menu" id="mTh"><p class="note">Draw one idea’s path across modules. Pick it again to clear.</p><div id="threads"></div></div></div>
+ <div class="pop"><button class="hb" id="bView" aria-expanded="false">View</button>
+  <div class="menu" id="mView"><div class="prog"><div class="leg" id="leg"></div></div>
+   <button class="mi" id="bMods">Modules only<small>Fold back to the 16 modules</small></button>
+   <button class="mi" id="bDone">Open what I’ve covered<small>Every covered or partly covered module, unfolded</small></button>
+   <button class="mi" id="bAll">Open everything<small>All 125 ideas at once</small></button>
+   <button class="mi" id="bFit">Fit to screen</button>
+   <p class="note">Quantum computing &amp; AI · 16 topic groups in 4 phases. Covered ideas link to their study pages. Drag to pan, scroll or pinch to zoom, click a node to open it, click again to fold it. Esc closes panels.</p></div></div>
+ <button class="hb" id="bInfo" aria-pressed="false"><span class="lg">Details</span><span class="sm">Info</span></button>
 </header>
-<div class="tools">
- <div class="srch"><input id="q" type="search" placeholder="Find an idea: kickback, QFT, Bell…" aria-label="Search ideas" autocomplete="off"><div id="res" role="listbox"></div></div>
- <button class="btn" id="bMods">Modules view</button>
- <button class="btn" id="bDone">Open what I've covered</button>
- <button class="btn" id="bAll">Open everything</button>
- <button class="btn" id="bFit">Fit to screen</button>
-</div>
-<div class="threads" id="threads"><span>Connect the dots:</span></div>
+<div class="bar" id="bar"></div>
 <main>
  <div class="fig" id="fig"><svg id="svg" aria-label="Mind-map of the course"><g id="vp"></g></svg>
+  <div class="thchip" id="thchip" hidden></div>
   <div class="zoom"><button class="btn" id="zi" aria-label="Zoom in">+</button><button class="btn" id="zo" aria-label="Zoom out">−</button></div>
  </div>
  <aside id="panel" aria-live="polite"></aside>
@@ -293,6 +300,11 @@ const saveGot=()=>{try{localStorage.setItem('qmap-got',JSON.stringify(got))}catc
 let open=new Set(['root','P1','P2','P3','P4','M5']),sel='qft',thread=-1,hits=new Set(),fresh=new Set();
 const svg=document.getElementById('svg'),vp=document.getElementById('vp'),fig=document.getElementById('fig'),panel=document.getElementById('panel');
 const cv=document.createElement('canvas').getContext('2d');
+const narrow=()=>matchMedia('(max-width:820px)').matches;
+const occ=()=>{const o=panel.classList.contains('open');return{pw:o&&!narrow()?panel.offsetWidth:0,ph:o&&narrow()?panel.offsetHeight:0}};
+function openPanel(o){panel.classList.toggle('open',o);document.getElementById('bInfo').setAttribute('aria-pressed',o)}
+const menus=[['bTh','mTh'],['bView','mView']];
+function closeMenus(){menus.forEach(([b,m])=>{document.getElementById(m).classList.remove('show');document.getElementById(b).setAttribute('aria-expanded','false')})}
 const tw=(t,d)=>{cv.font=(d<=2?'600 ':'400 ')+(d===0?17:d<=2?15:14)+'px "Red Hat Text",sans-serif';return cv.measureText(t).width};
 let view={x:40,y:0,k:1},POS={};
 const vis=n=>{let p=n.p;while(p){if(!open.has(p))return false;p=N[p].p}return true};
@@ -331,14 +343,14 @@ function draw(){
 const isAnc=(a,b)=>{let n=N[b];while(n.p){if(n.p===a)return true;n=N[n.p]}return false};
 const apply=()=>vp.setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.k})`);
 function bounds(ids){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ids.forEach(id=>{const p=POS[id];if(!p)return;x0=Math.min(x0,p.x-20);x1=Math.max(x1,p.x+p.w+50);y0=Math.min(y0,p.y-20);y1=Math.max(y1,p.y+20)});return{x0,x1,y0,y1}}
-function fit(ids){const b=bounds(ids||Object.keys(POS)),W=fig.clientWidth,H=fig.clientHeight;const k=Math.max(.3,Math.min(1.15,Math.min((W-40)/(b.x1-b.x0),(H-40)/(b.y1-b.y0))));view={k,x:(W-(b.x1-b.x0)*k)/2-b.x0*k,y:(H-(b.y1-b.y0)*k)/2-b.y0*k};apply()}
-function center(id){const p=POS[id];if(!p)return;const W=fig.clientWidth,H=fig.clientHeight;if(view.k<.75)view.k=.9;view.x=W*.42-(p.x+p.w/2)*view.k;view.y=H/2-p.y*view.k;apply()}
+function fit(ids){const o=occ(),b=bounds(ids||Object.keys(POS)),W=fig.clientWidth-o.pw,H=fig.clientHeight-o.ph;const k=Math.max(.3,Math.min(1.15,Math.min((W-40)/(b.x1-b.x0),(H-40)/(b.y1-b.y0))));view={k,x:(W-(b.x1-b.x0)*k)/2-b.x0*k,y:(H-(b.y1-b.y0)*k)/2-b.y0*k};apply()}
+function center(id){const p=POS[id];if(!p)return;const W=fig.clientWidth,H=fig.clientHeight;if(view.k<.75)view.k=.9;const o=occ();view.x=(W-o.pw)/2-(p.x+p.w/2)*view.k;view.y=(H-o.ph)/2-p.y*view.k;apply()}
 function openPath(id){let n=N[id];while(n.p){if(!open.has(n.p)){open.add(n.p);N[n.p].ch.forEach(c=>fresh.add(c.i))}n=N[n.p]}}
+const offView=id=>{const p=POS[id];if(!p)return false;const o=occ(),W=fig.clientWidth,H=fig.clientHeight,x0=view.x+p.x*view.k,x1=view.x+(p.x+p.w+20)*view.k,y=view.y+p.y*view.k;return x0<0||x1>W-o.pw-10||y<0||y>H-o.ph-10};
 function select(id,{toggle=false,move=true}={}){
   const n=N[id];
   if(toggle&&n.ch.length){if(open.has(id)&&sel===id){open.delete(id)}else{open.add(id);n.ch.forEach(c=>fresh.add(c.i))}}
-  openPath(id);sel=id;draw();renderPanel();if(move)center(id);
-  if(matchMedia('(max-width:820px)').matches)panel.classList.add('open');
+  openPath(id);sel=id;draw();renderPanel();openPanel(true);if(move||offView(id))center(id);
 }
 const btn=(id,extra='')=>{const n=N[id];return `<button data-go="${id}"><i style="background:${col(n)}"></i>${esc(n.l)}${extra}</button>`};
 function renderPanel(){
@@ -356,9 +368,8 @@ function renderPanel(){
   ${ths.length?`<h3>Threads through here</h3><div class="go">${ths.map(i=>`<button data-th="${i}"><i style="background:var(--acc)"></i>${esc(TH[i][0])}</button>`).join('')}</div>`:''}
   ${n.p?`<label class="got"><input type="checkbox" id="gotit" ${got[n.i]?'checked':''}> I’ve got this one</label>`:'<p class="tip">Drag to pan, scroll or pinch to zoom. Click a node to open it; click again to fold it. Magenta dashes show what the selected idea connects to.</p>'}`;
 }
-function renderThreads(){const el=document.getElementById('threads');el.innerHTML='<span>Connect the dots:</span>'+TH.map((t,i)=>`<button class="btn" data-th="${i}" aria-pressed="${thread===i}" title="${esc(t[3])}">${esc(t[0])}</button>`).join('')}
-function setThread(i){thread=thread===i?-1:i;if(thread>=0){TH[thread][2].forEach(openPath);sel=TH[thread][2][0];}draw();renderThreads();renderPanel();
-  if(thread>=0){fit(TH[thread][2]);const n=N[sel];panel.querySelector('.desc').insertAdjacentHTML('beforebegin',`<div class="key" style="--pc:var(--acc);font:600 15px 'Red Hat Text',sans-serif">Thread: ${esc(TH[thread][0])}. ${esc(TH[thread][3])} Follow the numbers 1 → ${TH[thread][2].length}.</div>`)}}
+function renderThreads(){document.getElementById('threads').innerHTML=TH.map((t,i)=>`<button class="mi" data-th="${i}" aria-pressed="${thread===i}">${esc(t[0])}<small>${esc(t[3])}</small></button>`).join('');const c=document.getElementById('thchip');if(thread>=0){c.hidden=false;c.innerHTML=`<b>${esc(TH[thread][0])}</b> · ${esc(TH[thread][3])} Follow 1 → ${TH[thread][2].length}.<button data-th="${thread}" aria-label="Clear thread">×</button>`}else c.hidden=true}
+function setThread(i){thread=thread===i?-1:i;if(thread>=0){TH[thread][2].forEach(openPath);sel=TH[thread][2][0];}closeMenus();draw();renderThreads();renderPanel();if(thread>=0)fit(TH[thread][2])}
 function stats(){const leaves=Object.values(N).filter(n=>depth(n)>=3||(depth(n)===2&&!n.ch.length));const c={done:0,part:0,next:0,ahead:0};leaves.forEach(n=>c[n.s]++);const t=leaves.length,g=Object.keys(got).filter(k=>got[k]).length;
   const cs={done:'#3fd6c3',part:'#6f9bff',next:'#e0115f',ahead:'#33477e'};
   document.getElementById('bar').innerHTML=Object.keys(c).map(k=>`<i style="width:${c[k]/t*100}%;background:${cs[k]}"></i>`).join('');
@@ -366,7 +377,7 @@ function stats(){const leaves=Object.values(N).filter(n=>depth(n)>=3||(depth(n)=
 // events
 vp.addEventListener('click',ev=>{const g=ev.target.closest('.n');if(g&&!moved)select(g.dataset.id,{toggle:true,move:false})});
 vp.addEventListener('keydown',ev=>{const g=ev.target.closest('.n');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();select(g.dataset.id,{toggle:true});setTimeout(()=>{const f=vp.querySelector(`[data-id="${g.dataset.id}"]`);f&&f.focus()},0)}});
-panel.addEventListener('click',ev=>{const g=ev.target.closest('[data-go]');if(g){if(thread>=0){thread=-1;renderThreads()}select(g.dataset.go);return}const t=ev.target.closest('[data-th]');if(t){setThread(+t.dataset.th);return}if(ev.target.closest('.close'))panel.classList.remove('open')});
+panel.addEventListener('click',ev=>{const g=ev.target.closest('[data-go]');if(g){if(thread>=0){thread=-1;renderThreads()}select(g.dataset.go);return}const t=ev.target.closest('[data-th]');if(t){setThread(+t.dataset.th);return}if(ev.target.closest('.close'))openPanel(false)});
 panel.addEventListener('change',ev=>{if(ev.target.id==='gotit'){got[sel]=ev.target.checked;saveGot();stats();draw()}});
 document.getElementById('threads').addEventListener('click',ev=>{const t=ev.target.closest('[data-th]');if(t)setThread(+t.dataset.th)});
 const ptrs=new Map();let moved=false,start=null,pinch=null;
@@ -380,6 +391,12 @@ const zoomAt=(f,cx,cy)=>{const k=Math.max(.25,Math.min(2.5,view.k*f));view.x=cx-
 fig.addEventListener('wheel',ev=>{ev.preventDefault();const r=fig.getBoundingClientRect();zoomAt(Math.exp(-ev.deltaY*.0015),ev.clientX-r.left,ev.clientY-r.top)},{passive:false});
 document.getElementById('zi').onclick=()=>zoomAt(1.25,fig.clientWidth/2,fig.clientHeight/2);
 document.getElementById('zo').onclick=()=>zoomAt(.8,fig.clientWidth/2,fig.clientHeight/2);
+menus.forEach(([b,m])=>document.getElementById(b).addEventListener('click',ev=>{ev.stopPropagation();const s=!document.getElementById(m).classList.contains('show');closeMenus();if(s){document.getElementById(m).classList.add('show');document.getElementById(b).setAttribute('aria-expanded','true')}}));
+document.getElementById('mView').addEventListener('click',ev=>{if(ev.target.closest('.mi'))closeMenus()});
+document.addEventListener('click',ev=>{if(!ev.target.closest('.pop'))closeMenus()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){closeMenus();openPanel(false)}});
+document.getElementById('bInfo').onclick=()=>openPanel(!panel.classList.contains('open'));
+document.getElementById('thchip').addEventListener('click',ev=>{const t=ev.target.closest('[data-th]');if(t)setThread(+t.dataset.th)});
 document.getElementById('bFit').onclick=()=>fit();
 document.getElementById('bMods').onclick=()=>{open=new Set(['root','P1','P2','P3','P4']);thread=-1;renderThreads();draw();fit()};
 document.getElementById('bDone').onclick=()=>{open=new Set(['root','P1','P2','P3','P4']);Object.values(N).forEach(n=>{if(n.ch.length&&(n.s==='done'||n.s==='part')&&n.i!=='root')open.add(n.i)});thread=-1;renderThreads();draw();fit()};
@@ -393,7 +410,6 @@ res.addEventListener('click',ev=>{const g=ev.target.closest('[data-go]');if(g){r
 q.addEventListener('keydown',ev=>{if(ev.key==='Escape'){q.value='';hits=new Set();res.style.display='none';draw()}if(ev.key==='Enter'){const f=res.querySelector('[data-go]');f&&f.click()}});
 document.addEventListener('click',ev=>{if(!ev.target.closest('.srch'))res.style.display='none'});
 const ro=new ResizeObserver(()=>{});ro.observe(fig);
-const narrow=()=>matchMedia('(max-width:820px)').matches;
 const boot=()=>{draw();if(narrow()){view.k=.85;center(sel)}else fit()};
 renderThreads();stats();renderPanel();boot();
 document.fonts&&document.fonts.ready.then(boot);
