@@ -4,6 +4,8 @@ My workspace for learning quantum computing: study notes, notebooks and experime
 
 **Read on a phone:** https://sathisha.github.io/quantum-learning-lab/ (the HTML pages rendered, via GitHub Pages)
 
+**Course map:** [interactive mind-map of the whole course](https://claude.ai/artifact/4gLXgdF3p3iQHRXu6xM58t) (opens on claude.ai, private to me)
+
 ## Projects
 
 | Folder | What it is | Status |
@@ -16,6 +18,7 @@ New projects get their own top-level folder.
 
 | Folder | What it is |
 | --- | --- |
+| [tools/animations](tools/animations/) | Manim scenes for the four videos in `quantum-foundations/videos/` (bases, gates, measurement, entanglement). |
 | [tools/class-pipeline](tools/class-pipeline/) | One-command Docker pipeline: class recording → Whisper transcript, slide snapshots, optional LM Studio notes. Runs locally. |
 
 ## Setup

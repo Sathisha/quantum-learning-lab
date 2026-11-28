@@ -31,10 +31,15 @@ Material is organised by concept, in learning order. Each concept folder holds:
 | C · One qubit | 13 | One qubit, the whole picture | Weeks 1–3 (synthesis, new) | [page](concepts/13-one-qubit-big-picture/index.html) | – | – |
 | D · Many qubits | 14 | Two qubits and tensor products | Weeks 2–3 | [page](concepts/14-tensor-products/index.html) | [tutorial](concepts/14-tensor-products/notebook.html) | [notebook](concepts/14-tensor-products/notebook.ipynb) |
 | D · Many qubits | 15 | Entanglement and your first Qiskit circuit | Weeks 2–3 | [page](concepts/15-entanglement-and-qiskit/index.html) | [tutorial](concepts/15-entanglement-and-qiskit/notebook.html) | [notebook](concepts/15-entanglement-and-qiskit/notebook.ipynb) |
+| D · Many qubits | 18 | Multi-qubit gates and circuit identities | Week 3 | [page](concepts/18-multi-qubit-gates/index.html) | – | – |
+| D · Many qubits | 21 | Universal gate sets and what circuits cost | Week 4 | [page](concepts/21-universal-gates-and-costs/index.html) | – | – |
 | E · Algorithms | 16 | Deutsch's algorithm | Weeks 2–3 | [page](concepts/16-deutsch-algorithm/index.html) | – | – |
+| E · Algorithms | 19 | Reversible logic and oracles | Week 3 | [page](concepts/19-reversible-logic-and-oracles/index.html) | – | – |
+| E · Algorithms | 20 | Bernstein–Vazirani and Simon | Week 4 | [page](concepts/20-bernstein-vazirani-and-simon/index.html) | – | – |
+| E · Algorithms | 22 | The quantum Fourier transform | Week 4 | [page](concepts/22-quantum-fourier-transform/index.html) | – | – |
 | F · AI bridge | 17 | AI/ML maths bridge |  | [page](concepts/17-ml-maths-bridge/index.html) | [tutorial](concepts/17-ml-maths-bridge/notebook.html) | [notebook](concepts/17-ml-maths-bridge/notebook.ipynb) |
 
-**The learning path (since 31 Oct 2026).** Concepts are numbered in six parts, in the order the ideas build on each other: A, the toolkit (trigonometry, complex numbers, e^(iθ), and what changes from real to complex); B, linear algebra in the order the linear-algebra lectures teach it; C, one qubit, ending with page 13, which ties bases, the Bloch sphere, gates and eigenvalues together and recaps weeks 1–3; D, many qubits; E, algorithms; F, the AI bridge. New concepts go into the part they belong to and take the next number at the end. The old folder names (01-complex-numbers, …, 13-deutsch-algorithm) are kept as small redirect pages so old links still work.
+**The learning path (since 31 Oct 2026).** Concepts are numbered in six parts, in the order the ideas build on each other: A, the toolkit (trigonometry, complex numbers, e^(iθ), and what changes from real to complex); B, linear algebra in the order the linear-algebra lectures teach it; C, one qubit, ending with page 13, which ties bases, the Bloch sphere, gates and eigenvalues together and recaps weeks 1–3; D, many qubits; E, algorithms; F, the AI bridge. New concepts go into the part they belong to and take the next number at the end, so the numbers are not always in reading order (18 and 21 sit in Part D, 19, 20 and 22 in Part E); the home page and the prev/next links follow the reading order. The old folder names (01-complex-numbers, …, 13-deutsch-algorithm) are kept as small redirect pages so old links still work.
 
 **Shaky on the basics?** Read 01 → 03 → 04 → 08 → 13 first.
 
@@ -43,7 +48,8 @@ Material is organised by concept, in learning order. Each concept folder holds:
 | File | What it is |
 | --- | --- |
 | [reading-maths-symbols.html](reference/reading-maths-symbols.html) / [.ipynb](reference/reading-maths-symbols.ipynb) | Symbol dictionary with how to say each one aloud, plus a refresher on powers, roots, fractions, angles, sin/cos, Σ and slopes. Keep it open while you work. |
-| [checks/](reference/checks/) | NumPy scripts that verify the worked examples: `foundations-check.py` (concepts 02, 05–07), `quantum-basics-check.py` (concepts 10–16), `toolkit-and-synthesis-check.py` (concepts 01, 03, 04, 13 and the 31 Oct additions) and `linear-maps-check.py` (linear maps, adjoints, eigenvalues and tensor products in 07, 08, 14) |
+| [glossary.html](reference/glossary.html) | 218 terms in reading order, each with a short definition, the key formula, a diagram where one helps, and links to the concept pages. Searchable. |
+| [checks/](reference/checks/) | NumPy scripts that verify the worked examples: `foundations-check.py` (concepts 02, 05–07), `quantum-basics-check.py` (concepts 10–16), `toolkit-and-synthesis-check.py` (concepts 01, 03, 04, 13 and the 31 Oct additions), `gates-and-circuits-check.py` (12, 18, 19), `algorithms-check.py` (20), `universality-and-qft-check.py` (21, 22) and `linear-maps-check.py` (linear maps, adjoints, eigenvalues and tensor products in 07, 08, 14) |
 | [prep-plan.md](reference/prep-plan.md) | The original 11-day pre-course plan (historical) |
 
 ## Each week

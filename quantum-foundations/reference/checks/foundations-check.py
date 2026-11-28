@@ -96,6 +96,10 @@ mub = all(np.isclose(abs(np.vdot(x, y))**2, .5) for A, Bb in [(std, [hp, hm]), (
 check("06 mutually unbiased", mub, "every |⟨·,·⟩|² across the three bases = 1/2")
 check("06 H twice = e1", close(H @ (H @ [1, 0]), [1, 0]), "the e2 parts cancel")
 check("06 c+ in Hadamard basis", np.isclose(np.vdot(hp, cp), (1+1j)/2) and np.isclose(np.vdot(hm, cp), (1-1j)/2), "P(+) = P(-) = 1/2")
+v = np.array([3., 4.]); e = np.array([1., 1.])/np.sqrt(2)
+pr = np.dot(e, v)*e; r = v - pr
+check("06 closest point", close(pr, [3.5, 3.5]) and np.isclose(np.linalg.norm(r), np.sqrt(.5)) and np.isclose(25, 24.5+.5), "projection (3.5, 3.5), distance sqrt(0.5), 25 = 24.5 + 0.5")
+check("06 nearest among line", all(np.linalg.norm(v - t*e) >= np.linalg.norm(r)-1e-12 for t in np.linspace(-10, 10, 2001)), "no point t*e is closer than the projection")
 HH = np.kron(H, H)
 check("06 H⊗H", close(HH @ [1, 0, 0, 0], [.5]*4) and close(HH.T @ HH, np.eye(4)), "|00> -> uniform; columns orthonormal")
 
