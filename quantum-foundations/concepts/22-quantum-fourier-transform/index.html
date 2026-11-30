@@ -116,14 +116,14 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 .bars span{font:500 .62rem var(--mono);color:var(--muted)}
 </style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 22 of 25</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon: finding a hidden string</a> · <a href="../24-phase-estimation/">Phase estimation →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 22 of 26</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon: finding a hidden string</a> · <a href="../24-phase-estimation/">Phase estimation →</a></div></nav>
 <div class="wrap">
 
 <header>
   <div class="eyebrow">Concept 22 · Part E · Algorithms</div>
   <h1>The quantum Fourier transform</h1>
   <p class="lede">Concept 20 used the Hadamard transform to read a hidden <i>bit-string</i> shift. The <b>quantum Fourier transform</b> (QFT) is the same idea for shifts in ordinary numbers: it changes basis from "which number x?" to "which wave g?", so that a repeating pattern turns into a few sharp peaks. It is the engine of period finding and so of factoring. This page builds it from roots of unity, works two examples by hand, shows the circuit, and counts the gates.</p>
-  <div class="toc"><a href="#basics">Back to basics</a><a href="#idea">The idea</a><a href="#def">The definition</a><a href="#small">N = 2 and 4</a><a href="#ex8">Worked: N = 8</a><a href="#period">Period ↔ frequency</a><a href="#play">Try it</a><a href="#circuit">The circuit</a><a href="#catch">The catch</a><a href="#inverse">Inverse QFT</a><a href="#product">Product form</a><a href="#exercises">Exercises</a></div>
+  <div class="toc"><a href="#basics">Back to basics</a><a href="#why">Why we need it</a><a href="#idea">The idea</a><a href="#def">The definition</a><a href="#small">N = 2 and 4</a><a href="#ex8">Worked: N = 8</a><a href="#period">Period ↔ frequency</a><a href="#play">Try it</a><a href="#circuit">The circuit</a><a href="#catch">The catch</a><a href="#inverse">Inverse QFT</a><a href="#product">Product form</a><a href="#byhand">Qubit by qubit</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
@@ -151,6 +151,16 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
   <p>Work mod N: positions 0, 1, …, N − 1 on a clock face that wraps. Adding 3 to position 6 on an 8-clock lands on 9 mod 8 = 1.</p>
   <h3>3. A change of basis you already know</h3>
   <p>One qubit has two bases, |0⟩, |1⟩ and |+⟩, |−⟩. The same state ψ = c<sub>0</sub>|0⟩ + c<sub>1</sub>|1⟩ = c<sub>+</sub>|+⟩ + c<sub>−</sub>|−⟩ has two sets of coordinates, c<sub>±</sub> = ⟨±|ψ⟩, and H converts one set into the other. The QFT does the same for N-dimensional states with a different, wave-shaped, basis.</p>
+</section>
+
+<section id="why">
+  <h2>Why we need it: from Simon's pairs to bigger groups</h2>
+  <p>Simon's problem (<a href="../20-bernstein-vazirani-and-simon/">page 20</a>) hid a string s with f(x) = f(x ⊕ s): inputs came in <b>pairs</b> with equal outputs. Now picture a long array of N cells, coloured by a function f with an unknown <b>period</b> s: cells 0, s, 2s, 3s, … all share one colour, cells 1, s + 1, 2s + 1, … share another, and so on. Instead of pairs we get bigger groups, every member s steps from the next.</p>
+  <div class="steps">s = 3:   f = red, blue, green, red, blue, green, red, …
+                 0    1     2     3    4     5     6
+Simon:  groups of 2 (x and x ⊕ s)
+Now:    groups of N/s (x, x + s, x + 2s, …)</div>
+  <p>Finding s classically means scanning the array, which is exponentially long when N = 2ⁿ. Repeating patterns are exactly what Fourier analysis is for. Simon's Hadamard transform used the signs ±1 = (−1)<sup>z·x</sup>, the square roots of unity. Periods in ordinary numbers need all the N-th roots of unity instead. <b>Solving this period-finding problem is what makes factoring possible</b> (Shor's algorithm, via <a href="../24-phase-estimation/">page 24</a>).</p>
 </section>
 
 <section id="idea">
@@ -271,9 +281,53 @@ keep k ≤ 4:  0.99
 </section>
 
 
+<section id="byhand">
+  <h2>Building the circuit qubit by qubit</h2>
+  <p>Here is the same circuit derived from the product form, for n = 3 (N = 8), so that every gate has a reason.</p>
+  <h3>What we want: an example</h3>
+  <p>Feed in x = 5 (binary 101). The output should be column 5 of F₈:</p>
+  <div class="steps">F₈|5⟩ = (1/√8) Σ_k ω^(5k) |k⟩,   ω = e^(2πi/8)
+= (1/√8)(|0⟩ + ω⁵|1⟩ + ω¹⁰|2⟩ + ω¹⁵|3⟩ + … + ω³⁵|7⟩)
+ω⁸ = 1, so reduce exponents mod 8:
+ω¹⁰ = ω², ω¹⁵ = ω⁷, ω³⁵ = ω³</div>
+  <p>Eight amplitudes from three qubits. Writing them all down classically takes 2ⁿ numbers; the circuit will need only about n² gates.</p>
+  <h3>A labelling trick</h3>
+  <p>Write the <b>output</b> γ with its most significant bit first, γ = 4γ₀ + 2γ₁ + γ₂, but the <b>input</b> x with its least significant bit first, x = x₀ + 2x₁ + 4x₂. Then the bits line up so that no swaps are needed: the answer for γ₀ ends up on the wire that held x₀.</p>
+  <h3>One output qubit at a time</h3>
+  <div class="steps"><span class="n">γ₀ (factor ω^(4x)):</span>
+ω⁴ = e^(iπ) = −1, so ω^(4x) = (−1)^x = (−1)^x₀
+(the even parts 2x₁ + 4x₂ vanish)
+factor = (|0⟩ + (−1)^x₀ |1⟩)/√2 = H|x₀⟩
+→ just a Hadamard on x₀
+<span class="n">γ₁ (factor ω^(2x)):</span>
+ω^(2x) = ω^(2x₀) · ω^(4x₁) · ω^(8x₂)
+       = i^x₀ · (−1)^x₁ · 1
+→ Hadamard on x₁, then multiply |1⟩ by i
+  if x₀ = 1: a controlled R₂ (90°) from x₀
+<span class="n">γ₂ (factor ω^x):</span>
+ω^x = ω^x₀ · i^x₁ · (−1)^x₂
+→ Hadamard on x₂, controlled R₂ (90°) from x₁,
+  controlled R₃ (45°) from x₀</div>
+  <div class="circrow"><div><svg viewBox="0 0 400 124" role="img" aria-label="Three-qubit QFT circuit without swaps: H, controlled R2, controlled R3 on x2; H, controlled R2 on x1; H on x0" style="width:440px;max-width:100%;height:auto;margin:0 auto"><text x="40" y="27" text-anchor="end" font-size="13">x2</text><line x1="46" y1="22" x2="370" y2="22" stroke="var(--muted)" stroke-width="1.5"/><text x="40" y="67" text-anchor="end" font-size="13">x1</text><line x1="46" y1="62" x2="370" y2="62" stroke="var(--muted)" stroke-width="1.5"/><text x="40" y="107" text-anchor="end" font-size="13">x0</text><line x1="46" y1="102" x2="370" y2="102" stroke="var(--muted)" stroke-width="1.5"/><rect x="65" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="80" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="130" y1="62" x2="130" y2="8" stroke="var(--ang)" stroke-width="2"/><circle cx="130" cy="62" r="5.5" fill="var(--ang)"/><rect x="115" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="130" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">R₂</text><line x1="180" y1="102" x2="180" y2="8" stroke="var(--ang)" stroke-width="2"/><circle cx="180" cy="102" r="5.5" fill="var(--ang)"/><rect x="165" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="180" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">R₃</text><rect x="215" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="230" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="280" y1="102" x2="280" y2="48" stroke="var(--ang)" stroke-width="2"/><circle cx="280" cy="102" r="5.5" fill="var(--ang)"/><rect x="265" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="280" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">R₂</text><rect x="315" y="88" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="330" y="107" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><text x="376" y="27" font-size="13" style="fill:var(--cos)">γ2</text><text x="376" y="67" font-size="13" style="fill:var(--cos)">γ1</text><text x="376" y="107" font-size="13" style="fill:var(--cos)">γ0</text></svg></div></div>
+  <p>Process x₂ first (it needs x₀ and x₁ as controls while they still hold the input), then x₁, then x₀. Each further qubit adds one more controlled rotation, each <b>half the angle</b> of the previous one: 90°, 45°, 22.5°, …</p>
+  <div class="steps">Check with 2 qubits, x = 1 (ω = i):
+γ₀ factor: (|0⟩ + (−1)¹|1⟩)/√2
+γ₁ factor: (|0⟩ + i|1⟩)/√2
+coefficients of |00⟩, |01⟩, |10⟩, |11⟩: ½(1, i, −1, −i)
+= ½(i⁰, i¹, i², i³) ✓  (powers of the 4th root of unity)</div>
+  <p><b>Gate count:</b> 1 + 2 + … + n = n(n + 1)/2 gates (n Hadamards plus n(n − 1)/2 rotations): about n²/2, against 2ⁿ amplitudes to write out by hand.</p>
+  <ul>
+    <li><b>N not a power of 2</b> (say N = 12) leaves some basis states unused, and the circuit becomes more complicated. That is why we always take N = 2ⁿ.</li>
+    <li><b>Tiny rotations</b> like R₁₀ aren't native gates; any of them can be approximated as closely as needed by a small universal set (<a href="../21-universal-gates-and-costs/">page 21</a>), or dropped altogether (the approximate QFT below). Simulators simply assume every R<sub>θ</sub> exists.</li>
+    <li><b>Inverse QFT:</b> run the gates in reverse order with every rotation conjugated, e<sup>iθ</sup> → e<sup>−iθ</sup>. Since F<sub>N</sub> is unitary, its inverse is its conjugate transpose.</li>
+  </ul>
+</section>
+
 <section id="catch">
   <h2>The catch: what you can read out</h2>
   <p>The QFT acts on all 2<sup>n</sup> amplitudes at once, but a measurement returns only <b>one</b> outcome g, sampled with probability |â<sub>g</sub>|². You cannot print the Fourier transform of an arbitrary list. The trick of period finding is to prepare a state whose transform has only a few large peaks, so that one sample already tells you something useful, and repeat a few times. Direct evaluation of the transform costs N² multiplications, the FFT about N log N, the quantum circuit about n² gates, but only the last of these leaves you with just a sample.</p>
+  <p><b>It is not parallel computation.</b> All 2ⁿ amplitudes are present at once, but you cannot probe each one: one measurement returns one outcome and destroys the rest.</p>
+  <p><b>Hardware reality.</b> Chips with around a hundred physical qubits exist today, but error correction needs many physical qubits for each reliable logical qubit, so the number of qubits you can trust through a long QFT is far smaller. Large-scale factoring is still years away.</p>
 </section>
 
 <section id="mistakes">
@@ -369,5 +423,5 @@ print(np.allclose(F.conj().T @ F, np.eye(N)))              # True: unitary</div>
 </script>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 22 of 25</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon: finding a hidden string</a> · <a href="../24-phase-estimation/">Phase estimation →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 22 of 26</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon: finding a hidden string</a> · <a href="../24-phase-estimation/">Phase estimation →</a></div></nav>
 </body></html>

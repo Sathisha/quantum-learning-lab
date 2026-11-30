@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compiling circuits for real chips</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+ color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
+ padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cnav:not(.bottom){margin-bottom:22px}
+.cnav.bottom{border-bottom:0;border-top:1px solid var(--cn-rule);margin-top:32px}
+.cnav a{color:var(--cn-a);text-decoration:none}.cnav a:hover{text-decoration:underline}
+.cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
+:root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
+</style>
+
+<style>
+/* Toolkit pages: one reading column; colour carries meaning throughout: cos / real part = blue, sin / imaginary part = magenta, angle / phase = amber. */
+:root{
+  --bg:#f4f6f9; --paper:#ffffff; --ink:#1a2330; --muted:#59667a; --line:#d6dde6; --soft:#eef2f7;
+  --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e;
+  --cos-soft:#e3ecfb; --sin-soft:#f8e3ec; --ang-soft:#fbeedd; --ok-soft:#e1f2e8; --bad-soft:#fbe4e2;
+  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px;display:flex;flex-direction:column;gap:38px}
+header{display:flex;flex-direction:column;gap:10px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,2.7rem)}
+h2{font-size:1.45rem}
+h3{font-size:1.1rem;margin-top:6px}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+a{color:var(--cos)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cos);outline-offset:2px;border-radius:4px}
+.eyebrow{font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);font-size:1.07rem}
+.m{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+.c{color:var(--cos);font-weight:600}.s{color:var(--sin);font-weight:600}.a{color:var(--ang);font-weight:600}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.key{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
+.why{background:var(--ang-soft);border-left:4px solid var(--ang);border-radius:0 10px 10px 0;padding:12px 14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td.sym{font-family:var(--mono)}
+td.say{font-style:italic}
+.steps{font-family:var(--mono);font-size:.86rem;line-height:1.8;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cos);border-radius:0 10px 10px 0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+.steps .n{font-family:var(--body);color:var(--muted);font-size:.9rem}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.6vw,1.6rem);text-align:center;padding:20px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-wrap:balance}
+.aloud{color:var(--muted);text-align:center;margin-top:-4px}
+.aloud b{color:var(--ink)}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:.92rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+svg .mut{fill:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ctl label{font-family:var(--mono);font-size:.92rem}
+.ctl input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--ang)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 .86rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--ang)}
+button[aria-pressed=true]{background:var(--ang-soft);border-color:var(--ang)}
+.readout{font-family:var(--mono);font-size:.9rem;line-height:1.7;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+details>div{display:flex;flex-direction:column;gap:10px}
+pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font:400 .86rem/1.55 var(--mono)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:12px}
+.grid2>*{min-width:0}
+.box .m,.key .m,.warn .m,.why .m{white-space:normal}
+.pill{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);vertical-align:2px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem}
+
+.box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
+.key ul,.warn ul{margin-top:6px}
+.circrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px}
+.circrow>div{flex:0 1 auto;min-width:0;max-width:100%}
+.circrow svg{max-width:100%;height:auto}
+.circrow .eq{font:600 1.4rem var(--mono);color:var(--muted)}
+p .m,li .m{white-space:normal;overflow-wrap:anywhere}
+select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+
+</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 26 of 26</span></div><div><a href="../21-universal-gates-and-costs/">← Universal gate sets and what circuits cost</a> · <a href="../16-deutsch-algorithm/">Deutsch's algorithm →</a></div></nav>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Concept 26 · Part D · Many qubits</div>
+  <h1>Compiling circuits for real chips</h1>
+  <p class="lede">A circuit on paper may use any gate between any two qubits. A real chip allows only a few <b>native gates</b>, and two-qubit gates only between qubits that sit next to each other. The <b>compiler</b> (in Qiskit, the <b>transpiler</b>) rewrites your circuit so it obeys both rules, as cheaply as it can. This page explains both rules, works the routing puzzle by hand, and shows how the SABRE heuristic beats the obvious greedy idea.</p>
+  <div class="toc"><a href="#puzzle">The puzzle</a><a href="#native">Native gates</a><a href="#coupling">Coupling maps</a><a href="#swap">SWAPs</a><a href="#layout">Seating</a><a href="#hard">Why it's hard</a><a href="#greedy">Greedy</a><a href="#sabre">SABRE</a><a href="#tryit">Try it</a><a href="#tax">The routing tax</a><a href="#pipeline">Pipeline</a><a href="#exercises">Exercises</a></div>
+</header>
+
+<section id="symbols">
+  <h2>Symbols and words on this page</h2>
+  <div class="scroll"><table>
+<tr><th>Symbol or word</th><th>Say it</th><th>Meaning</th></tr>
+<tr><td class="sym">q0, q1, …</td><td class="say">logical qubit zero, one</td><td>The qubits as your circuit names them.</td></tr>
+<tr><td class="sym">0, 1, 2, … (on a chip)</td><td class="say">physical qubit zero, one</td><td>The actual qubits on the hardware, numbered by position.</td></tr>
+<tr><td>layout</td><td class="say">layout, or seating plan</td><td>Which logical qubit sits on which physical qubit.</td></tr>
+<tr><td>coupling map</td><td class="say">coupling map</td><td>A graph: a dot for each physical qubit, a line wherever a two-qubit gate is possible.</td></tr>
+<tr><td class="sym">d(a, b)</td><td class="say">distance from a to b</td><td>Number of steps between two physical qubits along the coupling map. d = 1 means neighbours.</td></tr>
+<tr><td class="sym">CX, CZ</td><td class="say">C-X, C-Z</td><td>CNOT and controlled-Z (<a href="../18-multi-qubit-gates/">page 18</a>).</td></tr>
+<tr><td class="sym">SX = √X</td><td class="say">S-X, root X</td><td>Half of an X: a 90° turn about the x axis. SX·SX = X.</td></tr>
+<tr><td class="sym">Rz(θ)</td><td class="say">R-z of theta</td><td>A turn by θ about the z axis (<a href="../12-gates/">page 12</a>).</td></tr>
+<tr><td>depth</td><td class="say">depth</td><td>Number of layers of gates that must run one after another.</td></tr>
+</table></div>
+</section>
+
+<section id="basics">
+  <h2>Back to basics: a classical chip has native gates too</h2>
+  <p>On <a href="../21-universal-gates-and-costs/">page 21</a> you saw that a small gate set is <b>universal</b>: any circuit can be rewritten with it. Universal does not mean every gate costs the same. Ordinary CMOS chips are the everyday example:</p>
+  <div class="scroll"><table>
+  <tr><th>Gate</th><th>Transistors</th><th>Why</th></tr>
+  <tr><td>NAND</td><td>4, one stage</td><td>One CMOS stage always inverts, so NAND, NOR and NOT come out naturally.</td></tr>
+  <tr><td>AND</td><td>6, two stages</td><td>AND = NAND followed by NOT. The "simple" gate is the compound one.</td></tr>
+  </table></div>
+  <p>So a chip designer rewrites logic into NANDs, because NAND is <b>native</b> to that technology. Other technologies have other natives: an FPGA's native unit is a 6-input lookup table, nanomagnet logic uses majority-of-three. Quantum compiling begins the same way.</p>
+</section>
+
+<section id="puzzle">
+  <h2>The puzzle: the long dinner table</h2>
+  <p>Four guests sit along one side of a long, narrow table. The room is loud, so <b>you can only talk to the person next to you</b>. Two neighbours may swap seats, but it takes a moment. Tonight's conversations, in this order:</p>
+  <div class="steps">1.  A talks to D
+2.  B talks to C
+3.  A talks to C</div>
+  <figure><svg viewBox="0 0 340 110" role="img" aria-label="Four guests seated along one side of a long table" style="width:380px;max-width:100%;height:auto;margin:0 auto"><rect x="20" y="58" width="300" height="22" rx="8" fill="var(--soft)" stroke="var(--line)"/><text x="170" y="73" text-anchor="middle" font-size="11" class="mut">a long, narrow table</text><circle cx="57" cy="34" r="17" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="57" y="38.5" text-anchor="middle" font-size="12">A</text><text x="57" y="100" text-anchor="middle" font-size="11" class="mut">seat 1</text><circle cx="132" cy="34" r="17" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="132" y="38.5" text-anchor="middle" font-size="12">B</text><text x="132" y="100" text-anchor="middle" font-size="11" class="mut">seat 2</text><circle cx="207" cy="34" r="17" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="207" y="38.5" text-anchor="middle" font-size="12">C</text><text x="207" y="100" text-anchor="middle" font-size="11" class="mut">seat 3</text><circle cx="282" cy="34" r="17" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="282" y="38.5" text-anchor="middle" font-size="12">D</text><text x="282" y="100" text-anchor="middle" font-size="11" class="mut">seat 4</text></svg><figcaption>Seated A B C D. A and D are three seats apart.</figcaption></figure>
+  <p>Seated A B C D you need <b>2 swaps</b>. Swap A and B (now B A C D), then A and C (B C A D): A sits next to D, so talk 1 happens. B and C are still neighbours, so talk 2 happens. A and C are neighbours, so talk 3 happens. Two swaps, and a brute-force search confirms you can't do it in one.</p>
+  <figure><svg viewBox="0 0 340 110" role="img" aria-label="Four guests seated along one side of a long table" style="width:380px;max-width:100%;height:auto;margin:0 auto"><rect x="20" y="58" width="300" height="22" rx="8" fill="var(--soft)" stroke="var(--line)"/><text x="170" y="73" text-anchor="middle" font-size="11" class="mut">a long, narrow table</text><circle cx="57" cy="34" r="17" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="57" y="38.5" text-anchor="middle" font-size="12">D</text><text x="57" y="100" text-anchor="middle" font-size="11" class="mut">seat 1</text><circle cx="132" cy="34" r="17" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="132" y="38.5" text-anchor="middle" font-size="12">A</text><text x="132" y="100" text-anchor="middle" font-size="11" class="mut">seat 2</text><circle cx="207" cy="34" r="17" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="207" y="38.5" text-anchor="middle" font-size="12">C</text><text x="207" y="100" text-anchor="middle" font-size="11" class="mut">seat 3</text><circle cx="282" cy="34" r="17" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="282" y="38.5" text-anchor="middle" font-size="12">B</text><text x="282" y="100" text-anchor="middle" font-size="11" class="mut">seat 4</text></svg><figcaption>Seated D A C B: every pair that must talk already sits together. No swaps at all.</figcaption></figure>
+  <div class="key"><b>That is the whole topic in one picture.</b> Guests are qubits, the table is the chip, "talking" is a two-qubit gate, and a seat swap is a SWAP gate. The compiler's job: choose a good seating, then add as few swaps as possible.</div>
+</section>
+
+<section id="native">
+  <h2>Rule 1: only a few native gates</h2>
+  <p>Your circuit says H, CNOT, Toffoli, T. The chip has never heard of most of them. Each hardware family offers a small native set:</p>
+  <div class="scroll"><table>
+  <tr><th>Technology</th><th>Two-qubit native gate</th><th>One-qubit gates</th></tr>
+  <tr><td>Superconducting (IBM)</td><td>CZ (older chips: ECR or CX)</td><td>Rz(θ), SX, X</td></tr>
+  <tr><td>Superconducting (Google)</td><td>CZ, or an iSWAP-like gate</td><td>rotations</td></tr>
+  <tr><td>Trapped ions</td><td>an XX or ZZ interaction</td><td>rotations</td></tr>
+  <tr><td>Neutral atoms</td><td>CZ</td><td>rotations</td></tr>
+  </table></div>
+  <h3>Two rewrites you can check by hand</h3>
+  <div class="steps"><span class="n">Hadamard from the IBM set (equal up to a global phase):</span>
+H = Rz(π/2) · SX · Rz(π/2)
+<span class="n">CNOT from CZ (page 18):</span>
+CNOT = (H on target) · CZ · (H on target)
+<span class="n">Put the two together:</span>
+CNOT = 1 CZ + 2 Hadamards
+     = 1 CZ + 4 Rz + 2 SX</div>
+  <div class="why"><b>Rz is (almost) free.</b> On superconducting chips an Rz is not a pulse at all. The control electronics simply shift the phase of every later pulse on that qubit, a bookkeeping change done in software. It is called a <b>virtual Z</b>: zero time, zero error. So compilers happily use many Rz gates and count only SX, X and above all CZ.</div>
+  <h3>The 3 + 4 adder, translated</h3>
+  <p>The quantum adder from <a href="../19-reversible-logic-and-oracles/">page 19</a> (5 Toffolis and 5 CNOTs) becomes 35 CNOTs once each Toffoli is split (<a href="../21-universal-gates-and-costs/">page 21</a>). Translated into the IBM set ["cz", "rz", "sx", "x"] with no wiring limits yet:</p>
+  <div class="scroll"><table>
+  <tr><th></th><th>Optimisation level 0</th><th>Level 1</th></tr>
+  <tr><td>CZ</td><td>35</td><td>29</td></tr>
+  <tr><td>Rz</td><td>195</td><td>99</td></tr>
+  <tr><td>SX and X</td><td>80</td><td>58</td></tr>
+  <tr><td>depth</td><td>118</td><td>82</td></tr>
+  </table></div>
+  <p>The 35 CZ are exactly the 35 CNOTs. Even light clean-up (level 1) removes 6 of them, before the wiring has been considered at all.</p>
+</section>
+
+<section id="coupling">
+  <h2>Rule 2: two-qubit gates only between neighbours</h2>
+  <p>There are no wires between qubits on a chip. The lines in a circuit diagram are only time-lines on paper. Two qubits can do a two-qubit gate only if they physically interact, which in practice means they sit next to each other (a superconducting coupler, a shared trap). Think of magnets: they influence each other without a wire, but only when close. The <b>coupling map</b> records which pairs can interact.</p>
+  <div class="grid2">
+    <figure><svg viewBox="0 0 280 70" role="img" aria-label="Line of five qubits" style="width:300px;max-width:100%;height:auto;margin:0 auto"><line x1="30" y1="40" x2="85" y2="40" stroke="var(--muted)" stroke-width="2"/><line x1="85" y1="40" x2="140" y2="40" stroke="var(--muted)" stroke-width="2"/><line x1="140" y1="40" x2="195" y2="40" stroke="var(--muted)" stroke-width="2"/><line x1="195" y1="40" x2="250" y2="40" stroke="var(--muted)" stroke-width="2"/><circle cx="30" cy="40" r="15" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="30" y="44.5" text-anchor="middle" font-size="12">0</text><circle cx="85" cy="40" r="15" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="85" y="44.5" text-anchor="middle" font-size="12">1</text><circle cx="140" cy="40" r="15" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="140" y="44.5" text-anchor="middle" font-size="12">2</text><circle cx="195" cy="40" r="15" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="195" y="44.5" text-anchor="middle" font-size="12">3</text><circle cx="250" cy="40" r="15" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="250" y="44.5" text-anchor="middle" font-size="12">4</text></svg><figcaption><b>Line.</b> At most 2 neighbours.</figcaption></figure>
+    <figure><svg viewBox="0 0 180 160" role="img" aria-label="Ring of six qubits" style="width:200px;max-width:100%;height:auto;margin:0 auto"><line x1="90.0" y1="25.0" x2="137.6313972081441" y2="52.49999999999999" stroke="var(--muted)" stroke-width="2"/><line x1="137.6313972081441" y1="52.49999999999999" x2="137.63139720814414" y2="107.49999999999999" stroke="var(--muted)" stroke-width="2"/><line x1="137.63139720814414" y1="107.49999999999999" x2="90.0" y2="135.0" stroke="var(--muted)" stroke-width="2"/><line x1="90.0" y1="135.0" x2="42.36860279185589" y2="107.50000000000003" stroke="var(--muted)" stroke-width="2"/><line x1="42.36860279185589" y1="107.50000000000003" x2="42.36860279185588" y2="52.49999999999999" stroke="var(--muted)" stroke-width="2"/><line x1="42.36860279185588" y1="52.49999999999999" x2="90.0" y2="25.0" stroke="var(--muted)" stroke-width="2"/><circle cx="90.0" cy="25.0" r="15" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="90.0" y="29.5" text-anchor="middle" font-size="12">0</text><circle cx="137.6313972081441" cy="52.49999999999999" r="15" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="137.6313972081441" y="56.99999999999999" text-anchor="middle" font-size="12">1</text><circle cx="137.63139720814414" cy="107.49999999999999" r="15" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="137.63139720814414" y="111.99999999999999" text-anchor="middle" font-size="12">2</text><circle cx="90.0" cy="135.0" r="15" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="90.0" y="139.5" text-anchor="middle" font-size="12">3</text><circle cx="42.36860279185589" cy="107.50000000000003" r="15" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="42.36860279185589" y="112.00000000000003" text-anchor="middle" font-size="12">4</text><circle cx="42.36860279185588" cy="52.49999999999999" r="15" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="42.36860279185588" y="56.99999999999999" text-anchor="middle" font-size="12">5</text></svg><figcaption><b>Ring.</b> Exactly 2 neighbours each.</figcaption></figure>
+  </div>
+  <figure><svg viewBox="0 0 310 200" role="img" aria-label="Two cells of a heavy-hex lattice" style="width:340px;max-width:100%;height:auto;margin:0 auto"><line x1="133.7" y1="131.0" x2="80.0" y2="162.0" stroke="var(--muted)" stroke-width="2"/><line x1="80.0" y1="162.0" x2="26.3" y2="131.0" stroke="var(--muted)" stroke-width="2"/><line x1="26.3" y1="131.0" x2="26.3" y2="69.0" stroke="var(--muted)" stroke-width="2"/><line x1="26.3" y1="69.0" x2="80.0" y2="38.0" stroke="var(--muted)" stroke-width="2"/><line x1="80.0" y1="38.0" x2="133.7" y2="69.0" stroke="var(--muted)" stroke-width="2"/><line x1="133.7" y1="131.0" x2="133.7" y2="69.0" stroke="var(--muted)" stroke-width="2"/><line x1="241.1" y1="131.0" x2="187.4" y2="162.0" stroke="var(--muted)" stroke-width="2"/><line x1="187.4" y1="162.0" x2="133.7" y2="131.0" stroke="var(--muted)" stroke-width="2"/><line x1="133.7" y1="69.0" x2="187.4" y2="38.0" stroke="var(--muted)" stroke-width="2"/><line x1="187.4" y1="38.0" x2="241.1" y2="69.0" stroke="var(--muted)" stroke-width="2"/><line x1="241.1" y1="69.0" x2="241.1" y2="131.0" stroke="var(--muted)" stroke-width="2"/><circle cx="106.85" cy="146.5" r="9" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="106.85" y="151.0" text-anchor="middle" font-size="12"></text><circle cx="53.15" cy="146.5" r="9" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="53.15" y="151.0" text-anchor="middle" font-size="12"></text><circle cx="26.3" cy="100.0" r="9" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="26.3" y="104.5" text-anchor="middle" font-size="12"></text><circle cx="53.15" cy="53.5" r="9" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="53.15" y="58.0" text-anchor="middle" font-size="12"></text><circle cx="106.85" cy="53.5" r="9" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="106.85" y="58.0" text-anchor="middle" font-size="12"></text><circle cx="133.7" cy="100.0" r="9" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="133.7" y="104.5" text-anchor="middle" font-size="12"></text><circle cx="214.25" cy="146.5" r="9" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="214.25" y="151.0" text-anchor="middle" font-size="12"></text><circle cx="160.55" cy="146.5" r="9" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="160.55" y="151.0" text-anchor="middle" font-size="12"></text><circle cx="160.55" cy="53.5" r="9" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="160.55" y="58.0" text-anchor="middle" font-size="12"></text><circle cx="214.25" cy="53.5" r="9" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="214.25" y="58.0" text-anchor="middle" font-size="12"></text><circle cx="241.1" cy="100.0" r="9" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="241.1" y="104.5" text-anchor="middle" font-size="12"></text><circle cx="133.7" cy="131.0" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="133.7" y="135.5" text-anchor="middle" font-size="12"></text><circle cx="80.0" cy="162.0" r="11" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="80.0" y="166.5" text-anchor="middle" font-size="12"></text><circle cx="26.3" cy="131.0" r="11" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="26.3" y="135.5" text-anchor="middle" font-size="12"></text><circle cx="26.3" cy="69.0" r="11" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="26.3" y="73.5" text-anchor="middle" font-size="12"></text><circle cx="80.0" cy="38.0" r="11" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="80.0" y="42.5" text-anchor="middle" font-size="12"></text><circle cx="133.7" cy="69.0" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="133.7" y="73.5" text-anchor="middle" font-size="12"></text><circle cx="241.1" cy="131.0" r="11" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="241.1" y="135.5" text-anchor="middle" font-size="12"></text><circle cx="187.4" cy="162.0" r="11" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="187.4" y="166.5" text-anchor="middle" font-size="12"></text><circle cx="187.4" cy="38.0" r="11" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="187.4" y="42.5" text-anchor="middle" font-size="12"></text><circle cx="241.1" cy="69.0" r="11" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="241.1" y="73.5" text-anchor="middle" font-size="12"></text></svg><figcaption><b>Heavy-hex (IBM).</b> Hexagonal cells with an extra qubit on every edge. Orange qubits (where cells meet) have 3 neighbours, blue ones 2.</figcaption></figure>
+  <div class="scroll"><table>
+  <tr><th>Wiring</th><th>Neighbours per qubit</th><th>Used by</th><th>Routing pressure</th></tr>
+  <tr><td>line</td><td>1 or 2</td><td>small test chips</td><td>highest</td></tr>
+  <tr><td>heavy-hex</td><td>2 or 3</td><td>IBM (Eagle, Heron)</td><td>high, by design</td></tr>
+  <tr><td>square grid</td><td>up to 4</td><td>Google</td><td>medium</td></tr>
+  <tr><td>all-to-all</td><td>all</td><td>trapped ions</td><td>none, but slower gates</td></tr>
+  </table></div>
+  <div class="why"><b>Why would anyone choose few neighbours?</b> Every coupling is also a path for unwanted interference, called <b>crosstalk</b>, and neighbouring qubits must use different frequencies so they don't clash. Fewer couplings means cleaner gates. IBM trades extra routing for lower error. Neutral-atom machines take another route: they physically move atoms next to each other, so they need no SWAPs, but moving takes time. Hexagon-based layouts also pack well when you scale to hundreds or thousands of qubits.</div>
+  <p><b>But isn't entanglement "at a distance"?</b> Yes, once it exists: in teleportation (<a href="../23-teleportation-and-superdense-coding/">page 23</a>) Alice and Bob can be far apart. But the shared Bell pair had to be <i>made</i> by a two-qubit gate while the two qubits were close. Routing is about making it.</p>
+</section>
+
+<section id="swap">
+  <h2>The only fix: SWAPs, at 3 CNOTs each</h2>
+  <p>You cannot add a wire, so the only option is to move the <i>states</i> around: a SWAP between two neighbours exchanges what they hold. On paper a SWAP is one gate; on the chip it is three CNOTs (<a href="../18-multi-qubit-gates/">page 18</a>):</p>
+  <div class="formula">SWAP = CNOT · CNOT(reversed) · CNOT</div>
+  <p class="aloud">Read it aloud: <b>"a swap costs three CNOTs, so every swap the compiler adds is three more noisy two-qubit gates."</b></p>
+  <h3>Worked example: a 4-qubit GHZ state on a line</h3>
+  <p>The "star" version of GHZ (<a href="../15-entanglement-and-qiskit/">page 15</a>): H on q0, then CX q0→q1, CX q0→q2, CX q0→q3. Seat qk on physical qubit k of a line 0–1–2–3.</p>
+  <div class="steps"><span class="n">Start:</span>  seats  0  1  2  3
+        hold  q0 q1 q2 q3
+CX q0,q1   neighbours → runs
+<span class="n">SWAP seats 0,1:</span>  q1 q0 q2 q3
+CX q0,q2   neighbours → runs
+<span class="n">SWAP seats 1,2:</span>  q1 q2 q0 q3
+CX q0,q3   neighbours → runs
+<span class="n">Total:</span> 2 SWAPs = 6 extra CNOTs
+       on a circuit that had only 3</div>
+  <p>Two is the minimum from that seating (brute force tries every swap sequence). If later parts of the circuit expect the original order, restoring it costs even more swaps. And the SWAPs change which physical qubit holds which logical qubit <b>for the rest of the circuit</b>, so the compiler must track the seating as it goes.</p>
+  <p>Notice the "chain" version (CX q0→q1, q1→q2, q2→q3) makes the same GHZ state and needs <b>no swaps</b> on a line: every gate is between neighbours. Same state, different circuit, very different cost on this chip.</p>
+</section>
+
+<section id="layout">
+  <h2>Seating matters as much as swapping</h2>
+  <p>Before routing, the compiler picks an initial <b>layout</b>. Nothing in the circuit changes; only which physical qubit plays which logical part. Take this circuit on a line of four:</p>
+  <div class="steps">CX q0,q3   then   CX q0,q1   then   CX q1,q2</div>
+  <div class="scroll"><table>
+  <tr><th>Layout (seats 0 1 2 3)</th><th>Fewest SWAPs</th></tr>
+  <tr><td class="sym">A: q0 q1 q2 q3</td><td>3</td></tr>
+  <tr><td class="sym">B: q3 q0 q1 q2</td><td class="ok">0</td></tr>
+  <tr><td class="sym">C: q0 q3 q2 q1</td><td>2</td></tr>
+  </table></div>
+  <p>Layout B wins because it puts each pair that interacts side by side: q3 next to q0, q0 next to q1, q1 next to q2. The interaction pattern is itself a line, so it fits the chip exactly. For the GHZ star above, the best seating (q0 in the middle) needs only 1 swap instead of 2.</p>
+  <div class="key"><b>Compilers first choose a layout, then route.</b> A good layout can make routing almost free.</div>
+</section>
+
+<section id="hard">
+  <h2>Why not just solve it exactly?</h2>
+  <div class="steps">4 qubits:  4! = 24 seatings        easy
+20 qubits: 20! ≈ 2.4 × 10¹⁸ seatings
+           ... and then every SWAP sequence</div>
+  <p>Finding the fewest SWAPs is proven <b>NP-hard</b>: no one knows a method that stays fast as the chip grows, and most computer scientists believe none exists. So compilers use <b>heuristics</b>: rules of thumb that give good answers fast, without a guarantee of the best.</p>
+  <h3>The circuit as a dependency graph</h3>
+  <figure><svg viewBox="0 0 370 213" role="img" aria-label="Dependency graph of five CNOT gates; the first two form the front layer" style="width:420px;max-width:100%;height:auto;margin:0 auto"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs><line x1="90" y1="62" x2="180" y2="103" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ar)"/><line x1="270" y1="62" x2="180" y2="103" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ar)"/><line x1="90" y1="62" x2="300" y2="103" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ar)"/><line x1="270" y1="62" x2="300" y2="103" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ar)"/><line x1="180" y1="132" x2="180" y2="173" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ar)"/><line x1="300" y1="132" x2="180" y2="173" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ar)"/><rect x="40" y="34" width="100" height="28" rx="6" fill="var(--paper)" stroke="var(--ok)" stroke-width="2"/><text x="90" y="52.5" text-anchor="middle" font-size="12">CX q0 q1</text><rect x="220" y="34" width="100" height="28" rx="6" fill="var(--paper)" stroke="var(--ok)" stroke-width="2"/><text x="270" y="52.5" text-anchor="middle" font-size="12">CX q2 q3</text><rect x="130" y="104" width="100" height="28" rx="6" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="180" y="122.5" text-anchor="middle" font-size="12">CX q1 q2</text><rect x="250" y="104" width="100" height="28" rx="6" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="300" y="122.5" text-anchor="middle" font-size="12">CX q3 q0</text><rect x="130" y="174" width="100" height="28" rx="6" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="180" y="192.5" text-anchor="middle" font-size="12">CX q0 q2</text><text x="180" y="16" text-anchor="middle" font-size="11" style="fill:var(--ok)">green = front layer</text></svg><figcaption>An arrow means "must wait for". CX q0 q1 and CX q2 q3 touch different qubits, so they can run together. They form the <b>front layer</b>: the gates whose inputs are ready now.</figcaption></figure>
+  <p>One-qubit gates never need routing. The router only cares about two-qubit gates in the front layer: if a front gate's qubits are neighbours, run it and remove it; if not, insert a SWAP. Repeat until the graph is empty.</p>
+</section>
+
+<section id="greedy">
+  <h2>The obvious idea, and where it fails</h2>
+  <p><b>Greedy routing:</b> take the next gate. If its qubits aren't neighbours, add SWAPs that bring <i>that pair</i> closer. Repeat. It never looks ahead.</p>
+  <figure><svg viewBox="0 0 280 70" role="img" aria-label="Line of five qubits holding q0 to q4" style="width:320px;max-width:100%;height:auto;margin:0 auto"><line x1="30" y1="40" x2="85" y2="40" stroke="var(--muted)" stroke-width="2"/><line x1="85" y1="40" x2="140" y2="40" stroke="var(--muted)" stroke-width="2"/><line x1="140" y1="40" x2="195" y2="40" stroke="var(--muted)" stroke-width="2"/><line x1="195" y1="40" x2="250" y2="40" stroke="var(--muted)" stroke-width="2"/><circle cx="30" cy="40" r="15" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="30" y="44.5" text-anchor="middle" font-size="12">q0</text><circle cx="85" cy="40" r="15" fill="var(--paper)" stroke="var(--ok)" stroke-width="2"/><text x="85" y="44.5" text-anchor="middle" font-size="12">q1</text><circle cx="140" cy="40" r="15" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="140" y="44.5" text-anchor="middle" font-size="12">q2</text><circle cx="195" cy="40" r="15" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="195" y="44.5" text-anchor="middle" font-size="12">q3</text><circle cx="250" cy="40" r="15" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="250" y="44.5" text-anchor="middle" font-size="12">q4</text></svg><figcaption>Line of 5, qk on physical qubit k. Gate 1: CX(q4, q0) (orange), distance 4. Gate 2: CX(q1, q4) (green q1).</figcaption></figure>
+  <p>Gate 1 can be fixed by moving q0 right or q4 left; both help gate 1 equally. Greedy picks either, without looking at gate 2. Depending on its choices it ends with <b>3 to 6 SWAPs</b>. The best is 3: walk q4 left until it sits between q0 and q1, where both gates want it.</p>
+</section>
+
+<section id="sabre">
+  <h2>SABRE, idea 1: score each SWAP with a look-ahead</h2>
+  <p><b>SABRE</b> (Li, Ding and Xie, 2019) is the default layout and routing method in Qiskit. One step:</p>
+  <ol>
+    <li>Run every front-layer gate whose qubits are neighbours.</li>
+    <li>Otherwise, list the SWAPs that touch a front-layer qubit.</li>
+    <li>Give each a score, and apply the lowest.</li>
+    <li>Repeat until the circuit is done.</li>
+  </ol>
+  <div class="formula">score = d(front gates) + ½ · d(next gates)</div>
+  <p class="aloud">Read it aloud: <b>"after this swap, how far apart are the qubits of the gates that run now, plus half of how far apart are the ones coming next."</b></p>
+  <p>The ½ makes the future count, but less than the present. (The real algorithm adds a decay term that discourages piling many swaps onto the same qubits, and averages over a window of upcoming gates; this simple version keeps the core idea.)</p>
+  <h3>SABRE on our example</h3>
+  <div class="scroll"><table>
+  <tr><th>Candidate SWAP</th><th>Front distance d(q4, q0)</th><th>Next distance d(q1, q4)</th><th>Score</th></tr>
+  <tr><td>physical 0, 1 (move q0 right)</td><td>3</td><td>4</td><td>3 + ½·4 = 5</td></tr>
+  <tr><td>physical 3, 4 (move q4 left)</td><td>3</td><td>2</td><td class="ok">3 + ½·2 = 4</td></tr>
+  </table></div>
+  <p>SABRE picks the lower score and moves q4 left. It keeps going the same way and finishes in 3 SWAPs, the true minimum.</p>
+  <div class="scroll"><table>
+  <tr><th>SWAPs</th><th>Greedy (moves q0 right)</th><th>SABRE (lowest score)</th></tr>
+  <tr><td>0</td><td>gate 1 distance 4</td><td>front 4, next 3</td></tr>
+  <tr><td>1</td><td>gate 1 distance 3</td><td>score 3 + ½·2 = 4 (other: 5)</td></tr>
+  <tr><td>2</td><td>gate 1 distance 2</td><td>score 2 + ½·1 = 2.5 (others: 3.5, 5.5)</td></tr>
+  <tr><td>3</td><td>gate 1 runs ✓ … but q1 is now 4 from q4</td><td>score 1 + ½·1 = 1.5. <b class="ok">Gates 1 and 2 both run ✓ Done.</b></td></tr>
+  <tr><td>4</td><td>gate 2 distance 3</td><td></td></tr>
+  <tr><td>5</td><td>gate 2 distance 2</td><td></td></tr>
+  <tr><td>6</td><td>gate 2 runs ✓</td><td></td></tr>
+  </table></div>
+  <div class="key"><b>Same first gate, different future.</b> Greedy fixed gate 1 by pushing q1 to the far end: 6 SWAPs. SABRE's look-ahead walked q4 to where both gates need it: 3 SWAPs. (On other circuits greedy may tie with SABRE; it is never better on average.)</div>
+
+  <h2 style="margin-top:14px">SABRE, idea 2: run it backwards to choose the seating</h2>
+  <div class="steps">any layout
+  → route the circuit forwards
+  → note where the qubits ended up
+  → route the REVERSED circuit from there
+  → a better starting layout
+repeat a few times, then route for real</div>
+  <p><b>Why it works.</b> A forward pass leaves the qubits where the <i>last</i> gates wanted them. Running the reversed circuit from there moves them to where the <i>first</i> gates want them, which is exactly a good initial seating. Like most heuristics, routing depends on where it starts; this is a cheap way to start well.</p>
+  <div class="scroll"><table>
+  <tr><th>Circuit and chip</th><th>SWAPs, trivial seating (qk on k)</th><th>SWAPs, SABRE seating</th></tr>
+  <tr><td>GHZ-4 star on a line</td><td>2</td><td>1</td></tr>
+  <tr><td>QFT on 4 qubits, line</td><td>7</td><td>5</td></tr>
+  <tr><td>3 + 4 adder, heavy-hex</td><td>26</td><td>6</td></tr>
+  </table></div>
+  <p>On heavy-hex the trivial seating is especially bad: Qiskit numbers the heavy-hex qubits so that 0, 1, 2, 3 aren't neighbours at all, so even the GHZ chain needs 6 SWAPs there, while SABRE finds a seating that needs none.</p>
+</section>
+
+<section id="tryit">
+  <h2>Try it: route by hand</h2>
+  <p>Line of 5 physical qubits. Gates in order: <b>CX(q4, q0)</b>, then <b>CX(q1, q4)</b>. Tap a swap button to exchange two neighbouring seats. A gate runs as soon as its qubits are neighbours. Each button shows the SABRE score that swap would get. Can you finish in 3?</p>
+  <div id="rt-line"></div>
+  <div class="chips" id="rt-btn"></div>
+  <div class="ctl"><button type="button" id="rt-reset">Start again</button><button type="button" id="rt-best">Show SABRE's choice</button></div>
+  <div class="readout" id="rt-out" aria-live="polite"></div>
+</section>
+
+<section id="tax">
+  <h2>The routing tax</h2>
+  <p>Every SWAP adds 3 CNOTs, so the CNOT count after routing is the original count plus 3 per SWAP. For the 3 + 4 adder (35 CNOTs before routing):</p>
+  <div class="scroll"><table>
+  <tr><th>Chip</th><th>Seating</th><th>SWAPs</th><th>CNOTs</th></tr>
+  <tr><td>no wiring limits</td><td>—</td><td>0</td><td>35</td></tr>
+  <tr><td>line (9 qubits)</td><td>trivial</td><td>11</td><td>35 + 33 = 68</td></tr>
+  <tr><td>line, ring or heavy-hex</td><td>SABRE</td><td>6</td><td>35 + 18 = 53</td></tr>
+  <tr><td>heavy-hex (19)</td><td>trivial</td><td>26</td><td>35 + 78 = 113</td></tr>
+  </table></div>
+  <ul>
+    <li><b>A good seating:</b> 53/35 ≈ 1.51, so +51% CNOTs on every chip here.</li>
+    <li><b>A careless seating</b> on heavy-hex: 113/35 is more than 3 times the original.</li>
+  </ul>
+  <div class="warn"><b>Why it matters.</b> Every extra CNOT is another chance for an error (a random bit flip or phase flip), and every extra layer is more time for the qubits to decay. On today's noisy chips a careless compile can turn a circuit that works into one that returns noise. This is why "CNOT count and depth" is the cost model on noisy hardware (<a href="../21-universal-gates-and-costs/">page 21</a>).</div>
+  <p>All of this optimisation runs on an ordinary classical computer, before the job reaches the quantum chip.</p>
+</section>
+
+<section id="pipeline">
+  <h2>The whole pipeline</h2>
+  <figure><svg viewBox="0 0 406 150" role="img" aria-label="The compiler pipeline in six stages" style="width:440px;max-width:100%;height:auto;margin:0 auto"><defs><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs><rect x="6" y="10" width="118" height="50" rx="8" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="65.0" y="31" text-anchor="middle" font-size="12" style="font-weight:600">1. init</text><text x="65.0" y="48" text-anchor="middle" font-size="10.5" class="mut">split big gates</text><line x1="125" y1="35" x2="142" y2="35" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ap)"/><rect x="144" y="10" width="118" height="50" rx="8" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="203.0" y="31" text-anchor="middle" font-size="12" style="font-weight:600">2. layout</text><text x="203.0" y="48" text-anchor="middle" font-size="10.5" class="mut">choose seating</text><line x1="263" y1="35" x2="280" y2="35" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ap)"/><rect x="282" y="10" width="118" height="50" rx="8" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="341.0" y="31" text-anchor="middle" font-size="12" style="font-weight:600">3. routing</text><text x="341.0" y="48" text-anchor="middle" font-size="10.5" class="mut">insert SWAPs</text><rect x="6" y="96" width="118" height="50" rx="8" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="65.0" y="117" text-anchor="middle" font-size="12" style="font-weight:600">4. translation</text><text x="65.0" y="134" text-anchor="middle" font-size="10.5" class="mut">native gates</text><line x1="125" y1="121" x2="142" y2="121" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ap)"/><rect x="144" y="96" width="118" height="50" rx="8" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="203.0" y="117" text-anchor="middle" font-size="12" style="font-weight:600">5. optimisation</text><text x="203.0" y="134" text-anchor="middle" font-size="10.5" class="mut">cancel, merge</text><line x1="263" y1="121" x2="280" y2="121" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ap)"/><rect x="282" y="96" width="118" height="50" rx="8" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><text x="341.0" y="117" text-anchor="middle" font-size="12" style="font-weight:600">6. scheduling</text><text x="341.0" y="134" text-anchor="middle" font-size="10.5" class="mut">timing</text><path d="M341 61 L341 78 L65 78 L65 94" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ap)"/></svg><figcaption>Qiskit's stage names. transpile() runs all of them; the optimisation level decides how hard each stage tries. Orange stages are the routing problem of this page.</figcaption></figure>
+  <p>Layout and routing need only the coupling map; they don't care which native gates the chip has. Translation into native gates comes after. The order of the clean-up matters: cancel what you can <b>before</b> routing (fewer gates to route) and again <b>after</b>, because SWAPs leave new patterns:</p>
+  <div class="steps">CX then CX (same pair)    → 0 CNOTs   (they cancel)
+SWAP then CX (same pair)  → 2 CNOTs, not 3 + 1 = 4</div>
+  <h3>Optimisation levels 0–3</h3>
+  <div class="scroll"><table>
+  <tr><th>Level</th><th>Roughly what it adds</th><th>Adder on heavy-hex: CZ, depth</th></tr>
+  <tr><td>0</td><td>trivial seating; routing only, no clean-up</td><td>113, 178</td></tr>
+  <tr><td>1</td><td>looks for a seating needing no SWAPs, else SABRE seating (a few tries); light clean-up</td><td>47, 110</td></tr>
+  <tr><td>2</td><td>more SABRE tries; cancels gates using which gates commute; re-synthesises two-qubit blocks</td><td>38, 85</td></tr>
+  <tr><td>3</td><td>the same passes with more effort: more forward–backward rounds, bigger searches</td><td>38, 85</td></tr>
+  </table></div>
+  <p>Level 0 → 1 is the big jump, mostly from the seating. Level 3 costs more compile time and, for this circuit, gives nothing extra. The heuristics use random choices, so results depend on the <b>seed</b>: fix it, and report the spread over several seeds. Exact numbers also shift between Qiskit versions.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><b>Counting a SWAP as one gate.</b> On hardware it is 3 CNOTs. Count CNOTs, not SWAPs, when comparing cost.</li>
+    <li><b>Forgetting that SWAPs move the qubits for good.</b> After a SWAP, physical qubit 1 holds what qubit 0 held. Later gates must use the new seating.</li>
+    <li><b>Assuming the layout is fixed by your qubit names.</b> q0 does not have to sit on physical qubit 0. Choosing the seating is half the job.</li>
+    <li><b>Thinking an all-to-all chip is simply better.</b> Trapped ions need no SWAPs but their gates are slower; few-neighbour chips trade routing for less crosstalk.</li>
+    <li><b>Expecting the "best" compile.</b> Minimum-SWAP routing is NP-hard; you get a good answer, not a guaranteed optimum, and it can change with the seed.</li>
+    <li><b>Mixing logical and physical qubits.</b> A logical qubit in this page means "a qubit of your circuit". In error correction (<a href="../../reference/glossary.html#map">glossary</a>) the same word means a qubit encoded in many physical ones.</li>
+  </ul>
+</section>
+
+<section id="practice">
+  <h2>Practice</h2>
+  <ol>
+    <li>A circuit has 12 CNOTs. Routing adds 5 SWAPs. How many CNOTs run on the chip?</li>
+    <li>On a line of 4, which seating makes CX q0,q2 then CX q2,q3 then CX q3,q1 need no SWAPs?</li>
+    <li>Rewrite CZ using one CNOT and Hadamards.</li>
+    <li>Why does SABRE give the next gate only half weight, not zero and not full weight?</li>
+  </ol>
+  <details><summary>Show worked solutions</summary><div>
+  <div class="steps">1.  12 + 3 × 5 = 27 CNOTs
+2.  The pairs q0–q2, q2–q3, q3–q1 form a chain
+    q0 – q2 – q3 – q1. Seat them in that order:
+    seats 0 1 2 3 hold q0 q2 q3 q1 (or reversed).
+3.  CZ = (H on target) · CNOT · (H on target),
+    because H X H = Z.
+4.  Zero weight is greedy: it ignores the future and
+    can push a qubit the wrong way. Full weight would
+    let a later gate outvote the gate that must run now.
+    A half keeps "now" first while breaking ties toward
+    moves that also help next.</div>
+  </div></details>
+</section>
+
+<section id="exercises">
+  <h2>Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/compiling-and-qpe-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex">
+  <div class="exq"><span class="lvl w">1. Warm-up</span><p>How many CNOTs does one SWAP cost on hardware?</p><details><summary>Show worked answer</summary><div><div class="steps">SWAP = CNOT · CNOT(reversed) · CNOT → 3</div></div></details></div>
+  <div class="exq"><span class="lvl w">2. Warm-up</span><p>On a ring of 6 qubits, how many neighbours does each qubit have? How many two-qubit connections are there in total?</p><details><summary>Show worked answer</summary><div><div class="steps">2 neighbours each.
+Connections: 6 × 2 / 2 = 6 (each line is counted from both ends).</div></div></details></div>
+  <div class="exq"><span class="lvl c">3. Core</span><p>The GHZ "chain" circuit, CX q0,q1 then q1,q2 then q2,q3, runs on a line with qk on physical qubit k. How many SWAPs?</p><details><summary>Show worked answer</summary><div><div class="steps">Every gate is between neighbours → 0 SWAPs.</div></div></details></div>
+  <div class="exq"><span class="lvl c">4. Core</span><p>A circuit has 20 CNOTs and routing adds 4 SWAPs. How many CNOTs now, and by what percentage did the count grow?</p><details><summary>Show worked answer</summary><div><div class="steps">20 + 3 × 4 = 32 CNOTs
+32 / 20 = 1.6 → +60%</div></div></details></div>
+  <div class="exq"><span class="lvl c">5. Core</span><p>Line of 5, qk on physical qubit k. Front gate CX(q4, q0), next gate CX(q1, q4). Compute the SABRE score of swapping physical qubits 3 and 4.</p><details><summary>Show worked answer</summary><div><div class="steps">After the swap: q4 on 3, q3 on 4.
+front: d(q4, q0) = 3 − 0 = 3
+next:  d(q1, q4) = 3 − 1 = 2
+score = 3 + ½ × 2 = 4</div></div></details></div>
+  <div class="exq"><span class="lvl s">6. Stretch</span><p>Dinner table: A–D, then B–C, then A–C. Find a seating of four in a row that needs no swaps, and explain why it works.</p><details><summary>Show worked answer</summary><div><div class="steps">The pairs A–D, B–C, A–C form a chain:
+D – A – C – B
+Seat D A C B (or B C A D): every talking pair sits
+together, so 0 swaps.</div></div></details></div>
+  </div>
+</section>
+
+<section id="python">
+  <h2>Run it in Python</h2>
+<pre>from qiskit import QuantumCircuit, transpile
+from qiskit.transpiler import CouplingMap
+
+qc = QuantumCircuit(5); qc.cx(4, 0); qc.cx(1, 4)
+line = CouplingMap.from_line(5)
+t = transpile(qc, coupling_map=line, basis_gates=["cx", "swap"],
+              layout_method="trivial", routing_method="sabre",
+              optimization_level=0, seed_transpiler=11)
+print(t.count_ops())          # SABRE: 3 swaps
+
+# Native gates and the whole pipeline:
+IBM = ["cz", "rz", "sx", "x"]
+for level in range(4):
+    t = transpile(qc, coupling_map=line, basis_gates=IBM,
+                  optimization_level=level, seed_transpiler=11)
+    print(level, t.count_ops().get("cz", 0), t.depth())</pre>
+  <p>A brute-force router for small cases (every seating and every SWAP sequence) and every number on this page are checked in <span class="m">reference/checks/compiling-and-qpe-check.py</span>, with NumPy only.</p>
+</section>
+
+<section id="deeper">
+  <h2>Go deeper</h2>
+  <ul>
+    <li>G. Li, Y. Ding, Y. Xie, "Tackling the qubit mapping problem for NISQ-era quantum devices", ASPLOS 2019: the SABRE paper.</li>
+    <li>A. Cowtan et al., "On the qubit routing problem", TQC 2019; M. Siraichi et al., "Qubit allocation", CGO 2018 (why the exact problem is hard).</li>
+    <li>Qiskit documentation: "Transpiler stages" and "Set transpiler optimization level".</li>
+    <li>Page 21 for what a gate costs; page 18 for SWAP = 3 CNOTs and CNOT from CZ.</li>
+  </ul>
+</section>
+
+<script>
+(()=>{
+const T=[[4,0],[1,4]];let seat,sw,gi,log;
+const L=document.getElementById('rt-line'),B=document.getElementById('rt-btn'),O=document.getElementById('rt-out');
+function pos(s,q){return s.indexOf(q)}
+function d(s,a,b){return Math.abs(pos(s,a)-pos(s,b))}
+function run(){while(gi<T.length&&d(seat,...T[gi])===1){log.push('Gate '+(gi+1)+' CX(q'+T[gi][0]+', q'+T[gi][1]+') runs ✓');gi++}}
+function score(s){if(gi>=T.length)return 0;let v=d(s,...T[gi]);if(gi+1<T.length)v+=0.5*d(s,...T[gi+1]);return v}
+function sw2(s,p){const c=s.slice();[c[p],c[p+1]]=[c[p+1],c[p]];return c}
+function draw(){
+ const col=q=>gi<T.length&&T[gi].includes(q)?'var(--ang)':(gi+1<T.length&&T[gi+1].includes(q)?'var(--ok)':'var(--cos)');
+ let b='';for(let i=0;i<4;i++)b+=`<line x1="${30+i*55}" y1="40" x2="${85+i*55}" y2="40" stroke="var(--muted)" stroke-width="2"/>`;
+ seat.forEach((q,i)=>{b+=`<circle cx="${30+i*55}" cy="40" r="17" fill="var(--paper)" stroke="${col(q)}" stroke-width="2.5"/><text x="${30+i*55}" y="45" text-anchor="middle" font-size="12">q${q}</text><text x="${30+i*55}" y="76" text-anchor="middle" font-size="10" class="mut">${i}</text>`});
+ L.innerHTML=`<svg viewBox="0 0 280 86" role="img" aria-label="Current seating" style="width:340px;max-width:100%;height:auto;margin:0 auto">${b}</svg>`;
+ B.innerHTML='';
+ if(gi<T.length){let best=1e9;const sc=[];for(let p=0;p<4;p++){sc.push(score(sw2(seat,p)));best=Math.min(best,sc[p])}
+  for(let p=0;p<4;p++){const k=document.createElement('button');k.type='button';k.textContent=`swap ${p}↔${p+1} · score ${sc[p]}`;k.dataset.p=p;k.dataset.best=sc[p]===best?1:0;k.onclick=()=>{seat=sw2(seat,p);sw++;log.push('SWAP '+p+'↔'+(p+1));run();draw()};B.appendChild(k)}}
+ const st=gi<T.length?`Now: gate ${gi+1} CX(q${T[gi][0]}, q${T[gi][1]}), distance ${d(seat,...T[gi])}`:`Done in ${sw} SWAP${sw===1?'':'s'} = ${3*sw} extra CNOTs. `+(sw===3?'That is the minimum ✓':'The minimum is 3. Try again?');
+ O.textContent=st+'\nSWAPs so far: '+sw+(log.length?'\n'+log.join('\n'):'');
+}
+function reset(){seat=[0,1,2,3,4];sw=0;gi=0;log=[];run();draw()}
+document.getElementById('rt-reset').onclick=reset;
+document.getElementById('rt-best').onclick=()=>{const b=[...B.querySelectorAll('button')].find(x=>x.dataset.best==='1');if(b)b.click()};
+reset();
+})();
+</script>
+</div>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 26 of 26</span></div><div><a href="../21-universal-gates-and-costs/">← Universal gate sets and what circuits cost</a> · <a href="../16-deutsch-algorithm/">Deutsch's algorithm →</a></div></nav>
+</body></html>

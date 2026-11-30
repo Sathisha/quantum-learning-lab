@@ -115,19 +115,19 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 .bars span{font:500 .62rem var(--mono);color:var(--muted)}
 </style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 24 of 25</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 24 of 26</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 24 · Part E</div>
   <h1>Phase estimation</h1>
-  <p class="lede">Reading the eigenvalue of a gate as a binary number. Phase kickback writes the phase onto control qubits, powers of the gate spread it over many qubits, and the inverse QFT turns it into bits you can measure. It is the engine inside Shor's algorithm, quantum counting and quantum chemistry. <span class="pill">Preview</span></p>
-  <div class="toc"><a href="#problem">The problem</a><a href="#one">One qubit</a><a href="#circuit">Full circuit</a><a href="#approx">Inexact φ</a><a href="#explore">Try it</a><a href="#superpos">Non-eigenvectors</a><a href="#shor">Toward Shor</a><a href="#exercises">Exercises</a></div>
+  <p class="lede">Reading the eigenvalue of a gate as a binary number. Phase kickback writes the phase onto control qubits, powers of the gate spread it over many qubits, and the inverse QFT turns it into bits you can measure. It is the engine inside Shor's algorithm, quantum counting and quantum chemistry. <span class="pill">Week 5</span></p>
+  <div class="toc"><a href="#problem">The problem</a><a href="#cycle">Why phases?</a><a href="#one">One qubit</a><a href="#twobits">Two bits by hand</a><a href="#circuit">Full circuit</a><a href="#approx">Inexact φ</a><a href="#explore">Try it</a><a href="#superpos">Non-eigenvectors</a><a href="#uses">Uses</a><a href="#shor">Toward Shor</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
   <h2>Symbols on this page</h2>
   <div class="scroll"><table>
-<tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr><tr><td class="sym">φ</td><td class="say">phi</td><td>The phase to find, as a fraction of a full turn: 0 ≤ φ < 1.</td></tr><tr><td class="sym">U|u⟩ = e<sup>2πiφ</sup>|u⟩</td><td class="say">U on u is e to the two pi i phi times u</td><td>|u⟩ is an eigenvector of U; its eigenvalue is a point on the unit circle at angle 2πφ.</td></tr><tr><td class="sym">t</td><td class="say">t</td><td>Number of counting qubits; the answer comes out as a t-bit fraction.</td></tr><tr><td class="sym">N = 2ᵗ</td><td class="say">N equals two to the t</td><td>Number of possible outcomes y = 0 … N − 1.</td></tr><tr><td class="sym">y / N</td><td class="say">y over N</td><td>The estimate of φ read off the counting register.</td></tr><tr><td class="sym">0.φ₁φ₂φ₃</td><td class="say">binary point phi one phi two phi three</td><td>A binary fraction: φ₁/2 + φ₂/4 + φ₃/8.</td></tr><tr><td class="sym">QFT†</td><td class="say">inverse QFT</td><td>The inverse quantum Fourier transform, F<sub>N</sub>† (<a href="../22-quantum-fourier-transform/#inverse">page 22</a>).</td></tr></table></div>
+<tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr><tr><td class="sym">φ</td><td class="say">phi</td><td>The phase to find, as a fraction of a full turn: 0 ≤ φ < 1.</td></tr><tr><td class="sym">U|u⟩ = e<sup>2πiφ</sup>|u⟩</td><td class="say">U on u is e to the two pi i phi times u</td><td>|u⟩ is an eigenvector of U; its eigenvalue is a point on the unit circle at angle 2πφ.</td></tr><tr><td class="sym">t</td><td class="say">t</td><td>Number of counting qubits; the answer comes out as a t-bit fraction.</td></tr><tr><td class="sym">N = 2ᵗ</td><td class="say">N equals two to the t</td><td>Number of possible outcomes y = 0 … N − 1.</td></tr><tr><td class="sym">y / N</td><td class="say">y over N</td><td>The estimate of φ read off the counting register.</td></tr><tr><td class="sym">0.φ₁φ₂φ₃</td><td class="say">binary point phi one phi two phi three</td><td>A binary fraction: φ₁/2 + φ₂/4 + φ₃/8.</td></tr><tr><td class="sym">|ψ⟩ = Σ c<sub>k</sub>|u<sub>k</sub>⟩</td><td class="say">psi equals the sum of c k times u k</td><td>Any input written in U's eigenvectors (the spectral theorem says you always can).</td></tr><tr><td class="sym">a mod N</td><td class="say">a mod N</td><td>The remainder of a after dividing by N: clock arithmetic.</td></tr><tr><td class="sym">QFT†</td><td class="say">inverse QFT</td><td>The inverse quantum Fourier transform, F<sub>N</sub>† (<a href="../22-quantum-fourier-transform/#inverse">page 22</a>).</td></tr></table></div>
 </section>
 
 <section id="basics">
@@ -148,6 +148,22 @@ A t-bit fraction is an integer y divided by 2ᵗ:
   <p>Examples you know: T|1⟩ = e<sup>iπ/4</sup>|1⟩, so φ = 1/8. S|1⟩ = i|1⟩, so φ = 1/4. Z|1⟩ = −|1⟩, so φ = 1/2. Why care? <b>Shor's factoring algorithm, quantum counting, amplitude estimation and quantum chemistry all reduce to phase estimation</b> for a cleverly chosen U.</p>
 </section>
 
+<section id="cycle">
+  <h2>Why eigenphases matter: a cycle hides its length in a phase</h2>
+  <p>Take the permutation matrix that moves the entries of a 6-vector round two little cycles, 0 → 1 → 2 → 0 and 3 → 4 → 5 → 3. It only reorders coordinates, so it keeps every length the same: it is <b>unitary</b> (<a href="../07-matrices-and-linear-maps/">page 07</a>). Now try the vector that turns by a third of a circle from slot to slot:</p>
+  <div class="steps">θ = 2π/3 = 120°
+v = |0⟩ + e^(iθ)|1⟩ + e^(2iθ)|2⟩
+Moving every entry one slot along the cycle
+gives the same vector times one fixed phase:
+P v = e^(−iθ) v
+(e^(−iθ))³ = e^(−2πi) = 1</div>
+  <p>So v is an eigenvector, and its eigenvalue is a <b>cube root of unity</b>: the phase is φ = 2/3, a fraction with denominator 3, which is exactly the <b>length of the cycle</b>. Read the phase and you learn the cycle length, without walking round the cycle.</p>
+  <p>Number theory has the same kind of cycles. Multiply by 3 again and again, keeping only the remainder after dividing by 16:</p>
+  <div class="steps">1 → 3 → 9 → 27 mod 16 = 11 → 33 mod 16 = 1
+a cycle of length 4: 1, 3, 9, 11</div>
+  <p>"Multiply by 3 mod 16" is a permutation of the numbers 0…15, so it is a unitary gate, and its eigenphases have denominator 4. Finding cycle lengths like this is what factoring needs (see <a href="#shor">below</a>). The catch is that we usually <i>don't know</i> an eigenvector to feed in; <a href="#superpos">that is handled later</a>.</p>
+</section>
+
 <section id="one">
   <h2>One counting qubit: kickback turns phase into a bias</h2>
   <p>Put a control in |+⟩ and the eigenvector |u⟩ under a controlled-U. As on <a href="../18-multi-qubit-gates/#cu">page 18</a>, the target doesn't change; the phase moves to the control:</p>
@@ -162,6 +178,28 @@ A t-bit fraction is an integer y divided by 2ᵗ:
 <span class="n">P(read 0):</span>
 |1 + e^(2πiφ)|² / 4 = cos²(πφ)</div>
   <p>φ = 0 always gives 0; φ = 1/2 always gives 1; anything in between gives a biased coin. One qubit only tells you one bit for sure. To get more bits, use more counting qubits, each with a different power of U.</p>
+</section>
+
+<section id="twobits">
+  <h2>Two bits by hand, before any QFT</h2>
+  <p>Two facts make powers of U useful:</p>
+  <ul>
+    <li><b>The whole-number part of φ doesn't matter</b>, because e<sup>2πi</sup> = 1. Only the digits after the binary point count.</li>
+    <li><b>U<sup>2</sup> doubles φ, which shifts its binary digits left by one</b>. If φ = 0.φ₁φ₂ (binary), then 2φ = φ₁.φ₂, and dropping the whole part leaves 0.φ₂. In general U<sup>2ʲ</sup> shifts out the first j digits.</li>
+  </ul>
+  <div class="steps"><span class="n">Step 1: read the last bit with U².</span>
+Kickback of U² puts e^(2πi·0.φ₂) on the control
+0.φ₂ is 0 or ½, so the control is |+⟩ or |−⟩
+H turns that into |φ₂⟩ exactly
+<span class="n">Step 2: read the first bit with U.</span>
+Kickback of U puts e^(2πi·0.φ₁φ₂) = e^(2πi(φ₁/2 + φ₂/4))
+If φ₂ = 1, the extra φ₂/4 is a quarter turn (90°):
+undo it with a −90° rotation, diag(1, e^(−iπ/2))
+Now the phase is e^(2πi·φ₁/2): |+⟩ or |−⟩
+H turns that into |φ₁⟩ exactly</div>
+  <p>Example: φ = 3/4 = 0.11. U² gives phase e<sup>2πi·½</sup> = −1, so the control reads φ₂ = 1. Then U gives e<sup>2πi·¾</sup>; rotating back by 90° leaves e<sup>2πi·½</sup>, and the control reads φ₁ = 1. Answer 0.11 = ¾ ✓.</p>
+  <div class="why"><b>Why U, U², U⁴ and never U³?</b> Binary digits weigh ½, ¼, ⅛, … Doubling moves the digits along by exactly one place, so each power of 2 isolates one more digit. Multiplying by 3 smears the digits together (3 × 0.01 = 0.11 in binary) and isolates nothing.</div>
+  <p>Doing this for t bits needs those "undo the later bits" rotations, by 90°, 45°, 22.5°, … Those are exactly the controlled R<sub>k</sub> gates of the inverse QFT. That is why the full circuit below ends with QFT†.</p>
 </section>
 
 <section id="circuit">
@@ -183,6 +221,7 @@ Register = (1/√8) Σ_y e^(2πi·y/8)|y⟩
          = F₈|1⟩
 Inverse QFT → |1⟩ = |y₂y₁y₀⟩ = |001⟩
 φ = 1/8 ✓ with probability 1</div>
+  <p>Another: φ = 5/16 = 0.0101 with t = 4 counting qubits. The register is F₁₆|5⟩ and the inverse QFT returns <b>5</b> (binary 0101) every time. Compare <a href="../20-bernstein-vazirani-and-simon/">Bernstein–Vazirani</a>: there a Hadamard transform pulled a hidden string out of signs; here an inverse QFT pulls a hidden number out of phases.</p>
 </section>
 
 <section id="approx">
@@ -194,10 +233,14 @@ Inverse QFT → |1⟩ = |y₂y₁y₀⟩ = |001⟩
 y = 3 (0.375): P ≈ 0.688  nearest
 y = 2 (0.250): P ≈ 0.175  next
 nearest two:   P ≈ 0.863
-all others:    P ≈ 0.137</div>
+all others:    P ≈ 0.137
+
+φ = 1/3, t = 4:
+y = 5 (0.3125): P ≈ 0.685  nearest
+y = 6 (0.375):  P ≈ 0.172</div>
   <ul>
     <li><b>The nearest t-bit fraction always has probability at least 4/π² ≈ 0.405.</b> Repeat a few times and take the most common answer.</li>
-    <li><b>More counting qubits sharpen the peak.</b> To get n correct bits with failure chance at most ε, use t = n + ⌈log₂(2 + 1/(2ε))⌉ counting qubits. For n = 3 and ε = 0.1: t = 3 + 3 = 6.</li>
+    <li><b>More counting qubits sharpen the peak.</b> A simple rule: for n bits of precision use n + p counting qubits; the p extra ones raise the chance that the first n bits are right. To get n correct bits with failure chance at most ε, use t = n + ⌈log₂(2 + 1/(2ε))⌉ counting qubits. For n = 3 and ε = 0.1: t = 3 + 3 = 6.</li>
     <li><b>The cost is in the powers.</b> U<sup>2ᵗ⁻¹</sup> needs 2ᵗ⁻¹ copies of U unless U has a short cut. For modular multiplication (Shor), repeated squaring gives that short cut, and that is what makes factoring fast.</li>
   </ul>
 </section>
@@ -213,12 +256,57 @@ all others:    P ≈ 0.137</div>
 
 <section id="superpos">
   <h2>If the input isn't an eigenvector</h2>
-  <p>Write the input as a combination of eigenvectors, |ψ⟩ = Σ c<sub>k</sub>|u<sub>k</sub>⟩. By linearity, each piece runs its own phase estimation, so you get the phase φ<sub>k</sub> of eigenvector k with probability |c<sub>k</sub>|², and the target collapses to |u<sub>k</sub>⟩. Example: T with input |+⟩ = (|0⟩ + |1⟩)/√2 gives 000 (φ = 0, from |0⟩) or 001 (φ = 1/8, from |1⟩), half the time each. <b>Phase estimation is a measurement in U's eigenbasis that also tells you the eigenvalue.</b></p>
+  <p>In practice you rarely have an eigenvector to hand. Two facts rescue the method:</p>
+  <ul>
+    <li><b>Spectral theorem:</b> the eigenvectors of a unitary form an orthonormal basis (<a href="../08-eigenvalues/">page 08</a>). So any input can be written |ψ⟩ = Σ c<sub>k</sub>|u<sub>k</sub>⟩, even if you don't know the c<sub>k</sub>.</li>
+    <li><b>Linearity:</b> the circuit acts on each piece separately. So you read the phase φ<sub>k</sub> of eigenvector k with probability |c<sub>k</sub>|², and the target collapses to |u<sub>k</sub>⟩.</li>
+  </ul>
+  <div class="key"><b>Phase estimation is a measurement in U's eigenbasis that also tells you the eigenvalue.</b> Each run picks an eigenvector at random, so you repeat runs: once because the estimate may be off by a bit, and again because the input may be a mix.</div>
+  <h3>Three examples</h3>
+  <div class="steps"><span class="n">T with input |+⟩:</span>
+|+⟩ = (|0⟩ + |1⟩)/√2, eigenvectors |0⟩ (φ = 0), |1⟩ (φ = 1/8)
+→ reads 000 or 001, half the time each
+<span class="n">X with input |0⟩:</span>
+|0⟩ = (|+⟩ + |−⟩)/√2, X|+⟩ = |+⟩, X|−⟩ = −|−⟩
+→ φ = 0 or φ = ½, half the time each
+<span class="n">SWAP (two qubits) with input |01⟩:</span>
+SWAP has eigenvalue +1 three times
+(|00⟩, |11⟩, |01⟩+|10⟩) and −1 once (|01⟩−|10⟩)
+|01⟩ = ½(|01⟩+|10⟩) + ½(|01⟩−|10⟩)
+weights: |1/√2|² = ½ on each eigenvector
+→ φ = 0 or φ = ½, half the time each</div>
+  <h3>Measuring how alike two states are</h3>
+  <p>Feed SWAP the input |α⟩ ⊗ |β⟩. The symmetric part (eigenvalue +1) grows as the states become more alike:</p>
+  <div class="formula">P(φ = 0) = (1 + |⟨α|β⟩|²) / 2</div>
+  <p class="aloud">Read it aloud: <b>"the chance of reading phase zero is one half plus one half of the squared overlap."</b></p>
+  <p>Identical states always give 0; orthogonal states give 0 half the time. Counting how often 0 appears estimates the overlap |⟨α|β⟩|² of two unknown states. With one counting qubit this is exactly the <b>swap test</b> from <a href="../18-multi-qubit-gates/">page 18</a>, and it is how quantum machine learning compares states (a kernel is an overlap, <a href="../17-ml-maths-bridge/">page 17</a>).</p>
+</section>
+
+<section id="uses">
+  <h2>What it's used for</h2>
+  <ul>
+    <li><b>Factoring and period finding:</b> U = "multiply by a mod N"; its eigenphases reveal the cycle length (Shor, below).</li>
+    <li><b>Quantum chemistry:</b> U = the time evolution of a molecule, e<sup>−iHt</sup>. Its eigenphases are the molecule's energy levels, read out as bits.</li>
+    <li><b>Amplitude estimation:</b> U = the Grover step (<a href="../25-grover-search/">page 25</a>); its phase encodes a probability, estimated quadratically faster than by sampling.</li>
+    <li><b>Solving linear systems</b> (the HHL algorithm): phase estimation finds the eigenvalues of a matrix so they can be inverted.</li>
+  </ul>
+  <p>In every case the hard part is not the QFT but <b>building controlled-U<sup>2ʲ</sup> efficiently</b> for the U the problem needs. That is application-specific, and it is where most of the work and most of the gates go.</p>
 </section>
 
 <section id="shor">
   <h2>Where it leads: Shor's algorithm in one paragraph</h2>
   <p>To factor N = 15, pick a = 7 and look for the <b>order</b> r: the smallest r with 7ʳ mod 15 = 1. Classically: 7, 4, 13, 1, so r = 4. Then 7² = 49 = 4 (mod 15), and gcd(4 − 1, 15) = 3, gcd(4 + 1, 15) = 5: the factors. Finding r is the hard part for big N. The gate U|y⟩ = |7y mod 15⟩ has eigenphases s/r, so phase estimation returns a random fraction s/4 (0, 1/4, 2/4 or 3/4), and a classical step (continued fractions) recovers r. The QFT is what turns the hidden period into readable bits, exactly the "period r becomes spacing N/r" fact on <a href="../22-quantum-fourier-transform/#period">page 22</a>.</p>
+</section>
+
+<section id="numbers">
+  <h2>The number theory Shor needs, in brief</h2>
+  <ul>
+    <li><b>Modular arithmetic:</b> work with remainders mod N, like a clock: 9 + 5 = 2 (mod 12).</li>
+    <li><b>Multiplying mod N cycles.</b> Repeated multiplication by a fixed number comes back to 1, as 3 did mod 16 above. The cycle length is called the <b>order</b>.</li>
+    <li><b>Not every number can be divided by.</b> Addition always has an inverse; multiplication doesn't. Mod 18, 6 × 6 = 36 = 0 and no k gives 6k = 1, so "1/6" doesn't exist mod 18. A number has an inverse mod N exactly when it shares no factor with N. With a prime modulus every nonzero number has one, but factoring is about composite N such as a product of two primes.</li>
+    <li><b>Testing for prime is easy; factoring is hard.</b> Fast classical tests decide whether a number is prime in time that depends only on its number of digits. No comparably fast classical method is known for finding the factors, which is why RSA is safe today and why Shor matters.</li>
+  </ul>
+  <p>Shor's algorithm will combine the QFT (page 22), phase estimation (this page), Euclid's gcd algorithm and the numbers mod N that have inverses.</p>
 </section>
 
 <section id="mistakes">
@@ -238,6 +326,9 @@ all others:    P ≈ 0.137</div>
     <li>With one counting qubit and Z on |1⟩, what does the circuit read, and with what probability?</li>
     <li>For φ = 0.3 and t = 1, compute P(read 0) from the one-qubit formula.</li>
     <li>Why does Shor's algorithm only work if U<sup>2ʲ</sup> can be built cheaply?</li>
+    <li>φ = 0.01 (binary). What does the U² step read, and is a correction rotation needed in the U step?</li>
+    <li>Phase estimation on SWAP with input |α⟩|β⟩ reads φ = 0 in 80% of runs. What is |⟨α|β⟩|²?</li>
+    <li>Find the cycle of "multiply by 7 mod 15", starting from 1.</li>
   </ol>
   <details><summary>Show worked solutions</summary><div>
     <div class="steps">1.  S|1⟩ = i|1⟩ = e^(2πi·1/4)|1⟩
@@ -253,7 +344,13 @@ all others:    P ≈ 0.137</div>
     multiplication has a short cut:
     a^(2^j) mod N by j repeated squarings,
     so each power costs polynomially
-    many gates.</div>
+    many gates.
+5.  0.01 = ¼: φ₁ = 0, φ₂ = 1.
+    U² step reads φ₂ = 1. Since φ₂ = 1, the U step
+    first rotates by −90°, then reads φ₁ = 0.
+6.  (1 + x)/2 = 0.8 → x = |⟨α|β⟩|² = 0.6
+7.  1 → 7 → 49 mod 15 = 4 → 28 mod 15 = 13
+      → 91 mod 15 = 1.  Cycle 1, 7, 4, 13: length 4.</div>
   </div></details>
 </section>
 
@@ -276,7 +373,7 @@ F = np.exp(2j*np.pi*np.outer(y, y)/N) / np.sqrt(N)    # QFT matrix
 p = np.abs(F.conj().T @ reg)**2                       # inverse QFT, then measure
 print(np.round(p, 3))      # peak at y = 3 (0.375) with ≈ 0.688
 # Qiskit: from qiskit.circuit.library import PhaseEstimation</pre>
-  <p>Verified by <span class="m">reference/checks/protocols-qpe-grover-check.py</span>.</p>
+  <p>Verified by <span class="m">reference/checks/protocols-qpe-grover-check.py</span> and, for the cycle, two-bit, SWAP and overlap examples, <span class="m">reference/checks/compiling-and-qpe-check.py</span>.</p>
 </section>
 
 <script>
@@ -299,5 +396,5 @@ sp.oninput=st.oninput=draw;draw();
 })();
 </script>
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 24 of 25</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 24 of 26</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
 </body></html>
