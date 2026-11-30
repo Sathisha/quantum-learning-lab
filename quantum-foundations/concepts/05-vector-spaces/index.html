@@ -109,7 +109,7 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 05 of 26</span></div><div><a href="../04-real-to-complex/">← Real → complex: what changes</a> · <a href="../06-inner-products-and-bases/">Linear algebra 1: vectors and inner products →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part B · Concept 05 of 26</span></div><div><a href="../04-real-to-complex/">← Real → complex: what changes</a> · <a href="../06-inner-products-and-bases/">Linear algebra 1: vectors and inner products →</a></div></nav>
 <style id="xt-style">
 .xt{
   --bg:#eef1f5; --paper:#ffffff; --ink:#1b2430; --muted:#566275; --rule:#d3dae4; --grid:#e6ebf2;
@@ -203,11 +203,11 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
 <main id="top">
 <header style="display:flex;flex-direction:column;gap:10px">
   <span class="eyebrow">Concept 05 · Part B · Linear algebra</span>
-  <h1>Vector spaces over ℂ</h1>
+  <h1 id="vector-spaces-over">Vector spaces over ℂ</h1>
   <p>What you can build by adding vectors and scaling them by complex numbers. Span, subspaces, linear independence, basis and dimension come up in every later topic: in quantum computing every measurement is a choice of basis, so you will be dealing with bases all the time. If orthonormal bases (the next concept) feel shaky, this is the page to come back to.</p>
 </header>
 <section class="xt" id="symbols">
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
 <div><table class="sym symt">
     <thead><tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr></thead>
     <tbody>
@@ -231,7 +231,7 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
 </section>
 
 <section class="xt" id="basics">
-  <h2>Back to basics: adding and scaling columns</h2>
+  <h2 id="back-to-basics-adding-and-scaling-columns">Back to basics: adding and scaling columns</h2>
 <p>A vector here is just a column of numbers. Two moves are allowed, and both work <b>entry by entry</b>:</p>
   <ul>
     <li><b>Add</b> two vectors: add matching entries.</li>
@@ -247,7 +247,7 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
 </section>
 
 <section>
-  <h2>The idea</h2>
+  <h2 id="the-idea">The idea</h2>
   <div class="box"><ul>
     <li><b>ℂⁿ</b> is columns of n complex numbers. You add them entry by entry and scale them by complex numbers.</li>
     <li><b>Linear combination:</b> α₁v₁ + … + α_kv_k. A quantum <b>superposition</b> is exactly this.</li>
@@ -257,7 +257,7 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
   <p class="why">All pictures are drawn in ℝ² because ℂ² needs four real dimensions. The algebra is what carries over.</p>
 </section>
 <section class="xt" id="span">
-  <h2>Span and subspaces</h2>
+  <h2 id="span-and-subspaces">Span and subspaces</h2>
   <p>A <b>linear combination</b> of v₁ … v_k is α₁v₁ + … + α_kv_k with complex numbers αⱼ. The <b>span</b> is the set of every such combination. A quantum <b>superposition</b> is exactly a linear combination: α|0⟩ + β|1⟩ is α·e₁ + β·e₂.</p>
   <p>A <b>subspace</b> is a subset you can't leave by adding or scaling. Every span is a subspace, and every subspace contains 0, so a quick test is "does it contain the zero vector?"</p>
   <figure>
@@ -293,7 +293,7 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
   </div></details>
 </section>
 <section class="xt" id="indep">
-  <h2>Linear independence, and the complex twist</h2>
+  <h2 id="linear-independence-and-the-complex-twist">Linear independence, and the complex twist</h2>
   <p>v₁ … v_k are <b>linearly independent</b> if the only way to get α₁v₁ + … + α_kv_k = 0 is with every α = 0. Otherwise one of them is a combination of the others and adds nothing new to the span.</p>
   <p>The twist: <b>the answer depends on which numbers you may scale by.</b> In ℂⁿ, "parallel" means "a complex multiple", so vectors that look different can point the same way.</p>
   <div class="steps">
@@ -313,7 +313,7 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
   </div></details>
 </section>
 <section class="xt" id="dim">
-  <h2>Basis and dimension: always ask "over which numbers?"</h2>
+  <h2 id="basis-and-dimension-always-ask-over-which-numbers">Basis and dimension: always ask "over which numbers?"</h2>
   <p>A <b>basis</b> is an independent set that spans the space. Every vector then has <b>unique</b> coordinates, and every basis has the same size: the <b>dimension</b>.</p>
   <div class="steps">
     <span>ℂ² over ℂ: basis {e₁, e₂}. (a+bi, c+di) = (a+bi)e₁ + (c+di)e₂  → dim 2</span>
@@ -324,7 +324,7 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
   <p>n qubits live in ℂ^(2ⁿ): 1 qubit → 2, 2 qubits → 4, 10 qubits → 1,024, 50 qubits → about 10¹⁵. (See <a href="../14-tensor-products/">tensor products</a>.)</p>
 </section>
 <section class="xt" id="worked">
-  <h2>Worked example: coordinates in a basis</h2>
+  <h2 id="worked-example-coordinates-in-a-basis">Worked example: coordinates in a basis</h2>
 <p>A basis gives every vector one set of coordinates. Finding them means solving "which combination makes this vector?"</p>
   <p><b>Find the coordinates of v = (3, i) in the basis b₁ = (1, i), b₂ = (1, −i).</b></p>
   <div class="steps">
@@ -346,7 +346,7 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
 </section>
 
 <section class="xt" id="mistakes">
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
 <ul>
     <li><b>Calling a shifted line a subspace.</b> Every subspace contains the zero vector, so a line that misses the origin is not one.</li>
     <li><b>Stopping at the zero test.</b> Containing 0 is necessary but not enough: {z₁z₂ = 0} contains 0 but fails the adding test.</li>
@@ -359,10 +359,10 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
 
 <footer><span>Notebook: vectors are introduced in the <a href="https://github.com/Sathisha/quantum-learning-lab/blob/main/quantum-foundations/concepts/06-inner-products-and-bases/notebook.ipynb">inner products notebook</a></span><a href="#top">Back to top</a></footer>
 </main>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 05 of 26</span></div><div><a href="../04-real-to-complex/">← Real → complex: what changes</a> · <a href="../06-inner-products-and-bases/">Linear algebra 1: vectors and inner products →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part B · Concept 05 of 26</span></div><div><a href="../04-real-to-complex/">← Real → complex: what changes</a> · <a href="../06-inner-products-and-bases/">Linear algebra 1: vectors and inner products →</a></div></nav></body></html>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Is (2, 4) in the span of (1, 2)?</p><details><summary>Show worked answer</summary><div><div class="steps">Yes: (2, 4) = 2·(1, 2)</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Are (1, 1) and (1, −1) linearly independent?</p><details><summary>Show worked answer</summary><div><div class="steps">det [1 1; 1 −1] = −1 − 1 = −2 ≠ 0 → yes</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Write (3, 1) in the basis {(1, 1), (1, −1)}.</p><details><summary>Show worked answer</summary><div><div class="steps">a(1, 1) + b(1, −1) = (3, 1)
 a + b = 3, a − b = 1

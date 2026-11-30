@@ -22,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 06 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../05-vector-spaces/">← Vector spaces over ℂ</a> · <a href="../07-matrices-and-linear-maps/">Linear algebra 2: matrices →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part B · Concept 06 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../05-vector-spaces/">← Vector spaces over ℂ</a> · <a href="../07-matrices-and-linear-maps/">Linear algebra 2: matrices →</a></div></nav>
 <title>Vectors and Inner Products</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -199,12 +199,12 @@ footer b { color: var(--ink); }
 
 <header>
   <div class="eyebrow">Concept 06 · Part B · Linear algebra</div>
-  <h1>Linear algebra 1: vectors and inner products</h1>
+  <h1 id="linear-algebra-1-vectors-and-inner-products">Linear algebra 1: vectors and inner products</h1>
   <p>A qubit's state is a list of complex numbers. This page shows how to measure the length of such a list and how alike two lists are. Every quantum probability you meet later is built from these two operations.</p>
 </header>
 
 <section>
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="box tablewrap">
     <table>
       <thead><tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr></thead>
@@ -244,7 +244,7 @@ footer b { color: var(--ink); }
 </section>
 
 <section>
-  <h2>Back to basics: Pythagoras and square roots</h2>
+  <h2 id="back-to-basics-pythagoras-and-square-roots">Back to basics: Pythagoras and square roots</h2>
   <p>In a right-angled triangle, the two short sides a and b and the long side c (the hypotenuse) obey <span class="m">a² + b² = c²</span>. Read it aloud: "a squared plus b squared equals c squared." To get c itself, take the square root of both sides: <span class="m">c = √(a² + b²)</span>.</p>
   <p>Tiny example: short sides 3 and 4.</p>
   <div class="steps">
@@ -257,12 +257,12 @@ footer b { color: var(--ink); }
 </section>
 
 <section>
-  <h2>The idea</h2>
+  <h2 id="the-idea">The idea</h2>
   <p>A vector is a list of numbers that you can picture as an arrow from the origin. Every vector is a mix (a <b>linear combination</b>) of a few fixed <b>basis</b> arrows, such as (1, 0) and (0, 1). Its length comes straight from Pythagoras. The <b>inner product</b> of two vectors is one number that says how much one points along the other. With complex entries you must conjugate the first vector, so that a vector's inner product with itself is always its length squared, a positive real number.</p>
 </section>
 
 <section>
-  <h2>Pictures</h2>
+  <h2 id="pictures">Pictures</h2>
   <div class="figs">
 
     <figure>
@@ -369,7 +369,7 @@ footer b { color: var(--ink); }
 </section>
 
 <section>
-  <h2>Key definition</h2>
+  <h2 id="key-definition">Key definition</h2>
   <div class="key">
     <div class="f">⟨u, v⟩ = ū₁v₁ + ū₂v₂ + … + ūₙvₙ</div>
     <div class="f" style="font-size:clamp(1.15rem,4vw,1.5rem);margin-top:.4rem">‖v‖ = √⟨v, v⟩ &nbsp;&nbsp;·&nbsp;&nbsp; v̂ = v ⁄ ‖v‖</div>
@@ -378,7 +378,7 @@ footer b { color: var(--ink); }
 </section>
 
 <section class="xt" id="rules">
-  <h2>The three rules of the inner product</h2>
+  <h2 id="the-three-rules-of-the-inner-product">The three rules of the inner product</h2>
 <p>Why conjugate at all? Without it, v = (1, i) would give 1·1 + i·i = 1 − 1 = 0: a non-zero vector of "length" 0. With it, Σ v̄ⱼvⱼ = Σ |vⱼ|² is always ≥ 0.</p>
   <div class="box">
     <ul>
@@ -400,9 +400,9 @@ footer b { color: var(--ink); }
 
 
 <section>
-  <h2>Worked example</h2>
+  <h2 id="worked-example">Worked example</h2>
   <p>Take u = (1, i) and v = (2, 3i). Find ⟨u, v⟩, then the length of u, then normalise u.</p>
-  <h3>Part A: the inner product ⟨u, v⟩</h3>
+  <h3 id="part-a-the-inner-product-u-v">Part A: the inner product ⟨u, v⟩</h3>
   <div class="steps">
     <div>Step 1. Conjugate u: ū = (1̄, ī) = (1, −i)</div>
     <div>Step 2. First pair: ū₁ · v₁ = 1 · 2 = 2</div>
@@ -412,7 +412,7 @@ footer b { color: var(--ink); }
     <div>i² = −1, so −3 · i² = −3 · (−1) = 3</div>
     <div>Step 4. Add: ⟨u, v⟩ = 2 + 3 = 5</div>
   </div>
-  <h3>Part B: the length ‖u‖</h3>
+  <h3 id="part-b-the-length-u">Part B: the length ‖u‖</h3>
   <div class="steps">
     <div>⟨u, u⟩ = ū₁u₁ + ū₂u₂</div>
     <div>ū₁u₁ = 1 · 1 = 1</div>
@@ -420,7 +420,7 @@ footer b { color: var(--ink); }
     <div>⟨u, u⟩ = 1 + 1 = 2</div>
     <div>‖u‖ = √2 ≈ 1.414</div>
   </div>
-  <h3>Part C: normalise u</h3>
+  <h3 id="part-c-normalise-u">Part C: normalise u</h3>
   <div class="steps">
     <div>û = u ⁄ ‖u‖ = (1 ⁄ √2, i ⁄ √2)</div>
     <div>Check: |1 ⁄ √2|² = 1 ⁄ 2</div>
@@ -431,7 +431,7 @@ footer b { color: var(--ink); }
 </section>
 
 <section class="xt" id="cs">
-  <h2>Cauchy–Schwarz and the triangle inequality</h2>
+  <h2 id="cauchy-schwarz-and-the-triangle-inequality">Cauchy–Schwarz and the triangle inequality</h2>
 <div class="formula"><div class="big">|⟨u, v⟩| ≤ ‖u‖ ‖v‖</div><div class="read"><b>Read it aloud:</b> "the size of the inner product of u and v is at most the length of u times the length of v." Equal only when one is a multiple of the other.</div></div>
   <figure>
     <svg viewBox="0 0 340 200" role="img" aria-label="Vector u casts a shadow on the line of v; the shadow is never longer than u itself">
@@ -457,7 +457,7 @@ footer b { color: var(--ink); }
 </section>
 
 <section class="xt" id="onb">
-  <h2>Orthonormal bases: coordinates are inner products, and Parseval</h2>
+  <h2 id="orthonormal-bases-coordinates-are-inner-products-and-parseva">Orthonormal bases: coordinates are inner products, and Parseval</h2>
 <p>An <b>orthonormal basis (ONB)</b> has unit-length, mutually orthogonal vectors: ⟨eᵢ, eⱼ⟩ = δᵢⱼ. Then two formulas do all the work:</p>
   <div class="grid2">
     <div class="formula"><div class="big" style="font-size:1.25rem">v = Σ ⟨eᵢ, v⟩ eᵢ</div><div class="read">each coordinate is one inner product, with no equations to solve</div></div>
@@ -495,10 +495,10 @@ footer b { color: var(--ink); }
 </section>
 
 <section class="xt" id="onb-deep">
-  <h2>Orthonormal bases, more deeply</h2>
+  <h2 id="orthonormal-bases-more-deeply">Orthonormal bases, more deeply</h2>
   <p>If the end of the inner-product section felt slippery, the gap is usually one level down: what a basis is and why perpendicular vectors are independent. This section rebuilds orthonormal bases from those pieces, then shows the tools you will use everywhere: the matrix test, projections, completeness and Gram–Schmidt.</p>
 
-  <h3>1. What the name promises</h3>
+  <h3 id="1-what-the-name-promises">1. What the name promises</h3>
   <div class="box">
     <ul>
       <li><b>Ortho</b> (perpendicular): ⟨eᵢ, eⱼ⟩ = 0 whenever i ≠ j.</li>
@@ -509,7 +509,7 @@ footer b { color: var(--ink); }
   <div class="fml">⟨eᵢ, eⱼ⟩ = δᵢⱼ</div>
   <p class="say"><b>Read it aloud:</b> "the inner product of e-i and e-j is delta i j": 1 when i and j are the same vector, 0 when they are different. One line packs both the "ortho" and the "normal" conditions.</p>
 
-  <h3>2. Perpendicular gives you "basis" for free</h3>
+  <h3 id="2-perpendicular-gives-you-basis-for-free">2. Perpendicular gives you "basis" for free</h3>
   <p>Independence means the only mix that gives the zero vector is the all-zero mix. For orthonormal vectors this takes one inner product per coefficient:</p>
   <div class="steps">
     <span>Suppose α₁e₁ + α₂e₂ + … + αₙeₙ = 0.</span>
@@ -524,7 +524,7 @@ footer b { color: var(--ink); }
   </div>
   <p>Then the dimension shortcut from class finishes the job: n independent vectors in an n-dimensional space are a basis. <b>So n orthonormal vectors in ℂⁿ are automatically an orthonormal basis.</b> You only ever check lengths and perpendicularity, never "spanning".</p>
 
-  <h3>3. One matrix test does every check at once</h3>
+  <h3 id="3-one-matrix-test-does-every-check-at-once">3. One matrix test does every check at once</h3>
   <p>Put the vectors in as the columns of a matrix U. The conjugate transpose U† has the same vectors, conjugated, as its rows. Entry (i, j) of U†U is "row i of U† times column j of U", which is exactly ⟨eᵢ, eⱼ⟩. So:</p>
   <div class="fml">orthonormal columns ⟺ U†U = I</div>
   <p class="say"><b>Read it aloud:</b> "the columns are orthonormal exactly when U-dagger times U equals the identity." The diagonal 1s are the lengths, the off-diagonal 0s are the right angles. ⟺ reads "if and only if".</p>
@@ -539,7 +539,7 @@ footer b { color: var(--ink); }
   </div>
   <p class="ql"><b>Quantum link:</b> a square matrix with U†U = I is called <b>unitary</b>. Every quantum gate is one (<a href="../12-gates/">gates</a>). So "a gate" and "an orthonormal basis written as columns" are the same object.</p>
 
-  <h3>4. Why orthonormal is the easy kind of basis</h3>
+  <h3 id="4-why-orthonormal-is-the-easy-kind-of-basis">4. Why orthonormal is the easy kind of basis</h3>
   <p>Take a basis that is <i>not</i> orthogonal: b₁ = (1, 0), b₂ = (1, 1). They are independent, but ⟨b₁, b₂⟩ = 1·1 + 0·1 = 1, not 0. Find the coordinates of v = (3, 1).</p>
   <div class="grid2">
     <div class="steps">
@@ -565,7 +565,7 @@ footer b { color: var(--ink); }
   </div>
   <p>With b₁, b₂ the cross term ⟨b₁, b₂⟩ = 1 survives and pollutes the answer. Perpendicular axes don't "leak" into each other; slanted ones do.</p>
 
-  <h3>5. Projections: the shadow on each axis</h3>
+  <h3 id="5-projections-the-shadow-on-each-axis">5. Projections: the shadow on each axis</h3>
   <div class="fml">projection of v onto unit e<br>= ⟨e, v⟩ e</div>
   <p class="say"><b>Read it aloud:</b> "the inner product of e with v, times e": how far v reaches along e, as a vector pointing along e.</p>
   <p>What's left over, v − ⟨e, v⟩e, is perpendicular to e:</p>
@@ -593,7 +593,7 @@ footer b { color: var(--ink); }
     <span class="ok">Pythagoras: ‖v‖² = 25 = 24.5 + 0.5 = ‖projection‖² + ‖r‖² ✓</span>
   </div>
 
-  <h3>6. Spin the basis; the length stays</h3>
+  <h3 id="6-spin-the-basis-the-length-stays">6. Spin the basis; the length stays</h3>
   <figure>
     <svg id="rb-svg" viewBox="0 0 300 280" role="img" aria-label="The vector v = (3, 1) with a rotating orthonormal basis e1-prime, e2-prime and the two projections of v onto it">
       <line class="grid" x1="6" y1="140" x2="294" y2="140"/><line class="grid" x1="150" y1="4" x2="150" y2="276"/>
@@ -612,7 +612,7 @@ footer b { color: var(--ink); }
     <figcaption><b>The coordinates change; the sum of their squares never does.</b> e₁′ = (cos α, sin α) and e₂′ = (−sin α, cos α) are an orthonormal basis for every α. The shaded bars are v's projections onto them. At α = 0 you get the standard coordinates (3, 1). At α = 45°, e₁′ = h₊ and e₂′ = −h₋ (see the next section).</figcaption>
   </figure>
 
-  <h3>7. Gram–Schmidt: making any basis orthonormal</h3>
+  <h3 id="7-gram-schmidt-making-any-basis-orthonormal">7. Gram–Schmidt: making any basis orthonormal</h3>
   <p>Given any basis a₁, a₂, …, you can build an orthonormal one that spans the same space:</p>
   <div class="box">
     <ul>
@@ -652,12 +652,12 @@ footer b { color: var(--ink); }
 </section>
 
 <section class="xt" id="hadamard">
-  <h2>The Hadamard basis in depth</h2>
+  <h2 id="the-hadamard-basis-in-depth">The Hadamard basis in depth</h2>
   <p>The basis you will meet more than any other after the standard one. Named after the French mathematician Jacques Hadamard; say "HAD-a-mar".</p>
   <div class="fml">h₊ = (1, 1)/√2<br>h₋ = (1, −1)/√2</div>
   <p class="say"><b>Read it aloud:</b> "h plus is one, one, over root two; h minus is one, minus one, over root two." In Dirac notation: |+⟩ = (|0⟩ + |1⟩)/√2 and |−⟩ = (|0⟩ − |1⟩)/√2: equal parts of 0 and 1, with the same sign or opposite signs.</p>
 
-  <h3>1. Check it is orthonormal, every step</h3>
+  <h3 id="1-check-it-is-orthonormal-every-step">1. Check it is orthonormal, every step</h3>
   <div class="steps">
     <span>⟨h₊, h₊⟩ = (1·1 + 1·1)/2 = 2/2 = 1 ✓</span>
     <span>⟨h₋, h₋⟩ = (1·1 + (−1)·(−1))/2 = (1 + 1)/2 = 1 ✓</span>
@@ -665,7 +665,7 @@ footer b { color: var(--ink); }
     <span class="note">Each inner product has a 1/√2 from each vector: (1/√2)(1/√2) = 1/2. The entries are real, so conjugating changes nothing. Without the 1/√2, (1, 1) would have length √2, not 1.</span>
   </div>
 
-  <h3>2. The picture</h3>
+  <h3 id="2-the-picture">2. The picture</h3>
   <figure>
     <svg viewBox="0 0 300 250" role="img" aria-label="Standard basis e1 along x and e2 along y; Hadamard basis h-plus at 45 degrees and h-minus at minus 45 degrees; a dashed mirror line at 22.5 degrees">
       <line class="grid" x1="20" y1="140" x2="290" y2="140"/><line class="grid" x1="70" y1="10" x2="70" y2="245"/>
@@ -679,7 +679,7 @@ footer b { color: var(--ink); }
     <figcaption><b>The same right angle, tipped by 45°.</b> h₊ points at 45°, h₋ at −45°. One subtle point: the Hadamard pair is the standard pair <i>reflected</i> in the dashed line at 22.5°, not rotated. e₁ at 0° lands on 45° (h₊); e₂ at 90° lands on −45° (h₋). A 45° rotation would send e₂ to 135°, which is −h₋. Overall signs like this never change a probability.</figcaption>
   </figure>
 
-  <h3>3. Coordinates are a sum and a difference</h3>
+  <h3 id="3-coordinates-are-a-sum-and-a-difference">3. Coordinates are a sum and a difference</h3>
   <p>For any v = (a, b), the two inner products are:</p>
   <div class="fml">⟨h₊, v⟩ = (a + b)/√2<br>⟨h₋, v⟩ = (a − b)/√2</div>
   <p class="say"><b>Read it aloud:</b> "the plus-coordinate is a plus b over root two; the minus-coordinate is a minus b over root two." The Hadamard basis measures how much the two entries agree and how much they differ.</p>
@@ -696,7 +696,7 @@ footer b { color: var(--ink); }
     <span>e₂ = (h₊ − h₋)/√2:  h₊ − h₋ = ((1, 1) − (1, −1))/√2 = (0, 2)/√2;  divide by √2: (0, 2)/2 = (0, 1) ✓</span>
   </div>
 
-  <h3>4. The Hadamard matrix H</h3>
+  <h3 id="4-the-hadamard-matrix-h">4. The Hadamard matrix H</h3>
   <p>Put h₊ and h₋ in as columns:</p>
   <div class="fml">H = (1/√2) [[1, 1], [1, −1]]</div>
   <div class="box">
@@ -719,7 +719,7 @@ footer b { color: var(--ink); }
     <span class="ok">sum = ½ [[2, 0], [0, 2]] = I ✓  (in Dirac: |+⟩⟨+| + |−⟩⟨−| = I)</span>
   </div>
 
-  <h3>5. Mutually unbiased: why |0⟩ is 50/50 in the ± basis</h3>
+  <h3 id="5-mutually-unbiased-why-0-is-50-50-in-the-basis">5. Mutually unbiased: why |0⟩ is 50/50 in the ± basis</h3>
   <p>Square every inner product between a standard vector and a Hadamard vector:</p>
   <div class="scroll"><table>
     <thead><tr><th></th><th>h₊</th><th>h₋</th></tr></thead>
@@ -731,7 +731,7 @@ footer b { color: var(--ink); }
   <p>Every entry is 1/2. Knowing a state is e₁ tells you <i>nothing</i> about whether a ± measurement gives + or −, and the other way round. Two bases with this property are called <b>mutually unbiased</b>. The circular basis is unbiased to both of them as well: for example |⟨h₊, c₊⟩|² = |(1 + i)/2|² = (1² + 1²)/4 = 2/4 = 1/2. That is why the three bases sit on three perpendicular axes of the <a href="../11-bloch-sphere/">Bloch sphere</a>.</p>
   <p class="ql"><b>Quantum link:</b> quantum key distribution (BB84) switches at random between the standard and the Hadamard basis. An eavesdropper who measures in the wrong one gets pure coin flips, and disturbs the state in a way that can be detected.</p>
 
-  <h3>6. Hadamard twice: a first look at interference</h3>
+  <h3 id="6-hadamard-twice-a-first-look-at-interference">6. Hadamard twice: a first look at interference</h3>
   <div class="steps">
     <span>H e₁ = h₊ = (e₁ + e₂)/√2</span>
     <span>H h₊ = (H e₁ + H e₂)/√2 = (h₊ + h₋)/√2</span>
@@ -742,7 +742,7 @@ footer b { color: var(--ink); }
   </div>
   <p>|+⟩ and a fair coin both give 50/50 when measured, but a coin can't be "un-flipped". The hidden signs in the Hadamard basis can cancel. That cancellation is the engine of <a href="../16-deutsch-algorithm/">Deutsch's algorithm</a> and the <a href="../12-gates/">H gate</a>.</p>
 
-  <h3>7. Hadamard on many qubits</h3>
+  <h3 id="7-hadamard-on-many-qubits">7. Hadamard on many qubits</h3>
   <p>Apply H to each of n qubits starting from all zeros and you get every one of the 2ⁿ basis states with equal amplitude 1/√2ⁿ. For two qubits (⊗ is the tensor product from <a href="../14-tensor-products/">tensor products</a>):</p>
   <div class="steps">
     <span>(H ⊗ H)|00⟩ = h₊ ⊗ h₊ = (1/√2)(1, 1) ⊗ (1/√2)(1, 1) = ½ (1, 1, 1, 1)</span>
@@ -805,7 +805,7 @@ footer b { color: var(--ink); }
 </script>
 
 <section class="xt" id="circ">
-  <h2>The three standard bases of ℂ², including the circular one</h2>
+  <h2 id="the-three-standard-bases-of-including-the-circular-one">The three standard bases of ℂ², including the circular one</h2>
 <div class="scroll"><table>
     <thead><tr><th>Basis</th><th>Vectors</th><th>Bloch-sphere axis (<a href="../11-bloch-sphere/">Bloch sphere</a>)</th></tr></thead>
     <tbody>
@@ -838,7 +838,7 @@ footer b { color: var(--ink); }
 </section>
 
 <section class="xt" id="notation">
-  <h2>Same ideas, other notation</h2>
+  <h2 id="same-ideas-other-notation">Same ideas, other notation</h2>
 <p>Linear-algebra books and many slide decks write vectors in bold with ⟨u, v⟩. From <a href="../10-qubits-and-dirac-notation/">qubits and Dirac notation</a> onward these pages use Dirac "kets". They name the same things, so here is the translation.</p>
   <div class="scroll"><table class="sym">
     <thead><tr><th>Books write</th><th>Quantum notation</th><th>Meaning</th></tr></thead>
@@ -856,7 +856,7 @@ footer b { color: var(--ink); }
 </section>
 
 <section>
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul class="mist">
     <li><b>Forgetting to conjugate the first vector.</b> Without it, u = (1, i) "dotted" with itself gives 1·1 + i·i = 1 + (−1) = 0, a non-zero vector with length 0. That is nonsense, and it is why the bar is there.</li>
     <li><b>Squaring i instead of taking its modulus squared.</b> The length of (1, i, 1) uses |i|² = 1, not i² = −1. Lengths add only positive pieces.</li>
@@ -867,11 +867,11 @@ footer b { color: var(--ink); }
 </section>
 
 <section>
-  <h2>Practice</h2>
+  <h2 id="practice">Practice</h2>
   <p class="q">Normalise v = (1, i, 1). Then compute the inner product of your normalised vector v̂ with e₁ = (1, 0, 0).</p>
   <details>
     <summary>Show answer</summary>
-    <h3>Step 1: length of v</h3>
+    <h3 id="step-1-length-of-v">Step 1: length of v</h3>
     <div class="steps">
       <div>|1|² = 1</div>
       <div>|i|² = ī · i = (−i)(i) = −i² = 1</div>
@@ -879,14 +879,14 @@ footer b { color: var(--ink); }
       <div>⟨v, v⟩ = 1 + 1 + 1 = 3</div>
       <div>‖v‖ = √3 ≈ 1.732</div>
     </div>
-    <h3>Step 2: divide every entry by √3</h3>
+    <h3 id="step-2-divide-every-entry-by-3">Step 2: divide every entry by √3</h3>
     <div class="steps">
       <div>v̂ = (1 ⁄ √3, i ⁄ √3, 1 ⁄ √3)</div>
       <div>1 ⁄ √3 ≈ 1 ⁄ 1.732 ≈ 0.577</div>
       <div>v̂ ≈ (0.577, 0.577i, 0.577)</div>
       <div>Check: 1⁄3 + 1⁄3 + 1⁄3 = 3⁄3 = 1 <span class="ok">✓ normalised</span></div>
     </div>
-    <h3>Step 3: inner product with e₁ = (1, 0, 0)</h3>
+    <h3 id="step-3-inner-product-with-e-1-0-0">Step 3: inner product with e₁ = (1, 0, 0)</h3>
     <div class="steps">
       <div>Conjugate v̂: (1 ⁄ √3, −i ⁄ √3, 1 ⁄ √3)</div>
       <div>⟨v̂, e₁⟩ = (1 ⁄ √3)·1 + (−i ⁄ √3)·0 + (1 ⁄ √3)·0</div>
@@ -898,7 +898,7 @@ footer b { color: var(--ink); }
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Compute ⟨+|−⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">½ (1·1 + 1·(−1)) = 0</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>What is ⟨+|0⟩, and what does it mean?</p><details><summary>Show worked answer</summary><div><div class="steps">⟨+|0⟩ = 1/√2
 The coordinate of |0⟩ along |+⟩;
@@ -916,7 +916,7 @@ e₂ = (1, −1, 2)/√6</div></div></details></div></div>
 
 
 <section>
-  <h2>Check it in NumPy</h2>
+  <h2 id="check-it-in-numpy">Check it in NumPy</h2>
 <pre><code>import numpy as np
 v = np.array([1, 1j, 1])
 v_hat = v / np.linalg.norm(v)              # divide by √3
@@ -930,7 +930,7 @@ print(np.round(H @ H, 12))                     # identity: H twice undoes itself
 </section>
 
 <section>
-  <h2>Go deeper</h2>
+  <h2 id="go-deeper">Go deeper</h2>
   <ul class="links">
     <li><a href="https://github.com/Sathisha/quantum-learning-lab/blob/main/quantum-foundations/concepts/06-inner-products-and-bases/notebook.ipynb">Tutorial notebook (.ipynb, to run yourself)</a></li>
     <li><a href="notebook.html">The same tutorial as a web page</a></li>
@@ -986,4 +986,4 @@ print(np.round(H @ H, 12))                     # identity: H twice undoes itself
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 06 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../05-vector-spaces/">← Vector spaces over ℂ</a> · <a href="../07-matrices-and-linear-maps/">Linear algebra 2: matrices →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part B · Concept 06 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../05-vector-spaces/">← Vector spaces over ℂ</a> · <a href="../07-matrices-and-linear-maps/">Linear algebra 2: matrices →</a></div></nav></body></html>

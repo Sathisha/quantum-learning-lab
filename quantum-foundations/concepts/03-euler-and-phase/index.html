@@ -109,17 +109,17 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 .bars span{font:500 .62rem var(--mono);color:var(--muted)}
 </style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 03 of 26</span></div><div><a href="../02-complex-numbers/">← Complex numbers</a> · <a href="../04-real-to-complex/">Real → complex: what changes →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part A · Concept 03 of 26</span></div><div><a href="../02-complex-numbers/">← Complex numbers</a> · <a href="../04-real-to-complex/">Real → complex: what changes →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 03 · Part A · Toolkit</div>
-  <h1>e<sup>iθ</sup> and phase</h1>
+  <h1 id="ei-and-phase">e<sup>iθ</sup> and phase</h1>
   <p class="lede">e<sup>iθ</sup> is the single most used expression in quantum computing. It is not exponential growth: it is a <b>point on the unit circle</b> at angle θ, and multiplying by it <b>turns</b> a complex number by θ. Once that clicks, phases, phase gates, global vs relative phase and the complex eigenvalues of rotations all become the same idea.</p>
   <div class="toc"><a href="#idea">The idea</a><a href="#table">Special values</a><a href="#add">Multiply = add angles</a><a href="#rules">Four rules</a><a href="#cos-sin">cos and sin back out</a><a href="#qubit">Phase on a qubit</a><a href="#gates">Phase gates</a><a href="#eigen">As eigenvalues</a><a href="#roots">Roots of unity</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="scroll"><table>
     <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
     <tr><td class="sym">e</td><td class="say">e</td><td>Euler's number ≈ 2.718, the base of natural exponentials.</td></tr>
@@ -133,7 +133,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="basics">
-  <h2>Back to basics: exponent rules</h2>
+  <h2 id="back-to-basics-exponent-rules">Back to basics: exponent rules</h2>
   <p>For ordinary numbers you know these rules. The surprise is that all three still hold when the exponent is imaginary. That is what makes e<sup>iθ</sup> so convenient.</p>
   <div class="steps">e^a · e^b = e^(a+b)        <span class="n">multiply → add exponents</span>
 (e^a)^n   = e^(na)         <span class="n">power → multiply exponent (n a whole number)</span>
@@ -143,7 +143,7 @@ e^0       = 1
 </section>
 
 <section id="idea">
-  <h2>The idea: a direction you can multiply</h2>
+  <h2 id="the-idea-a-direction-you-can-multiply">The idea: a direction you can multiply</h2>
   <div class="formula">e<sup>iθ</sup> = <span class="c">cos θ</span> + i <span class="s">sin θ</span></div>
   <p class="aloud">Say: <b>"e to the i theta is cos theta plus i sine theta."</b></p>
   <p>The real part is <span class="c">cos θ</span> and the imaginary part is <span class="s">sin θ</span>. That is exactly the point at angle θ on the <a href="../01-trigonometry/#circle">unit circle</a>, now read as a complex number. Any complex number can be written as <b>length × direction</b>:</p>
@@ -171,7 +171,7 @@ e^0       = 1
 </section>
 
 <section id="table">
-  <h2>Special values: the phases you will meet</h2>
+  <h2 id="special-values-the-phases-you-will-meet">Special values: the phases you will meet</h2>
   <div class="scroll"><table>
     <tr><th>θ</th><th>e<sup>iθ</sup></th><th>Where it appears</th></tr>
     <tr><td class="sym">0</td><td class="sym">1</td><td>No phase</td></tr>
@@ -186,7 +186,7 @@ e^0       = 1
 </section>
 
 <section id="add">
-  <h2>Multiply = add angles, and the trig formulas come free</h2>
+  <h2 id="multiply-add-angles-and-the-trig-formulas-come-free">Multiply = add angles, and the trig formulas come free</h2>
   <p>The exponent rule e<sup>ia</sup>·e<sup>ib</sup> = e<sup>i(a+b)</sup> holds. Expand both sides and compare real and imaginary parts:</p>
   <div class="steps">left:  (cos a + i sin a)(cos b + i sin b)
      = cos a cos b + i cos a sin b + i sin a cos b + i² sin a sin b
@@ -195,7 +195,7 @@ right: cos(a+b) + i sin(a+b)
 <span class="n">Real parts match:</span>       cos(a+b) = cos a cos b − sin a sin b
 <span class="n">Imaginary parts match:</span>  sin(a+b) = sin a cos b + cos a sin b</div>
   <div class="key">You never need to memorise the <a href="../01-trigonometry/#addition">addition formulas</a> again. Multiply two e<sup>iθ</sup>'s and read them off.</div>
-  <h3>Worked example, every step shown</h3>
+  <h3 id="worked-example-every-step-shown">Worked example, every step shown</h3>
   <p>Compute e<sup>iπ/3</sup> · e<sup>iπ/6</sup> both ways.</p>
   <div class="steps">Angles:       π/3 + π/6 = 2π/6 + π/6 = 3π/6 = π/2   →   e^(iπ/2) = i
 Rectangular:  e^(iπ/3) = 1/2 + i√3/2,   e^(iπ/6) = √3/2 + i/2
@@ -206,7 +206,7 @@ Rectangular:  e^(iπ/3) = 1/2 + i√3/2,   e^(iπ/6) = √3/2 + i/2
 </section>
 
 <section id="rules">
-  <h2>Four rules that cover almost everything</h2>
+  <h2 id="four-rules-that-cover-almost-everything">Four rules that cover almost everything</h2>
   <div class="scroll"><table>
     <tr><th>Rule</th><th>Why</th><th>Quantum use</th></tr>
     <tr><td class="sym">|e<sup>iθ</sup>| = 1</td><td>cos²θ + sin²θ = 1</td><td>Multiplying an amplitude by a phase never changes its probability.</td></tr>
@@ -218,14 +218,14 @@ Rectangular:  e^(iπ/3) = 1/2 + i√3/2,   e^(iπ/6) = √3/2 + i/2
 </section>
 
 <section id="cos-sin">
-  <h2>Getting cos and sin back out</h2>
+  <h2 id="getting-cos-and-sin-back-out">Getting cos and sin back out</h2>
   <p>Add and subtract e<sup>iθ</sup> and e<sup>−iθ</sup>. The sine parts cancel in the sum, and the cosine parts cancel in the difference:</p>
   <div class="formula">cos θ = (e<sup>iθ</sup> + e<sup>−iθ</sup>)/2  ·  sin θ = (e<sup>iθ</sup> − e<sup>−iθ</sup>)/(2i)</div>
   <p>This is interference in miniature: two arrows that turn in opposite directions add up to something purely real. It comes back in Deutsch's algorithm, where the amplitude of |0⟩ is (−1)<sup>f(0)</sup> + (−1)<sup>f(1)</sup>, so it is either ±2 (the arrows agree) or 0 (they cancel).</p>
 </section>
 
 <section id="qubit">
-  <h2>Phase on a qubit: global vs relative</h2>
+  <h2 id="phase-on-a-qubit-global-vs-relative">Phase on a qubit: global vs relative</h2>
   <p>A qubit is α|0⟩ + β|1⟩ with complex α, β. Write each amplitude as length × phase. Only two things can then happen to the phases:</p>
   <div class="grid2">
     <div class="box"><b>Global phase: invisible</b>
@@ -239,7 +239,7 @@ Rectangular:  e^(iπ/3) = 1/2 + i√3/2,   e^(iπ/6) = √3/2 + i/2
 </section>
 
 <section id="gates">
-  <h2>Phase gates: turning around the z-axis</h2>
+  <h2 id="phase-gates-turning-around-the-z-axis">Phase gates: turning around the z-axis</h2>
   <p>A phase gate leaves |0⟩ alone and multiplies |1⟩ by e<sup>iφ</sup>:</p>
   <div class="formula">P(φ) = [[1, 0], [0, e<sup>iφ</sup>]]</div>
   <div class="scroll"><table>
@@ -256,14 +256,14 @@ T·T  = diag(1, e^(iπ/2)) = S                    T⁸ = diag(1, e^(i2π)) = I</
 </section>
 
 <section id="eigen">
-  <h2>e<sup>iθ</sup> as an eigenvalue</h2>
+  <h2 id="ei-as-an-eigenvalue">e<sup>iθ</sup> as an eigenvalue</h2>
   <p>The rotation matrix R<sub>θ</sub> turns every real arrow, so it has no real eigenvector. Over ℂ its eigenvalues are <b>e<sup>+iθ</sup> and e<sup>−iθ</sup></b> (<a href="../08-eigenvalues/#rotation">worked on the eigenvalues page</a>). This is a general pattern:</p>
   <div class="key"><b>Every eigenvalue of a unitary matrix is a pure phase e<sup>iα</sup>.</b> A unitary never changes lengths, so if Uv = λv then ‖v‖ = ‖λv‖ = |λ|·‖v‖, which forces |λ| = 1. For the gates: X, Z, H have eigenvalues ±1 = e<sup>i0</sup>, e<sup>iπ</sup>; S has 1, i; T has 1, e<sup>iπ/4</sup>.</div>
   <p>The <i>difference</i> between a gate's two eigenvalue phases is the angle it turns the Bloch sphere through, about the axis through its eigenvectors. <a href="../13-one-qubit-big-picture/#eigen-axis">Page 13</a> puts this together.</p>
 </section>
 
 <section id="roots">
-  <h2>Roots of unity: equal steps round the circle</h2>
+  <h2 id="roots-of-unity-equal-steps-round-the-circle">Roots of unity: equal steps round the circle</h2>
   <p>The n solutions of zⁿ = 1 are the powers of <span class="m">ω = e<sup>2πi/n</sup></span>: n points spaced evenly round the circle. Their sum is 0, because the arrows balance:</p>
   <div class="steps">n = 4:  ω = e^(iπ/2) = i       1 + i + (−1) + (−i) = 0
 n = 2:  ω = e^(iπ) = −1        1 + (−1) = 0         <span class="n">← the cancellation in Deutsch–Jozsa</span></div>
@@ -271,7 +271,7 @@ n = 2:  ω = e^(iπ) = −1        1 + (−1) = 0         <span class="n">← th
 </section>
 
 <section id="mistakes">
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul>
     <li><b>Treating e<sup>iθ</sup> as growth.</b> |e<sup>iθ</sup>| = 1 whatever θ is. Only a <i>real</i> exponent grows.</li>
     <li><b>Adding states is not adding angles.</b> e<sup>ia</sup> · e<sup>ib</sup> = e<sup>i(a+b)</sup>, but e<sup>ia</sup> + e<sup>ib</sup> is a different number with length between 0 and 2.</li>
@@ -282,7 +282,7 @@ n = 2:  ω = e^(iπ) = −1        1 + (−1) = 0         <span class="n">← th
 </section>
 
 <section id="practice">
-  <h2>Practice</h2>
+  <h2 id="practice-2">Practice</h2>
   <ol>
     <li>Simplify e<sup>i3π/4</sup> · e<sup>iπ/4</sup>.</li>
     <li>Show that |e<sup>iθ</sup>|² = 1 using the conjugate, not trigonometry.</li>
@@ -300,7 +300,7 @@ n = 2:  ω = e^(iπ) = −1        1 + (−1) = 0         <span class="n">← th
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Evaluate e^(iπ/2), e^(iπ) and e^(2πi).</p><details><summary>Show worked answer</summary><div><div class="steps">e^(iπ/2) = cos 90° + i sin 90° = i
 e^(iπ) = −1
@@ -318,7 +318,7 @@ sum = 0 (arrows spread evenly cancel)</div></div></details></div></div>
 
 
 <section id="numpy">
-  <h2>Check it in NumPy</h2>
+  <h2 id="check-it-in-numpy">Check it in NumPy</h2>
 <pre>import numpy as np
 e = lambda t: np.exp(1j*t)
 print(e(np.pi/3)*e(np.pi/6))                 # ≈ 1j
@@ -351,5 +351,5 @@ print(np.linalg.eigvals(R(0.7)), e(0.7), e(-0.7)) # eigenvalues are e^(±0.7i)</
 </script>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 03 of 26</span></div><div><a href="../02-complex-numbers/">← Complex numbers</a> · <a href="../04-real-to-complex/">Real → complex: what changes →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part A · Concept 03 of 26</span></div><div><a href="../02-complex-numbers/">← Complex numbers</a> · <a href="../04-real-to-complex/">Real → complex: what changes →</a></div></nav>
 </body></html>

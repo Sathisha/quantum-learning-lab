@@ -22,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 12 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../11-bloch-sphere/">← The Bloch sphere</a> · <a href="../13-one-qubit-big-picture/">One qubit, the whole picture →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part C · Concept 12 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../11-bloch-sphere/">← The Bloch sphere</a> · <a href="../13-one-qubit-big-picture/">One qubit, the whole picture →</a></div></nav>
 <title>Gates as matrices</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -211,12 +211,12 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 <main>
 <header>
   <div class="eyebrow">Concept 12 · Part C · One qubit</div>
-  <h1>Gates as matrices</h1>
+  <h1 id="gates-as-matrices">Gates as matrices</h1>
   <p>A quantum gate is a 2×2 matrix. Running the gate means multiplying it by the qubit's column vector, the same row-times-column move from the matrices concept.</p>
 </header>
 
 <section>
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="box scroll">
   <table>
     <thead><tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr></thead>
@@ -250,7 +250,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section>
-  <h2>Back to basics: matrix times vector</h2>
+  <h2 id="back-to-basics-matrix-times-vector">Back to basics: matrix times vector</h2>
   <p>To multiply a 2×2 matrix by a column, take each <em>row</em> of the matrix, multiply it entry by entry with the column, and add. Row 1 gives the top answer, row 2 gives the bottom answer.</p>
   <p>Tiny example: [[1, 2], [3, 4]] · (5, 6)</p>
   <div class="steps">
@@ -266,12 +266,12 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section>
-  <h2>The idea</h2>
+  <h2 id="the-idea">The idea</h2>
   <p>A qubit state is a column of two numbers, like (1, 0) for |0⟩. A gate is a 2×2 matrix, and applying the gate is just matrix × column, giving a new column. The squared sizes of the two numbers must always add up to 1, because they are probabilities, so only matrices that never change a vector's length are allowed as gates. Those are called <strong>unitary</strong> matrices, and the test is U†U = I.</p>
 </section>
 
 <section class="xt" id="gate-rules">
-  <h2>Three rules every gate obeys</h2>
+  <h2 id="three-rules-every-gate-obeys">Three rules every gate obeys</h2>
 <div class="steps">
     <span>U|ψ⟩ = [u₀₀ u₀₁; u₁₀ u₁₁] (α, β) = (u₀₀α + u₀₁β,  u₁₀α + u₁₁β)</span>
   </div>
@@ -284,7 +284,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 
 
 <section>
-  <h2>Diagrams</h2>
+  <h2 id="diagrams">Diagrams</h2>
   <figure>
     <div class="box scroll">
     <svg viewBox="0 0 392 140" role="img" aria-labelledby="c1t">
@@ -308,7 +308,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
   <div class="legend"><span><i class="d"></i>|0⟩ before</span><span><i></i>where |0⟩ ends up</span><span><i class="d a"></i>|1⟩ before</span><span><i class="a"></i>where |1⟩ ends up</span><span>- - grey line: the mirror</span></div>
   <div class="panels">
     <figure class="panel">
-      <h3>X = [[0,1],[1,0]]</h3>
+      <h3 id="x-0-1-1-0">X = [[0,1],[1,0]]</h3>
       <svg viewBox="0 0 220 215" role="img" aria-label="X gate: mirror in the 45 degree line swaps ket zero and ket one">
         <circle cx="110" cy="110" r="75" class="circ"/>
         <line x1="12" y1="110" x2="208" y2="110" class="ax"/><line x1="110" y1="12" x2="110" y2="208" class="ax"/>
@@ -324,7 +324,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
       <figcaption>X swaps the two arrows. It is a mirror in the 45° line, the quantum NOT gate.</figcaption>
     </figure>
     <figure class="panel">
-      <h3>Z = [[1,0],[0,−1]]</h3>
+      <h3 id="z-1-0-0-1">Z = [[1,0],[0,−1]]</h3>
       <svg viewBox="0 0 220 215" role="img" aria-label="Z gate: mirror in the horizontal axis keeps ket zero and flips ket one to minus ket one">
         <circle cx="110" cy="110" r="75" class="circ"/>
         <line x1="12" y1="110" x2="208" y2="110" class="mirror"/><line x1="110" y1="12" x2="110" y2="208" class="ax"/>
@@ -339,7 +339,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
       <figcaption>Z leaves |0⟩ alone and turns |1⟩ upside down. It is a mirror in the horizontal axis.</figcaption>
     </figure>
     <figure class="panel">
-      <h3>H = (1/√2)[[1,1],[1,−1]]</h3>
+      <h3 id="h-1-2-1-1-1-1">H = (1/√2)[[1,1],[1,−1]]</h3>
       <svg viewBox="0 0 220 215" role="img" aria-label="H gate: mirror in the 22.5 degree line sends ket zero to ket plus at 45 degrees and ket one to ket minus at minus 45 degrees">
         <circle cx="110" cy="110" r="75" class="circ"/>
         <line x1="12" y1="110" x2="208" y2="110" class="ax"/><line x1="110" y1="12" x2="110" y2="208" class="ax"/>
@@ -360,7 +360,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
   <p>All three are mirrors, and a mirror never changes an arrow's length. That is the picture behind "gates are unitary".</p>
 
   <div class="box" style="display:flex;flex-direction:column;gap:12px">
-    <h3>Try it: pick a state and a gate</h3>
+    <h3 id="try-it-pick-a-state-and-a-gate">Try it: pick a state and a gate</h3>
     <div class="controls">
       <div class="seg" role="group" aria-label="Input state" id="inSeg">
         <button type="button" id="in0" data-v="0" aria-pressed="true">|0⟩</button>
@@ -382,7 +382,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt" id="rotations">
-  <h2>X, Z, H and S as turns of the Bloch sphere</h2>
+  <h2 id="x-z-h-and-s-as-turns-of-the-bloch-sphere">X, Z, H and S as turns of the Bloch sphere</h2>
 <p>Picture each gate on <a href="../11-bloch-sphere/">the Bloch sphere</a>: it turns the whole ball about an axis, carrying every state along. X, Z and H turn by 180°; S turns by 90°. The <a href="#playground">gate playground</a> below animates every one of these.</p>
   <div class="scroll"><table>
     <thead><tr><th>Gate</th><th>Axis</th><th>|0⟩</th><th>|1⟩</th><th>|+⟩</th><th>|−⟩</th></tr></thead>
@@ -403,12 +403,12 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt" id="s-gate">
-  <h2>The S gate: a quarter-turn</h2>
+  <h2 id="the-s-gate-a-quarter-turn">The S gate: a quarter-turn</h2>
   <p>X, Z and H are half-turns. S is the first gate that turns by less: a quarter-turn (90°) about the z-axis. It is also called the <b>phase gate</b>, because it never changes a probability; it only turns the phase of the |1⟩ part.</p>
   <div class="fml">S = [[1, 0], [0, i]]</div>
   <p class="say"><b>Read it aloud:</b> "S is the matrix with rows one, zero and zero, i." On a column it does S(α, β) = (α, iβ): the |0⟩ amount stays, the |1⟩ amount is multiplied by i, which turns it 90° anticlockwise on its own complex plane (<a href="../02-complex-numbers/">complex numbers</a>: multiplying by i is a quarter-turn).</p>
 
-  <h3>Worked example: S|+⟩</h3>
+  <h3 id="worked-example-s">Worked example: S|+⟩</h3>
   <div class="steps">
     <span>|+⟩ = (1/√2, 1/√2)</span>
     <span>top    = 1·(1/√2) + 0·(1/√2) = 1/√2</span>
@@ -418,14 +418,14 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
     <span class="note">Probabilities before: 1/2 and 1/2. After: |1/√2|² = 1/2 and |i/√2|² = |i|²/2 = 1/2. Unchanged, as promised; only the relative phase moved from 0° to 90°.</span>
   </div>
 
-  <h3>Two S's make a Z</h3>
+  <h3 id="two-s-s-make-a-z">Two S's make a Z</h3>
   <div class="steps">
     <span>S·S = [[1·1 + 0·0, 1·0 + 0·i], [0·1 + i·0, 0·0 + i·i]]</span>
     <span>    = [[1, 0], [0, i²]] = [[1, 0], [0, −1]] = Z ✓</span>
     <span class="note">Two quarter-turns are a half-turn. So S is "the square root of Z". (Later you'll meet T, an eighth-turn of 45°, with T·T = S.)</span>
   </div>
 
-  <h3>Undoing S needs S†, not S</h3>
+  <h3 id="undoing-s-needs-s-not-s">Undoing S needs S†, not S</h3>
   <div class="steps">
     <span>S† = [[1, 0], [0, −i]]   (transpose changes nothing here; conjugate turns i into −i)</span>
     <span>S†S = [[1, 0], [0, (−i)·i]] = [[1, 0], [0, −i²]] = [[1, 0], [0, 1]] = I ✓</span>
@@ -443,7 +443,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt gp" id="playground">
-  <h2>Gate playground: watch X, Z, H and S turn the sphere</h2>
+  <h2 id="gate-playground-watch-x-z-h-and-s-turn-the-sphere">Gate playground: watch X, Z, H and S turn the sphere</h2>
   <p>Every one-qubit gate is a turn of the whole <a href="../11-bloch-sphere/">Bloch sphere</a> about some axis. Pick a starting state, then tap gates and watch the turn happen. The dashed line is the axis the gate turns about; the faint dots labelled 0, 1, +, −, +i, −i show where each of the six key states is carried. <b>Drag sideways on the sphere</b> to look at it from another side.</p>
 
   <div class="gp-panel">
@@ -482,7 +482,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
     <div class="steps" id="gp-calc" aria-live="polite"></div>
   </div>
 
-  <h3>How to read the two views together</h3>
+  <h3 id="how-to-read-the-two-views-together">How to read the two views together</h3>
   <ul>
     <li><b>Height on the sphere = the odds.</b> The top is |0⟩ for certain, the bottom |1⟩, the equator 50/50. The bars under the dials show the same numbers, |α|² and |β|².</li>
     <li><b>Direction around the equator = the relative phase.</b> The angle of β's arrow minus the angle of α's arrow is the longitude φ. That's why Z and S, which only turn β's arrow, move the state around the equator but never up or down.</li>
@@ -490,7 +490,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
   </ul>
   <p class="why"><b>H looked like a reflection on the flat picture; why is it a turn here?</b> H = i × (a matrix with determinant 1, which is a pure rotation). The extra factor i is a global phase, and the sphere can't see global phases, so on the sphere H is exactly a half-turn about the diagonal axis between x and z.</p>
 
-  <h3>Try these</h3>
+  <h3 id="try-these">Try these</h3>
   <details class="sol"><summary>1. From |0⟩, which two taps reach |+i⟩?</summary><div>
     <div class="steps"><span>H then S: |0⟩ —H→ |+⟩ —S→ |+i⟩</span><span class="note">H drops the state from the pole to the front of the equator; S turns it a quarter round to the side. The circuit reads |0⟩ ─H─S─, and the matrix product is S·H (right to left).</span></div>
   </div></details>
@@ -799,7 +799,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 
 
 <section>
-  <h2>Key definition</h2>
+  <h2 id="key-definition">Key definition</h2>
   <div class="formula">
     <div class="big">|ψ′⟩ = U |ψ⟩,&nbsp; with U†U = I</div>
     <p class="read"><strong>Read it aloud:</strong> "ket psi prime equals U times ket psi, where U dagger times U equals the identity." In plain words: the new state is the gate's matrix times the old state's column, and the gate must be a matrix that undoing-by-dagger turns back into "do nothing".</p>
@@ -808,7 +808,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section>
-  <h2>Worked example: H|1⟩</h2>
+  <h2 id="worked-example-h-1">Worked example: H|1⟩</h2>
   <p>Apply H to |1⟩ = (0, 1). Then check the result is still a valid state, and check H really is unitary.</p>
   <div class="steps">
     <span>H|1⟩ = (1/√2) · [[1, 1], [1, −1]] · (0, 1)</span>
@@ -838,7 +838,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt" id="hh">
-  <h2>H twice: interference in action</h2>
+  <h2 id="h-twice-interference-in-action">H twice: interference in action</h2>
 <div class="steps">
     <span>|0⟩  —H→  |+⟩ (superposition)  —H→  |0⟩ (back!)</span>
     <span>Why?  H|+⟩ = (H|0⟩ + H|1⟩)/√2      (linearity)</span>
@@ -850,7 +850,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt" id="hzh">
-  <h2>H Z H = X: Hadamard conjugation</h2>
+  <h2 id="h-z-h-x-hadamard-conjugation">H Z H = X: Hadamard conjugation</h2>
 <p><b>Question:</b> apply H, then Z, then H to |0⟩. Where does it land: |0⟩, |1⟩, |+⟩ or |−⟩? Try it before reading on.</p>
   <div class="steps">
     <span class="note">Follow the state, one gate at a time:</span>
@@ -870,7 +870,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt" id="outer-form">
-  <h2>Gates as outer products: read the matrix as instructions</h2>
+  <h2 id="gates-as-outer-products-read-the-matrix-as-instructions">Gates as outer products: read the matrix as instructions</h2>
   <p>An outer product |u⟩⟨v| is a matrix: it measures "how much of the input looks like v" and outputs that much u, since (|u⟩⟨v|)|w⟩ = |u⟩⟨v|w⟩. So a gate that sends |0⟩ → |u₀⟩ and |1⟩ → |u₁⟩ is</p>
   <div class="steps">
     <span><b>U = |u₀⟩⟨0| + |u₁⟩⟨1|</b>        <span class="note">(the same rule as "column j is the image of the j-th basis vector")</span></span>
@@ -891,14 +891,14 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt" id="spectral">
-  <h2>Eigenvectors: what a gate leaves alone</h2>
+  <h2 id="eigenvectors-what-a-gate-leaves-alone">Eigenvectors: what a gate leaves alone</h2>
   <p>An eigenvector of a gate is a state it only multiplies by a number, which is an invisible global phase. On the sphere, these are the two ends of the gate's rotation axis.</p>
   <div class="steps">
     <span>Z: |0⟩ → +1,  |1⟩ → −1          Z = |0⟩⟨0| − |1⟩⟨1|</span>
     <span>X: |+⟩ → +1,  |−⟩ → −1          X = |+⟩⟨+| − |−⟩⟨−|</span>
     <span class="note">This is the spectral form, Σ λ|v⟩⟨v|: a gate is completely fixed by its eigenvectors and eigenvalues. The key line for Deutsch's algorithm: X|−⟩ = (X|0⟩ − X|1⟩)/√2 = (|1⟩ − |0⟩)/√2 = −|−⟩.</span>
   </div>
-  <h3>HZH = X, proved in three lines</h3>
+  <h3 id="hzh-x-proved-in-three-lines">HZH = X, proved in three lines</h3>
   <div class="steps">
     <span>HZH = H(|0⟩⟨0| − |1⟩⟨1|)H = (H|0⟩)(⟨0|H) − (H|1⟩)(⟨1|H)</span>
     <span>    = |+⟩⟨+| − |−⟩⟨−|           <span class="note">H|0⟩ = |+⟩, and ⟨0|H = (H|0⟩)† = ⟨+| since H† = H</span></span>
@@ -908,12 +908,12 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt" id="watch">
-  <h2>Watch it</h2>
+  <h2 id="watch-it">Watch it</h2>
 <figure style="margin:0;display:flex;flex-direction:column;gap:8px"><video controls playsinline preload="none" poster="../../videos/gates-are-rotations.jpg" style="width:100%;height:auto;display:block;border-radius:10px;background:#0f141b"><source src="../../videos/gates-are-rotations.mp4" type="video/mp4"></video><figcaption style="font-size:.9rem;opacity:.8">Each gate turns the sphere about the axis through its eigenvectors, by the phase between its eigenvalues (51 s).</figcaption></figure>
 </section>
 
 <section class="xt" id="pauli-algebra">
-  <h2>The three Paulis, and why order matters</h2>
+  <h2 id="the-three-paulis-and-why-order-matters">The three Paulis, and why order matters</h2>
   <div class="box scroll"><table>
     <tr><th>Gate</th><th>Matrix</th><th>On |0⟩, |1⟩</th><th>Sphere</th></tr>
     <tr><td class="m">X</td><td class="m">[0 1; 1 0]</td><td class="m">|0⟩ ↔ |1⟩</td><td>half turn about x</td></tr>
@@ -933,7 +933,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt" id="rotation-gates">
-  <h2>Rotation gates: turn by any angle about x, y or z</h2>
+  <h2 id="rotation-gates-turn-by-any-angle-about-x-y-or-z">Rotation gates: turn by any angle about x, y or z</h2>
   <p>X, Y and Z are half turns. The rotation gates turn by any angle θ. They are matrix exponentials, which work as on the <a href="../08-eigenvalues/#powers">eigenvalues page</a>: since X² = I, the power series collapses to a cos part and a sin part.</p>
   <div class="steps">
     <span><b>Rx(θ) = e^(−iθX/2) = cos(θ/2) I − i sin(θ/2) X</b>      and the same for Ry, Rz</span>
@@ -941,7 +941,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
     <span>Rz(φ) = [e^(−iφ/2)  0; 0  e^(iφ/2)] = e^(−iφ/2) · P(φ)  <span class="note">the phase gate, up to a global phase</span></span>
   </div>
   <p class="why"><b>Why θ/2 again?</b> The angle on the Bloch sphere is twice the angle inside the ket (<a href="../11-bloch-sphere/#why-half">why θ/2</a>). Rx(θ) turns the <i>sphere</i> by θ, so the matrix entries carry θ/2. A useful consequence: <b>Ry(θ)|0⟩ = cos(θ/2)|0⟩ + sin(θ/2)|1⟩</b>, which reaches every state with real amplitudes.</p>
-  <h3>Same gate, up to a global phase?</h3>
+  <h3 id="same-gate-up-to-a-global-phase">Same gate, up to a global phase?</h3>
   <div class="steps">
     <span>Rz(π/2) = e^(−iπ/4) S     <span class="ok">same gate as S</span></span>
     <span>Rz(π)   = −i Z           <span class="ok">same gate as Z</span></span>
@@ -953,7 +953,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt" id="every-rotation">
-  <h2>Every single-qubit gate is a rotation</h2>
+  <h2 id="every-single-qubit-gate-is-a-rotation">Every single-qubit gate is a rotation</h2>
   <p>Any 2×2 unitary U can be written as <b>U = e<sup>iα</sup> R<sub>n̂</sub>(θ)</b>: a global phase times a turn by θ about some axis n̂. The axis is the line through U's eigenvectors and θ is the phase between its eigenvalues (<a href="../13-one-qubit-big-picture/#eigen-axis">page 13</a>).</p>
   <div class="box scroll"><table>
     <tr><th>Gate</th><th>Axis</th><th>Angle</th><th>Qiskit</th></tr>
@@ -968,8 +968,8 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt" id="more-gates">
-  <h2>More one-qubit gates you will meet in Qiskit</h2>
-  <h3>√X, the "SX" gate</h3>
+  <h2 id="more-one-qubit-gates-you-will-meet-in-qiskit">More one-qubit gates you will meet in Qiskit</h2>
+  <h3 id="x-the-sx-gate">√X, the "SX" gate</h3>
   <div class="formula">SX = ½ [ 1+i  1−i ; 1−i  1+i ]</div>
   <p class="aloud">Read it aloud: <b>"square root of X: do it twice and you get X."</b></p>
   <div class="steps">SX · SX = X
@@ -984,7 +984,7 @@ SX|0⟩ = (e^(iπ/4)/√2)(|0⟩ − i|1⟩)
   <div class="formula">H = e<sup>iπ/4</sup> · Rz(π/2) · SX · Rz(π/2)</div>
   <p>That's what you see when you print a transpiled circuit (<span class="m">transpile(qc, backend)</span>): your H becomes rz, sx, rz.</p>
 
-  <h3>The general one-qubit gate U(θ, φ, λ)</h3>
+  <h3 id="the-general-one-qubit-gate-u">The general one-qubit gate U(θ, φ, λ)</h3>
   <p>Qiskit's <span class="m">u</span> gate can produce any one-qubit gate (up to global phase) from three angles:</p>
   <div class="formula">U(θ,φ,λ) = [ cos(θ/2)   −e<sup>iλ</sup> sin(θ/2) ; e<sup>iφ</sup> sin(θ/2)   e<sup>i(φ+λ)</sup> cos(θ/2) ]</div>
   <p>It's the ZYZ decomposition (<a href="../21-universal-gates-and-costs/#zyz">page 21</a>) with a fixed phase: U(θ,φ,λ) = e<sup>i(φ+λ)/2</sup> Rz(φ) Ry(θ) Rz(λ). Its first column, U|0⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩, is exactly the Bloch-sphere point (θ, φ) from <a href="../11-bloch-sphere/">page 11</a>.</p>
@@ -997,7 +997,7 @@ SX|0⟩ = (e^(iπ/4)/√2)(|0⟩ − i|1⟩)
     <tr><td class="m">Ry(θ)</td><td class="m">U(θ, 0, 0)</td></tr>
   </table></div>
 
-  <h3>The complete one-qubit gate list</h3>
+  <h3 id="the-complete-one-qubit-gate-list">The complete one-qubit gate list</h3>
   <div class="box scroll"><table>
     <tr><th>Gate</th><th>Matrix</th><th>On the Bloch sphere</th><th>Qiskit</th></tr>
     <tr><td class="m">I</td><td class="m">[1 0; 0 1]</td><td>nothing</td><td class="m">id</td></tr>
@@ -1020,7 +1020,7 @@ SX|0⟩ = (e^(iπ/4)/√2)(|0⟩ − i|1⟩)
 
 
 <section>
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul class="mist">
     <li><strong>Dropping the 1/√2.</strong> It multiplies every entry of H, so it multiplies both entries of the answer. Leave it out and your "probabilities" add to 2.</li>
     <li><strong>Reading a sequence of matrices in the wrong order.</strong> A circuit H then X is written X·H·|ψ⟩: the gate nearest the ket acts first. Circuits read left to right; the maths reads right to left.</li>
@@ -1031,7 +1031,7 @@ SX|0⟩ = (e^(iπ/4)/√2)(|0⟩ − i|1⟩)
 </section>
 
 <section>
-  <h2>Practice</h2>
+  <h2 id="practice">Practice</h2>
   <p class="q">Compute H|0⟩ for H = (1/√2)[[1, 1], [1, −1]]. Which named state is it, and what are the chances of measuring 0 and 1?</p>
   <details>
     <summary>Show answer</summary>
@@ -1056,7 +1056,7 @@ SX|0⟩ = (e^(iπ/4)/√2)(|0⟩ − i|1⟩)
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Compute X|1⟩ and Z|+⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">X|1⟩ = |0⟩
 Z|+⟩ = (|0⟩ − |1⟩)/√2 = |−⟩</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Compute H|−⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">H|−⟩ = (H|0⟩ − H|1⟩)/√2 = (|+⟩ − |−⟩)/√2 = |1⟩</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Compute S|+⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">S|+⟩ = (|0⟩ + i|1⟩)/√2 = |+i⟩ (a quarter turn about z)</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Show T² = S and S² = Z.</p><details><summary>Show worked answer</summary><div><div class="steps">T² = diag(1, e^(iπ/4)²) = diag(1, i) = S
@@ -1072,7 +1072,7 @@ U(θ,φ,λ) = e^(i(φ+λ)/2) Rz(φ) Ry(θ) Rz(λ)
 
 
 <section>
-  <h2>Check it in NumPy</h2>
+  <h2 id="check-it-in-numpy">Check it in NumPy</h2>
 <pre>import numpy as np
 H = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
 ket0 = np.array([1, 0])
@@ -1085,7 +1085,7 @@ print(np.allclose(S @ S, [[1, 0], [0, -1]]))     # True: S·S = Z</pre>
 </section>
 
 <section>
-  <h2>Go deeper</h2>
+  <h2 id="go-deeper">Go deeper</h2>
   <ul class="links">
     <li><a href="https://github.com/Sathisha/quantum-learning-lab/blob/main/quantum-foundations/concepts/12-gates/notebook.ipynb">Tutorial notebook (.ipynb, to run yourself)</a></li>
     <li><a href="notebook.html">The same tutorial as a web page</a></li>
@@ -1166,4 +1166,4 @@ print(np.allclose(S @ S, [[1, 0], [0, -1]]))     # True: S·S = Z</pre>
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 12 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../11-bloch-sphere/">← The Bloch sphere</a> · <a href="../13-one-qubit-big-picture/">One qubit, the whole picture →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part C · Concept 12 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../11-bloch-sphere/">← The Bloch sphere</a> · <a href="../13-one-qubit-big-picture/">One qubit, the whole picture →</a></div></nav></body></html>

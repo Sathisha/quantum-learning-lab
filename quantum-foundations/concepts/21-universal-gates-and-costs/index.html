@@ -116,18 +116,18 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 .bars span{font:500 .62rem var(--mono);color:var(--muted)}
 </style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 21 of 26</span></div><div><a href="../23-teleportation-and-superdense-coding/">← Teleportation, superdense coding and no-cloning</a> · <a href="../26-compiling-for-real-chips/">Compiling circuits for real chips →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 21 of 26</span></div><div><a href="../23-teleportation-and-superdense-coding/">← Teleportation, superdense coding and no-cloning</a> · <a href="../26-compiling-for-real-chips/">Compiling circuits for real chips →</a></div></nav>
 <div class="wrap">
 
 <header>
   <div class="eyebrow">Concept 21 · Part D · Many qubits</div>
-  <h1>Universal gate sets and what circuits cost</h1>
+  <h1 id="universal-gate-sets-and-what-circuits-cost">Universal gate sets and what circuits cost</h1>
   <p class="lede">Concept 18 built circuits out of whatever gates were convenient. Hardware offers a short menu, so two questions decide whether an idea is practical. <b>Can a small set of gates build everything?</b> (Yes, exactly with one-qubit gates plus CNOT, approximately with just H, T and CNOT.) And <b>what does a circuit cost</b> once it is written in that small set? (A Toffoli, the heart of every classical sub-routine, costs 6 CNOTs and 7 T gates, and which of those hurts most depends on the machine.)</p>
   <div class="toc"><a href="#basics">Back to basics</a><a href="#universal">Three meanings of "universal"</a><a href="#zyz">ZYZ</a><a href="#abc">Adding a control</a><a href="#two">Two qubits</a><a href="#clifford">Clifford gates</a><a href="#approx">Approximating</a><a href="#toffoli">The Toffoli</a><a href="#metrics">Cost metrics</a><a href="#models">Two cost models</a><a href="#calc">Try it</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="scroll"><table>
     <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
     <tr><td class="sym">R<sub>z</sub>(θ), R<sub>y</sub>(θ)</td><td class="say">R z of theta, R y of theta</td><td>Rotation by θ about the z or y axis of the Bloch sphere. R<sub>z</sub>(θ) = diag(e<sup>−iθ/2</sup>, e<sup>iθ/2</sup>).</td></tr>
@@ -143,7 +143,7 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 </section>
 
 <section id="basics">
-  <h2>Back to basics: rotations and global phase</h2>
+  <h2 id="back-to-basics-rotations-and-global-phase">Back to basics: rotations and global phase</h2>
   <p>Two one-qubit building blocks recur on this page. R<sub>z</sub>(θ) turns the Bloch sphere about the z axis and R<sub>y</sub>(θ) about the y axis:</p>
   <div class="steps">R<sub>z</sub>(θ) = [ e<sup>−iθ/2</sup>   0      ]      R<sub>y</sub>(θ) = [ cos(θ/2)  −sin(θ/2) ]
          [ 0        e<sup>iθ/2</sup> ]               [ sin(θ/2)   cos(θ/2) ]
@@ -153,7 +153,7 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 </section>
 
 <section id="universal">
-  <h2>Three meanings of "universal"</h2>
+  <h2 id="three-meanings-of-universal">Three meanings of "universal"</h2>
   <div class="scroll"><table>
     <tr><th>Setting</th><th>What "universal" means</th><th>Example</th></tr>
     <tr><td>Classical</td><td>Builds <b>every</b> Boolean function, exactly. There are only finitely many functions on n bits, so "every" is a finite check.</td><td>NAND alone</td></tr>
@@ -165,7 +165,7 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 </section>
 
 <section id="zyz">
-  <h2>Every one-qubit gate is three turns (ZYZ)</h2>
+  <h2 id="every-one-qubit-gate-is-three-turns-zyz">Every one-qubit gate is three turns (ZYZ)</h2>
   <div class="formula">U = e<sup>iα</sup> · R<sub>z</sub>(β) · R<sub>y</sub>(γ) · R<sub>z</sub>(δ)</div>
   <div class="aloud"><b>Read it aloud:</b> "U equals a global phase, times a z-turn by beta, times a y-turn by gamma, times a z-turn by delta."</div>
   <p>These are the <b>Euler angles</b>, the same idea as describing any orientation of a spinning top by three turns about two axes. e<sup>iα</sup> is the global phase no measurement sees.</p>
@@ -176,7 +176,7 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
     <tr><td>S</td><td class="m">0</td><td class="m">0</td><td class="m">π/2</td><td class="m">π/4</td></tr>
     <tr><td>Z</td><td class="m">0</td><td class="m">0</td><td class="m">π</td><td class="m">π/2</td></tr>
   </table></div>
-  <h3>Check H by hand</h3>
+  <h3 id="check-h-by-hand">Check H by hand</h3>
   <div class="steps">R<sub>z</sub>(π) = diag(e<sup>−iπ/2</sup>, e<sup>iπ/2</sup>) = diag(−i, i)
 R<sub>y</sub>(π/2) = (1/√2)[ 1 −1 ; 1 1 ]
 R<sub>y</sub>(π/2) · R<sub>z</sub>(π) = (1/√2)[ 1·(−i)  −1·i ; 1·(−i)  1·i ] = (1/√2)[ −i −i ; −i i ]
@@ -187,29 +187,29 @@ e<sup>iπ/2</sup> = i, and i · (1/√2)[ −i −i ; −i i ] = (1/√2)[ 1 1 ;
 </section>
 
 <section id="abc">
-  <h2>Adding a control: the ABC trick</h2>
+  <h2 id="adding-a-control-the-abc-trick">Adding a control: the ABC trick</h2>
   <p>Controlled-U must apply U to the target only when the control is 1. Pick one-qubit gates A, B, C with</p>
   <div class="formula">A B C = I  and  e<sup>iα</sup> A X B X C = U</div>
   <div class="aloud"><b>Read it aloud:</b> "A times B times C is the identity, and the phase e to the i alpha times A, X, B, X, C is U."</div>
   <p>Then controlled-U is this circuit (C acts first):</p>
   <div class="scroll" style="padding:8px"><svg viewBox="0 0 338 98" role="img" aria-label="Controlled-U built from C, CNOT, B, CNOT, A on the target and a phase gate on the control" style="min-width:304px"><text x="4" y="28" font-size="13" dominant-baseline="middle">control</text><line x1="42" y1="28" x2="332" y2="28" stroke="var(--muted)" stroke-width="1.5"/><text x="4" y="70" font-size="13" dominant-baseline="middle">target</text><line x1="42" y1="70" x2="332" y2="70" stroke="var(--muted)" stroke-width="1.5"/><rect x="64.0" y="56" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="79.0" y="70" font-size="13" text-anchor="middle" dominant-baseline="middle">C</text><line x1="133.0" y1="28" x2="133.0" y2="70" stroke="var(--ink)" stroke-width="1.5"/><circle cx="133.0" cy="28" r="4.5" fill="var(--ink)"/><circle cx="133.0" cy="70" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><line x1="122.0" y1="70" x2="144.0" y2="70" stroke="var(--ink)" stroke-width="1.5"/><line x1="133.0" y1="59" x2="133.0" y2="81" stroke="var(--ink)" stroke-width="1.5"/><rect x="172.0" y="56" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="187.0" y="70" font-size="13" text-anchor="middle" dominant-baseline="middle">B</text><line x1="241.0" y1="28" x2="241.0" y2="70" stroke="var(--ink)" stroke-width="1.5"/><circle cx="241.0" cy="28" r="4.5" fill="var(--ink)"/><circle cx="241.0" cy="70" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><line x1="230.0" y1="70" x2="252.0" y2="70" stroke="var(--ink)" stroke-width="1.5"/><line x1="241.0" y1="59" x2="241.0" y2="81" stroke="var(--ink)" stroke-width="1.5"/><rect x="280.0" y="56" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="295.0" y="70" font-size="13" text-anchor="middle" dominant-baseline="middle">A</text><rect x="268.0" y="14" width="54" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="295.0" y="28" font-size="13" text-anchor="middle" dominant-baseline="middle">P(α)</text></svg></div>
   <figure><figcaption>Controlled-U = P(α) on the control, and on the target C, CNOT, B, CNOT, A in that order of time. The phase gate can sit anywhere on the control wire because it is diagonal.</figcaption></figure>
-  <h3>Why it works: two cases</h3>
+  <h3 id="why-it-works-two-cases">Why it works: two cases</h3>
   <div class="steps"><b>Control = 0.</b> Both CNOTs do nothing. The target meets C, then B, then A: the product A·B·C = I. Nothing happens. ✓
 <b>Control = 1.</b> Both CNOTs fire and put an X on the target each time: C, then X, B, X, A. The target gets A X B X C.
           The phase gate P(α) multiplies the control's |1⟩ by e<sup>iα</sup>, so overall it applies e<sup>iα</sup> A X B X C = U. ✓</div>
-  <h3>The angles come from ZYZ</h3>
+  <h3 id="the-angles-come-from-zyz">The angles come from ZYZ</h3>
   <div class="steps">U = e<sup>iα</sup> R<sub>z</sub>(β) R<sub>y</sub>(γ) R<sub>z</sub>(δ)
 A = R<sub>z</sub>(β) R<sub>y</sub>(γ/2)
 B = R<sub>y</sub>(−γ/2) R<sub>z</sub>(−(δ+β)/2)
 C = R<sub>z</sub>((δ−β)/2)</div>
-  <h3>Worked example: controlled-R<sub>y</sub>(θ)</h3>
+  <h3 id="worked-example-controlled-ry">Worked example: controlled-R<sub>y</sub>(θ)</h3>
   <p>For U = R<sub>y</sub>(θ) there is no z-turn and no phase (α = β = δ = 0, γ = θ), so A = R<sub>y</sub>(θ/2), B = R<sub>y</sub>(−θ/2), C = I.</p>
   <div class="steps">A·B·C = R<sub>y</sub>(θ/2) R<sub>y</sub>(−θ/2) · I = R<sub>y</sub>(0) = I                       ✓
 X R<sub>y</sub>(φ) X = R<sub>y</sub>(−φ)       <span class="n">(X flips the y axis; check on the matrix: conjugating by X swaps the two diagonal entries and flips the sign of the off-diagonals)</span>
 A X B X C = R<sub>y</sub>(θ/2) · X R<sub>y</sub>(−θ/2) X · I = R<sub>y</sub>(θ/2) R<sub>y</sub>(θ/2) = R<sub>y</sub>(θ)   ✓
 <span class="n">So controlled-R<sub>y</sub>(θ) is R<sub>y</sub>(θ/2), CNOT, R<sub>y</sub>(−θ/2), CNOT, with no phase gate needed.</span></div>
-  <h3>Worked example: controlled-S</h3>
+  <h3 id="worked-example-controlled-s">Worked example: controlled-S</h3>
   <p>S = e<sup>iπ/4</sup> R<sub>z</sub>(π/2): α = π/4, β = γ = 0, δ = π/2. So A = I, B = R<sub>z</sub>(−π/4), C = R<sub>z</sub>(π/4).</p>
   <div class="steps">A B C = I · R<sub>z</sub>(−π/4) R<sub>z</sub>(π/4) = I                                  ✓
 X R<sub>z</sub>(φ) X = R<sub>z</sub>(−φ), so X B X = R<sub>z</sub>(π/4)
@@ -218,7 +218,7 @@ e<sup>iπ/4</sup> A X B X C = e<sup>iπ/4</sup> R<sub>z</sub>(π/4) R<sub>z</sub
 </section>
 
 <section id="two">
-  <h2>Two qubits: never more than three CNOTs</h2>
+  <h2 id="two-qubits-never-more-than-three-cnots">Two qubits: never more than three CNOTs</h2>
   <p>Every two-qubit unitary can be built from <b>at most 3 CNOTs</b> plus one-qubit gates (the "KAK" decomposition; in Qiskit, <span class="m">TwoQubitBasisDecomposer</span> in <span class="m">qiskit.synthesis</span>). The counts a compiler works with:</p>
   <div class="scroll"><table>
     <tr><th>Gate</th><th>CNOTs needed</th></tr>
@@ -231,7 +231,7 @@ e<sup>iπ/4</sup> A X B X C = e<sup>iπ/4</sup> R<sub>z</sub>(π/4) R<sub>z</sub
 </section>
 
 <section id="clifford">
-  <h2>Clifford gates: powerful, but not enough</h2>
+  <h2 id="clifford-gates-powerful-but-not-enough">Clifford gates: powerful, but not enough</h2>
   <p>The <b>Clifford gates</b> are H, S and CNOT (and anything built from them). Their defining property: they turn Pauli operators into Pauli operators.</p>
   <div class="steps">H X H = Z          H Z H = X
 S X S† = Y         S Z S† = Z
@@ -240,7 +240,7 @@ CNOT (Z ⊗ I) CNOT = Z ⊗ I          CNOT (I ⊗ X) CNOT = I ⊗ X
 <span class="n">An X on the control spreads to the target; a Z on the target spreads back to the control (phase kickback again). T is not Clifford: T X T† is not a Pauli.</span></div>
   <p>Cliffords make entanglement: Bell pairs, GHZ states, teleportation and superdense coding are all Clifford circuits. And yet:</p>
   <div class="key"><b>Gottesman–Knill theorem.</b> A circuit of Clifford gates (with Pauli measurements) can be simulated efficiently on a classical computer. Instead of storing 2<sup>n</sup> amplitudes, track how each Pauli is mapped: about 2n entries. A Clifford-only quantum computer therefore has no advantage, however much entanglement it makes.</div>
-  <h3>On one qubit: six states, then more</h3>
+  <h3 id="on-one-qubit-six-states-then-more">On one qubit: six states, then more</h3>
   <p>Start from |0⟩ and apply H and S as often as you like. You only ever reach six states, the corners of the octahedron on the Bloch sphere: |0⟩, |1⟩, |+⟩, |−⟩, |+i⟩, |−i⟩.</p>
   <figure>
   <svg viewBox="0 0 320 250" role="img" aria-label="The six Clifford states on the Bloch sphere">
@@ -262,7 +262,7 @@ CNOT (Z ⊗ I) CNOT = Z ⊗ I          CNOT (I ⊗ X) CNOT = I ⊗ X
 </section>
 
 <section id="approx">
-  <h2>How close can we get?</h2>
+  <h2 id="how-close-can-we-get">How close can we get?</h2>
   <p>Target R<sub>z</sub>(1) (a 1-radian z-turn, about 57°). No word of H, T and T† equals it exactly. The best distance found by searching <i>every</i> word up to length L (distance ignores global phase; 0 means the same gate):</p>
   <div class="scroll"><table>
     <tr><th>L (gates)</th><th class="m">≤ 8</th><th class="m">16</th><th class="m">20</th></tr>
@@ -273,7 +273,7 @@ CNOT (Z ⊗ I) CNOT = Z ⊗ I          CNOT (I ⊗ X) CNOT = I ⊗ X
 </section>
 
 <section id="toffoli">
-  <h2>The Toffoli: classical inside, not native</h2>
+  <h2 id="the-toffoli-classical-inside-not-native">The Toffoli: classical inside, not native</h2>
   <p>The Toffoli (CCX) maps |a, b, c⟩ → |a, b, c ⊕ ab⟩. With c = 0 it computes AND, the heart of every adder and oracle (concept 19). Hardware only has one- and two-qubit gates, so it must be built from them. Exact universality says it <i>can</i> be; the question is the price.</p>
   <div class="scroll" style="padding:8px"><svg viewBox="0 0 716 140" role="img" aria-label="The Toffoli gate as 6 CNOT, 7 T or T-dagger and 2 H" style="min-width:720px"><text x="4" y="28" font-size="13" dominant-baseline="middle">a</text><line x1="42" y1="28" x2="710" y2="28" stroke="var(--muted)" stroke-width="1.5"/><text x="4" y="70" font-size="13" dominant-baseline="middle">b</text><line x1="42" y1="70" x2="710" y2="70" stroke="var(--muted)" stroke-width="1.5"/><text x="4" y="112" font-size="13" dominant-baseline="middle">c</text><line x1="42" y1="112" x2="710" y2="112" stroke="var(--muted)" stroke-width="1.5"/><rect x="64.0" y="98" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="79.0" y="112" font-size="13" text-anchor="middle" dominant-baseline="middle">H</text><line x1="133.0" y1="70" x2="133.0" y2="112" stroke="var(--ink)" stroke-width="1.5"/><circle cx="133.0" cy="70" r="4.5" fill="var(--ink)"/><circle cx="133.0" cy="112" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><line x1="122.0" y1="112" x2="144.0" y2="112" stroke="var(--ink)" stroke-width="1.5"/><line x1="133.0" y1="101" x2="133.0" y2="123" stroke="var(--ink)" stroke-width="1.5"/><rect x="171.0" y="98" width="32" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="187.0" y="112" font-size="13" text-anchor="middle" dominant-baseline="middle">T†</text><line x1="241.0" y1="28" x2="241.0" y2="112" stroke="var(--ink)" stroke-width="1.5"/><circle cx="241.0" cy="28" r="4.5" fill="var(--ink)"/><circle cx="241.0" cy="112" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><line x1="230.0" y1="112" x2="252.0" y2="112" stroke="var(--ink)" stroke-width="1.5"/><line x1="241.0" y1="101" x2="241.0" y2="123" stroke="var(--ink)" stroke-width="1.5"/><rect x="280.0" y="98" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="295.0" y="112" font-size="13" text-anchor="middle" dominant-baseline="middle">T</text><line x1="349.0" y1="70" x2="349.0" y2="112" stroke="var(--ink)" stroke-width="1.5"/><circle cx="349.0" cy="70" r="4.5" fill="var(--ink)"/><circle cx="349.0" cy="112" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><line x1="338.0" y1="112" x2="360.0" y2="112" stroke="var(--ink)" stroke-width="1.5"/><line x1="349.0" y1="101" x2="349.0" y2="123" stroke="var(--ink)" stroke-width="1.5"/><rect x="387.0" y="98" width="32" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="403.0" y="112" font-size="13" text-anchor="middle" dominant-baseline="middle">T†</text><line x1="457.0" y1="28" x2="457.0" y2="112" stroke="var(--ink)" stroke-width="1.5"/><circle cx="457.0" cy="28" r="4.5" fill="var(--ink)"/><circle cx="457.0" cy="112" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><line x1="446.0" y1="112" x2="468.0" y2="112" stroke="var(--ink)" stroke-width="1.5"/><line x1="457.0" y1="101" x2="457.0" y2="123" stroke="var(--ink)" stroke-width="1.5"/><rect x="496.0" y="56" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="511.0" y="70" font-size="13" text-anchor="middle" dominant-baseline="middle">T</text><rect x="496.0" y="98" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="511.0" y="112" font-size="13" text-anchor="middle" dominant-baseline="middle">T</text><rect x="550.0" y="98" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="565.0" y="112" font-size="13" text-anchor="middle" dominant-baseline="middle">H</text><line x1="565.0" y1="28" x2="565.0" y2="70" stroke="var(--ink)" stroke-width="1.5"/><circle cx="565.0" cy="28" r="4.5" fill="var(--ink)"/><circle cx="565.0" cy="70" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><line x1="554.0" y1="70" x2="576.0" y2="70" stroke="var(--ink)" stroke-width="1.5"/><line x1="565.0" y1="59" x2="565.0" y2="81" stroke="var(--ink)" stroke-width="1.5"/><rect x="604.0" y="14" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="619.0" y="28" font-size="13" text-anchor="middle" dominant-baseline="middle">T</text><rect x="603.0" y="56" width="32" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="619.0" y="70" font-size="13" text-anchor="middle" dominant-baseline="middle">T†</text><line x1="673.0" y1="28" x2="673.0" y2="70" stroke="var(--ink)" stroke-width="1.5"/><circle cx="673.0" cy="28" r="4.5" fill="var(--ink)"/><circle cx="673.0" cy="70" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><line x1="662.0" y1="70" x2="684.0" y2="70" stroke="var(--ink)" stroke-width="1.5"/><line x1="673.0" y1="59" x2="673.0" y2="81" stroke="var(--ink)" stroke-width="1.5"/></svg></div>
   <figure><figcaption>A Toffoli with controls a, b and target c, written exactly in Clifford + T: <b>6 CNOT, 7 T or T† (4 T, 3 T†), 2 H</b>, 15 gates in all. (The picture is wide: scroll sideways on a phone.)</figcaption></figure>
@@ -281,7 +281,7 @@ CNOT (Z ⊗ I) CNOT = Z ⊗ I          CNOT (I ⊗ X) CNOT = I ⊗ X
 </section>
 
 <section id="metrics">
-  <h2>Cost metrics, with the Toffoli as the example</h2>
+  <h2 id="cost-metrics-with-the-toffoli-as-the-example">Cost metrics, with the Toffoli as the example</h2>
   <div class="scroll"><table>
     <tr><th>Metric</th><th>What it counts</th><th>Toffoli (the circuit above)</th></tr>
     <tr><td>Qubits</td><td>wires, ancillas included</td><td class="m">3</td></tr>
@@ -292,7 +292,7 @@ CNOT (Z ⊗ I) CNOT = Z ⊗ I          CNOT (I ⊗ X) CNOT = I ⊗ X
   </table></div>
   <p><b>Depth versus count.</b> Gates on different wires run at the same time. Depth sets the running time; count sets the total error, because every gate has a chance of failing.</p>
   <p>A cheaper variant, the <b>relative-phase Toffoli</b>, gets the same effect on basis states but scrambles some phases, which is harmless when it is later undone (compute, copy, uncompute).</p>
-  <h3>What the 3-bit adder really costs</h3>
+  <h3 id="what-the-3-bit-adder-really-costs">What the 3-bit adder really costs</h3>
   <p>Concept 19's ripple-carry adder uses 5 Toffolis and 5 CNOTs as written. Written in Clifford + T:</p>
   <div class="steps">CNOTs:  5 × 6 + 5 = 35
 T-type gates:  5 × 7 = 35
@@ -300,7 +300,7 @@ T-type gates:  5 × 7 = 35
 </section>
 
 <section id="models">
-  <h2>Two cost models</h2>
+  <h2 id="two-cost-models">Two cost models</h2>
   <div class="scroll"><table>
     <tr><th></th><th>Today's chips (noisy, "NISQ")</th><th>Error-corrected machines (future)</th></tr>
     <tr><td>Expensive</td><td>CNOT count, depth</td><td>T-count, T-depth</td></tr>
@@ -309,7 +309,7 @@ T-type gates:  5 × 7 = 35
     <tr><td>An angle like 0.1</td><td>native rotation, cheap</td><td>long H/T word, expensive</td></tr>
   </table></div>
   <p><b>100 CNOTs or 10 T gates, which is worse?</b> It depends on the machine. On a noisy chip, two-qubit gates have the highest error rates (roughly 10<sup>−3</sup> to 10<sup>−2</sup> each), while a T is just a one-qubit rotation, so the 100 CNOTs hurt more. On an error-corrected machine, CNOTs are cheap Clifford gates, but every T needs a <b>magic state</b> produced by a factory, so the 10 T gates hurt more.</p>
-  <h3>Noise words, briefly</h3>
+  <h3 id="noise-words-briefly">Noise words, briefly</h3>
   <ul>
     <li><b>Decoherence:</b> a qubit losing its quantum state to its environment, like a leaky bucket.</li>
     <li><b>Bit flip</b> = X error (amplitudes swap); <b>phase flip</b> = Z error (a minus sign on the |1⟩ part).</li>
@@ -320,7 +320,7 @@ T-type gates:  5 × 7 = 35
 </section>
 
 <section id="calc">
-  <h2>Try it: cost a circuit</h2>
+  <h2 id="try-it-cost-a-circuit">Try it: cost a circuit</h2>
   <div class="box">
     <div class="ctl"><label for="c-tof">Toffolis</label><input id="c-tof" type="range" min="0" max="20" value="5"><span class="m" id="c-tof-v">5</span></div>
     <div class="ctl"><label for="c-cx">other CNOTs</label><input id="c-cx" type="range" min="0" max="40" value="5"><span class="m" id="c-cx-v">5</span></div>
@@ -331,7 +331,7 @@ T-type gates:  5 × 7 = 35
 </section>
 
 <section id="mistakes">
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul>
     <li><b>Treating "universal" as one idea.</b> Exact with infinitely many one-qubit gates is not the same as approximate with a finite set.</li>
     <li><b>Dropping the global phase when you add a control.</b> It is invisible on its own and a real relative phase once controlled. That is the P(α) in the ABC circuit.</li>
@@ -342,7 +342,7 @@ T-type gates:  5 × 7 = 35
 </section>
 
 <section id="practice">
-  <h2>Practice</h2>
+  <h2 id="practice-2">Practice</h2>
   <ol>
     <li>Write Z as e<sup>iα</sup> R<sub>z</sub>(δ) and give α and δ.</li>
     <li>Find A, B, C for controlled-Z-rotation: U = R<sub>z</sub>(θ). Check A B C = I.</li>
@@ -362,7 +362,7 @@ T-type gates:  5 × 7 = 35
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Name the three Clifford gates in the standard set.</p><details><summary>Show worked answer</summary><div><div class="steps">H, S and CNOT</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>How many T or T† gates (T-count) does one Toffoli use?</p><details><summary>Show worked answer</summary><div><div class="steps">7</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>From |0⟩, how many different states can H and S reach?</p><details><summary>Show worked answer</summary><div><div class="steps">6: |0⟩, |1⟩, |+⟩, |−⟩, |+i⟩, |−i⟩ (the stabiliser states)</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>A circuit has 4 Toffolis. What is its T-count?</p><details><summary>Show worked answer</summary><div><div class="steps">4 × 7 = 28</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>What is the most CNOTs any two-qubit gate needs?</p><details><summary>Show worked answer</summary><div><div class="steps">3 (and SWAP needs all three)</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Why can't H, S and CNOT alone be universal for quantum computing?</p><details><summary>Show worked answer</summary><div><div class="steps">Gottesman–Knill: Clifford circuits can be simulated
 efficiently on a classical computer, by tracking how
@@ -372,7 +372,7 @@ that (we believe) cannot be simulated that way; T adds it.</div></div></details>
 
 
 <section>
-  <h2>Run it in Python</h2>
+  <h2 id="run-it-in-python">Run it in Python</h2>
   <p>Check the Toffoli decomposition and the ABC trick with NumPy alone (rightmost matrix acts first):</p>
   <div class="steps">import numpy as np
 Rz = lambda t: np.diag([np.exp(-1j*t/2), np.exp(1j*t/2)])
@@ -386,7 +386,7 @@ print(np.allclose(A @ X @ B @ X @ C, Ry(th)))     # True</div>
 </section>
 
 <section>
-  <h2>Go deeper</h2>
+  <h2 id="go-deeper">Go deeper</h2>
   <ul class="links">
     <li>Nielsen &amp; Chuang §4.2 (ZYZ), §4.3 (controlled operations, the ABC trick, the Toffoli circuit), §4.5 (universality). Skim §10.5.4 (Gottesman–Knill), §10.6.2 (fault-tolerant π/8 gate) and Appendix 3 (Solovay–Kitaev).</li>
     <li><a href="../18-multi-qubit-gates/">Concept 18</a>: the circuit identities this page builds on. <a href="../19-reversible-logic-and-oracles/">Concept 19</a>: where the Toffoli and the adder come from.</li>
@@ -417,5 +417,5 @@ print(np.allclose(A @ X @ B @ X @ C, Ry(th)))     # True</div>
 </script>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 21 of 26</span></div><div><a href="../23-teleportation-and-superdense-coding/">← Teleportation, superdense coding and no-cloning</a> · <a href="../26-compiling-for-real-chips/">Compiling circuits for real chips →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 21 of 26</span></div><div><a href="../23-teleportation-and-superdense-coding/">← Teleportation, superdense coding and no-cloning</a> · <a href="../26-compiling-for-real-chips/">Compiling circuits for real chips →</a></div></nav>
 </body></html>

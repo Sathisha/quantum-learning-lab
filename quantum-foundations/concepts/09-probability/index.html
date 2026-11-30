@@ -22,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 09 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../08-eigenvalues/">← Eigenvalues and eigenvectors</a> · <a href="../10-qubits-and-dirac-notation/">Qubits and Dirac notation →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part B · Concept 09 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../08-eigenvalues/">← Eigenvalues and eigenvectors</a> · <a href="../10-qubits-and-dirac-notation/">Qubits and Dirac notation →</a></div></nav>
 <title>Probability and Expectation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -104,12 +104,12 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
 
 <header>
   <div class="eyebrow">Concept 09 · Part B · Linear algebra</div>
-  <h1>the probability concept: Probability: distributions and expectation</h1>
+  <h1 id="the-probability-concept-probability-distributions-and-expect">the probability concept: Probability: distributions and expectation</h1>
   <p class="lede">Today joins the complex numbers concept (complex numbers) to chance. A qubit's amplitudes are complex numbers; squaring their size gives the odds of each measurement result.</p>
 </header>
 
 <section>
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="tbl"><table>
     <thead><tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr></thead>
     <tbody>
@@ -138,16 +138,16 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
 </section>
 
 <section>
-  <h2>Back to basics: the three probability rules</h2>
+  <h2 id="back-to-basics-the-three-probability-rules">Back to basics: the three probability rules</h2>
   <p>A fair die has 6 equally likely faces, so each face has probability 1/6. Probability of an event = (number of ways it can happen) ÷ (total number of equally likely outcomes).</p>
-  <h3>NOT: P(not A) = 1 − P(A)</h3>
+  <h3 id="not-p-not-a-1-p-a">NOT: P(not A) = 1 − P(A)</h3>
   <div class="steps">
     <div>P(roll a 6) = 1/6</div>
     <div>P(not a 6) = 1 − 1/6</div>
     <div>           = 6/6 − 1/6</div>
     <div>           = 5/6 ≈ 0.833</div>
   </div>
-  <h3>OR: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</h3>
+  <h3 id="or-p-a-b-p-a-p-b-p-a-b">OR: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</h3>
   <p>Subtract the overlap so it isn't counted twice. If A and B can't both happen, the overlap is 0 and you just add.</p>
   <div class="steps">
     <div>P(1 or 2) = P(1) + P(2) − P(1 and 2)</div>
@@ -155,14 +155,14 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
     <div>          = 2/6</div>
     <div>          = 1/3 ≈ 0.333</div>
   </div>
-  <h3>AND (independent events): P(A ∩ B) = P(A) · P(B)</h3>
+  <h3 id="and-independent-events-p-a-b-p-a-p-b">AND (independent events): P(A ∩ B) = P(A) · P(B)</h3>
   <div class="steps">
     <div>P(coin heads and die 6) = P(heads) · P(6)</div>
     <div>                        = 1/2 · 1/6</div>
     <div>                        = (1·1)/(2·6)</div>
     <div>                        = 1/12 ≈ 0.083</div>
   </div>
-  <h3>One more refresher from the complex numbers concept: size squared of a complex number</h3>
+  <h3 id="one-more-refresher-from-the-complex-numbers-concept-size-squ">One more refresher from the complex numbers concept: size squared of a complex number</h3>
   <div class="steps">
     <div>z = a + bi   →   |z|² = a² + b²</div>
     <div>Example z = i/√2: a = 0, b = 1/√2</div>
@@ -173,14 +173,14 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
 </section>
 
 <section>
-  <h2>The idea</h2>
+  <h2 id="the-idea">The idea</h2>
   <p>A <b>distribution</b> lists every possible outcome with its probability, and those probabilities must add up to exactly 1 (something always happens). The <b>expected value</b> multiplies each outcome's value by its probability and adds the results: it is the average you would see over many repeats, and the point where the bar chart would balance. <b>Variance</b> measures how far results typically land from that average. In quantum computing, a qubit carries complex <b>amplitudes</b> α and β; measuring it gives outcome 0 with probability |α|² and outcome 1 with probability |β|², and these always sum to 1.</p>
 </section>
 
 <section>
-  <h2>Diagrams</h2>
+  <h2 id="diagrams">Diagrams</h2>
 
-  <h3>1. Amplitudes (arrows) → probabilities (bars) → balance point</h3>
+  <h3 id="1-amplitudes-arrows-probabilities-bars-balance-point">1. Amplitudes (arrows) → probabilities (bars) → balance point</h3>
   <p>Left: the two amplitudes drawn on the complex plane with the unit circle (radius 1). Right: each arrow's length squared becomes a bar. Below: outcome 0 is scored +1 and outcome 1 is scored −1; the triangle sits at the expected value, where the seesaw balances. It starts on today's worked example, α = 3/5 and β = 4i/5.</p>
   <figure>
     <div class="twin">
@@ -244,7 +244,7 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
     <figcaption>α = cos θ and β = sin θ · e^(iφ). Moving θ shifts probability between the bars. Moving φ spins β around the circle but its length stays the same, so the bars do not change: phase is invisible to this measurement.</figcaption>
   </figure>
 
-  <h3>2. Expected value as the balance point</h3>
+  <h3 id="2-expected-value-as-the-balance-point">2. Expected value as the balance point</h3>
   <p>A general distribution: values 1, 2, 3, 4 with probabilities 0.1, 0.2, 0.3, 0.4. Picture each bar as a weight on a plank. The plank balances at E[X] = 3.0.</p>
   <figure class="plate">
     <svg viewBox="0 0 360 230" role="img" aria-label="Distribution balancing at 3">
@@ -276,7 +276,7 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
 </section>
 
 <section>
-  <h2>Key formula</h2>
+  <h2 id="key-formula">Key formula</h2>
   <div class="key">
     <div class="f">E[X] = Σ xᵢ · pᵢ</div>
     <div class="f2">with pᵢ = |αᵢ|²  and  Σ pᵢ = 1</div>
@@ -285,9 +285,9 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
 </section>
 
 <section>
-  <h2>Worked example</h2>
+  <h2 id="worked-example">Worked example</h2>
   <p>A qubit has amplitudes α = 3/5 (outcome 0) and β = 4i/5 (outcome 1). Outcome 0 scores +1, outcome 1 scores −1. Find the probabilities, the expected value and the variance.</p>
-  <h3>Step 1: probability of outcome 0</h3>
+  <h3 id="step-1-probability-of-outcome-0">Step 1: probability of outcome 0</h3>
   <div class="steps">
     <div>α = 3/5 = 3/5 + 0i     <span class="c">(a = 3/5, b = 0)</span></div>
     <div>|α|² = (3/5)² + 0²</div>
@@ -295,7 +295,7 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
     <div>     = 9/25</div>
     <div>     = 0.36</div>
   </div>
-  <h3>Step 2: probability of outcome 1</h3>
+  <h3 id="step-2-probability-of-outcome-1">Step 2: probability of outcome 1</h3>
   <div class="steps">
     <div>β = 4i/5 = 0 + (4/5)i   <span class="c">(a = 0, b = 4/5)</span></div>
     <div>|β|² = 0² + (4/5)²</div>
@@ -303,20 +303,20 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
     <div>     = 16/25</div>
     <div>     = 0.64</div>
   </div>
-  <h3>Step 3: check they sum to 1</h3>
+  <h3 id="step-3-check-they-sum-to-1">Step 3: check they sum to 1</h3>
   <div class="steps">
     <div>9/25 + 16/25 = (9 + 16)/25</div>
     <div>             = 25/25</div>
     <div>             = 1   <span class="ok">✓ a valid distribution</span></div>
   </div>
-  <h3>Step 4: expected value</h3>
+  <h3 id="step-4-expected-value">Step 4: expected value</h3>
   <div class="steps">
     <div>E[X] = (+1)·0.36 + (−1)·0.64</div>
     <div>     = 0.36 + (−0.64)</div>
     <div>     = 0.36 − 0.64</div>
     <div>     = −0.28</div>
   </div>
-  <h3>Step 5: variance, Var(X) = E[X²] − (E[X])²</h3>
+  <h3 id="step-5-variance-var-x-e-x-e-x">Step 5: variance, Var(X) = E[X²] − (E[X])²</h3>
   <div class="steps">
     <div>X² values: (+1)² = 1 and (−1)² = 1</div>
     <div>E[X²] = 1·0.36 + 1·0.64</div>
@@ -327,7 +327,7 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
     <div>       = 0.9216</div>
     <div>σ = √0.9216 = 0.96   <span class="c">(since 0.96 · 0.96 = 0.9216)</span></div>
   </div>
-  <h3>Check</h3>
+  <h3 id="check">Check</h3>
   <div class="steps">
     <div>Variance the long way, Var = Σ (xᵢ − μ)² · pᵢ, with μ = −0.28:</div>
     <div>(+1 − (−0.28))² · 0.36 = (1.28)² · 0.36 = 1.6384 · 0.36 = 0.589824</div>
@@ -338,7 +338,7 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
 </section>
 
 <section>
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul class="mist">
     <li><b>Squaring the amplitude instead of its size.</b> (4i/5)² = 16i²/25 = −16/25, a negative "probability". Square the modulus: |4i/5|² = 16/25.</li>
     <li><b>Forgetting the probabilities must add to 1.</b> Always check Σ pᵢ = 1. If amplitudes (1, 1) give 1 + 1 = 2, the state was not normalised: divide each by √2.</li>
@@ -347,11 +347,11 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
 </section>
 
 <section>
-  <h2>Practice question</h2>
+  <h2 id="practice-question">Practice question</h2>
   <p class="q">A qubit has amplitudes α = 1/√2 (outcome 0, scored +1) and β = i/√2 (outcome 1, scored −1). Give each outcome's probability and the expected value.</p>
   <details>
     <summary>Show answer</summary>
-    <h3>Probability of outcome 0</h3>
+    <h3 id="probability-of-outcome-0">Probability of outcome 0</h3>
     <div class="steps">
       <div>α = 1/√2 + 0i   <span class="c">(a = 1/√2, b = 0)</span></div>
       <div>|α|² = (1/√2)² + 0²</div>
@@ -359,7 +359,7 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
       <div>     = 1/2       <span class="c">(because √2 · √2 = 2)</span></div>
       <div>     = 0.5</div>
     </div>
-    <h3>Probability of outcome 1</h3>
+    <h3 id="probability-of-outcome-1">Probability of outcome 1</h3>
     <div class="steps">
       <div>β = 0 + (1/√2)i   <span class="c">(a = 0, b = 1/√2)</span></div>
       <div>|β|² = 0² + (1/√2)²</div>
@@ -367,11 +367,11 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
       <div>     = 0.5</div>
       <div class="c">Same via the conjugate: β·β* = (i/√2)(−i/√2) = −i²/2 = −(−1)/2 = 1/2</div>
     </div>
-    <h3>Check the sum</h3>
+    <h3 id="check-the-sum">Check the sum</h3>
     <div class="steps">
       <div>0.5 + 0.5 = 1   <span class="ok">✓</span></div>
     </div>
-    <h3>Expected value</h3>
+    <h3 id="expected-value">Expected value</h3>
     <div class="steps">
       <div>E[X] = (+1)·0.5 + (−1)·0.5</div>
       <div>     = 0.5 − 0.5</div>
@@ -382,7 +382,7 @@ footer{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18p
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Expected value of a fair six-sided die?</p><details><summary>Show worked answer</summary><div><div class="steps">(1 + 2 + 3 + 4 + 5 + 6)/6 = 21/6 = 3.5</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>A qubit has amplitudes (0.6, 0.8i). Give P(0) and P(1).</p><details><summary>Show worked answer</summary><div><div class="steps">P(0) = 0.6² = 0.36
 P(1) = |0.8i|² = 0.64
@@ -394,7 +394,7 @@ P(at least one 1) = 1 − P(both 0) = 1 − ¼ = ¾</div></div></details></div><
 
 
 <section>
-  <h2>Check it in NumPy</h2>
+  <h2 id="check-it-in-numpy">Check it in NumPy</h2>
 <pre>import numpy as np
 amp = np.array([1/np.sqrt(2), 1j/np.sqrt(2)])   # α, β
 p = np.abs(amp)**2                               # |α|², |β|²
@@ -403,7 +403,7 @@ print(np.dot([+1, -1], p))                       # E[X] = 0.0</pre>
 </section>
 
 <section>
-  <h2>Go deeper</h2>
+  <h2 id="go-deeper">Go deeper</h2>
   <ul class="links">
     <li><a href="https://github.com/Sathisha/quantum-learning-lab/blob/main/quantum-foundations/concepts/09-probability/notebook.ipynb">Tutorial notebook (.ipynb, to run yourself)</a></li>
     <li><a href="notebook.html">The same tutorial as a web page</a></li>
@@ -474,4 +474,4 @@ print(np.dot([+1, -1], p))                       # E[X] = 0.0</pre>
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 09 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../08-eigenvalues/">← Eigenvalues and eigenvectors</a> · <a href="../10-qubits-and-dirac-notation/">Qubits and Dirac notation →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part B · Concept 09 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../08-eigenvalues/">← Eigenvalues and eigenvectors</a> · <a href="../10-qubits-and-dirac-notation/">Qubits and Dirac notation →</a></div></nav></body></html>

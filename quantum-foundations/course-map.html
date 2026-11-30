@@ -106,7 +106,7 @@ aside.open{transform:none}
 </head>
 <body>
 <header class="top">
- <h1>Quantum course map</h1>
+ <h1 id="quantum-course-map">Quantum course map</h1>
  <div class="srch"><input id="q" type="search" placeholder="Find an idea: kickback, QFT…" aria-label="Search ideas" autocomplete="off"><div id="res" role="listbox"></div></div>
  <div class="pop"><button class="hb" id="bTh" aria-expanded="false"><span class="lg">Connect the dots</span><span class="sm">Threads</span></button>
   <div class="menu" id="mTh"><p class="note">Draw one idea’s path across modules. Pick it again to clear.</p><div id="threads"></div></div></div>
@@ -361,12 +361,12 @@ function renderPanel(){
   const link=n.pg?`<p><a class="lnk" href="${B+n.pg}" target="_blank" rel="noopener">Open your study page →</a></p>`:'';
   panel.style.setProperty('--pc',c);
   panel.innerHTML=`<button class="close" aria-label="Close">×</button><div class="crumb">${path.map(p=>`<a data-go="${p.i}">${esc(p.l.replace(/ · .*/,''))}</a>`).join('<span>›</span>')}</div>
-  <h2 style="color:${c}">${esc(n.l)}</h2><div class="chips"><span class="chip st-${n.s}">${ST[n.s]}</span>${n.w?`<span class="chip" style="color:var(--mut)">${esc(n.w)}</span>`:''}</div>
+  <h2 style="color:${c}" id="esc-n-l">${esc(n.l)}</h2><div class="chips"><span class="chip st-${n.s}">${ST[n.s]}</span>${n.w?`<span class="chip" style="color:var(--mut)">${esc(n.w)}</span>`:''}</div>
   <p class="desc">${fm(n.d)}</p>${n.k?`<div class="key">${fm(n.k)}</div>`:''}${link}
-  ${n.ch.length?`<h3>Inside (${n.ch.length})</h3><div class="go">${n.ch.map(o=>btn(o.i)).join('')}</div>`:''}
-  ${n.c.length?`<h3>Connects to</h3><div class="go">${n.c.map(i=>btn(i)).join('')}</div>`:''}
-  ${back.length?`<h3>Used by</h3><div class="go">${back.map(i=>btn(i)).join('')}</div>`:''}
-  ${ths.length?`<h3>Threads through here</h3><div class="go">${ths.map(i=>`<button data-th="${i}"><i style="background:var(--acc)"></i>${esc(TH[i][0])}</button>`).join('')}</div>`:''}
+  ${n.ch.length?`<h3 id="inside-n-ch-length">Inside (${n.ch.length})</h3><div class="go">${n.ch.map(o=>btn(o.i)).join('')}</div>`:''}
+  ${n.c.length?`<h3 id="connects-to">Connects to</h3><div class="go">${n.c.map(i=>btn(i)).join('')}</div>`:''}
+  ${back.length?`<h3 id="used-by">Used by</h3><div class="go">${back.map(i=>btn(i)).join('')}</div>`:''}
+  ${ths.length?`<h3 id="threads-through-here">Threads through here</h3><div class="go">${ths.map(i=>`<button data-th="${i}"><i style="background:var(--acc)"></i>${esc(TH[i][0])}</button>`).join('')}</div>`:''}
   ${n.p?`<label class="got"><input type="checkbox" id="gotit" ${got[n.i]?'checked':''}> I’ve got this one</label>`:'<p class="tip">Drag to pan, scroll or pinch to zoom. Click a node to open it; click again to fold it. Magenta dashes show what the selected idea connects to.</p>'}`;
 }
 function renderThreads(){document.getElementById('threads').innerHTML=TH.map((t,i)=>`<button class="mi" data-th="${i}" aria-pressed="${thread===i}">${esc(t[0])}<small>${esc(t[3])}</small></button>`).join('');const c=document.getElementById('thchip');if(thread>=0){c.hidden=false;c.innerHTML=`<b>${esc(TH[thread][0])}</b> · ${esc(TH[thread][3])} Follow 1 → ${TH[thread][2].length}.<button data-th="${thread}" aria-label="Clear thread">×</button>`}else c.hidden=true}

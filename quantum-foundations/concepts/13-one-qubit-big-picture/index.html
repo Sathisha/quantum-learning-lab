@@ -109,17 +109,17 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 .bars span{font:500 .62rem var(--mono);color:var(--muted)}
 </style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 13 of 26</span></div><div><a href="../12-gates/">← Gates as matrices</a> · <a href="../14-tensor-products/">Two qubits and tensor products →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part C · Concept 13 of 26</span></div><div><a href="../12-gates/">← Gates as matrices</a> · <a href="../14-tensor-products/">Two qubits and tensor products →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 13 · Part C · One qubit</div>
-  <h1>One qubit, the whole picture</h1>
+  <h1 id="one-qubit-the-whole-picture">One qubit, the whole picture</h1>
   <p class="lede">The first three weeks gave us one qubit in four languages: a column vector in ℂ², a ket, an arrow on the Bloch sphere, and a gate as a turn of that sphere. This page joins them up. Orthonormal bases become opposite points, measurements become diameters, gates become rotations, a gate's eigenvectors become its axis, and its eigenvalues become the angle it turns through. It is where the trigonometry, e<sup>iθ</sup>, inner product and eigenvalue pages all meet.</p>
   <div class="toc"><a href="#dictionary">Dictionary</a><a href="#state">State = point</a><a href="#why-half">Why θ/2</a><a href="#bases">Bases = diameters</a><a href="#gates">Gates = rotations</a><a href="#eigen-axis">Eigen = axis + angle</a><a href="#watch">Videos</a><a href="#explore">Explorer</a><a href="#conjugation">HZH = X</a><a href="#trace">One trace</a><a href="#recap">Weeks 1–3 recap</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="scroll"><table>
     <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
     <tr><td class="sym">|ψ⟩</td><td class="say">ket psi</td><td>A qubit state: a unit column vector in ℂ².</td></tr>
@@ -133,7 +133,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="dictionary">
-  <h2>The dictionary: pictures ↔ symbols</h2>
+  <h2 id="the-dictionary-pictures-symbols">The dictionary: pictures ↔ symbols</h2>
   <p>The first quantum pages used pictures; this one proved each one in symbols. Here is the full translation in one table. The rest of the page goes through it row by row.</p>
   <div class="scroll"><table>
     <tr><th>Picture</th><th>Symbol</th><th>Section</th></tr>
@@ -150,7 +150,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section class="xt" id="watch">
-  <h2>Watch it: four short animations</h2>
+  <h2 id="watch-it-four-short-animations">Watch it: four short animations</h2>
   <p>Every frame is computed from the amplitudes, using the same rules as this page, so what you see is exact. Tap to play; each is under a minute.</p>
 <figure style="margin:0;display:flex;flex-direction:column;gap:8px"><video controls playsinline preload="none" poster="../../videos/bases-are-diameters.jpg" style="width:100%;height:auto;display:block;border-radius:10px;background:#0f141b"><source src="../../videos/bases-are-diameters.mp4" type="video/mp4"></video><figcaption style="font-size:.9rem;opacity:.8">1 · Bases are diameters: why θ/2, the Z, X and Y bases, and the ½ overlap of a quarter turn (39 s).</figcaption></figure>
 <figure style="margin:0;display:flex;flex-direction:column;gap:8px"><video controls playsinline preload="none" poster="../../videos/gates-are-rotations.jpg" style="width:100%;height:auto;display:block;border-radius:10px;background:#0f141b"><source src="../../videos/gates-are-rotations.mp4" type="video/mp4"></video><figcaption style="font-size:.9rem;opacity:.8">2 · Gates are rotations: X, Z, H, S and T turning the sphere about their eigenvector axes; then HZH = X as a moved axis (51 s).</figcaption></figure>
@@ -160,7 +160,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 
 
 <section id="state">
-  <h2>1 · A state is a point on the sphere</h2>
+  <h2 id="1-a-state-is-a-point-on-the-sphere">1 · A state is a point on the sphere</h2>
   <p>A qubit α|0⟩ + β|1⟩ has two complex numbers, which is four real numbers. Normalisation (|α|² + |β|² = 1) removes one, and the invisible global phase (<a href="../03-euler-and-phase/#qubit">e<sup>iθ</sup> page</a>) removes another. That leaves two angles:</p>
   <div class="formula">|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩</div>
   <p>Read the angles as a point on a sphere, the <b>Bloch vector</b>:</p>
@@ -180,7 +180,7 @@ x = 2·Re(ᾱβ)     y = 2·Im(ᾱβ)     z = |α|² − |β|²</div>
 </section>
 
 <section id="why-half">
-  <h2>2 · Why θ/2? Opposite points are orthogonal vectors</h2>
+  <h2 id="2-why-2-opposite-points-are-orthogonal-vectors">2 · Why θ/2? Opposite points are orthogonal vectors</h2>
   <p>|0⟩ and |1⟩ are orthogonal: 90° apart as vectors in ℂ². On the sphere they are the poles, 180° apart. Halving the angle is what turns "opposite on the sphere" into "orthogonal in ℂ²". Here is the check for every point. The point opposite (θ, φ) is (π − θ, φ + π):</p>
   <div class="steps">|ψ⟩  = cos(θ/2)|0⟩ + e^(iφ) sin(θ/2)|1⟩
 |ψ⊥⟩ = cos((π−θ)/2)|0⟩ + e^(i(φ+π)) sin((π−θ)/2)|1⟩
@@ -194,7 +194,7 @@ x = 2·Re(ᾱβ)     y = 2·Im(ᾱβ)     z = |α|² − |β|²</div>
 </section>
 
 <section id="bases">
-  <h2>3 · An orthonormal basis is a diameter, and a diameter is a measurement</h2>
+  <h2 id="3-an-orthonormal-basis-is-a-diameter-and-a-diameter-is-a-mea">3 · An orthonormal basis is a diameter, and a diameter is a measurement</h2>
   <p>An orthonormal basis of ℂ² is two unit vectors with ⟨b₁|b₂⟩ = 0 (<a href="../06-inner-products-and-bases/#onb">orthonormal bases</a>). By section 2, that is <b>two opposite points</b>, which is one diameter of the sphere. Every diameter is a possible measurement, and the three axes are the three standard ones:</p>
   <div class="scroll"><table>
     <tr><th>Basis</th><th>Kets</th><th>Linear-algebra names</th><th>Diameter</th></tr>
@@ -202,7 +202,7 @@ x = 2·Re(ᾱβ)     y = 2·Im(ᾱβ)     z = |α|² − |β|²</div>
     <tr><td>X (Hadamard)</td><td class="sym">|+⟩, |−⟩</td><td class="sym">h₊, h₋</td><td>x-axis</td></tr>
     <tr><td>Y (circular)</td><td class="sym">|+i⟩, |−i⟩</td><td class="sym">c₊, c₋</td><td>y-axis</td></tr>
   </table></div>
-  <h3>The Born rule, in any basis</h3>
+  <h3 id="the-born-rule-in-any-basis">The Born rule, in any basis</h3>
   <div class="formula">P(x) = |⟨x|ψ⟩|² = ⟨ψ|P<sub>x</sub>|ψ⟩,   P<sub>x</sub> = |x⟩⟨x|</div>
   <p>After the measurement the state <i>is</i> |x⟩. Geometrically, the outcome probability is the "shadow" of the arrow on that diameter: <span class="m">P(+n end) = (1 + n·m)/2</span>. Each basis sees only one coordinate of the arrow:</p>
   <div class="scroll"><table>
@@ -216,9 +216,9 @@ x = 2·Re(ᾱβ)     y = 2·Im(ᾱβ)     z = |α|² − |β|²</div>
 </section>
 
 <section id="gates">
-  <h2>4 · A gate is a rotation of the sphere</h2>
+  <h2 id="4-a-gate-is-a-rotation-of-the-sphere">4 · A gate is a rotation of the sphere</h2>
   <p>A gate is unitary: U†U = I. Unitaries keep every inner product, ⟨Uφ|Uψ⟩ = ⟨φ|U†U|ψ⟩ = ⟨φ|ψ⟩, so they keep every overlap. By the overlap rule, they keep every angle between Bloch arrows. A map of the sphere that keeps all angles and can be undone is a <b>rigid rotation</b>. That is why every single-qubit gate "turns the ball".</p>
-  <h3>Writing a gate from where it sends the basis</h3>
+  <h3 id="writing-a-gate-from-where-it-sends-the-basis">Writing a gate from where it sends the basis</h3>
   <p>If a gate sends |0⟩ → |u₀⟩ and |1⟩ → |u₁⟩, then</p>
   <div class="formula">U = |u₀⟩⟨0| + |u₁⟩⟨1|</div>
   <p>Read it as instructions: "take the |0⟩-part, output u₀; take the |1⟩-part, output u₁". It is the same rule as "column j is the image of e<sub>j</sub>" (<a href="../07-matrices-and-linear-maps/#outer">outer products</a>):</p>
@@ -234,7 +234,7 @@ H|+⟩ = |0⟩⟨+|+⟩ + |1⟩⟨−|+⟩ = |0⟩·1 + |1⟩·0 = |0⟩
 </section>
 
 <section id="eigen-axis">
-  <h2>5 · Eigenvectors are the axis; eigenvalues give the angle</h2>
+  <h2 id="5-eigenvectors-are-the-axis-eigenvalues-give-the-angle">5 · Eigenvectors are the axis; eigenvalues give the angle</h2>
   <p>A rotation leaves exactly two points where they are: the two ends of its axis. In vector language, a state that a gate "leaves alone" is one it only multiplies by a number, U|v⟩ = λ|v⟩, which is an eigenvector (<a href="../08-eigenvalues/">eigenvalues page</a>). The extra λ is a pure phase (|λ| = 1 for a unitary), so it is a global phase and the point really does not move.</p>
   <div class="key"><b>Spectral form.</b> A gate's two eigenvectors are orthogonal (opposite ends of the axis), so they form a basis, and the gate is
     <span class="m">U = λ₁|v₁⟩⟨v₁| + λ₂|v₂⟩⟨v₂|</span>.
@@ -258,7 +258,7 @@ So U turns the sphere by γ = arg(λ₂/λ₁) about the axis through v₁.</div
 </section>
 
 <section id="explore">
-  <h2>Explorer: pick a gate and a state</h2>
+  <h2 id="explorer-pick-a-gate-and-a-state">Explorer: pick a gate and a state</h2>
   <p>The amber line is the gate's axis (its eigenvectors). The hollow dot is the starting state; the filled dot is where the gate sends it.</p>
   <figure>
     <svg id="bx" viewBox="0 0 340 320" style="max-width:420px;margin:0 auto" role="img" aria-label="Bloch sphere showing the chosen gate's axis and the chosen state before and after the gate"></svg>
@@ -269,7 +269,7 @@ So U turns the sphere by γ = arg(λ₂/λ₁) about the axis through v₁.</div
 </section>
 
 <section id="conjugation">
-  <h2>6 · Conjugation moves the axis: HZH = X, proved</h2>
+  <h2 id="6-conjugation-moves-the-axis-hzh-x-proved">6 · Conjugation moves the axis: HZH = X, proved</h2>
   <p>Sandwich a gate M between U and U†. Using the spectral form and (U|v⟩)† = ⟨v|U†:</p>
   <div class="formula">U (Σ λ<sub>k</sub>|v<sub>k</sub>⟩⟨v<sub>k</sub>|) U† = Σ λ<sub>k</sub> |Uv<sub>k</sub>⟩⟨Uv<sub>k</sub>|</div>
   <p><b>The eigenvalues stay; the eigenvectors are carried along by U.</b> On the sphere: the same turn, about an axis that U has moved.</p>
@@ -281,7 +281,7 @@ So U turns the sphere by γ = arg(λ₂/λ₁) about the axis through v₁.</div
 </section>
 
 <section id="trace">
-  <h2>One trace that uses every idea</h2>
+  <h2 id="one-trace-that-uses-every-idea">One trace that uses every idea</h2>
   <p>Start at |0⟩, apply H, then S, then measure in each of the three bases.</p>
   <div class="steps">|0⟩                         north pole
 H|0⟩ = (|0⟩ + |1⟩)/√2 = |+⟩   half turn about (x+z)/√2: north pole → +x
@@ -293,7 +293,7 @@ Y basis:  ⟨+i|+i⟩ = ½(1·1 + conj(i)·i) = ½(1 + 1) = 1     <span class="n
 </section>
 
 <section id="recap">
-  <h2>Weeks 1–3 on one page</h2>
+  <h2 id="weeks-1-3-on-one-page">Weeks 1–3 on one page</h2>
   <p>The main results so far, in learning order, each with the page that teaches it.</p>
   <div class="scroll"><table>
     <tr><th>Week</th><th>Result</th><th>Page</th></tr>
@@ -315,7 +315,7 @@ Y basis:  ⟨+i|+i⟩ = ½(1·1 + conj(i)·i) = ½(1 + 1) = 1     <span class="n
 </section>
 
 <section id="mistakes">
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul>
     <li><b>Mixing up 90° and 180°.</b> Orthogonal vectors (90° in ℂ²) are opposite points (180° on the sphere).</li>
     <li><b>Reading an eigenvalue as the angle.</b> The turn is the <i>phase difference</i> of the two eigenvalues. Z has eigenvalues 1 and −1 and turns by π.</li>
@@ -326,7 +326,7 @@ Y basis:  ⟨+i|+i⟩ = ½(1·1 + conj(i)·i) = ½(1 + 1) = 1     <span class="n
 </section>
 
 <section id="practice">
-  <h2>Practice</h2>
+  <h2 id="practice-2">Practice</h2>
   <ol>
     <li>What axis does T turn about, and by how much? Where does T send |+⟩ (give θ and φ)?</li>
     <li>A state sits 60° from the north pole. What is |⟨0|ψ⟩|²? Use the overlap rule.</li>
@@ -346,7 +346,7 @@ Y basis:  ⟨+i|+i⟩ = ½(1·1 + conj(i)·i) = ½(1 + 1) = 1     <span class="n
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Which Pauli gate has |+⟩ and |−⟩ as eigenvectors?</p><details><summary>Show worked answer</summary><div><div class="steps">X: X|+⟩ = |+⟩, X|−⟩ = −|−⟩</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>What is H's rotation axis on the Bloch sphere?</p><details><summary>Show worked answer</summary><div><div class="steps">The line through its eigenvectors: (x + z)/√2,
 halfway between +x and +z. H turns 180° about it.</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Compute HYH.</p><details><summary>Show worked answer</summary><div><div class="steps">H swaps x and z and flips y: HYH = −Y
@@ -360,7 +360,7 @@ difference = [0 1; 1 0] = X ✓</div></div></details></div></div>
 
 
 <section id="numpy">
-  <h2>Check it in NumPy</h2>
+  <h2 id="check-it-in-numpy">Check it in NumPy</h2>
 <pre>import numpy as np
 def bloch(psi):
     a, b = psi
@@ -426,5 +426,5 @@ print(np.allclose(H @ Z @ H, X), np.allclose(S @ X @ S.conj().T, [[0, -1j], [1j,
 </script>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 13 of 26</span></div><div><a href="../12-gates/">← Gates as matrices</a> · <a href="../14-tensor-products/">Two qubits and tensor products →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part C · Concept 13 of 26</span></div><div><a href="../12-gates/">← Gates as matrices</a> · <a href="../14-tensor-products/">Two qubits and tensor products →</a></div></nav>
 </body></html>

@@ -115,23 +115,23 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 .bars span{font:500 .62rem var(--mono);color:var(--muted)}
 </style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 24 of 26</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 24 of 26</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 24 · Part E</div>
-  <h1>Phase estimation</h1>
+  <h1 id="phase-estimation">Phase estimation</h1>
   <p class="lede">Reading the eigenvalue of a gate as a binary number. Phase kickback writes the phase onto control qubits, powers of the gate spread it over many qubits, and the inverse QFT turns it into bits you can measure. It is the engine inside Shor's algorithm, quantum counting and quantum chemistry. <span class="pill">Week 5</span></p>
   <div class="toc"><a href="#problem">The problem</a><a href="#cycle">Why phases?</a><a href="#one">One qubit</a><a href="#twobits">Two bits by hand</a><a href="#circuit">Full circuit</a><a href="#approx">Inexact φ</a><a href="#explore">Try it</a><a href="#superpos">Non-eigenvectors</a><a href="#uses">Uses</a><a href="#shor">Toward Shor</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="scroll"><table>
 <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr><tr><td class="sym">φ</td><td class="say">phi</td><td>The phase to find, as a fraction of a full turn: 0 ≤ φ < 1.</td></tr><tr><td class="sym">U|u⟩ = e<sup>2πiφ</sup>|u⟩</td><td class="say">U on u is e to the two pi i phi times u</td><td>|u⟩ is an eigenvector of U; its eigenvalue is a point on the unit circle at angle 2πφ.</td></tr><tr><td class="sym">t</td><td class="say">t</td><td>Number of counting qubits; the answer comes out as a t-bit fraction.</td></tr><tr><td class="sym">N = 2ᵗ</td><td class="say">N equals two to the t</td><td>Number of possible outcomes y = 0 … N − 1.</td></tr><tr><td class="sym">y / N</td><td class="say">y over N</td><td>The estimate of φ read off the counting register.</td></tr><tr><td class="sym">0.φ₁φ₂φ₃</td><td class="say">binary point phi one phi two phi three</td><td>A binary fraction: φ₁/2 + φ₂/4 + φ₃/8.</td></tr><tr><td class="sym">|ψ⟩ = Σ c<sub>k</sub>|u<sub>k</sub>⟩</td><td class="say">psi equals the sum of c k times u k</td><td>Any input written in U's eigenvectors (the spectral theorem says you always can).</td></tr><tr><td class="sym">a mod N</td><td class="say">a mod N</td><td>The remainder of a after dividing by N: clock arithmetic.</td></tr><tr><td class="sym">QFT†</td><td class="say">inverse QFT</td><td>The inverse quantum Fourier transform, F<sub>N</sub>† (<a href="../22-quantum-fourier-transform/#inverse">page 22</a>).</td></tr></table></div>
 </section>
 
 <section id="basics">
-  <h2>Back to basics: binary fractions</h2>
+  <h2 id="back-to-basics-binary-fractions">Back to basics: binary fractions</h2>
   <p>Decimal 0.375 means 3/10 + 7/100 + 5/1000. Binary works the same way with halves, quarters, eighths:</p>
   <div class="steps">0.011 (binary) = 0/2 + 1/4 + 1/8 = 3/8 = 0.375
 0.001 (binary) = 1/8 = 0.125
@@ -141,7 +141,7 @@ A t-bit fraction is an integer y divided by 2ᵗ:
 </section>
 
 <section id="problem">
-  <h2>The problem</h2>
+  <h2 id="the-problem">The problem</h2>
   <p>Every gate U is unitary, so its eigenvalues sit on the unit circle (<a href="../13-one-qubit-big-picture/#eigen-axis">page 13</a>): U|u⟩ = e<sup>2πiφ</sup>|u⟩. <b>Phase estimation</b> takes a circuit for U and a copy of |u⟩, and outputs the bits of φ.</p>
   <div class="formula">U|u⟩ = e<sup>2πiφ</sup>|u⟩  →  measure y with y/2ᵗ ≈ φ</div>
   <p class="aloud">Read it aloud: <b>"if u is an eigenvector of U with phase phi, the circuit reads out phi to t bits."</b></p>
@@ -149,7 +149,7 @@ A t-bit fraction is an integer y divided by 2ᵗ:
 </section>
 
 <section id="cycle">
-  <h2>Why eigenphases matter: a cycle hides its length in a phase</h2>
+  <h2 id="why-eigenphases-matter-a-cycle-hides-its-length-in-a-phase">Why eigenphases matter: a cycle hides its length in a phase</h2>
   <p>Take the permutation matrix that moves the entries of a 6-vector round two little cycles, 0 → 1 → 2 → 0 and 3 → 4 → 5 → 3. It only reorders coordinates, so it keeps every length the same: it is <b>unitary</b> (<a href="../07-matrices-and-linear-maps/">page 07</a>). Now try the vector that turns by a third of a circle from slot to slot:</p>
   <div class="steps">θ = 2π/3 = 120°
 v = |0⟩ + e^(iθ)|1⟩ + e^(2iθ)|2⟩
@@ -165,7 +165,7 @@ a cycle of length 4: 1, 3, 9, 11</div>
 </section>
 
 <section id="one">
-  <h2>One counting qubit: kickback turns phase into a bias</h2>
+  <h2 id="one-counting-qubit-kickback-turns-phase-into-a-bias">One counting qubit: kickback turns phase into a bias</h2>
   <p>Put a control in |+⟩ and the eigenvector |u⟩ under a controlled-U. As on <a href="../18-multi-qubit-gates/#cu">page 18</a>, the target doesn't change; the phase moves to the control:</p>
   <div class="circrow"><div><svg viewBox="0 0 333.2 84" role="img" aria-label="One-ancilla phase estimation" style="width:416px;max-width:100%;height:auto;margin:0 auto"><text x="49.2" y="27" text-anchor="end" font-size="13">|0⟩</text><text x="49.2" y="67" text-anchor="end" font-size="13">|u⟩</text><line x1="55.2" y1="22" x2="321.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="62" x2="321.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><rect x="84.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="99.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="157.2" y1="22" x2="157.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="157.2" cy="22" r="5.5" fill="var(--ang)"/><rect x="142.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="157.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">U</text><rect x="200.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="215.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="258.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M264.2 28A10 10 0 0 1 282.2 28" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="273.2" y1="29" x2="281.2" y2="14" stroke="var(--cos)" stroke-width="1.6"/></svg></div></div>
   <div class="steps"><span class="n">After H:</span>
@@ -181,7 +181,7 @@ a cycle of length 4: 1, 3, 9, 11</div>
 </section>
 
 <section id="twobits">
-  <h2>Two bits by hand, before any QFT</h2>
+  <h2 id="two-bits-by-hand-before-any-qft">Two bits by hand, before any QFT</h2>
   <p>Two facts make powers of U useful:</p>
   <ul>
     <li><b>The whole-number part of φ doesn't matter</b>, because e<sup>2πi</sup> = 1. Only the digits after the binary point count.</li>
@@ -203,7 +203,7 @@ H turns that into |φ₁⟩ exactly</div>
 </section>
 
 <section id="circuit">
-  <h2>The full circuit</h2>
+  <h2 id="the-full-circuit">The full circuit</h2>
   <p>Use t counting qubits, all starting in |+⟩. Counting qubit j controls U<sup>2ʲ</sup>: U once, U², U⁴, and so on. Because U<sup>k</sup>|u⟩ = e<sup>2πiφk</sup>|u⟩ (the "p(A) acts as p(λ)" rule from <a href="../08-eigenvalues/#powers">page 08</a>), qubit j picks up the phase e<sup>2πiφ·2ʲ</sup>.</p>
   <div class="circrow"><div><svg viewBox="0 0 473.2 164" role="img" aria-label="Phase estimation with three counting qubits" style="width:521px;max-width:100%;height:auto;margin:0 auto"><text x="73.2" y="27" text-anchor="end" font-size="13">|0⟩ y₂</text><text x="73.2" y="67" text-anchor="end" font-size="13">|0⟩ y₁</text><text x="73.2" y="107" text-anchor="end" font-size="13">|0⟩ y₀</text><text x="73.2" y="147" text-anchor="end" font-size="13">|u⟩</text><line x1="79.2" y1="22" x2="461.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="79.2" y1="62" x2="461.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="79.2" y1="102" x2="461.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><line x1="79.2" y1="142" x2="461.2" y2="142" stroke="var(--muted)" stroke-width="1.5"/><rect x="108.19999999999999" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="123.19999999999999" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="108.19999999999999" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="123.19999999999999" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="108.19999999999999" y="88" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="123.19999999999999" y="107" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="181.2" y1="102" x2="181.2" y2="142" stroke="var(--ang)" stroke-width="2"/><circle cx="181.2" cy="102" r="5.5" fill="var(--ang)"/><rect x="166.2" y="128" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="181.2" y="147" text-anchor="middle" font-size="13" style="fill:var(--ang)">U</text><line x1="239.2" y1="62" x2="239.2" y2="142" stroke="var(--ang)" stroke-width="2"/><circle cx="239.2" cy="62" r="5.5" fill="var(--ang)"/><rect x="224.2" y="128" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="239.2" y="147" text-anchor="middle" font-size="13" style="fill:var(--ang)">U²</text><line x1="297.2" y1="22" x2="297.2" y2="142" stroke="var(--ang)" stroke-width="2"/><circle cx="297.2" cy="22" r="5.5" fill="var(--ang)"/><rect x="282.2" y="128" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="297.2" y="147" text-anchor="middle" font-size="13" style="fill:var(--ang)">U⁴</text><rect x="331.2" y="8" width="48" height="108" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="355.2" y="67.0" text-anchor="middle" font-size="13" style="fill:var(--ang)">QFT†</text><rect x="398.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M404.2 28A10 10 0 0 1 422.2 28" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="413.2" y1="29" x2="421.2" y2="14" stroke="var(--cos)" stroke-width="1.6"/><rect x="398.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M404.2 68A10 10 0 0 1 422.2 68" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="413.2" y1="69" x2="421.2" y2="54" stroke="var(--cos)" stroke-width="1.6"/><rect x="398.2" y="88" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M404.2 108A10 10 0 0 1 422.2 108" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="413.2" y1="109" x2="421.2" y2="94" stroke="var(--cos)" stroke-width="1.6"/></svg></div></div>
   <p>Reading the counting register as one integer y = y₀ + 2y₁ + 4y₂, the kickbacks combine (the product form from <a href="../22-quantum-fourier-transform/#product">page 22</a>, read backwards):</p>
@@ -211,7 +211,7 @@ H turns that into |φ₁⟩ exactly</div>
 with N = 2ᵗ</div>
   <p>If φ = x/N exactly, that is (1/√N) Σ ω<sup>xy</sup>|y⟩ with ω = e<sup>2πi/N</sup>: the Fourier wave |f<sub>x</sub>⟩ = F<sub>N</sub>|x⟩. So the <b>inverse QFT turns it back into the single basis state |x⟩</b>, and we read x = Nφ with certainty.</p>
   <div class="key"><b>Three ideas in one circuit.</b> Kickback (page 18) writes φ into the phases, powers of U (page 08) spread it over t qubits, and the inverse QFT (page 22) converts those phases into a number you can measure.</div>
-  <h3>Worked example: T, with t = 3</h3>
+  <h3 id="worked-example-t-with-t-3">Worked example: T, with t = 3</h3>
   <div class="steps">T|1⟩ = e^(iπ/4)|1⟩ = e^(2πi·1/8)|1⟩
 → φ = 1/8 = 0.001 (binary)
 y₀ controls T   → phase e^(2πi·1/8)
@@ -225,7 +225,7 @@ Inverse QFT → |1⟩ = |y₂y₁y₀⟩ = |001⟩
 </section>
 
 <section id="approx">
-  <h2>When φ isn't a t-bit fraction</h2>
+  <h2 id="when-isn-t-a-t-bit-fraction">When φ isn't a t-bit fraction</h2>
   <p>Take φ = 1/3 = 0.0101… (binary, forever) with t = 3. No 3-bit fraction equals it; the nearest are 2/8 = 0.25 and 3/8 = 0.375. The inverse QFT now spreads the result:</p>
   <div class="formula">P(y) = sin²(πNδ) / (N² sin²(πδ))<br>δ = φ − y/N</div>
   <p class="aloud">Read it aloud: <b>"the chance of outcome y depends only on how far y over N is from phi."</b></p>
@@ -246,7 +246,7 @@ y = 6 (0.375):  P ≈ 0.172</div>
 </section>
 
 <section id="explore">
-  <h2>Try it: the outcome distribution</h2>
+  <h2 id="try-it-the-outcome-distribution">Try it: the outcome distribution</h2>
   <p>Move φ and the number of counting qubits. The orange bar is the nearest t-bit fraction.</p>
   <div class="ctl"><label for="qphi">φ = <span id="qphiv">0.333</span></label><input id="qphi" type="range" min="0" max="1000" value="333"></div>
   <div class="ctl"><label for="qt">t = <span id="qtv">3</span></label><input id="qt" type="range" min="1" max="6" value="3"></div>
@@ -255,14 +255,14 @@ y = 6 (0.375):  P ≈ 0.172</div>
 </section>
 
 <section id="superpos">
-  <h2>If the input isn't an eigenvector</h2>
+  <h2 id="if-the-input-isn-t-an-eigenvector">If the input isn't an eigenvector</h2>
   <p>In practice you rarely have an eigenvector to hand. Two facts rescue the method:</p>
   <ul>
     <li><b>Spectral theorem:</b> the eigenvectors of a unitary form an orthonormal basis (<a href="../08-eigenvalues/">page 08</a>). So any input can be written |ψ⟩ = Σ c<sub>k</sub>|u<sub>k</sub>⟩, even if you don't know the c<sub>k</sub>.</li>
     <li><b>Linearity:</b> the circuit acts on each piece separately. So you read the phase φ<sub>k</sub> of eigenvector k with probability |c<sub>k</sub>|², and the target collapses to |u<sub>k</sub>⟩.</li>
   </ul>
   <div class="key"><b>Phase estimation is a measurement in U's eigenbasis that also tells you the eigenvalue.</b> Each run picks an eigenvector at random, so you repeat runs: once because the estimate may be off by a bit, and again because the input may be a mix.</div>
-  <h3>Three examples</h3>
+  <h3 id="three-examples">Three examples</h3>
   <div class="steps"><span class="n">T with input |+⟩:</span>
 |+⟩ = (|0⟩ + |1⟩)/√2, eigenvectors |0⟩ (φ = 0), |1⟩ (φ = 1/8)
 → reads 000 or 001, half the time each
@@ -275,7 +275,7 @@ SWAP has eigenvalue +1 three times
 |01⟩ = ½(|01⟩+|10⟩) + ½(|01⟩−|10⟩)
 weights: |1/√2|² = ½ on each eigenvector
 → φ = 0 or φ = ½, half the time each</div>
-  <h3>Measuring how alike two states are</h3>
+  <h3 id="measuring-how-alike-two-states-are">Measuring how alike two states are</h3>
   <p>Feed SWAP the input |α⟩ ⊗ |β⟩. The symmetric part (eigenvalue +1) grows as the states become more alike:</p>
   <div class="formula">P(φ = 0) = (1 + |⟨α|β⟩|²) / 2</div>
   <p class="aloud">Read it aloud: <b>"the chance of reading phase zero is one half plus one half of the squared overlap."</b></p>
@@ -283,7 +283,7 @@ weights: |1/√2|² = ½ on each eigenvector
 </section>
 
 <section id="uses">
-  <h2>What it's used for</h2>
+  <h2 id="what-it-s-used-for">What it's used for</h2>
   <ul>
     <li><b>Factoring and period finding:</b> U = "multiply by a mod N"; its eigenphases reveal the cycle length (Shor, below).</li>
     <li><b>Quantum chemistry:</b> U = the time evolution of a molecule, e<sup>−iHt</sup>. Its eigenphases are the molecule's energy levels, read out as bits.</li>
@@ -294,12 +294,12 @@ weights: |1/√2|² = ½ on each eigenvector
 </section>
 
 <section id="shor">
-  <h2>Where it leads: Shor's algorithm in one paragraph</h2>
+  <h2 id="where-it-leads-shor-s-algorithm-in-one-paragraph">Where it leads: Shor's algorithm in one paragraph</h2>
   <p>To factor N = 15, pick a = 7 and look for the <b>order</b> r: the smallest r with 7ʳ mod 15 = 1. Classically: 7, 4, 13, 1, so r = 4. Then 7² = 49 = 4 (mod 15), and gcd(4 − 1, 15) = 3, gcd(4 + 1, 15) = 5: the factors. Finding r is the hard part for big N. The gate U|y⟩ = |7y mod 15⟩ has eigenphases s/r, so phase estimation returns a random fraction s/4 (0, 1/4, 2/4 or 3/4), and a classical step (continued fractions) recovers r. The QFT is what turns the hidden period into readable bits, exactly the "period r becomes spacing N/r" fact on <a href="../22-quantum-fourier-transform/#period">page 22</a>.</p>
 </section>
 
 <section id="numbers">
-  <h2>The number theory Shor needs, in brief</h2>
+  <h2 id="the-number-theory-shor-needs-in-brief">The number theory Shor needs, in brief</h2>
   <ul>
     <li><b>Modular arithmetic:</b> work with remainders mod N, like a clock: 9 + 5 = 2 (mod 12).</li>
     <li><b>Multiplying mod N cycles.</b> Repeated multiplication by a fixed number comes back to 1, as 3 did mod 16 above. The cycle length is called the <b>order</b>.</li>
@@ -310,7 +310,7 @@ weights: |1/√2|² = ½ on each eigenvector
 </section>
 
 <section id="mistakes">
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul>
     <li><b>Using QFT instead of QFT†.</b> The register holds F<sub>N</sub>|Nφ⟩, so you need F<sub>N</sub>† to get |Nφ⟩ back. With F<sub>N</sub> you read −Nφ mod N.</li>
     <li><b>Mixing up which qubit gets which power.</b> The qubit for the least significant bit y₀ controls U¹; the most significant controls U<sup>2ᵗ⁻¹</sup>. Swap them and the bits come out reversed.</li>
@@ -320,7 +320,7 @@ weights: |1/√2|² = ½ on each eigenvector
 </section>
 
 <section id="practice">
-  <h2>Practice</h2>
+  <h2 id="practice-2">Practice</h2>
   <ol>
     <li>What does phase estimation with t = 2 output for S and target |1⟩?</li>
     <li>With one counting qubit and Z on |1⟩, what does the circuit read, and with what probability?</li>
@@ -355,7 +355,7 @@ weights: |1/√2|² = ½ on each eigenvector
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>What is φ for Z on |1⟩?</p><details><summary>Show worked answer</summary><div><div class="steps">Z|1⟩ = −|1⟩ = e^(2πi·½)|1⟩ → φ = ½</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Convert binary 0.101 to a fraction.</p><details><summary>Show worked answer</summary><div><div class="steps">½ + 0 + ⅛ = 5/8</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Phase estimation with t = 3 on T† and |1⟩. What is read?</p><details><summary>Show worked answer</summary><div><div class="steps">T†|1⟩ = e^(−iπ/4)|1⟩ = e^(2πi·7/8)|1⟩
 φ = 7/8 = 0.111 → reads 111</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>With one counting qubit and φ = ¼, what is P(read 0)?</p><details><summary>Show worked answer</summary><div><div class="steps">cos²(π/4) = ½</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>How many counting qubits find φ = 3/16 exactly? What is read?</p><details><summary>Show worked answer</summary><div><div class="steps">3/16 needs 4 binary places: 0.0011
@@ -364,7 +364,7 @@ t = 4, reads 0011</div></div></details></div><div class="exq"><span class="lvl s
 
 
 <section id="numpy">
-  <h2>Check it in NumPy</h2>
+  <h2 id="check-it-in-numpy">Check it in NumPy</h2>
 <pre>import numpy as np
 phi, t = 1/3, 3
 N = 2**t; y = np.arange(N)
@@ -396,5 +396,5 @@ sp.oninput=st.oninput=draw;draw();
 })();
 </script>
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 24 of 26</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 24 of 26</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
 </body></html>

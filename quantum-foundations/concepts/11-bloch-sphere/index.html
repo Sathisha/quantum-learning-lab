@@ -22,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 11 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../10-qubits-and-dirac-notation/">← Qubits and Dirac notation</a> · <a href="../12-gates/">Gates as matrices →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part C · Concept 11 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../10-qubits-and-dirac-notation/">← Qubits and Dirac notation</a> · <a href="../12-gates/">Gates as matrices →</a></div></nav>
 <title>The Bloch sphere</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -189,12 +189,12 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:.92rem;color:
 
 <header>
   <div class="eyebrow">Concept 11 · Part C · One qubit</div>
-  <h1>The Bloch sphere</h1>
+  <h1 id="the-bloch-sphere">The Bloch sphere</h1>
   <p class="lede">Every single-qubit state is one point on a ball. Two angles say where the point is, the same way latitude and longitude say where a city is on a globe.</p>
 </header>
 
 <section>
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="box scroll">
     <table>
       <thead><tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr></thead>
@@ -226,7 +226,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:.92rem;color:
 </section>
 
 <section>
-  <h2>Back to basics: angles in radians, and cos² + sin² = 1</h2>
+  <h2 id="back-to-basics-angles-in-radians-and-cos-sin-1">Back to basics: angles in radians, and cos² + sin² = 1</h2>
   <p>Maths measures angles in <b>radians</b>. A half turn is π radians, which is 180°. So to turn radians into degrees, multiply by 180 and divide by π. Useful landmarks: π/4 = 45°, π/2 = 90°, π = 180°, 2π = 360°.</p>
   <p>The two facts you need from the unit circle (the complex numbers concept): cos 0 = 1 and sin 0 = 0; cos(π/2) = 0 and sin(π/2) = 1; cos(π/4) = sin(π/4) = 1/√2. And for every angle, cos² + sin² = 1 (Pythagoras on the unit circle).</p>
   <p><b>Tiny example:</b> turn π/4 into degrees, and check cos² + sin² = 1 there.</p>
@@ -242,7 +242,7 @@ cos² + sin² = (1/√2)² + (1/√2)²
 </section>
 
 <section>
-  <h2>The idea</h2>
+  <h2 id="the-idea">The idea</h2>
   <p>A qubit is two complex numbers, but they must have total probability 1, and an overall phase on the whole state changes nothing you can measure. After those two rules, only two real numbers are left over. Two angles are exactly what you need to pick a point on the surface of a ball. So every single-qubit state is a point on a sphere: |0⟩ at the north pole, |1⟩ at the south pole, and equal superpositions such as |+⟩ and |−⟩ around the equator.</p>
   <div class="box scroll">
     <table>
@@ -258,7 +258,7 @@ cos² + sin² = (1/√2)² + (1/√2)²
 </section>
 
 <section>
-  <h2>Diagrams</h2>
+  <h2 id="diagrams">Diagrams</h2>
   <figure>
     <div class="box">
       <svg class="sphere" id="bloch" viewBox="0 0 360 340" role="img" aria-label="Bloch sphere with a state arrow and angles theta and phi">
@@ -316,7 +316,7 @@ cos² + sin² = (1/√2)² + (1/√2)²
 </section>
 
 <section class="xt" id="phase-warmup">
-  <h2>Phase: a classical warm-up with two waves</h2>
+  <h2 id="phase-a-classical-warm-up-with-two-waves">Phase: a classical warm-up with two waves</h2>
 <p>A phase is just an angle φ on a circle, written as the length-1 complex number e^(iφ) = cos φ + i sin φ. Picture two identical waves:</p>
   <ul>
     <li><b>Shift one wave relative to the other</b> and the pattern they make together changes. φ = 0: they reinforce. φ = π (half a turn): they cancel. That is how noise-cancelling headphones work.</li>
@@ -327,7 +327,7 @@ cos² + sin² = (1/√2)² + (1/√2)²
 </section>
 
 <section class="xt" id="two-angles">
-  <h2>Why two angles are enough: 4 → 3 → 2</h2>
+  <h2 id="why-two-angles-are-enough-4-3-2">Why two angles are enough: 4 → 3 → 2</h2>
 <div class="steps">
     <span>|ψ⟩ = α|0⟩ + β|1⟩, α and β complex  →  2 + 2 = 4 real numbers</span>
     <span class="note">Fact 1, normalisation: |α|² + |β|² = 1. One equation removes one number.</span>
@@ -341,28 +341,28 @@ cos² + sin² = (1/√2)² + (1/√2)²
 </section>
 
 <section class="xt" id="why-half">
-  <h2>Why θ/2? Opposite points are orthogonal</h2>
+  <h2 id="why-2-opposite-points-are-orthogonal">Why θ/2? Opposite points are orthogonal</h2>
   <p>|0⟩ and |1⟩ are orthogonal vectors (90° apart in ℂ²) but opposite points on the sphere (180° apart). Halving the angle in the formula is exactly what makes these two facts agree, and it works for every pair of opposite points. Take |+i⟩ and |−i⟩, the two ends of the y-axis:</p>
   <div class="steps"><span>⟨+i|−i⟩ = ½ [ conj(1)·1 + conj(i)·(−i) ]</span><span>= ½ [ 1 + (−i)(−i) ]</span><span>= ½ [ 1 + i² ] = ½ [1 − 1] = 0      ✓ orthogonal</span><span>&nbsp;</span><span>Forgetting the conjugate:  ½ [1 + i·(−i)] = ½ [1 + 1] = 1   ✗ "the same state"</span></div>
   <p class="why"><b>Rule:</b> 180° on the sphere is 90° in ℂ². More generally, if two Bloch arrows are an angle γ apart, |⟨χ|ψ⟩|² = cos²(γ/2). The proof for every point, and what it means for measurements, is on <a href="../13-one-qubit-big-picture/#why-half">One qubit, the whole picture</a>.</p>
 </section>
 
 <section class="xt" id="watch">
-  <h2>Watch it</h2>
+  <h2 id="watch-it">Watch it</h2>
 <figure style="margin:0;display:flex;flex-direction:column;gap:8px"><video controls playsinline preload="none" poster="../../videos/bases-are-diameters.jpg" style="width:100%;height:auto;display:block;border-radius:10px;background:#0f141b"><source src="../../videos/bases-are-diameters.mp4" type="video/mp4"></video><figcaption style="font-size:.9rem;opacity:.8">Bases are diameters: θ/2 makes opposite points orthogonal, and the Z, X and Y bases are the three axes (39 s).</figcaption></figure>
 </section>
 
 
 
 <section>
-  <h2>Key formula</h2>
+  <h2 id="key-formula">Key formula</h2>
   <div class="formula">|ψ⟩ = cos(<span class="th">θ</span>/2) |0⟩ + e^(i<span class="ph">φ</span>) sin(<span class="th">θ</span>/2) |1⟩</div>
   <p class="aloud"><b>Read it aloud:</b> "ket psi equals cos of theta over two, times ket zero, plus e to the i phi times sine of theta over two, times ket one." Here 0 ≤ θ ≤ π ("theta is between zero and pi") and 0 ≤ φ &lt; 2π ("phi is from zero up to, but not including, two pi").</p>
   <p>The probabilities come from the probability concept: P(0) = cos²(θ/2) and P(1) = sin²(θ/2). The factor e^(iφ) has size 1, so φ never changes those probabilities. It only changes the phase, which matters once gates mix |0⟩ and |1⟩ together.</p>
 </section>
 
 <section>
-  <h2>Worked example: θ = π/2, φ = π/2</h2>
+  <h2 id="worked-example-2-2">Worked example: θ = π/2, φ = π/2</h2>
   <p>Where is this point, and what is the state?</p>
   <div class="steps">Step 1. Halve θ.
   θ/2 = (π/2) / 2
@@ -397,7 +397,7 @@ Check: probabilities add to 1.
 </section>
 
 <section class="xt" id="lat-long">
-  <h2>Latitude controls probability, longitude controls phase</h2>
+  <h2 id="latitude-controls-probability-longitude-controls-phase">Latitude controls probability, longitude controls phase</h2>
 <div class="grid2">
     <div><div class="scroll"><table>
       <thead><tr><th>State</th><th>θ</th><th>P(0) = cos²(θ/2)</th></tr></thead>
@@ -420,7 +420,7 @@ Check: probabilities add to 1.
 </section>
 
 <section class="xt" id="six-states">
-  <h2>Six key states</h2>
+  <h2 id="six-key-states">Six key states</h2>
 <div class="scroll"><table>
     <thead><tr><th>State</th><th>(θ, φ)</th><th>Column</th><th>Where</th></tr></thead>
     <tbody>
@@ -436,7 +436,7 @@ Check: probabilities add to 1.
 </section>
 
 <section class="xt" id="relative-phase">
-  <h2>Relative phase is real; global phase is not</h2>
+  <h2 id="relative-phase-is-real-global-phase-is-not">Relative phase is real; global phase is not</h2>
 <div class="steps">
     <span>|+⟩ = (|0⟩ + |1⟩)/√2   and   |−⟩ = (|0⟩ − |1⟩)/√2</span>
     <span>Measured directly: both give P(0) = P(1) = 1/2. Indistinguishable.</span>
@@ -455,7 +455,7 @@ Check: probabilities add to 1.
 </section>
 
 <section>
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul class="mist">
     <li><b>Forgetting the half.</b> The formula uses θ/2, not θ. |1⟩ is at θ = π (the south pole), because cos(π/2) = 0 and sin(π/2) = 1. Putting |1⟩ at θ = π/2 lands you on the equator instead.</li>
     <li><b>Measuring θ like latitude.</b> On a map, latitude starts at the equator. Here θ starts at the north pole: θ = 0 is |0⟩, θ = π/2 is the equator.</li>
@@ -466,7 +466,7 @@ Check: probabilities add to 1.
 </section>
 
 <section>
-  <h2>Practice question</h2>
+  <h2 id="practice-question">Practice question</h2>
   <p>Give θ and φ for |0⟩, |1⟩, |+⟩ = (|0⟩ + |1⟩)/√2 and |−⟩ = (|0⟩ − |1⟩)/√2.</p>
   <details>
     <summary>Show answer</summary>
@@ -501,7 +501,7 @@ Check |−⟩:  cos(π/4)|0⟩ + e^(iπ) sin(π/4)|1⟩
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Give θ and φ for |+i⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">On the equator (θ = π/2), on the +y axis (φ = π/2)</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Which state has θ = π/2, φ = π?</p><details><summary>Show worked answer</summary><div><div class="steps">cos 45°|0⟩ + e^(iπ) sin 45°|1⟩ = (|0⟩ − |1⟩)/√2 = |−⟩</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Write the state with θ = π/3, φ = 0, and find P(0).</p><details><summary>Show worked answer</summary><div><div class="steps">cos 30°|0⟩ + sin 30°|1⟩ = (√3/2)|0⟩ + ½|1⟩
 P(0) = 3/4</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Find the Bloch vector (x, y, z) for θ = π/3, φ = π/2.</p><details><summary>Show worked answer</summary><div><div class="steps">x = sin θ cos φ = 0
@@ -514,7 +514,7 @@ but 90° apart in ℂ²: the half angle converts one to the other.</div></div></
 
 
 <section>
-  <h2>Check it in NumPy</h2>
+  <h2 id="check-it-in-numpy">Check it in NumPy</h2>
   <pre class="code">import numpy as np
 ket = lambda t, p: np.array([np.cos(t/2), np.exp(1j*p) * np.sin(t/2)])
 for name, t, p in [("|0>", 0, 0), ("|1>", np.pi, 0), ("|+>", np.pi/2, 0), ("|->", np.pi/2, np.pi)]:
@@ -523,7 +523,7 @@ for name, t, p in [("|0>", 0, 0), ("|1>", np.pi, 0), ("|+>", np.pi/2, 0), ("|->"
 </section>
 
 <section>
-  <h2>Go deeper</h2>
+  <h2 id="go-deeper">Go deeper</h2>
   <ul class="links">
     <li><a href="https://github.com/Sathisha/quantum-learning-lab/blob/main/quantum-foundations/concepts/11-bloch-sphere/notebook.ipynb">Tutorial notebook (.ipynb, to run yourself)</a></li>
     <li><a href="notebook.html">The same tutorial as a web page</a></li>
@@ -619,4 +619,4 @@ for name, t, p in [("|0>", 0, 0), ("|1>", np.pi, 0), ("|+>", np.pi/2, 0), ("|->"
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 11 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../10-qubits-and-dirac-notation/">← Qubits and Dirac notation</a> · <a href="../12-gates/">Gates as matrices →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part C · Concept 11 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../10-qubits-and-dirac-notation/">← Qubits and Dirac notation</a> · <a href="../12-gates/">Gates as matrices →</a></div></nav></body></html>

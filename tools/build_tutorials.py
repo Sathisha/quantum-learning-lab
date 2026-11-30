@@ -49,3 +49,6 @@ for nb in sorted(glob.glob(os.path.join(COURSE, "concepts", "*", "notebook.ipynb
 build(os.path.join(COURSE, "reference", "reading-maths-symbols.ipynb"), False)
 for nb in sorted(glob.glob(os.path.join(COURSE, "practice", "*.ipynb"))):
     build(nb, "practice")
+
+# Re-add search links and ids to the rebuilt pages, and refresh the search index.
+subprocess.run([sys.executable, os.path.join(REPO, "tools", "build_search_index.py")], check=True)

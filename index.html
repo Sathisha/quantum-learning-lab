@@ -54,9 +54,14 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
 <main>
 <header style="display:flex;flex-direction:column;gap:8px">
   <span class="eyebrow">Quantum computing · Study notes</span>
-  <h1>Quantum Learning Lab</h1>
+  <h1 id="quantum-learning-lab">Quantum Learning Lab</h1>
   <p class="lede">One learning path in six parts, in the order the ideas build on each other. Each concept has an illustrated page with worked examples, and most have a tutorial notebook. Green tags show the week a topic was studied; amber tags mark pages added to fill gaps; grey tags are previews of what comes next. Every page ends with exercises.</p>
 </header>
+
+<form action="search.html" role="search" style="display:flex;gap:8px;align-items:center;background:var(--paper);border:1.5px solid var(--rule);border-radius:12px;padding:0 12px">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="flex:none;color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input type="search" name="q" placeholder="Search every page: CNOT, S†, eigenvalue…" aria-label="Search the learning lab" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:17px var(--f-body);padding:11px 0">
+</form>
 
 <div class="route" style="border-left-color:var(--im)">
   <b>See the whole road map at once</b>
@@ -78,7 +83,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
 </div>
 
 <section>
-  <h2>Part A · Toolkit</h2>
+  <h2 id="part-a-toolkit">Part A · Toolkit</h2>
   <p class="lede">The school maths and the complex-number habits everything else rests on. Start here if anything feels rusty.</p>
   <ul class="list">
     <li class="row"><span class="tag">01</span>
@@ -97,7 +102,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
 </section>
 
 <section>
-  <h2>Part B · Linear algebra</h2>
+  <h2 id="part-b-linear-algebra">Part B · Linear algebra</h2>
   <p class="lede">The maths of state vectors and gates, in the order the ideas build on each other.</p>
   <ul class="list">
     <li class="row"><span class="tag">05</span>
@@ -119,7 +124,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
 </section>
 
 <section>
-  <h2>Part C · One qubit</h2>
+  <h2 id="part-c-one-qubit">Part C · One qubit</h2>
   <p class="lede">A single qubit: its state, its picture, its gates, and how they all fit together.</p>
   <ul class="list">
     <li class="row"><span class="tag">10</span>
@@ -138,7 +143,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
 </section>
 
 <section>
-  <h2>Part D · Many qubits</h2>
+  <h2 id="part-d-many-qubits">Part D · Many qubits</h2>
   <p class="lede">How qubits combine, and what is new when they do.</p>
   <ul class="list">
     <li class="row"><span class="tag">14</span>
@@ -163,7 +168,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
 </section>
 
 <section>
-  <h2>Part E · Algorithms</h2>
+  <h2 id="part-e-algorithms">Part E · Algorithms</h2>
   <p class="lede">The first quantum speedups, the Fourier transform, and the two engines behind most later algorithms.</p>
   <ul class="list">
     <li class="row"><span class="tag">16</span>
@@ -188,7 +193,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
 </section>
 
 <section>
-  <h2>Part F · AI bridge</h2>
+  <h2 id="part-f-ai-bridge">Part F · AI bridge</h2>
   <p class="lede">The maths shared with machine learning.</p>
   <ul class="list">
     <li class="row"><span class="tag">17</span>
@@ -197,7 +202,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
   </ul>
 </section>
 <section>
-  <h2>Reference</h2>
+  <h2 id="reference">Reference</h2>
   <ul class="list">
     <li class="row"><span class="tag">Sym</span>
       <a class="main" href="quantum-foundations/reference/reading-maths-symbols.html">Reading maths symbols</a>
@@ -205,6 +210,12 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
     <li class="row"><span class="tag">Gloss</span>
       <a class="main" href="quantum-foundations/reference/glossary.html">Glossary</a>
       <span class="sub"><span>288 terms in reading order, with formulas, diagrams and links to the concept pages</span></span></li>
+    <li class="row"><span class="tag">Qiskit</span>
+      <a class="main" href="quantum-foundations/reference/qiskit-gates.html">Qiskit gate and circuit reference<span class="pill fresh">New</span></a>
+      <span class="sub"><span>Every gate with its matrix and Qiskit call, plus checked recipes: Bell, GHZ, W, teleportation, QFT, phase estimation, Grover, compiling</span></span></li>
+    <li class="row"><span class="tag">Find</span>
+      <a class="main" href="search.html">Search<span class="pill fresh">New</span></a>
+      <span class="sub"><span>Search every concept page, tutorial, glossary term and exercise; gate names work in any spelling</span></span></li>
   </ul>
 </section>
 

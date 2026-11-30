@@ -22,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 15 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../14-tensor-products/">← Two qubits and tensor products</a> · <a href="../18-multi-qubit-gates/">Multi-qubit gates and circuit identities →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 15 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../14-tensor-products/">← Two qubits and tensor products</a> · <a href="../18-multi-qubit-gates/">Multi-qubit gates and circuit identities →</a></div></nav>
 <title>Entanglement and your first Qiskit circuit</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -199,12 +199,12 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:.92rem;color:
 
 <header>
   <div class="eyebrow">Concept 15 · Part D · Many qubits</div>
-  <h1>Entanglement and your first Qiskit circuit</h1>
+  <h1 id="entanglement-and-your-first-qiskit-circuit">Entanglement and your first Qiskit circuit</h1>
   <p class="lede">Two qubits whose results always agree, built from one H gate and one CNOT, then run on a simulator in about a dozen lines of Python.</p>
 </header>
 
 <section>
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="box scroll">
     <table>
       <thead><tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr></thead>
@@ -232,7 +232,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:.92rem;color:
 </section>
 
 <section>
-  <h2>Back to basics: independent coins and the times-table grid</h2>
+  <h2 id="back-to-basics-independent-coins-and-the-times-table-grid">Back to basics: independent coins and the times-table grid</h2>
   <p>Toss two fair coins that don't affect each other. The chance of a pair of results is the first chance <b>times</b> the second chance. Lay all four pairs in a 2×2 grid, and every cell is "its row number × its column number", like a school times table.</p>
   <div class="steps">P(heads, heads) = 1/2 × 1/2
                 = 1/4
@@ -250,12 +250,12 @@ other corners:     6 × 1 = 6
 </section>
 
 <section>
-  <h2>The idea</h2>
+  <h2 id="the-idea">The idea</h2>
   <p>Some two-qubit states are just "qubit A's state ⊗ qubit B's state": their amplitude grid is a times table, and each qubit has its own story. These are <b>product states</b>. Other states cannot be split that way at all: the grid fails the corner test, so the only honest description is of the pair together. These are <b>entangled</b>. The Bell state is the simplest one: each qubit alone looks like a fair coin, yet the two always land the same way.</p>
 </section>
 
 <section class="xt" id="cnot">
-  <h2>CNOT: "if the control is 1, flip the target"</h2>
+  <h2 id="cnot-if-the-control-is-1-flip-the-target">CNOT: "if the control is 1, flip the target"</h2>
 <div class="grid2">
     <div class="scroll"><table>
       <thead><tr><th>In: control, target</th><th>Out</th></tr></thead>
@@ -274,7 +274,7 @@ other corners:     6 × 1 = 6
 </section>
 
 <section>
-  <h2>The circuit, step by step</h2>
+  <h2 id="the-circuit-step-by-step">The circuit, step by step</h2>
   <figure>
     <div class="box scroll">
       <svg viewBox="0 0 620 250" role="img" aria-label="Two-wire circuit. q0 starts at ket 0, passes through an H gate, then is the control of a CNOT whose target is q1, then both are measured. The state is ket 00 at step 1, (ket 00 plus ket 10) over root 2 at step 2, and (ket 00 plus ket 11) over root 2 at step 3.">
@@ -328,7 +328,7 @@ other corners:     6 × 1 = 6
 </section>
 
 <section>
-  <h2>Product or entangled? Look at the grid</h2>
+  <h2 id="product-or-entangled-look-at-the-grid">Product or entangled? Look at the grid</h2>
   <figure>
     <div class="controls" role="group" aria-label="Choose the left-hand product state">
       <span>Left grid:</span>
@@ -385,14 +385,14 @@ other corners:     6 × 1 = 6
 </section>
 
 <section>
-  <h2>The key formula</h2>
+  <h2 id="the-key-formula">The key formula</h2>
   <div class="formula">|Φ⁺⟩ = (|00⟩ + |11⟩) / √2</div>
   <p class="aloud"><b>Read it aloud:</b> "ket phi-plus equals, open bracket, ket zero-zero plus ket one-one, close bracket, all over root two."</p>
   <p>In plain words: half the time you read both qubits as 0, half the time both as 1, never a mix. As a column (order 00, 01, 10, 11) it is <span class="m">(1/√2, 0, 0, 1/√2)</span>.</p>
 </section>
 
 <section>
-  <h2>Worked example: build the Bell state by hand</h2>
+  <h2 id="worked-example-build-the-bell-state-by-hand">Worked example: build the Bell state by hand</h2>
   <p><b>Step 1.</b> Both qubits start at 0.</p>
   <div class="steps">state = |0⟩ ⊗ |0⟩ = |00⟩
 as a column (00, 01, 10, 11):  (1, 0, 0, 0)</div>
@@ -417,7 +417,7 @@ P(11) = (1/√2)² = 1/2</div>
 </section>
 
 <section>
-  <h2>What 1000 shots look like</h2>
+  <h2 id="what-1000-shots-look-like">What 1000 shots look like</h2>
   <figure>
     <div class="controls">
       <button class="btn" id="runBtn">Simulate 1000 shots</button>
@@ -440,7 +440,7 @@ P(11) = (1/√2)² = 1/2</div>
 </section>
 
 <section class="xt" id="spooky">
-  <h2>"Spooky" correlations, and what they are not</h2>
+  <h2 id="spooky-correlations-and-what-they-are-not">"Spooky" correlations, and what they are not</h2>
 <ul>
     <li>Measure either qubit: 0 or 1, each with probability ½.</li>
     <li>Get 0, and the other qubit is now |0⟩. Get 1, and it is |1⟩. Perfectly correlated, however far apart they are.</li>
@@ -456,7 +456,7 @@ P(11) = (1/√2)² = 1/2</div>
 </section>
 
 <section class="xt" id="cannot-factor">
-  <h2>Proof that the Bell state cannot factor</h2>
+  <h2 id="proof-that-the-bell-state-cannot-factor">Proof that the Bell state cannot factor</h2>
   <p><b>Entangled</b> means "not a product |a⟩ ⊗ |b⟩ of single-qubit states". Any product multiplies out to a fixed pattern:</p>
   <div class="steps">
     <span>(a|0⟩ + b|1⟩)(c|0⟩ + d|1⟩) = ac|00⟩ + ad|01⟩ + bc|10⟩ + bd|11⟩</span>
@@ -471,7 +471,7 @@ P(11) = (1/√2)² = 1/2</div>
 </section>
 
 <section class="xt" id="watch">
-  <h2>Watch it</h2>
+  <h2 id="watch-it">Watch it</h2>
 <figure style="margin:0;display:flex;flex-direction:column;gap:8px"><video controls playsinline preload="none" poster="../../videos/entanglement.jpg" style="width:100%;height:auto;display:block;border-radius:10px;background:#0f141b"><source src="../../videos/entanglement.mp4" type="video/mp4"></video><figcaption style="font-size:.9rem;opacity:.8">Building |Φ⁺⟩ with H and CNOT, the product test, and perfectly agreeing shots in two bases (43 s).</figcaption></figure>
 </section>
 
@@ -479,7 +479,7 @@ P(11) = (1/√2)² = 1/2</div>
 
 
 <section>
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul class="mist">
     <li><b>"50/50 results mean entangled."</b> Not by itself. |+⟩⊗|+⟩ gives all four outcomes at 1/4 each and is a plain product state. Entanglement shows up in how the two results <i>agree</i>, not in either result alone.</li>
     <li><b>Expecting exactly 500 and 500.</b> Counts come from random shots, so a run like 488 / 512 is normal. With 1000 shots the typical wobble is about 16 either side of 500.</li>
@@ -490,7 +490,7 @@ P(11) = (1/√2)² = 1/2</div>
 </section>
 
 <section>
-  <h2>Practice question</h2>
+  <h2 id="practice-question">Practice question</h2>
   <p>Run the Bell circuit (H on q0, CNOT q0 → q1, measure both) for 1000 shots. Confirm that 00 and 11 each appear about 500 times and that 01 and 10 never appear. Then explain in one line why 01 and 10 never appear.</p>
   <details>
     <summary>Show answer</summary>
@@ -510,7 +510,7 @@ P(11) = (1/√2)² = 1/2</div>
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Run H on q0, then CNOT, starting from |10⟩. Which Bell state comes out?</p><details><summary>Show worked answer</summary><div><div class="steps">H|1⟩ = |−⟩: (|00⟩ − |10⟩)/√2
 CNOT: (|00⟩ − |11⟩)/√2 = |Φ⁻⟩</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>In |Φ⁺⟩, what is P(01)?</p><details><summary>Show worked answer</summary><div><div class="steps">0: the qubits always agree</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Is ½(|00⟩ + |01⟩ + |10⟩ + |11⟩) entangled?</p><details><summary>Show worked answer</summary><div><div class="steps">ad − bc = ¼ − ¼ = 0 → product (it is |+⟩|+⟩), not entangled</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Measure |Ψ⁺⟩ = (|01⟩ + |10⟩)/√2 with both qubits in the X basis. Do they agree or disagree?</p><details><summary>Show worked answer</summary><div><div class="steps">(H⊗H)|Ψ⁺⟩ = (|00⟩ − |11⟩)/√2
@@ -521,7 +521,7 @@ Only 00 and 11 appear → they always agree in X
 
 
 <section class="xt" id="other-bell">
-  <h2>The other Bell states from the same circuit</h2>
+  <h2 id="the-other-bell-states-from-the-same-circuit">The other Bell states from the same circuit</h2>
   <p>One extra gate on the target wire turns the Bell circuit into a different Bell state. An X there (before or after the CNOT) gives the "always disagree" pair:</p>
   <div class="steps">
     <span class="note">X before the CNOT:</span>
@@ -536,7 +536,7 @@ Only 00 and 11 appear → they always agree in X
 </section>
 
 <section class="xt" id="ghz">
-  <h2>Three qubits: GHZ and W states</h2>
+  <h2 id="three-qubits-ghz-and-w-states">Three qubits: GHZ and W states</h2>
   <p>Add one more CNOT and the Bell pair grows into a three-qubit cat state, the <b>GHZ state</b>:</p>
   <div class="circrow"><div><svg viewBox="0 0 275.2 124" role="img" aria-label="GHZ circuit" style="width:344px;max-width:100%;height:auto;margin:0 auto"><text x="49.2" y="27" text-anchor="end" font-size="13">|0⟩</text><text x="49.2" y="67" text-anchor="end" font-size="13">|0⟩</text><text x="49.2" y="107" text-anchor="end" font-size="13">|0⟩</text><line x1="55.2" y1="22" x2="263.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="62" x2="263.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="102" x2="263.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><rect x="84.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="99.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="157.2" y1="22" x2="157.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="157.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="157.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="146.2" y1="62" x2="168.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="157.2" y1="51" x2="157.2" y2="73" stroke="var(--ang)" stroke-width="2"/><line x1="215.2" y1="62" x2="215.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="215.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="215.2" cy="102" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="204.2" y1="102" x2="226.2" y2="102" stroke="var(--ang)" stroke-width="2"/><line x1="215.2" y1="91" x2="215.2" y2="113" stroke="var(--ang)" stroke-width="2"/></svg></div></div>
   <div class="steps">H on q0:       (|000⟩ + |100⟩)/√2
@@ -556,7 +556,7 @@ CNOT q1→q2:    (|000⟩ + |111⟩)/√2   = |GHZ⟩</div>
 
 
 <section>
-  <h2>Your first Qiskit circuit</h2>
+  <h2 id="your-first-qiskit-circuit">Your first Qiskit circuit</h2>
   <p>In a terminal, install once: <span class="m">pip install qiskit qiskit-aer</span>. Then run this script. Tested today with Qiskit 2.5 and Qiskit Aer 0.17.</p>
   <div class="codehead"><span>bell.py</span><button class="btn" id="copyBtn">Copy code</button></div>
 <pre class="code" id="qcode">from qiskit import QuantumCircuit, transpile
@@ -575,7 +575,7 @@ assert set(counts) <= {"00", "11"}   # no 01 or 10</pre>
 </section>
 
 <section class="xt" id="qubit-order">
-  <h2>Qubit order in Qiskit and Quirk</h2>
+  <h2 id="qubit-order-in-qiskit-and-quirk">Qubit order in Qiskit and Quirk</h2>
 <div class="ql"><b>Little-endian.</b> Qiskit prints bit strings right to left: in the count "01", qubit 0 is the right-hand 1 and qubit 1 is the left-hand 0. <a href="https://algassert.com/quirk">Quirk</a>, a drag-and-drop simulator in the browser, draws qubit 0 as the top wire. For (|00⟩ + |11⟩)/√2 it doesn't matter, since 00 and 11 read the same both ways, but for most other states it does.</div>
   <div class="steps">
     <span>qc.x(0) then measure both, starting from |00⟩</span>
@@ -586,7 +586,7 @@ assert set(counts) <= {"00", "11"}   # no 01 or 10</pre>
 
 
 <section>
-  <h2>Go deeper</h2>
+  <h2 id="go-deeper">Go deeper</h2>
   <ul class="links">
     <li><a href="https://github.com/Sathisha/quantum-learning-lab/blob/main/quantum-foundations/concepts/15-entanglement-and-qiskit/notebook.ipynb">Tutorial notebook (.ipynb, to run yourself)</a></li>
     <li><a href="notebook.html">The same tutorial as a web page</a></li>
@@ -666,4 +666,4 @@ assert set(counts) <= {"00", "11"}   # no 01 or 10</pre>
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 15 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../14-tensor-products/">← Two qubits and tensor products</a> · <a href="../18-multi-qubit-gates/">Multi-qubit gates and circuit identities →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 15 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../14-tensor-products/">← Two qubits and tensor products</a> · <a href="../18-multi-qubit-gates/">Multi-qubit gates and circuit identities →</a></div></nav></body></html>

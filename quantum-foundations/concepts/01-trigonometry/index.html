@@ -109,17 +109,17 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 .bars span{font:500 .62rem var(--mono);color:var(--muted)}
 </style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 01 of 26</span></div><div><a href="../02-complex-numbers/">Complex numbers →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part A · Concept 01 of 26</span></div><div><a href="../02-complex-numbers/">Complex numbers →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 01 · Part A · Toolkit</div>
-  <h1>Trigonometry refresher</h1>
+  <h1 id="trigonometry-refresher">Trigonometry refresher</h1>
   <p class="lede">Sines and cosines show up in every part of quantum computing: the amplitudes cos(θ/2) and sin(θ/2) on the Bloch sphere, the rotation matrices, the probabilities cos², and Euler's e<sup>iθ</sup> = cos θ + i sin θ. This page rebuilds the trigonometry you need: the unit circle, radians, the special values, and the four identities that keep coming back.</p>
   <div class="toc"><a href="#circle">Unit circle</a><a href="#radians">Radians</a><a href="#values">Special values</a><a href="#symmetry">Symmetries</a><a href="#addition">Addition formulas</a><a href="#half">Half-angle</a><a href="#rotation">Rotation matrix</a><a href="#where">Where it shows up</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="scroll"><table>
     <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
     <tr><td class="sym">θ, φ</td><td class="say">theta, phi</td><td>Names for angles. On the Bloch sphere θ is the angle down from the north pole and φ the angle around the equator.</td></tr>
@@ -133,7 +133,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="basics">
-  <h2>Back to basics: the right triangle</h2>
+  <h2 id="back-to-basics-the-right-triangle">Back to basics: the right triangle</h2>
   <p>School trigonometry starts with a right-angled triangle. For an angle θ in it:</p>
   <div class="grid2">
     <figure>
@@ -163,7 +163,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="circle">
-  <h2>The unit circle: trigonometry for every angle</h2>
+  <h2 id="the-unit-circle-trigonometry-for-every-angle">The unit circle: trigonometry for every angle</h2>
   <p>A triangle only allows angles between 0° and 90°. The <b>unit circle</b> (radius 1, centre at the origin) removes that limit: walk anticlockwise from the point (1, 0) through an angle θ. The point you land on <i>defines</i> cos θ and sin θ:</p>
   <div class="formula">point at angle θ = (<span class="c">cos θ</span>, <span class="s">sin θ</span>)</div>
   <p class="aloud">Say: <b>"cos theta is how far right, sin theta is how far up."</b></p>
@@ -197,7 +197,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="radians">
-  <h2>Radians: the unit the maths uses</h2>
+  <h2 id="radians-the-unit-the-maths-uses">Radians: the unit the maths uses</h2>
   <p>A radian measures an angle by the <b>arc length</b> it cuts out of the unit circle. The whole circumference is 2π, so a full turn is 2π radians.</p>
   <div class="formula">360° = 2π rad   ·   180° = π rad</div>
   <div class="steps">degrees → radians:  multiply by π/180      90° × π/180 = π/2
@@ -207,7 +207,7 @@ radians → degrees:  multiply by 180/π      π/4 × 180/π = 45°
 </section>
 
 <section id="values">
-  <h2>The special values worth knowing by heart</h2>
+  <h2 id="the-special-values-worth-knowing-by-heart">The special values worth knowing by heart</h2>
   <div class="scroll"><table>
     <tr><th>θ (rad)</th><th>θ (°)</th><th>cos θ</th><th>sin θ</th><th>Where you meet it</th></tr>
     <tr><td class="sym">0</td><td>0°</td><td class="sym c">1</td><td class="sym s">0</td><td>|0⟩, the north pole</td></tr>
@@ -224,7 +224,7 @@ radians → degrees:  multiply by 180/π      π/4 × 180/π = 45°
 </section>
 
 <section id="symmetry">
-  <h2>Symmetries: get any angle from a small one</h2>
+  <h2 id="symmetries-get-any-angle-from-a-small-one">Symmetries: get any angle from a small one</h2>
   <p>Each rule is a reflection or a turn of the unit circle, so you can always check it by picturing the point.</p>
   <div class="scroll"><table>
     <tr><th>Rule</th><th>Picture</th></tr>
@@ -237,12 +237,12 @@ radians → degrees:  multiply by 180/π      π/4 × 180/π = 45°
 </section>
 
 <section id="addition">
-  <h2>The addition formulas</h2>
+  <h2 id="the-addition-formulas">The addition formulas</h2>
   <p>These two formulas are the engine behind the double-angle and half-angle rules and the rotation matrix. On the <a href="../03-euler-and-phase/#add">e<sup>iθ</sup> page</a> you will see them fall out of e<sup>ia</sup>·e<sup>ib</sup> = e<sup>i(a+b)</sup> in two lines, so if you only remember that, you can rebuild them.</p>
   <div class="formula">cos(a + b) = cos a cos b − sin a sin b</div>
   <div class="formula">sin(a + b) = sin a cos b + cos a sin b</div>
   <div class="warn"><b>The classic mistake.</b> sin(a + b) is <b>not</b> sin a + sin b. Check with a = b = 45°: sin 90° = 1, but sin 45° + sin 45° ≈ 1.414.</div>
-  <h3>Set b = a: the double-angle formulas</h3>
+  <h3 id="set-b-a-the-double-angle-formulas">Set b = a: the double-angle formulas</h3>
   <div class="steps">cos 2a = cos²a − sin²a
        = 2cos²a − 1          <span class="n">(use sin²a = 1 − cos²a)</span>
        = 1 − 2sin²a          <span class="n">(use cos²a = 1 − sin²a)</span>
@@ -250,7 +250,7 @@ sin 2a = 2 sin a cos a</div>
 </section>
 
 <section id="half">
-  <h2>The half-angle formulas: the Bloch sphere's favourite</h2>
+  <h2 id="the-half-angle-formulas-the-bloch-sphere-s-favourite">The half-angle formulas: the Bloch sphere's favourite</h2>
   <p>Solve the two versions of cos 2a for cos²a and sin²a, then write θ for 2a:</p>
   <div class="formula">cos²(θ/2) = (1 + cos θ)/2  ·  sin²(θ/2) = (1 − cos θ)/2</div>
   <p class="aloud">Say: <b>"cos squared of half theta is one plus cos theta, over two."</b></p>
@@ -258,7 +258,7 @@ sin 2a = 2 sin a cos a</div>
   <div class="steps">P(0) = cos²(θ/2) = (1 + cos θ)/2 = (1 + z)/2
 P(1) = sin²(θ/2) = (1 − cos θ)/2 = (1 − z)/2
 <span class="n">z = cos θ is the height of the point on the sphere. The probability is a straight-line function of height.</span></div>
-  <h3>Worked example, every step shown</h3>
+  <h3 id="worked-example-every-step-shown">Worked example, every step shown</h3>
   <p>A qubit sits at θ = 60° (π/3) from the north pole. What is P(0)?</p>
   <div class="steps">Route 1, directly:  θ/2 = 30°,  cos 30° = √3/2,  P(0) = (√3/2)² = 3/4
 Route 2, half-angle: cos 60° = 1/2,  P(0) = (1 + 1/2)/2 = (3/2)/2 = 3/4  ✓
@@ -267,7 +267,7 @@ P(1) = 1 − 3/4 = 1/4
 </section>
 
 <section id="rotation">
-  <h2>The rotation matrix, derived from the addition formulas</h2>
+  <h2 id="the-rotation-matrix-derived-from-the-addition-formulas">The rotation matrix, derived from the addition formulas</h2>
   <p>Take the point at angle a, <span class="m">(cos a, sin a)</span>, and turn it by an extra angle b. It lands at angle a + b:</p>
   <div class="steps">new x = cos(a+b) = cos b·cos a − sin b·sin a
 new y = sin(a+b) = sin b·cos a + cos b·sin a
@@ -279,7 +279,7 @@ new y = sin(a+b) = sin b·cos a + cos b·sin a
 </section>
 
 <section id="where">
-  <h2>Where this shows up later</h2>
+  <h2 id="where-this-shows-up-later">Where this shows up later</h2>
   <div class="scroll"><table>
     <tr><th>Trig fact</th><th>Quantum use</th><th>Page</th></tr>
     <tr><td>cos θ + i sin θ</td><td>e<sup>iθ</sup>: every phase, every phase gate</td><td><a href="../03-euler-and-phase/">03</a></td></tr>
@@ -292,7 +292,7 @@ new y = sin(a+b) = sin b·cos a + cos b·sin a
 </section>
 
 <section id="mistakes">
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul>
     <li><b>Degrees in a radians function.</b> NumPy, Python's <span class="m">math</span> and most of the maths assume radians.</li>
     <li><b>sin²θ vs sin(θ²).</b> sin²θ means (sin θ)².</li>
@@ -303,7 +303,7 @@ new y = sin(a+b) = sin b·cos a + cos b·sin a
 </section>
 
 <section id="practice">
-  <h2>Practice</h2>
+  <h2 id="practice-2">Practice</h2>
   <ol>
     <li>Convert 135° to radians, and 5π/6 to degrees.</li>
     <li>Use the addition formula to find sin 75° exactly (75 = 45 + 30).</li>
@@ -321,7 +321,7 @@ new y = sin(a+b) = sin b·cos a + cos b·sin a
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Give sin 30°, cos 60° and tan 45°.</p><details><summary>Show worked answer</summary><div><div class="steps">sin 30° = ½
 cos 60° = ½
@@ -338,7 +338,7 @@ Half-angle formula: cos²(θ/2) = (1 + cos θ)/2
 
 
 <section id="numpy">
-  <h2>Check it in NumPy</h2>
+  <h2 id="check-it-in-numpy">Check it in NumPy</h2>
 <pre>import numpy as np
 print(np.cos(np.pi/3), np.sin(np.pi/6))        # 0.5 0.5
 print(np.sin(np.deg2rad(75)), (np.sqrt(6)+np.sqrt(2))/4)   # 0.9659 twice
@@ -372,5 +372,5 @@ print(np.allclose(R(0.3) @ R(0.3), R(0.6)))      # True: two turns = one double 
 </script>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 01 of 26</span></div><div><a href="../02-complex-numbers/">Complex numbers →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part A · Concept 01 of 26</span></div><div><a href="../02-complex-numbers/">Complex numbers →</a></div></nav>
 </body></html>

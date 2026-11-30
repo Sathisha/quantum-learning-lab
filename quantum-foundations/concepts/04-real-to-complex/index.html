@@ -109,17 +109,17 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 .bars span{font:500 .62rem var(--mono);color:var(--muted)}
 </style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 04 of 26</span></div><div><a href="../03-euler-and-phase/">← e<sup>iθ</sup> and phase</a> · <a href="../05-vector-spaces/">Vector spaces over ℂ →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part A · Concept 04 of 26</span></div><div><a href="../03-euler-and-phase/">← e<sup>iθ</sup> and phase</a> · <a href="../05-vector-spaces/">Vector spaces over ℂ →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 04 · Part A · Toolkit</div>
-  <h1>Real → complex: what changes</h1>
+  <h1 id="real-complex-what-changes">Real → complex: what changes</h1>
   <p class="lede">Most linear algebra we learnt was over the real numbers. Quantum computing runs over the complex numbers, and almost every rule we know has a complex version with <b>one extra conjugate</b> in it. This page lists each real habit next to its complex replacement, then lines up the three notations you will meet (bold vectors, Dirac kets, NumPy) so you can translate between them.</p>
   <div class="toc"><a href="#one-rule">The one rule</a><a href="#table">ℝ vs ℂ table</a><a href="#tester">Orthogonality tester</a><a href="#notation">Three notations</a><a href="#counting">Counting traps</a><a href="#conventions">Convention clashes</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="scroll"><table>
     <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
     <tr><td class="sym">ℝ, ℂ</td><td class="say">R, C</td><td>The real numbers; the complex numbers.</td></tr>
@@ -132,7 +132,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="one-rule">
-  <h2>The one rule behind everything</h2>
+  <h2 id="the-one-rule-behind-everything">The one rule behind everything</h2>
   <p>For a real number, x · x = x² is never negative, so it works as a "size squared". For a complex number it fails: i · i = −1. The fix is to multiply by the <b>conjugate</b> instead:</p>
   <div class="formula">|z|² = z̄ · z = a² + b²   <span style="font-size:.7em;color:var(--muted)">(z = a + bi)</span></div>
   <div class="steps">z = 3 + 4i:   z · z = 9 + 24i + 16i² = −7 + 24i     <span class="bad">✗ not a size</span>
@@ -141,7 +141,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="table">
-  <h2>The translation table</h2>
+  <h2 id="the-translation-table">The translation table</h2>
   <div class="scroll"><table>
     <tr><th>Idea</th><th>Over ℝ (the habit)</th><th>Over ℂ (the rule)</th><th>Quick check</th></tr>
     <tr><td>Size squared</td><td class="sym">x²</td><td class="sym">|z|² = z̄z</td><td>|i|² = 1, while i² = −1</td></tr>
@@ -164,7 +164,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="worked">
-  <h2>Worked example, every step shown: are c₊ and c₋ orthogonal?</h2>
+  <h2 id="worked-example-every-step-shown-are-c-and-c-orthogonal">Worked example, every step shown: are c₊ and c₋ orthogonal?</h2>
   <p>c₊ = (1, i)/√2 and c₋ = (1, −i)/√2, also written |+i⟩ and |−i⟩. On the Bloch sphere they are opposite ends of the y-axis, so they must be orthogonal.</p>
   <div class="grid2">
     <div class="warn"><b>Real habit (no conjugate)</b>
@@ -182,7 +182,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="tester">
-  <h2>Try it: the orthogonality tester</h2>
+  <h2 id="try-it-the-orthogonality-tester">Try it: the orthogonality tester</h2>
   <p>Pick two of the six standard states and compare the "real habit" sum with the correct inner product.</p>
   <div class="box">
     <div class="ctl"><span class="m">u =</span><span class="chips" id="tU"></span></div>
@@ -192,7 +192,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="notation">
-  <h2>Three notations, one set of objects</h2>
+  <h2 id="three-notations-one-set-of-objects">Three notations, one set of objects</h2>
   <p>Linear-algebra texts write bold vectors; quantum texts write kets; code writes NumPy. They describe exactly the same objects:</p>
   <div class="scroll"><table>
     <tr><th>Object</th><th>Linear algebra</th><th>Dirac</th><th>NumPy</th></tr>
@@ -219,7 +219,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="counting">
-  <h2>Counting traps: 1-based vs 0-based, left vs right</h2>
+  <h2 id="counting-traps-1-based-vs-0-based-left-vs-right">Counting traps: 1-based vs 0-based, left vs right</h2>
   <div class="scroll"><table>
     <tr><th>Trap</th><th>What to remember</th></tr>
     <tr><td>e₁ = |0⟩</td><td>Linear algebra counts from 1, qubits count from 0. e₁ = (1, 0) = |0⟩ and e₂ = (0, 1) = |1⟩.</td></tr>
@@ -231,7 +231,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="conventions">
-  <h2>Convention clashes between books</h2>
+  <h2 id="convention-clashes-between-books">Convention clashes between books</h2>
   <ul>
     <li><b>Which slot is conjugated.</b> These pages and physics books conjugate the <i>first</i> vector: ⟨u, v⟩ = Σ ū<sub>k</sub>v<sub>k</sub>. Many maths books conjugate the <i>second</i>. The two answers are conjugates of each other, so |⟨u, v⟩| and orthogonality agree; just never mix the two in one calculation.</li>
     <li><b>Angles on the Bloch sphere.</b> θ is measured <i>down from the north pole</i> (the z-axis), not up from the x-axis as on the unit circle. φ is measured round the equator starting from the x-axis.</li>
@@ -243,7 +243,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="mistakes">
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul>
     <li>Squaring an amplitude instead of taking |·|²: (i/√2)² = −1/2, but the probability is |i/√2|² = 1/2.</li>
     <li>Forgetting to conjugate when writing a bra: ⟨−i| = (1, +i)/√2.</li>
@@ -254,7 +254,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="practice">
-  <h2>Practice</h2>
+  <h2 id="practice-2">Practice</h2>
   <ol>
     <li>Compute ⟨u, v⟩ for u = (i, 1) and v = (1, i). Are they orthogonal?</li>
     <li>Is A = [[2, 1+i], [1−i, 3]] Hermitian? Is it symmetric?</li>
@@ -271,7 +271,7 @@ pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Compute ⟨u|v⟩ for u = (1, i), v = (i, 1).</p><details><summary>Show worked answer</summary><div><div class="steps">Conjugate u first: ū = (1, −i)
 ⟨u|v⟩ = 1·i + (−i)·1 = 0 → orthogonal</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Find the length of (1 + i, 2).</p><details><summary>Show worked answer</summary><div><div class="steps">|1 + i|² + |2|² = 2 + 4 = 6
@@ -286,7 +286,7 @@ trace = 2, det = 1 − (i)(−i) = 1 − 1 = 0
 
 
 <section id="numpy">
-  <h2>Check it in NumPy</h2>
+  <h2 id="check-it-in-numpy">Check it in NumPy</h2>
 <pre>import numpy as np
 cp, cm = np.array([1, 1j])/np.sqrt(2), np.array([1, -1j])/np.sqrt(2)
 print(cp @ cm, np.vdot(cp, cm))          # (1+0j) wrong habit,  0j correct
@@ -322,5 +322,5 @@ correct      Σ conj(u_k) v_k = ${fmt(right)}
 </script>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 04 of 26</span></div><div><a href="../03-euler-and-phase/">← e<sup>iθ</sup> and phase</a> · <a href="../05-vector-spaces/">Vector spaces over ℂ →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part A · Concept 04 of 26</span></div><div><a href="../03-euler-and-phase/">← e<sup>iθ</sup> and phase</a> · <a href="../05-vector-spaces/">Vector spaces over ℂ →</a></div></nav>
 </body></html>

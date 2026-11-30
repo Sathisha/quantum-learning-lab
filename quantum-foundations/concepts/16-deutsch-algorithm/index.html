@@ -22,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 16 of 26</span></div><div><a href="../26-compiling-for-real-chips/">← Compiling circuits for real chips</a> · <a href="../19-reversible-logic-and-oracles/">Reversible logic and oracles →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 16 of 26</span></div><div><a href="../26-compiling-for-real-chips/">← Compiling circuits for real chips</a> · <a href="../19-reversible-logic-and-oracles/">Reversible logic and oracles →</a></div></nav>
 <title>Deutsch's algorithm</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -203,13 +203,13 @@ svg.circ{max-width:440px;margin:0 auto}
 
 <header>
   <div class="eyebrow">Concept 16 · Part E · Algorithms</div>
-  <h1>Deutsch's algorithm: your first quantum speedup</h1>
+  <h1 id="deutsch-s-algorithm-your-first-quantum-speedup">Deutsch's algorithm: your first quantum speedup</h1>
   <p class="lede">A black box hides a one-bit function. Is it constant or balanced? A classical computer must ask the box twice. A quantum computer asks once, and the reason is not "trying both inputs at once": it is making the wrong answer cancel out.</p>
   <p class="lede">Uses only H, X, Z and CNOT, so read <a href="../12-gates/">gates</a> and <a href="../15-entanglement-and-qiskit/">entanglement</a> first. The cancelling arrows are the ones from <a href="../02-complex-numbers/#phase">phase and interference</a>.</p>
 </header>
 
 <section>
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="box scroll">
     <table>
       <thead><tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr></thead>
@@ -231,7 +231,7 @@ svg.circ{max-width:440px;margin:0 auto}
 </section>
 
 <section>
-  <h2>Back to basics: XOR, and the four one-bit functions</h2>
+  <h2 id="back-to-basics-xor-and-the-four-one-bit-functions">Back to basics: XOR, and the four one-bit functions</h2>
   <p>A function f from {0, 1} to {0, 1} takes one bit and gives one bit. There are only four of them, because you choose f(0) (2 ways) and f(1) (2 ways): 2 × 2 = 4.</p>
   <div class="box scroll">
     <table>
@@ -255,14 +255,14 @@ svg.circ{max-width:440px;margin:0 auto}
 </section>
 
 <section>
-  <h2>The idea</h2>
+  <h2 id="the-idea">The idea</h2>
   <p>A dealer hands you a coin. A fair coin has two different faces; a trick coin has the same face twice. You may look at one side at a time, each look costs money, and you must be 100% sure. One look shows "heads", which fits both coins, so you need two looks. Note what you are really asking: not "what are the faces?" but "are they the same or different?", a question about the coin <i>as a whole</i>.</p>
   <p>The black box ("oracle") is that coin: feed in x, read out f(x), never open it. Classically you need <b>2 queries</b>. Ask f(0) and get 0: "always 0" and "copy" are both still possible, and only f(1) can separate them.</p>
   <p>Deutsch's algorithm needs <b>1 query</b>, in three moves: make the box reversible, park a helper qubit at |−⟩ so the answer becomes a phase on the input ("kickback"), then use H to turn that phase into a 0 or 1 you can read ("interference").</p>
 </section>
 
 <section>
-  <h2>Move 1: make the box reversible</h2>
+  <h2 id="move-1-make-the-box-reversible">Move 1: make the box reversible</h2>
   <p>Quantum gates are rotations, and every rotation can be undone. "Output f(x)" can't be: if "always 0" outputs 0, you can't tell whether the input was 0 or 1. The fix is to <b>keep the input and write the answer on a second "helper" wire</b>:</p>
   <div class="formula">|x⟩|y⟩  ↦  |x⟩|y ⊕ f(x)⟩</div>
   <p class="aloud"><b>Read it aloud:</b> "ket x, ket y maps to ket x, ket y x-or f of x". In words: look at x; if f(x) = 1, flip the helper; otherwise do nothing. Run it twice and the helper is flipped twice, back where it started: reversible. Applying U_f is one <b>query</b> to the box.</p>
@@ -281,7 +281,7 @@ svg.circ{max-width:440px;margin:0 auto}
 </section>
 
 <section>
-  <h2>Move 2 (a dead end): quantum parallelism</h2>
+  <h2 id="move-2-a-dead-end-quantum-parallelism">Move 2 (a dead end): quantum parallelism</h2>
   <p>Feed the input wire |+⟩ (the equator) and the helper |0⟩. One pass through the box acts on both "lanes", x = 0 and x = 1, at once:</p>
   <div class="steps">|+⟩|0⟩ = (|0⟩|0⟩ + |1⟩|0⟩)/√2
   —U_f→  (|0⟩|f(0)⟩ + |1⟩|f(1)⟩)/√2</div>
@@ -290,7 +290,7 @@ svg.circ{max-width:440px;margin:0 auto}
 </section>
 
 <section>
-  <h2>Move 3: phase kickback</h2>
+  <h2 id="move-3-phase-kickback">Move 3: phase kickback</h2>
   <p><b>Quick check.</b> Control at |+⟩, target at |−⟩. Apply CNOT. Which Bloch arrow moves? A) target B) control C) both D) neither.</p>
   <p><b>Answer: B, the control.</b> CNOT "flips the target", yet the target stays put and the control turns from |+⟩ to |−⟩. Why, in four steps:</p>
   <ol class="flow">
@@ -322,7 +322,7 @@ svg.circ{max-width:440px;margin:0 auto}
 </section>
 
 <section>
-  <h2>Deutsch's circuit</h2>
+  <h2 id="deutsch-s-circuit">Deutsch's circuit</h2>
   <figure>
     <svg class="circ" viewBox="0 0 450 150" role="img" aria-label="Circuit: input starts at ket 0, goes through H, the oracle, H, then measurement. Helper starts at ket 0, goes through X, H, then the oracle.">
       <text x="6" y="44" class="gtext">|0⟩</text><text x="6" y="114" class="gtext">|0⟩</text>
@@ -359,7 +359,7 @@ reads 1, every time</div></div>
 </section>
 
 <section>
-  <h2>Why it works: adding arrows (Feynman's picture)</h2>
+  <h2 id="why-it-works-adding-arrows-feynman-s-picture">Why it works: adding arrows (Feynman's picture)</h2>
   <p>Each H is a fork in the road. From the start, the input goes to lane 0 or lane 1, then the second H sends each lane to readout 0 or 1: four routes. Each route carries a little arrow (an amplitude): the two H-amplitudes along it multiplied, here (1/√2)(1/√2) = ½, except the route lane 1 → 1, which is (1/√2)(−1/√2) = −½. A balanced box also reverses every route through lane 1. The rule: <b>add the arrows of all routes to an ending; the chance is the length of the total, squared.</b></p>
   <div class="box scroll">
     <table>
@@ -379,13 +379,13 @@ reads 1, every time</div></div>
 </section>
 
 <section>
-  <h2>Key definition</h2>
+  <h2 id="key-definition">Key definition</h2>
   <div class="formula">constant ⇔ f(0) ⊕ f(1) = 0</div>
   <p class="aloud"><b>Read it aloud:</b> "f is constant if and only if f of zero x-or f of one is zero". Deutsch's circuit reads 0 exactly in that case. Deutsch's circuit measures f(0) ⊕ f(1), a fact about the whole function, with one query, and never learns f(0) or f(1) themselves.</p>
 </section>
 
 <section>
-  <h2>Worked example, every step shown: the "copy" box</h2>
+  <h2 id="worked-example-every-step-shown-the-copy-box">Worked example, every step shown: the "copy" box</h2>
   <div class="steps">Start            |0⟩|0⟩
 X on helper      |0⟩|1⟩
 H on both        |+⟩|−⟩ = (|0⟩ + |1⟩)/√2 ⊗ |−⟩
@@ -399,7 +399,7 @@ Result           1 ⇒ balanced   <span class="check">✓</span></div>
 </section>
 
 <section>
-  <h2>From 1 bit to n bits: Deutsch–Jozsa</h2>
+  <h2 id="from-1-bit-to-n-bits-deutsch-jozsa">From 1 bit to n bits: Deutsch–Jozsa</h2>
   <p>Now f takes an n-bit input. The <b>promise</b>: f is either constant, or balanced (exactly half its 2ⁿ outputs are 1). Same recipe: n input wires all |0⟩ with an H on each, the helper at |−⟩, one query, H on every input wire again. <b>Readout rule:</b> all inputs read 0 ⇒ constant; anything else ⇒ balanced.</p>
   <p>Same picture with 2ⁿ routes. For a constant box, every route to "all zeros" carries the same arrow, so they all add up. For a balanced box exactly half are flipped, and they cancel completely.</p>
   <div class="box scroll">
@@ -421,7 +421,7 @@ n = 100: 2⁹⁹ + 1 ≈ 6.34 × 10²⁹ queries
 </section>
 
 <section class="xt" id="dj-algebra">
-  <h2>Deutsch–Jozsa: the algebra in four lines</h2>
+  <h2 id="deutsch-jozsa-the-algebra-in-four-lines">Deutsch–Jozsa: the algebra in four lines</h2>
 <p>For n input bits the same three moves give one formula. After the final H on every input wire, the amplitude of reading <b>all zeros</b> is the average of the kicked signs:</p>
   <div class="fml">amp(0…0) = (1/2ⁿ) · Σₓ (−1)^f(x)</div>
   <p class="say"><b>Read it aloud:</b> "one over two to the n, times the sum over every input x of minus one to the f of x". Each of the 2ⁿ inputs contributes +1 if f(x) = 0 and −1 if f(x) = 1.</p>
@@ -437,7 +437,7 @@ n = 100: 2⁹⁹ + 1 ≈ 6.34 × 10²⁹ queries
 </section>
 
 <section class="xt" id="oracle-matrices">
-  <h2>The four boxes as matrices</h2>
+  <h2 id="the-four-boxes-as-matrices">The four boxes as matrices</h2>
   <p>The reversible box is U<sub>f</sub>|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩: "keep x; flip the helper if f(x) = 1". Built with the wire recipe from <a href="../14-tensor-products/#wires">tensor products</a>, each of the four boxes is a familiar gate:</p>
   <div class="box scroll"><table>
     <tr><th>Box</th><th>f(0), f(1)</th><th>U<sub>f</sub></th></tr>
@@ -452,7 +452,7 @@ n = 100: 2⁹⁹ + 1 ≈ 6.34 × 10²⁹ queries
 </section>
 
 <section class="xt" id="kickback-lemma">
-  <h2>Phase kickback, proved</h2>
+  <h2 id="phase-kickback-proved">Phase kickback, proved</h2>
   <div class="steps">
     <span><b>Lemma:</b>  U<sub>f</sub>|x⟩|−⟩ = (−1)<sup>f(x)</sup>|x⟩|−⟩</span>
     <span>U<sub>f</sub>|x⟩|−⟩ = |x⟩ (1/√2)(|0 ⊕ f(x)⟩ − |1 ⊕ f(x)⟩)</span>
@@ -466,7 +466,7 @@ n = 100: 2⁹⁹ + 1 ≈ 6.34 × 10²⁹ queries
 
 
 <section>
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul class="mist">
     <li><b>"It tries both inputs at once and reads both answers."</b> No: measurement gives one lane at random. The win comes from interference, not from reading everything.</li>
     <li><b>Forgetting the helper's X.</b> Without it the helper sits at |+⟩, X|+⟩ = +|+⟩, nothing kicks back, and every box reads 0 (task 2 below).</li>
@@ -477,7 +477,7 @@ n = 100: 2⁹⁹ + 1 ≈ 6.34 × 10²⁹ queries
 </section>
 
 <section id="box-facts">
-  <h2>Three things worth knowing about the box</h2>
+  <h2 id="three-things-worth-knowing-about-the-box">Three things worth knowing about the box</h2>
   <p>You can try all of these in <a href="https://algassert.com/quirk">Quirk</a>: build Deutsch's circuit with a slot for the box, drop in each of the four circuits from the table above, and run once.</p>
   <details><summary>A balanced box doesn't need a CNOT inside</summary>
     <p>Balanced only means "flips the helper for exactly one of x = 0, 1". The box's insides can be anything that behaves that way. Two common ways without a CNOT gate:</p>
@@ -504,7 +504,7 @@ Balanced ✓   (the extra − is a global sign)</div>
 </section>
 
 <section>
-  <h2>Run it in Qiskit</h2>
+  <h2 id="run-it-in-qiskit">Run it in Qiskit</h2>
   <pre class="code">from qiskit import QuantumCircuit
 qc = QuantumCircuit(2, 1)
 qc.x(1)            # helper to |1>
@@ -518,7 +518,7 @@ qc.measure(0, 0)   # read the input</pre>
 
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Is f(0) = 1, f(1) = 1 constant or balanced?</p><details><summary>Show worked answer</summary><div><div class="steps">constant</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>What does Deutsch's circuit output for a balanced f?</p><details><summary>Show worked answer</summary><div><div class="steps">1 (constant gives 0)</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Write the oracle U_f for f(x) = x as a matrix on |x⟩|y⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">|x, y⟩ → |x, y ⊕ x⟩: that is CNOT
 [1 0 0 0; 0 1 0 0; 0 0 0 1; 0 0 1 0]</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Deutsch–Jozsa with n = 3 outputs 000. Constant or balanced?</p><details><summary>Show worked answer</summary><div><div class="steps">Constant: a balanced f gives amplitude 0 on 000</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Follow the first qubit of Deutsch's circuit for f(x) = NOT x.</p><details><summary>Show worked answer</summary><div><div class="steps">After H⊗H: |+⟩|−⟩
@@ -527,7 +527,7 @@ H: −|1⟩ → reads 1 (balanced) ✓</div></div></details></div><div class="ex
 four equal answers could still be the start of a balanced f</div></div></details></div></div>
 </section>
 <section>
-  <h2>Go deeper</h2>
+  <h2 id="go-deeper">Go deeper</h2>
   <ul class="links">
     <li>Mermin, <i>Quantum Computer Science</i>: §2.1 (general features of quantum algorithms) and §2.2 (Deutsch's problem). Mermin writes the same steps in full Dirac algebra.</li>
     <li>Nielsen &amp; Chuang: §1.4.2 quantum parallelism, §1.4.3 Deutsch's algorithm, §1.4.4 Deutsch–Jozsa.</li>
@@ -545,4 +545,4 @@ four equal answers could still be the start of a balanced f</div></div></details
 
 </div>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 16 of 26</span></div><div><a href="../26-compiling-for-real-chips/">← Compiling circuits for real chips</a> · <a href="../19-reversible-logic-and-oracles/">Reversible logic and oracles →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 16 of 26</span></div><div><a href="../26-compiling-for-real-chips/">← Compiling circuits for real chips</a> · <a href="../19-reversible-logic-and-oracles/">Reversible logic and oracles →</a></div></nav></body></html>

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Qiskit gate and circuit reference</title>
+<meta name="description" content="Every gate and circuit from the learning path, with its matrix, its Qiskit call and a link to the concept page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;600&family=Spectral:wght@600;700&display=swap">
+<style>
+/* Layout: one phone-first reading column. Each gate is a card: name, Qiskit call, matrix, one-line meaning, concept link. Same palette as the home page. */
+:root{
+  --bg:#eef1f5; --paper:#ffffff; --ink:#1b2430; --muted:#566275; --rule:#d3dae4;
+  --re:#1d5bbd; --im:#b02c68; --ok:#1e7a4a; --amb:#9a5a0c; --soft:#f5f7fb;
+  --f-display:"Spectral",Georgia,serif; --f-body:"Atkinson Hyperlegible",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --rule:#2c3644;
+  --re:#7eb0ff; --im:#f28ab9; --ok:#6fd39d; --amb:#f0aa5a; --soft:#1b2330; color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--f-body)}
+.cnav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--muted);background:var(--soft);border-bottom:1px solid var(--rule);
+  padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cnav a{color:var(--re);text-decoration:none}.cnav a:hover{text-decoration:underline}
+main{max-width:44rem;margin:0 auto;display:flex;flex-direction:column;gap:30px;
+  padding:24px max(16px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:2rem} h2{font-size:1.3rem} h3{font-size:1.05rem}
+p{margin:0}
+a{color:var(--re)}
+a:focus-visible{outline:2px solid var(--re);outline-offset:2px;border-radius:4px}
+.eyebrow{font:600 .75rem/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted)}
+section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:12px}
+.toc{display:flex;flex-wrap:wrap;gap:6px}
+.toc a{font:600 .8rem var(--f-mono);text-decoration:none;background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:3px 10px}
+.note{background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--amb);border-radius:0 12px 12px 0;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.note.key{border-left-color:var(--re)}
+.cards{display:flex;flex-direction:column;gap:0;background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.g{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:12px 14px;align-items:start;scroll-margin-top:12px}
+.g+.g{border-top:1px solid var(--rule)}
+.g .nm{font-weight:700}
+.g .nm small{font-weight:400;color:var(--muted)}
+.g code.call{grid-column:1;justify-self:start}
+.g .mxw{grid-column:2;grid-row:1/span 3;align-self:center}
+.g .what{grid-column:1;font-size:.92rem;color:var(--muted)}
+.g .what a{white-space:nowrap}
+@media (max-width:420px){.g{grid-template-columns:1fr}.g .mxw{grid-column:1;grid-row:auto;justify-self:start}}
+code{font:500 .86rem var(--f-mono);background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+pre{margin:0;font:500 .84rem/1.5 var(--f-mono);background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:pre}
+pre .c{color:var(--muted)}
+.mx{display:inline-grid;grid-template-columns:repeat(var(--n,2),auto);gap:1px .7em;font:500 .8rem/1.35 var(--f-mono);
+  border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:4px;padding:2px .45em;text-align:center}
+.mx.d{--n:1}
+.recipe{display:flex;flex-direction:column;gap:8px;scroll-margin-top:12px}
+.recipe p{font-size:.95rem}
+table{border-collapse:collapse;font-size:.92rem;background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden;width:100%}
+th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--rule);vertical-align:top}
+th{background:var(--soft);font-weight:700;border-top:0}
+footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padding-top:16px;display:flex;flex-direction:column;gap:6px}
+</style>
+</head>
+<body>
+<nav class="cnav" aria-label="Page navigation"><div><a href="../../">Home</a> · <a href="../../search.html">Search</a> · <span>Reference</span></div><div><a href="glossary.html">Glossary</a> · <a href="reading-maths-symbols.html">Symbols</a></div></nav>
+<main>
+<header style="display:flex;flex-direction:column;gap:8px">
+  <span class="eyebrow">Reference · Qiskit 2.x</span>
+  <h1 id="qiskit-gate-and-circuit-reference">Qiskit gate and circuit reference</h1>
+  <p class="lede">Every gate and circuit on the learning path in one list: its matrix, the line of Qiskit that makes it, what it does in one sentence, and the concept page that explains it. Every matrix and recipe here is checked against Qiskit by <a href="checks/qiskit-gates-check.py">qiskit-gates-check.py</a>.</p>
+  <nav class="toc" aria-label="On this page">
+    <a href="#order">Qubit order</a><a href="#one-qubit">1-qubit</a><a href="#rotations">Rotations</a><a href="#two-qubit">2-qubit</a><a href="#three-qubit">3+ qubits</a><a href="#non-unitary">Measure &amp; control</a><a href="#build">Build your own</a><a href="#recipes">Recipes</a><a href="#compile">Compiling</a><a href="#changes">Qiskit 2 changes</a>
+  </nav>
+</header>
+
+<section id="order">
+  <h2 id="read-this-first-qiskit-s-qubit-order">Read this first: Qiskit's qubit order</h2>
+  <div class="note key">
+    <p>Qiskit writes qubit 0 on the <b>right</b> of a ket: in <code>|q2 q1 q0⟩</code>, the count <code>'011'</code> means q0 = 1, q1 = 1, q2 = 0. Textbooks usually write the first qubit on the left.</p>
+    <p>So the textbook CNOT matrix (control written first) is what Qiskit gives for <code>qc.cx(1, 0)</code>. All two- and three-qubit matrices below are in textbook order, with the Qiskit call that produces exactly that matrix. Full explanation: <a href="../concepts/15-entanglement-and-qiskit/index.html">Concept 15, Qubit order in Qiskit and Quirk</a>.</p>
+  </div>
+<pre><span class="c"># the imports every example below assumes</span>
+from qiskit import QuantumCircuit, transpile
+from qiskit.quantum_info import Statevector, Operator
+import numpy as np
+
+qc = QuantumCircuit(2)       <span class="c"># 2 qubits, no classical bits</span>
+qc = QuantumCircuit(3, 3)    <span class="c"># 3 qubits, 3 classical bits for results</span>
+Statevector.from_instruction(qc)   <span class="c"># the state (circuit must have no measurements)</span>
+Operator(qc).data                  <span class="c"># the whole circuit as one matrix</span></pre>
+</section>
+
+<section id="one-qubit">
+  <h2 id="one-qubit-gates-with-no-angle">One-qubit gates with no angle</h2>
+  <p>Here i = √−1 and ω = e<sup>iπ/4</sup> = (1 + i)/√2. A dagger (†) means "conjugate transpose", which for these gates is the undo button.</p>
+  <div class="cards">
+    <div class="g" id="g-id"><span class="nm">Identity, I</span><code class="call">qc.id(0)</code><span class="mxw"><span class="mx"><span>1</span><span>0</span><span>0</span><span>1</span></span></span><span class="what">Does nothing; a placeholder that keeps wires lined up. <a href="../concepts/07-matrices-and-linear-maps/index.html">Concept 7</a></span></div>
+    <div class="g" id="g-x"><span class="nm">Pauli X <small>(NOT, bit flip)</small></span><code class="call">qc.x(0)</code><span class="mxw"><span class="mx"><span>0</span><span>1</span><span>1</span><span>0</span></span></span><span class="what">Swaps |0⟩ and |1⟩. Half-turn about the x-axis of the Bloch sphere. <a href="../concepts/12-gates/index.html">Concept 12</a></span></div>
+    <div class="g" id="g-y"><span class="nm">Pauli Y</span><code class="call">qc.y(0)</code><span class="mxw"><span class="mx"><span>0</span><span>−i</span><span>i</span><span>0</span></span></span><span class="what">Bit flip and phase flip together: |0⟩ → i|1⟩, |1⟩ → −i|0⟩. Half-turn about y. <a href="../concepts/12-gates/index.html">Concept 12</a></span></div>
+    <div class="g" id="g-z"><span class="nm">Pauli Z <small>(phase flip)</small></span><code class="call">qc.z(0)</code><span class="mxw"><span class="mx"><span>1</span><span>0</span><span>0</span><span>−1</span></span></span><span class="what">Leaves |0⟩ alone, puts a minus sign on |1⟩. Swaps |+⟩ and |−⟩. <a href="../concepts/12-gates/index.html">Concept 12</a></span></div>
+    <div class="g" id="g-h"><span class="nm">Hadamard, H</span><code class="call">qc.h(0)</code><span class="mxw"><span class="mx"><span>1/√2</span><span>1/√2</span><span>1/√2</span><span>−1/√2</span></span></span><span class="what">|0⟩ → |+⟩, |1⟩ → |−⟩. Switches between the Z basis and the X basis; it is its own undo. <a href="../concepts/12-gates/index.html">Concept 12</a></span></div>
+    <div class="g" id="g-s"><span class="nm">S <small>(√Z, phase gate)</small></span><code class="call">qc.s(0)</code><span class="mxw"><span class="mx"><span>1</span><span>0</span><span>0</span><span>i</span></span></span><span class="what">Quarter-turn about z: multiplies |1⟩ by i. S·S = Z. <a href="../concepts/03-euler-and-phase/index.html">Concept 3</a></span></div>
+    <div class="g" id="g-sdg"><span class="nm">S† <small>(S-dagger)</small></span><code class="call">qc.sdg(0)</code><span class="mxw"><span class="mx"><span>1</span><span>0</span><span>0</span><span>−i</span></span></span><span class="what">Undoes S. Used with H to measure in the Y basis: <code>qc.sdg(0); qc.h(0)</code> before measuring. <a href="../concepts/12-gates/index.html">Concept 12</a></span></div>
+    <div class="g" id="g-t"><span class="nm">T <small>(π/8 gate)</small></span><code class="call">qc.t(0)</code><span class="mxw"><span class="mx"><span>1</span><span>0</span><span>0</span><span>ω</span></span></span><span class="what">Eighth-turn about z. T·T = S. The one gate that makes Clifford + T universal. <a href="../concepts/21-universal-gates-and-costs/index.html">Concept 21</a></span></div>
+    <div class="g" id="g-tdg"><span class="nm">T†</span><code class="call">qc.tdg(0)</code><span class="mxw"><span class="mx"><span>1</span><span>0</span><span>0</span><span>ω̄</span></span></span><span class="what">Undoes T (ω̄ = e<sup>−iπ/4</sup>). Appears in the Clifford + T Toffoli. <a href="../concepts/21-universal-gates-and-costs/index.html">Concept 21</a></span></div>
+    <div class="g" id="g-sx"><span class="nm">√X <small>(SX)</small></span><code class="call">qc.sx(0)</code><span class="mxw"><span class="mx"><span>(1+i)/2</span><span>(1−i)/2</span><span>(1−i)/2</span><span>(1+i)/2</span></span></span><span class="what">Quarter-turn about x; SX·SX = X. A native gate on IBM chips. Undo with <code>qc.sxdg(0)</code>. <a href="../concepts/26-compiling-for-real-chips/index.html">Concept 26</a></span></div>
+  </div>
+</section>
+
+<section id="rotations">
+  <h2 id="gates-with-an-angle">Gates with an angle</h2>
+  <p>Write c = cos(θ/2) and s = sin(θ/2). Angles are in radians: π = <code>np.pi</code>.</p>
+  <div class="cards">
+    <div class="g" id="g-rx"><span class="nm">R<sub>x</sub>(θ)</span><code class="call">qc.rx(theta, 0)</code><span class="mxw"><span class="mx"><span>c</span><span>−is</span><span>−is</span><span>c</span></span></span><span class="what">Turn by θ about the x-axis of the Bloch sphere. <a href="../concepts/12-gates/index.html">Concept 12</a></span></div>
+    <div class="g" id="g-ry"><span class="nm">R<sub>y</sub>(θ)</span><code class="call">qc.ry(theta, 0)</code><span class="mxw"><span class="mx"><span>c</span><span>−s</span><span>s</span><span>c</span></span></span><span class="what">Turn by θ about y. Real numbers only, so it sets how much |0⟩ vs |1⟩: R<sub>y</sub>(θ)|0⟩ = c|0⟩ + s|1⟩. <a href="../concepts/11-bloch-sphere/index.html">Concept 11</a></span></div>
+    <div class="g" id="g-rz"><span class="nm">R<sub>z</sub>(θ)</span><code class="call">qc.rz(theta, 0)</code><span class="mxw"><span class="mx"><span>e<sup>−iθ/2</sup></span><span>0</span><span>0</span><span>e<sup>iθ/2</sup></span></span></span><span class="what">Turn by θ about z. Same as P(θ) up to a global phase. Free on IBM chips (done in software). <a href="../concepts/11-bloch-sphere/index.html">Concept 11</a></span></div>
+    <div class="g" id="g-p"><span class="nm">Phase P(φ)</span><code class="call">qc.p(phi, 0)</code><span class="mxw"><span class="mx"><span>1</span><span>0</span><span>0</span><span>e<sup>iφ</sup></span></span></span><span class="what">Puts phase e<sup>iφ</sup> on |1⟩. P(π) = Z, P(π/2) = S, P(π/4) = T. <a href="../concepts/03-euler-and-phase/index.html">Concept 3</a></span></div>
+    <div class="g" id="g-u"><span class="nm">General U(θ, φ, λ)</span><code class="call">qc.u(theta, phi, lam, 0)</code><span class="mxw"><span class="mx"><span>c</span><span>−e<sup>iλ</sup>s</span><span>e<sup>iφ</sup>s</span><span>e<sup>i(φ+λ)</sup>c</span></span></span><span class="what">Any one-qubit gate, up to global phase. U(π/2, 0, π) = H. (Older code calls this <code>u3</code>.) <a href="../concepts/13-one-qubit-big-picture/index.html">Concept 13</a></span></div>
+  </div>
+</section>
+
+<section id="two-qubit">
+  <h2 id="two-qubit-gates">Two-qubit gates</h2>
+  <p>Matrices in textbook order, basis |00⟩, |01⟩, |10⟩, |11⟩ with the <b>first</b> qubit on the left. "c" is the control, "t" the target. In your own code you usually just write <code>qc.cx(control, target)</code> with whatever qubit numbers you like.</p>
+  <div class="cards">
+    <div class="g" id="g-cx"><span class="nm">CNOT <small>(CX, controlled-NOT)</small></span><code class="call">qc.cx(c, t)</code><span class="mxw"><span class="mx" style="--n:4"><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>1</span><span>0</span></span></span><span class="what">Flip the target if the control is 1. With H before it, makes entanglement. Shown matrix: <code>qc.cx(1, 0)</code>. <a href="../concepts/15-entanglement-and-qiskit/index.html">Concept 15</a></span></div>
+    <div class="g" id="g-cz"><span class="nm">CZ <small>(controlled-Z)</small></span><code class="call">qc.cz(a, b)</code><span class="mxw"><span class="mx d"><span>diag(1, 1, 1, −1)</span></span></span><span class="what">Minus sign on |11⟩ only. Symmetric: no real control or target. CZ = H<sub>t</sub> · CX · H<sub>t</sub>. <a href="../concepts/18-multi-qubit-gates/index.html">Concept 18</a></span></div>
+    <div class="g" id="g-cy"><span class="nm">CY</span><code class="call">qc.cy(c, t)</code><span class="mxw"><span class="mx d"><span>[I 0; 0 Y]</span></span></span><span class="what">Apply Y to the target if the control is 1. <a href="../concepts/18-multi-qubit-gates/index.html">Concept 18</a></span></div>
+    <div class="g" id="g-ch"><span class="nm">CH <small>(controlled-Hadamard)</small></span><code class="call">qc.ch(c, t)</code><span class="mxw"><span class="mx d"><span>[I 0; 0 H]</span></span></span><span class="what">Apply H to the target if the control is 1. Used in the W-state recipe below. <a href="../concepts/18-multi-qubit-gates/index.html">Concept 18</a></span></div>
+    <div class="g" id="g-cp"><span class="nm">Controlled phase CP(φ)</span><code class="call">qc.cp(phi, c, t)</code><span class="mxw"><span class="mx d"><span>diag(1, 1, 1, e<sup>iφ</sup>)</span></span></span><span class="what">Phase on |11⟩ only, symmetric like CZ. The "controlled-R<sub>k</sub>" of the QFT is <code>qc.cp(2*np.pi/2**k, c, t)</code>. <a href="../concepts/22-quantum-fourier-transform/index.html">Concept 22</a></span></div>
+    <div class="g" id="g-crot"><span class="nm">Controlled rotations</span><code class="call">qc.crx(θ, c, t) · qc.cry(θ, c, t) · qc.crz(θ, c, t)</code><span class="mxw"><span class="mx d"><span>[I 0; 0 R(θ)]</span></span></span><span class="what">Rotate the target only when the control is 1. <a href="../concepts/18-multi-qubit-gates/index.html">Concept 18</a></span></div>
+    <div class="g" id="g-cu"><span class="nm">Controlled-U <small>(any gate)</small></span><code class="call">qc.cu(θ, φ, λ, γ, c, t)</code><span class="mxw"><span class="mx d"><span>[I 0; 0 U]</span></span></span><span class="what">Controlled version of U(θ, φ, λ) with an extra phase γ. For your own gate use <code>.control()</code>, see <a href="#build">Build your own</a>. <a href="../concepts/18-multi-qubit-gates/index.html">Concept 18</a></span></div>
+    <div class="g" id="g-swap"><span class="nm">SWAP</span><code class="call">qc.swap(a, b)</code><span class="mxw"><span class="mx" style="--n:4"><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span></span></span><span class="what">Exchanges two qubits. Costs 3 CNOTs on hardware: <code>cx(a,b); cx(b,a); cx(a,b)</code>. <a href="../concepts/26-compiling-for-real-chips/index.html">Concept 26</a></span></div>
+    <div class="g" id="g-iswap"><span class="nm">iSWAP</span><code class="call">qc.iswap(a, b)</code><span class="mxw"><span class="mx" style="--n:4"><span>1</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>i</span><span>0</span><span>0</span><span>i</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>1</span></span></span><span class="what">Swap, with phase i on the swapped parts. Close relatives of it are native on some superconducting chips. <a href="../concepts/18-multi-qubit-gates/index.html">Concept 18</a></span></div>
+    <div class="g" id="g-rzz"><span class="nm">R<sub>zz</sub>(θ) <small>(and R<sub>xx</sub>, R<sub>yy</sub>)</small></span><code class="call">qc.rzz(theta, a, b)</code><span class="mxw"><span class="mx d"><span>diag(e<sup>−iθ/2</sup>, e<sup>iθ/2</sup>, e<sup>iθ/2</sup>, e<sup>−iθ/2</sup>)</span></span></span><span class="what">Phase depends on whether the two bits agree. Native on ion traps (as R<sub>xx</sub>) and common in QAOA. <a href="../concepts/26-compiling-for-real-chips/index.html">Concept 26</a></span></div>
+  </div>
+</section>
+
+<section id="three-qubit">
+  <h2 id="three-or-more-qubits">Three or more qubits</h2>
+  <p>Textbook order again, basis |000⟩ … |111⟩.</p>
+  <div class="cards">
+    <div class="g" id="g-ccx"><span class="nm">Toffoli <small>(CCX, CCNOT)</small></span><code class="call">qc.ccx(c1, c2, t)</code><span class="mxw"><span class="mx d"><span>I<sub>8</sub> with rows 110, 111 swapped</span></span></span><span class="what">Flip the target only if both controls are 1: reversible AND. Costs 6 CNOTs and 7 T/T† gates in Clifford + T. <a href="../concepts/19-reversible-logic-and-oracles/index.html">Concept 19</a></span></div>
+    <div class="g" id="g-ccz"><span class="nm">CCZ</span><code class="call">qc.ccz(a, b, c)</code><span class="mxw"><span class="mx d"><span>diag(1, …, 1, −1)</span></span></span><span class="what">Minus sign on |111⟩ only. CCZ = H<sub>t</sub> · Toffoli · H<sub>t</sub>. The phase-oracle form of AND. <a href="../concepts/19-reversible-logic-and-oracles/index.html">Concept 19</a></span></div>
+    <div class="g" id="g-cswap"><span class="nm">Fredkin <small>(CSWAP)</small></span><code class="call">qc.cswap(c, a, b)</code><span class="mxw"><span class="mx d"><span>I<sub>8</sub> with rows 101, 110 swapped</span></span></span><span class="what">Swap a and b if the control is 1. Used in the swap test. <a href="../concepts/19-reversible-logic-and-oracles/index.html">Concept 19</a></span></div>
+    <div class="g" id="g-mcx"><span class="nm">Multi-controlled X</span><code class="call">qc.mcx([c1, c2, c3], t)</code><span class="mxw"><span class="mx d"><span>flip t if all 1</span></span></span><span class="what">Toffoli with any number of controls. Grover oracles for n bits use it. <a href="../concepts/19-reversible-logic-and-oracles/index.html">Concept 19</a></span></div>
+  </div>
+</section>
+
+<section id="non-unitary">
+  <h2 id="measuring-resetting-and-classical-control">Measuring, resetting and classical control</h2>
+  <p>These are not gates (not unitary), but almost every real circuit uses them.</p>
+  <table>
+    <tr><th>Qiskit</th><th>What it does</th></tr>
+    <tr id="g-measure"><td><code>qc.measure(q, c)</code><br><code>qc.measure([0,1], [0,1])</code></td><td>Read qubit q into classical bit c. The qubit collapses to |0⟩ or |1⟩. <a href="../concepts/10-qubits-and-dirac-notation/index.html">Concept 10</a></td></tr>
+    <tr id="g-measure-all"><td><code>qc.measure_all()</code></td><td>Adds a barrier, a new classical register, and measures every qubit. Use it on a <code>QuantumCircuit(n)</code> that has no classical bits.</td></tr>
+    <tr id="g-barrier"><td><code>qc.barrier()</code></td><td>A wall in the drawing. It does nothing to the state, but stops the compiler from moving or merging gates across it.</td></tr>
+    <tr id="g-reset"><td><code>qc.reset(q)</code></td><td>Puts qubit q back to |0⟩ mid-circuit, so it can be reused (for example as a fresh ancilla).</td></tr>
+    <tr id="g-if-test"><td><code>with qc.if_test((qc.clbits[0], 1)):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;qc.x(2)</code></td><td>Do the indented gates only if classical bit 0 read 1. This is how teleportation's corrections are written (see the <a href="#r-teleport">teleportation recipe</a>). <a href="../concepts/23-teleportation-and-superdense-coding/index.html">Concept 23</a></td></tr>
+    <tr id="g-draw"><td><code>qc.draw()</code> · <code>qc.draw("mpl")</code></td><td>Draw the circuit as text, or as a picture (needs matplotlib).</td></tr>
+    <tr id="g-counts"><td><code>qc.depth()</code> · <code>qc.count_ops()</code> · <code>qc.size()</code></td><td>Number of layers, gate counts by name, total gates. Use them to compare circuits. <a href="../concepts/21-universal-gates-and-costs/index.html">Concept 21</a></td></tr>
+  </table>
+</section>
+
+<section id="build">
+  <h2 id="build-your-own-gates">Build your own gates</h2>
+<pre>from qiskit.circuit.library import UnitaryGate, QFTGate
+
+g = UnitaryGate(np.array([[0, 1], [1, 0]]), label="myX")   <span class="c"># any unitary matrix</span>
+qc.append(g, [0])
+
+sub = QuantumCircuit(1); sub.s(0)
+cs  = sub.to_gate(label="S").control(1)    <span class="c"># controlled-S, equals cp(pi/2)</span>
+qc.append(cs, [0, 1])                      <span class="c"># [control, target]</span>
+
+sub.to_gate().power(2)                     <span class="c"># S squared = Z; used for U^(2^k) in phase estimation</span>
+qc.inverse()                               <span class="c"># the whole circuit, undone (its dagger)</span>
+qc.append(QFTGate(3), [0, 1, 2])           <span class="c"># library QFT on 3 qubits</span>
+qc.append(QFTGate(3).inverse(), [0, 1, 2]) <span class="c"># inverse QFT</span></pre>
+</section>
+
+<section id="recipes">
+  <h2 id="circuit-recipes">Circuit recipes</h2>
+  <p>Each one is checked: it produces exactly the state or answer stated.</p>
+
+  <div class="recipe" id="r-bell">
+    <h3 id="bell-states">Bell states</h3>
+<pre>qc = QuantumCircuit(2)
+qc.h(0); qc.cx(0, 1)        <span class="c"># (|00⟩ + |11⟩)/√2   Φ+</span>
+<span class="c"># add before the H:  qc.x(0) → Φ−   qc.x(1) → Ψ+   both → Ψ−</span></pre>
+    <p><a href="../concepts/15-entanglement-and-qiskit/index.html">Concept 15</a></p>
+  </div>
+
+  <div class="recipe" id="r-ghz">
+    <h3 id="ghz-state-chain-or-fan-out">GHZ state: chain or fan-out</h3>
+<pre>qc = QuantumCircuit(3)
+qc.h(0)
+qc.cx(0, 1)
+qc.cx(1, 2)     <span class="c"># chain;   qc.cx(0, 2) here (fan-out) gives the same state</span>
+<span class="c"># result: (|000⟩ + |111⟩)/√2</span></pre>
+    <p>Both work because after <code>cx(0,1)</code> qubits 0 and 1 always agree, so either can control the third CNOT. Both have depth 3, since each second CNOT shares a qubit with the first. The chain is preferred on chips where only neighbours connect (0–1–2 in a line). Order matters: <code>cx(1,2)</code> <i>before</i> <code>cx(0,1)</code> fails, because qubit 1 is still |0⟩ then. <a href="../concepts/15-entanglement-and-qiskit/index.html">Concept 15</a> · <a href="../concepts/26-compiling-for-real-chips/index.html">Concept 26</a></p>
+  </div>
+
+  <div class="recipe" id="r-w">
+    <h3 id="w-state">W state</h3>
+<pre>qc = QuantumCircuit(3)
+qc.ry(2*np.arccos(1/np.sqrt(3)), 0)   <span class="c"># 1/3 chance of |1⟩ on q0</span>
+qc.ch(0, 1)
+qc.cx(1, 2); qc.cx(0, 1); qc.x(0)
+<span class="c"># result: (|001⟩ + |010⟩ + |100⟩)/√3</span></pre>
+    <p><a href="../concepts/15-entanglement-and-qiskit/index.html">Concept 15</a></p>
+  </div>
+
+  <div class="recipe" id="r-identities">
+    <h3 id="gate-identities-worth-knowing-by-heart">Gate identities worth knowing by heart</h3>
+    <table>
+      <tr><th>This</th><th>equals</th></tr>
+      <tr><td><code>cx(a,b); cx(b,a); cx(a,b)</code></td><td><code>swap(a,b)</code></td></tr>
+      <tr><td><code>h(t); cx(c,t); h(t)</code></td><td><code>cz(c,t)</code></td></tr>
+      <tr><td><code>h(a); h(b); cx(a,b); h(a); h(b)</code></td><td><code>cx(b,a)</code>: control and target swap</td></tr>
+      <tr><td><code>h(t); ccx(a,b,t); h(t)</code></td><td><code>ccz(a,b,t)</code></td></tr>
+      <tr><td><code>s; s</code> · <code>t; t</code> · <code>sx; sx</code></td><td><code>z</code> · <code>s</code> · <code>x</code></td></tr>
+      <tr><td><code>rz(θ)</code></td><td><code>p(θ)</code> up to a global phase</td></tr>
+    </table>
+    <p><a href="../concepts/18-multi-qubit-gates/index.html">Concept 18</a> · <a href="../concepts/21-universal-gates-and-costs/index.html">Concept 21</a></p>
+  </div>
+
+  <div class="recipe" id="r-kickback">
+    <h3 id="phase-kickback">Phase kickback</h3>
+<pre>qc = QuantumCircuit(2)
+qc.x(1); qc.h(1)            <span class="c"># target in |−⟩</span>
+qc.h(0)                     <span class="c"># control in |+⟩</span>
+qc.cx(0, 1)                 <span class="c"># control flips to |−⟩; target unchanged</span></pre>
+    <p>The −1 from "flip |−⟩" lands on the control. Deutsch, Deutsch–Jozsa, Bernstein–Vazirani, phase estimation and Grover all rely on this. <a href="../concepts/16-deutsch-algorithm/index.html">Concept 16</a></p>
+  </div>
+
+  <div class="recipe" id="r-teleport">
+    <h3 id="teleportation-with-classical-control">Teleportation with classical control</h3>
+<pre>qc = QuantumCircuit(3, 3)
+qc.ry(1.2, 0)                     <span class="c"># the state to send, on q0</span>
+qc.h(1); qc.cx(1, 2)              <span class="c"># Bell pair: Alice q1, Bob q2</span>
+qc.cx(0, 1); qc.h(0)              <span class="c"># Alice's Bell measurement</span>
+qc.measure(0, 0); qc.measure(1, 1)
+with qc.if_test((qc.clbits[1], 1)):
+    qc.x(2)
+with qc.if_test((qc.clbits[0], 1)):
+    qc.z(2)                       <span class="c"># Bob's q2 now holds the state</span></pre>
+    <p><a href="../concepts/23-teleportation-and-superdense-coding/index.html">Concept 23</a></p>
+  </div>
+
+  <div class="recipe" id="r-qft">
+    <h3 id="qft-by-hand-3-qubits">QFT by hand (3 qubits)</h3>
+<pre>n = 3
+qc = QuantumCircuit(n)
+for j in reversed(range(n)):
+    qc.h(j)
+    for k in reversed(range(j)):
+        qc.cp(np.pi / 2**(j - k), k, j)   <span class="c"># controlled-R_k</span>
+qc.swap(0, n - 1)                          <span class="c"># reverse the qubit order</span>
+<span class="c"># Operator(qc) equals QFTGate(3) and the 8×8 DFT matrix</span></pre>
+    <p><a href="../concepts/22-quantum-fourier-transform/index.html">Concept 22</a></p>
+  </div>
+
+  <div class="recipe" id="r-qpe">
+    <h3 id="phase-estimation-skeleton">Phase estimation skeleton</h3>
+<pre>t = 3                               <span class="c"># counting qubits 0..2, eigenstate on qubit 3</span>
+qc = QuantumCircuit(t + 1)
+qc.x(t)                             <span class="c"># |1⟩ is an eigenvector of P(2π·φ)</span>
+qc.h(range(t))
+phi = 1/4
+for k in range(t):
+    qc.cp(2*np.pi*phi * 2**k, k, t) <span class="c"># controlled U^(2^k)</span>
+qc.append(QFTGate(t).inverse(), range(t))
+<span class="c"># counting qubits read 010 = 2, and 2/2³ = 1/4 = φ</span></pre>
+    <p><a href="../concepts/24-phase-estimation/index.html">Concept 24</a></p>
+  </div>
+
+  <div class="recipe" id="r-grover">
+    <h3 id="grover-2-qubits-marked-item-11">Grover, 2 qubits, marked item |11⟩</h3>
+<pre>qc = QuantumCircuit(2)
+qc.h([0, 1])
+qc.cz(0, 1)                                       <span class="c"># oracle: −1 on |11⟩</span>
+qc.h([0, 1]); qc.x([0, 1]); qc.cz(0, 1); qc.x([0, 1]); qc.h([0, 1])   <span class="c"># diffuser</span>
+<span class="c"># one step: the state is exactly |11⟩</span></pre>
+    <p><a href="../concepts/25-grover-search/index.html">Concept 25</a></p>
+  </div>
+</section>
+
+<section id="compile">
+  <h2 id="compiling-for-a-chip">Compiling for a chip</h2>
+<pre>from qiskit.transpiler import generate_preset_pass_manager
+
+basis = ["rz", "sx", "x", "cx"]            <span class="c"># IBM-style native gates</span>
+line  = [[0, 1], [1, 0], [1, 2], [2, 1]]   <span class="c"># 0–1–2 in a line</span>
+
+out = transpile(qc, basis_gates=basis, coupling_map=line, optimization_level=2)
+
+pm  = generate_preset_pass_manager(optimization_level=2, basis_gates=basis, coupling_map=line)
+out = pm.run(qc)                            <span class="c"># same job, the newer way</span>
+out.count_ops(), out.depth()</pre>
+  <table>
+    <tr><th>optimization_level</th><th>What the compiler tries</th></tr>
+    <tr><td>0</td><td>Only what is needed: translate to the basis gates and add SWAPs. No clean-up.</td></tr>
+    <tr><td>1</td><td>Light clean-up: merge neighbouring one-qubit gates, cancel pairs that undo each other.</td></tr>
+    <tr><td>2</td><td>More: smarter qubit placement and commutation-based cancelling. The default for <code>transpile</code> since Qiskit 1.3.</td></tr>
+    <tr><td>3</td><td>Heaviest: re-synthesises two-qubit blocks too. Slowest to compile, usually the fewest CNOTs.</td></tr>
+  </table>
+  <p>Placement, routing with SWAPs and the SABRE method: <a href="../concepts/26-compiling-for-real-chips/index.html">Concept 26</a>.</p>
+</section>
+
+<section id="changes">
+  <h2 id="older-code-you-may-meet-qiskit-0-x-and-1-x">Older code you may meet (Qiskit 0.x and 1.x)</h2>
+  <table>
+    <tr><th>Old</th><th>Now (Qiskit 2)</th></tr>
+    <tr><td><code>qc.x(2).c_if(cr, 1)</code></td><td><code>with qc.if_test((cr, 1)): qc.x(2)</code></td></tr>
+    <tr><td><code>qc.u3(θ, φ, λ, q)</code> · <code>qc.u1(λ, q)</code></td><td><code>qc.u(θ, φ, λ, q)</code> · <code>qc.p(λ, q)</code></td></tr>
+    <tr><td><code>qc.cnot(c, t)</code> · <code>qc.toffoli(a, b, t)</code> · <code>qc.fredkin(...)</code></td><td><code>qc.cx</code> · <code>qc.ccx</code> · <code>qc.cswap</code></td></tr>
+    <tr><td><code>execute(qc, backend)</code></td><td><code>backend.run(transpile(qc, backend))</code>, or a Sampler primitive</td></tr>
+    <tr><td><code>from qiskit.circuit.library import QFT</code></td><td><code>QFTGate(n)</code></td></tr>
+  </table>
+</section>
+
+<footer>
+  <span>Checked by <a href="checks/qiskit-gates-check.py">qiskit-gates-check.py</a> (Qiskit 2.x; install qiskit-aer to also simulate the teleportation circuit).</span>
+  <span><a href="../../">All concepts</a> · <a href="glossary.html">Glossary</a> · <a href="../practice/gates-and-algorithms.html">Python practice notebook</a></span>
+</footer>
+</main>
+<nav class="cnav" aria-label="Page navigation" style="border-top:1px solid var(--rule);border-bottom:0;margin-top:8px"><div><a href="../../">Home</a> · <a href="../../search.html">Search</a></div><div><a href="glossary.html">Glossary</a></div></nav>
+</body>
+</html>

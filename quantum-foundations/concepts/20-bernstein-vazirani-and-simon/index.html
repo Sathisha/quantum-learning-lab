@@ -116,17 +116,17 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 .bars span{font:500 .62rem var(--mono);color:var(--muted)}
 </style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 20 of 26</span></div><div><a href="../19-reversible-logic-and-oracles/">← Reversible logic and oracles</a> · <a href="../22-quantum-fourier-transform/">The quantum Fourier transform →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 20 of 26</span></div><div><a href="../19-reversible-logic-and-oracles/">← Reversible logic and oracles</a> · <a href="../22-quantum-fourier-transform/">The quantum Fourier transform →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 20 · Part E · Algorithms</div>
-  <h1>Bernstein–Vazirani and Simon: finding a hidden string</h1>
+  <h1 id="bernstein-vazirani-and-simon-finding-a-hidden-string">Bernstein–Vazirani and Simon: finding a hidden string</h1>
   <p class="lede">Deutsch–Jozsa answered a yes/no question about a black box. Here the box hides a whole <i>string</i> of bits and we want it back. Bernstein–Vazirani recovers it in one query, with exactly the same circuit as Deutsch–Jozsa. Simon's problem hides the string more cleverly, and the quantum algorithm needs about n queries where every classical method, randomised ones included, needs about 2<sup>n/2</sup>. Along the way: why randomness matters when comparing speed-ups, and what it means to measure only part of a register.</p>
   <div class="toc"><a href="#basics">Back to basics</a><a href="#bv">Bernstein–Vazirani</a><a href="#bvwhy">Why it works</a><a href="#bvex">Worked: s = 101</a><a href="#bvplay">Try it</a><a href="#random">Randomness</a><a href="#simon">Simon's problem</a><a href="#simonq">The quantum circuit</a><a href="#simonex">Worked: s = 110</a><a href="#simonplay">Try it</a><a href="#table">Side by side</a><a href="#pattern">The pattern</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="scroll"><table>
     <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
     <tr><td class="sym">x ∈ {0,1}ⁿ</td><td class="say">x is an n-bit string</td><td>For n = 3: 000, 001, …, 111.</td></tr>
@@ -139,19 +139,19 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 </section>
 
 <section id="basics">
-  <h2>Back to basics: two tools used throughout</h2>
-  <h3>1. The Hadamard identity and the cancelling lemma</h3>
+  <h2 id="back-to-basics-two-tools-used-throughout">Back to basics: two tools used throughout</h2>
+  <h3 id="1-the-hadamard-identity-and-the-cancelling-lemma">1. The Hadamard identity and the cancelling lemma</h3>
   <p>From the <a href="../16-deutsch-algorithm/">Deutsch–Jozsa page</a>: H on |0⟩ opens two routes, and for n wires</p>
   <div class="formula">H<sup>⊗n</sup>|x⟩ = (1/√2ⁿ) Σ<sub>z</sub> (−1)<sup>x·z</sup> |z⟩</div>
   <p>Both algorithms below rest on one more fact. Take any non-zero string u. Exactly half of all x have u·x = 0 and half have u·x = 1, so</p>
   <div class="formula">Σ<sub>x</sub> (−1)<sup>u·x</sup> = 0 &nbsp; if u ≠ 0, &nbsp;&nbsp; = 2ⁿ &nbsp; if u = 0</div>
   <p>Signs that split evenly cancel completely. This is the whole mechanism of interference in these algorithms: the amplitude of an outcome is a sum of ±1's, and it is either all +1's (the outcome survives) or a perfectly even mix (it vanishes).</p>
-  <h3>2. Measuring only part of a register</h3>
+  <h3 id="2-measuring-only-part-of-a-register">2. Measuring only part of a register</h3>
   <p>Suppose two registers are entangled, Σ<sub>x</sub> |x⟩|f(x)⟩, and you measure just the second one and see the value w. The state collapses to the terms consistent with w, renormalised: only the x with f(x) = w survive. The first register is <i>not</i> measured; it is left in a superposition of exactly those x. Simon's algorithm leans on this.</p>
 </section>
 
 <section id="bv">
-  <h2>Bernstein–Vazirani: the hidden-string problem</h2>
+  <h2 id="bernstein-vazirani-the-hidden-string-problem">Bernstein–Vazirani: the hidden-string problem</h2>
   <p><b>The promise.</b> The box computes f(x) = s · x for some secret n-bit string s. <b>The task:</b> find s.</p>
   <div class="scroll"><table>
     <tr><th>Method</th><th>Queries</th><th>How</th></tr>
@@ -166,7 +166,7 @@ helper  |1⟩     ──  H    ──┘          └──  (left alone)</div>
 </section>
 
 <section id="bvwhy">
-  <h2>Why one query is enough</h2>
+  <h2 id="why-one-query-is-enough">Why one query is enough</h2>
   <p>Follow the three moves from <a href="../16-deutsch-algorithm/">Deutsch's algorithm</a>: spread, mark, interfere.</p>
   <div class="steps">1  spread:     H⊗n on the inputs, helper at |−⟩
               (1/√2ⁿ) Σₓ |x⟩ |−⟩
@@ -179,7 +179,7 @@ helper  |1⟩     ──  H    ──┘          └──  (left alone)</div>
 </section>
 
 <section id="bvex">
-  <h2>Worked example: n = 3, s = 101</h2>
+  <h2 id="worked-example-n-3-s-101">Worked example: n = 3, s = 101</h2>
   <p>The kicked signs (−1)<sup>s·x</sup> for each input x:</p>
   <div class="scroll"><table>
     <tr><th>x</th><td class="m">000</td><td class="m">001</td><td class="m">010</td><td class="m">011</td><td class="m">100</td><td class="m">101</td><td class="m">110</td><td class="m">111</td></tr>
@@ -193,7 +193,7 @@ amp(001) = (1/8) Σₓ (−1)^(s·x)(−1)^(001·x) : the signs split 4 and 4 �
 </section>
 
 <section id="bvplay">
-  <h2>Try it: any 3-bit secret</h2>
+  <h2 id="try-it-any-3-bit-secret">Try it: any 3-bit secret</h2>
   <div class="box">
     <div class="ctl"><label for="bv-s">secret s =</label><select id="bv-s"></select></div>
     <div class="readout" id="bv-out" aria-live="polite"></div>
@@ -202,7 +202,7 @@ amp(001) = (1/8) Σₓ (−1)^(s·x)(−1)^(001·x) : the signs split 4 and 4 �
 </section>
 
 <section id="random">
-  <h2>Why "randomised" changes the scoreboard</h2>
+  <h2 id="why-randomised-changes-the-scoreboard">Why "randomised" changes the scoreboard</h2>
   <p>A <b>randomised algorithm</b> flips coins and is right with high probability, not certainty. Speed-ups should be measured against the best algorithm of that kind too, and this changes the picture for Deutsch–Jozsa.</p>
   <p><b>Randomised Deutsch–Jozsa.</b> Ask the box k random inputs. If any two answers differ, the function is certainly balanced. If all agree, answer "constant". That is wrong only for a balanced function whose k answers all happened to agree, with probability at most 2<sup>1−k</sup>:</p>
   <div class="scroll"><table>
@@ -216,16 +216,16 @@ amp(001) = (1/8) Σₓ (−1)^(s·x)(−1)^(001·x) : the signs split 4 and 4 �
 </section>
 
 <section id="simon">
-  <h2>Simon's problem: a string hidden in a collision</h2>
+  <h2 id="simon-s-problem-a-string-hidden-in-a-collision">Simon's problem: a string hidden in a collision</h2>
   <p>Now f takes n bits in and gives n bits out, f: {0,1}ⁿ → {0,1}ⁿ.</p>
   <p><b>The promise.</b> There is a secret non-zero string s such that f(x) = f(y) exactly when y = x or y = x ⊕ s. So f is <b>two-to-one</b>: inputs come in pairs {x, x ⊕ s} that share an output, and different pairs have different outputs. <b>The task:</b> find s.</p>
-  <h3>Example, n = 3 and s = 110</h3>
+  <h3 id="example-n-3-and-s-110">Example, n = 3 and s = 110</h3>
   <div class="scroll"><table>
     <tr><th>pair {x, x⊕s}</th><td class="m">000, 110</td><td class="m">001, 111</td><td class="m">010, 100</td><td class="m">011, 101</td></tr>
     <tr><th>shared f value</th><td class="m">101</td><td class="m">010</td><td class="m">111</td><td class="m">000</td></tr>
   </table></div>
   <p>Check one pair: 011 ⊕ 110 = 101, so f(011) = f(101). Any labels would do, as long as each pair has its own.</p>
-  <h3>Classical cost: you need a collision</h3>
+  <h3 id="classical-cost-you-need-a-collision">Classical cost: you need a collision</h3>
   <p>Finding two different inputs with the same output gives s = x ⊕ y at once, and nothing short of a collision reveals s. There are 2ⁿ⁻¹ different outputs, so:</p>
   <ul>
     <li><b>Deterministic, worst case:</b> 2ⁿ⁻¹ + 1 queries (pigeonhole: that many queries must repeat an output).</li>
@@ -235,7 +235,7 @@ amp(001) = (1/8) Σₓ (−1)^(s·x)(−1)^(001·x) : the signs split 4 and 4 �
 </section>
 
 <section id="simonq">
-  <h2>The quantum circuit: collect equations, then solve</h2>
+  <h2 id="the-quantum-circuit-collect-equations-then-solve">The quantum circuit: collect equations, then solve</h2>
   <p>Two n-qubit registers: the input register and an output register, both starting at |0…0⟩.</p>
   <div class="steps">1  spread:    H⊗n on the input register
              (1/√2ⁿ) Σₓ |x⟩|0⟩
@@ -245,7 +245,7 @@ amp(001) = (1/8) Σₓ (−1)^(s·x)(−1)^(001·x) : the signs split 4 and 4 �
              (|x₀⟩ + |x₀⊕s⟩)/√2                        <span class="n">(the input register is left in a two-term superposition)</span>
 4  interfere: H⊗n on the input register
 5  measure the input register → a string z</div>
-  <h3>What z looks like</h3>
+  <h3 id="what-z-looks-like">What z looks like</h3>
   <p>Apply the Hadamard identity to both terms of step 3. The amplitude of |z⟩ is</p>
   <div class="formula">(1/√2ⁿ⁺¹) [ (−1)<sup>x₀·z</sup> + (−1)<sup>(x₀⊕s)·z</sup> ] = (1/√2ⁿ⁺¹) (−1)<sup>x₀·z</sup> [ 1 + (−1)<sup>s·z</sup> ]</div>
   <p>using (x₀ ⊕ s)·z = x₀·z ⊕ s·z. The bracket is 2 if s·z = 0 and 0 if s·z = 1. So</p>
@@ -256,7 +256,7 @@ amp(001) = (1/8) Σₓ (−1)^(s·x)(−1)^(001·x) : the signs split 4 and 4 �
 </section>
 
 <section id="simonex">
-  <h2>Worked example: n = 3, s = 110</h2>
+  <h2 id="worked-example-n-3-s-110">Worked example: n = 3, s = 110</h2>
   <p>The strings z with s·z = 0 are those where z₁ ⊕ z₂ = 0:</p>
   <div class="formula">000, 001, 110, 111 &nbsp;(each with probability 1/4)</div>
   <p>Suppose two runs return z = 001 and z = 111.</p>
@@ -268,7 +268,7 @@ s ≠ 000 and s₃ = 0 and s₁ = s₂   →   s = 110  ✓
 </section>
 
 <section id="simonplay">
-  <h2>Try it: run Simon's algorithm</h2>
+  <h2 id="try-it-run-simon-s-algorithm">Try it: run Simon's algorithm</h2>
   <div class="box">
     <div class="ctl"><label for="sm-s">secret s =</label><select id="sm-s"></select><button id="sm-run" type="button">Run once</button><button id="sm-reset" type="button">Reset</button></div>
     <div class="readout" id="sm-out" aria-live="polite"></div>
@@ -277,7 +277,7 @@ s ≠ 000 and s₃ = 0 and s₁ = s₂   →   s = 110  ✓
 </section>
 
 <section id="table">
-  <h2>Side by side: how many oracle calls?</h2>
+  <h2 id="side-by-side-how-many-oracle-calls">Side by side: how many oracle calls?</h2>
   <div class="scroll"><table>
     <tr><th>Problem</th><th>Classical, deterministic (worst case)</th><th>Classical, randomised</th><th>Quantum</th></tr>
     <tr><td>Deutsch (n = 1)</td><td>2</td><td>2</td><td>1</td></tr>
@@ -290,7 +290,7 @@ s ≠ 000 and s₃ = 0 and s₁ = s₂   →   s = 110  ✓
 </section>
 
 <section id="pattern">
-  <h2>The pattern behind all three: hidden symmetries</h2>
+  <h2 id="the-pattern-behind-all-three-hidden-symmetries">The pattern behind all three: hidden symmetries</h2>
   <p>Deutsch–Jozsa, Bernstein–Vazirani and Simon look like three tricks. They are one idea:</p>
   <ol>
     <li><b>Characters.</b> The functions χ<sub>z</sub>(x) = (−1)<sup>z·x</sup> turn XOR into multiplication: χ<sub>z</sub>(x ⊕ y) = χ<sub>z</sub>(x) χ<sub>z</sub>(y). They are the "waves" on bit strings.</li>
@@ -306,7 +306,7 @@ each with probability 1/4,  never the other four</div>
 
 
 <section id="mistakes">
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul>
     <li><b>Expecting one Simon run to reveal s.</b> Each run gives one equation, s·z = 0. The secret appears only after about n runs are combined.</li>
     <li><b>Expecting z = s in Simon's algorithm.</b> That is Bernstein–Vazirani. Simon returns strings <i>perpendicular</i> to s.</li>
@@ -317,7 +317,7 @@ each with probability 1/4,  never the other four</div>
 </section>
 
 <section id="practice">
-  <h2>Practice</h2>
+  <h2 id="practice-2">Practice</h2>
   <ol>
     <li>Bernstein–Vazirani with n = 4 and s = 1011. Compute s·x for x = 0110. What does the algorithm output?</li>
     <li>Simon with n = 2 and s = 11. List the pairs, the strings z with s·z = 0, and say how many equations you need.</li>
@@ -336,7 +336,7 @@ each with probability 1/4,  never the other four</div>
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Bernstein–Vazirani with hidden s = 1011: what does one run output?</p><details><summary>Show worked answer</summary><div><div class="steps">1011, with certainty</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>How many classical queries does Bernstein–Vazirani need for n bits?</p><details><summary>Show worked answer</summary><div><div class="steps">n: query each single-bit input 100…0, 010…0, …</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Compute s·x mod 2 for s = 101, x = 111.</p><details><summary>Show worked answer</summary><div><div class="steps">1·1 + 0·1 + 1·1 = 2 → 0 (mod 2)</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>For Simon with s = 011, list every possible output z.</p><details><summary>Show worked answer</summary><div><div class="steps">Need z·s = z₂ ⊕ z₃ = 0:
 000, 011, 100, 111</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>Simon with n = 3 gave z = 110 and z = 011. Find s.</p><details><summary>Show worked answer</summary><div><div class="steps">s·110 = 0 → s₁ = s₂
@@ -349,7 +349,7 @@ check: 1010·1111 = 0, 0110·1111 = 0, 1111·1111 = 4 → 0 ✓</div></div></det
 
 
 <section>
-  <h2>Run it in Qiskit</h2>
+  <h2 id="run-it-in-qiskit">Run it in Qiskit</h2>
   <p>Bernstein–Vazirani for the secret 110 (Qiskit's bit order puts the rightmost bit on qubit 0, so the string reads the same as on this page):</p>
   <div class="steps">from qiskit import QuantumCircuit
 from qiskit.quantum_info import Statevector
@@ -365,7 +365,7 @@ print(Statevector(qc).probabilities_dict(range(n)))    # {'110': 1.0}</div>
 </section>
 
 <section>
-  <h2>Go deeper</h2>
+  <h2 id="go-deeper">Go deeper</h2>
   <ul class="links">
     <li>Mermin, <i>Quantum Computer Science</i>, chapter 2: Deutsch, Bernstein–Vazirani and Simon in full Dirac algebra.</li>
     <li>E. Bernstein and U. Vazirani, "Quantum complexity theory" (1993/1997), and D. Simon, "On the power of quantum computation" (1994/1997): the original papers.</li>
@@ -418,5 +418,5 @@ print(Statevector(qc).probabilities_dict(range(n)))    # {'110': 1.0}</div>
 </script>
 
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part E · Concept 20 of 26</span></div><div><a href="../19-reversible-logic-and-oracles/">← Reversible logic and oracles</a> · <a href="../22-quantum-fourier-transform/">The quantum Fourier transform →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 20 of 26</span></div><div><a href="../19-reversible-logic-and-oracles/">← Reversible logic and oracles</a> · <a href="../22-quantum-fourier-transform/">The quantum Fourier transform →</a></div></nav>
 </body></html>

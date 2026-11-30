@@ -22,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 10 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../09-probability/">← the probability concept: Probability: distributions and expectation</a> · <a href="../11-bloch-sphere/">The Bloch sphere →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part C · Concept 10 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../09-probability/">← the probability concept: Probability: distributions and expectation</a> · <a href="../11-bloch-sphere/">The Bloch sphere →</a></div></nav>
 <title>Qubits and Dirac notation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -209,7 +209,7 @@ footer strong { color: var(--ink); }
 
 <header>
   <div class="eyebrow">Concept 10 · Part C · One qubit</div>
-  <h1>Qubits and Dirac notation</h1>
+  <h1 id="qubits-and-dirac-notation">Qubits and Dirac notation</h1>
   <p>New spelling for the vectors you met on the inner products concept. Nothing here is new maths: a qubit's state is a length‑1 arrow, and the brackets are just a compact way to write it.</p>
 </header>
 
@@ -267,7 +267,7 @@ footer strong { color: var(--ink); }
 </section>
 
 <section class="xt" id="ket-tag">
-  <h2>A ket is just a name tag</h2>
+  <h2 id="a-ket-is-just-a-name-tag">A ket is just a name tag</h2>
 <p>Whatever is written inside |&nbsp;⟩ is a label, not a number. |0⟩, |+⟩, |ψ⟩ are all names for column vectors with two complex entries. Dirac invented the bracket so that long multi-qubit expressions stay readable.</p>
   <div class="steps">
     <span>|ψ⟩ = α|0⟩ + β|1⟩ = column (α, β)</span>
@@ -279,7 +279,7 @@ footer strong { color: var(--ink); }
 </section>
 
 <section class="xt" id="superposition">
-  <h2>Bit vs qubit, and two pictures of superposition</h2>
+  <h2 id="bit-vs-qubit-and-two-pictures-of-superposition">Bit vs qubit, and two pictures of superposition</h2>
 <div class="grid2">
     <div class="box"><b>Classical bit</b><p>Exactly two isolated states, 0 and 1. Operations are fixed maps {0,1} → {0,1}, such as NOT. Everything a classical computer does is sequences of these.</p></div>
     <div class="box"><b>Qubit</b><p>A unit vector in ℂ²: |ψ⟩ = α|0⟩ + β|1⟩ with |α|² + |β|² = 1. Infinitely many states, but one measurement still returns exactly one bit.</p></div>
@@ -292,7 +292,7 @@ footer strong { color: var(--ink); }
 </section>
 
 <section class="xt" id="polarisation">
-  <h2>Polarisation <i>is</i> a qubit (not an analogy)</h2>
+  <h2 id="polarisation-is-a-qubit-not-an-analogy">Polarisation <i>is</i> a qubit (not an analogy)</h2>
 <div class="scroll"><table>
     <thead><tr><th>Physical state</th><th>Notation</th></tr></thead>
     <tbody>
@@ -311,7 +311,7 @@ footer strong { color: var(--ink); }
   <h2 id="diag">Diagrams</h2>
 
   <figure class="box">
-    <h3>1 · Four standard states as arrows</h3>
+    <h3 id="1-four-standard-states-as-arrows">1 · Four standard states as arrows</h3>
     <svg viewBox="0 0 360 372" role="img" aria-labelledby="d1t">
       <title id="d1t">The amplitude plane: |0⟩ points right, |1⟩ points up, |+⟩ at plus 45 degrees, |−⟩ at minus 45 degrees, all on a circle of radius 1.</title>
       <defs>
@@ -362,7 +362,7 @@ P(0) = 0.750, P(1) = 0.250, total = 1.000</div>
   </figure>
 
   <figure class="box">
-    <h3>2 · Ket ↔ column ↔ bra ↔ row</h3>
+    <h3 id="2-ket-column-bra-row">2 · Ket ↔ column ↔ bra ↔ row</h3>
     <svg viewBox="0 0 420 380" role="img" aria-labelledby="d2t">
       <title id="d2t">Translation: the ket |ψ⟩ equals the column alpha over beta. Taking the dagger gives the row alpha-star, beta-star, which is the bra ⟨ψ|. A bra times a ket gives one number.</title>
       <defs>
@@ -440,7 +440,7 @@ P(0) = 0.750, P(1) = 0.250, total = 1.000</div>
 </section>
 
 <section class="xt" id="born">
-  <h2>The Born rule and what measuring does</h2>
+  <h2 id="the-born-rule-and-what-measuring-does">The Born rule and what measuring does</h2>
 <div class="box">
     <div class="steps"><span>For |ψ⟩ = α|0⟩ + β|1⟩:</span><span>P(0) = |α|²,   P(1) = |β|²</span></div>
     <p class="why">Read aloud: "the probability of outcome zero is mod alpha squared". Linked to the inner product: P(0) = |⟨0|ψ⟩|² = |α|².</p>
@@ -478,7 +478,7 @@ P(0) = 0.750, P(1) = 0.250, total = 1.000</div>
 </section>
 
 <section class="xt" id="any-basis">
-  <h2>Bras, and measuring in any basis</h2>
+  <h2 id="bras-and-measuring-in-any-basis">Bras, and measuring in any basis</h2>
   <p>A <b>bra</b> is the ket turned into a row <i>and conjugated</i>: if |ψ⟩ = (α, β) then ⟨ψ| = |ψ⟩† = (ᾱ, β̄). Forgetting the conjugate is the most common mistake, and it hides well: for |0⟩, |1⟩, |±⟩ every entry is real, so the conjugate changes nothing until an i shows up. ⟨+i| = (1, −i)/√2, not (1, i)/√2.</p>
   <p class="why"><b>The Born rule, formally.</b> Measuring |ψ⟩ in <i>any</i> orthonormal basis {|x⟩} gives outcome x with probability P(x) = |⟨x|ψ⟩|², and afterwards the state is |x⟩. The probabilities add to 1 because Σ|⟨x|ψ⟩|² = ⟨ψ|ψ⟩ = 1 (Parseval).</p>
   <div class="steps">
@@ -499,14 +499,14 @@ P(0) = 0.750, P(1) = 0.250, total = 1.000</div>
 </section>
 
 <section class="xt" id="watch">
-  <h2>Watch it</h2>
+  <h2 id="watch-it">Watch it</h2>
 <figure style="margin:0;display:flex;flex-direction:column;gap:8px"><video controls playsinline preload="none" poster="../../videos/measurement.jpg" style="width:100%;height:auto;display:block;border-radius:10px;background:#0f141b"><source src="../../videos/measurement.mp4" type="video/mp4"></video><figcaption style="font-size:.9rem;opacity:.8">Measuring as a shadow on a diameter, with simulated shots; then measuring in X by applying H first (35 s).</figcaption></figure>
 </section>
 
 
 
 <section class="xt" id="filters">
-  <h2>The three-filter puzzle</h2>
+  <h2 id="the-three-filter-puzzle">The three-filter puzzle</h2>
 <p>A polarising filter lets through light whose "wobble direction" lines up with it. Two filters at 0° and 90° (crossed) block all light. Now slide a third filter at 45° <b>between</b> them, and light gets through again. Adding a filter lets <i>more</i> light pass. How?</p>
   <figure>
     <svg viewBox="0 0 340 150" role="img" aria-label="Light passes a vertical filter, then a 45 degree filter, then a horizontal filter; one quarter of the light after the first filter comes out">
@@ -616,10 +616,10 @@ print(np.vdot(plus, plus))             <span class="cm"># 1.0 -> normalised (vdo
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part C · Concept 10 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../09-probability/">← the probability concept: Probability: distributions and expectation</a> · <a href="../11-bloch-sphere/">The Bloch sphere →</a></div></nav></body></html
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part C · Concept 10 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../09-probability/">← the probability concept: Probability: distributions and expectation</a> · <a href="../11-bloch-sphere/">The Bloch sphere →</a></div></nav></body></html
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Write |−⟩ as a column vector.</p><details><summary>Show worked answer</summary><div><div class="steps">|−⟩ = (|0⟩ − |1⟩)/√2 = (1, −1)/√2</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Find ⟨0|+⟩ and P(0) for |+⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">⟨0|+⟩ = 1/√2
 P(0) = (1/√2)² = ½</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Normalise 3|0⟩ + 4i|1⟩ and find P(1).</p><details><summary>Show worked answer</summary><div><div class="steps">length² = 9 + 16 = 25 → divide by 5

@@ -22,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 08 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../07-matrices-and-linear-maps/">← Linear algebra 2: matrices</a> · <a href="../09-probability/">the probability concept: Probability: distributions and expectation →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part B · Concept 08 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../07-matrices-and-linear-maps/">← Linear algebra 2: matrices</a> · <a href="../09-probability/">the probability concept: Probability: distributions and expectation →</a></div></nav>
 <title>Eigenvalues and eigenvectors</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -101,12 +101,12 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 
 <header style="display:flex;flex-direction:column;gap:10px">
   <div class="eyebrow">Concept 08 · Part B · Linear algebra</div>
-  <h1>Eigenvalues and eigenvectors</h1>
+  <h1 id="eigenvalues-and-eigenvectors">Eigenvalues and eigenvectors</h1>
   <p class="lede">Linear algebra, part 3. A matrix moves almost every arrow off its line. The few arrows it only stretches are the eigenvectors, and in quantum computing they are the states a measurement can give you.</p>
 </header>
 
 <section>
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="box scroll">
   <table>
     <thead><tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr></thead>
@@ -143,9 +143,9 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section>
-  <h2>Back to basics</h2>
+  <h2 id="back-to-basics">Back to basics</h2>
   <p>Today needs two pieces of school maths. Both appear in every eigenvalue problem.</p>
-  <h3>1. The 2×2 determinant</h3>
+  <h3 id="1-the-2-2-determinant">1. The 2×2 determinant</h3>
   <p>For the matrix <span class="mx"><span>a</span><span>b</span><span>c</span><span>d</span></span>, multiply down the main diagonal (a·d), multiply down the other diagonal (b·c), and subtract: <b>det = ad − bc</b>.</p>
   <div class="steps">
     <span>det <span class="mx"><span>3</span><span>1</span><span>2</span><span>4</span></span></span>
@@ -153,7 +153,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
     <span>= 12 − 2</span>
     <span>= 10</span>
   </div>
-  <h3>2. Solving a quadratic</h3>
+  <h3 id="2-solving-a-quadratic">2. Solving a quadratic</h3>
   <p>A quadratic is an equation like λ² + pλ + q = 0. Two ways to solve it. <b>Factor</b>: find two numbers that multiply to q and add to p. Or use the <b>formula</b> for aλ² + bλ + c = 0: λ = (−b ± √(b² − 4ac)) / (2a). Read aloud: "lambda equals minus b, plus or minus the square root of b squared minus four a c, all over two a."</p>
   <div class="steps">
     <span>λ² − 5λ + 6 = 0</span>
@@ -171,12 +171,12 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section>
-  <h2>The idea</h2>
+  <h2 id="the-idea">The idea</h2>
   <p>When a matrix acts on a vector, the arrow usually turns to point somewhere new. For a few special directions it does not turn: the arrow stays on its own line and only gets longer, shorter, or flipped to point backwards. Those arrows are <b>eigenvectors</b> ("eigen" is German for "own": the vector keeps its own direction), and the stretch factor is the <b>eigenvalue</b> λ. In quantum computing, the eigenvalues of a measurement's matrix are the results you can read out, and the eigenvectors are the states that give those results with certainty.</p>
 </section>
 
 <section>
-  <h2>See it</h2>
+  <h2 id="see-it">See it</h2>
   <figure>
     <svg viewBox="0 0 480 250" role="img" aria-label="Before and after applying the matrix A with rows 2 1 and 1 2. The vectors (1,0) and (0,1) turn to (2,1) and (1,2). The vector (1,1) stays on the line y equals x and becomes (3,3). The vector (1,-1) is unchanged.">
       <defs>
@@ -292,7 +292,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section>
-  <h2>The key definition</h2>
+  <h2 id="the-key-definition">The key definition</h2>
   <div class="box">
     <div class="formula">A v = <span class="l">λ</span> v</div>
     <p class="aloud">Read it aloud: <b>"A times v equals lambda times v."</b><br>Applying the matrix does the same thing as multiplying by a plain number.</p>
@@ -308,7 +308,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section id="recipe">
-  <h2>The recipe, and a shortcut for 2×2</h2>
+  <h2 id="the-recipe-and-a-shortcut-for-2-2">The recipe, and a shortcut for 2×2</h2>
   <div class="steps">
     <span>1. Solve det(A − λI) = 0. For an n×n matrix this is a polynomial in λ of degree n.</span>
     <span>2. For each root λ, solve (A − λI)v = 0 for v.</span>
@@ -333,7 +333,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section id="inspection">
-  <h2>Eigenvectors by inspection</h2>
+  <h2 id="eigenvectors-by-inspection">Eigenvectors by inspection</h2>
   <p>Some you can read straight off from what the matrix does, with no determinant at all.</p>
   <div class="box scroll"><table>
     <thead><tr><th>Matrix</th><th>Eigenvector</th><th>Eigenvalue · why</th></tr></thead>
@@ -348,7 +348,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section id="eigenspace">
-  <h2>Eigenvectors are not unique: eigenspaces</h2>
+  <h2 id="eigenvectors-are-not-unique-eigenspaces">Eigenvectors are not unique: eigenspaces</h2>
   <div class="steps">
     <span>If Av = λv, then A(cv) = c·Av = c·λv = λ(cv) for any number c ≠ 0, complex too.</span>
     <span>If v and w both have eigenvalue λ, so does v + w: A(v + w) = λv + λw = λ(v + w).</span>
@@ -362,7 +362,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section>
-  <h2>Worked example</h2>
+  <h2 id="worked-example">Worked example</h2>
   <p>Find the eigenvalues and eigenvectors of A = <span class="mx"><span>2</span><span>1</span><span>1</span><span>2</span></span>, the matrix in the first diagram.</p>
   <div class="steps">
     <span class="note">Step 1. Subtract λ from the diagonal only.</span>
@@ -397,7 +397,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section id="pauli-y">
-  <h2>Worked example with complex numbers: Y</h2>
+  <h2 id="worked-example-with-complex-numbers-y">Worked example with complex numbers: Y</h2>
   <p>Y = <span class="mx"><span>0</span><span>−i</span><span>i</span><span>0</span></span>, the third Pauli gate.</p>
   <div class="steps">
     <span class="note">Shortcut: Tr Y = 0 + 0 = 0, (−i)(i) = −i² = 1, so det Y = 0·0 − 1 = −1.</span>
@@ -412,7 +412,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
     <span class="ok">✓ Y: λ = +1 with c₊, λ = −1 with c₋</span>
   </div>
   <p>A useful trick from the step above: 1/i = −i, because i·(−i) = −i² = 1.</p>
-  <h3 style="font-family:var(--display);font-size:1.15rem">The pattern across the three Paulis</h3>
+  <h3 style="font-family:var(--display);font-size:1.15rem" id="the-pattern-across-the-three-paulis">The pattern across the three Paulis</h3>
   <div class="box scroll"><table>
     <thead><tr><th>Matrix</th><th>+1 eigenvector</th><th>−1 eigenvector</th></tr></thead>
     <tbody>
@@ -425,7 +425,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section id="rotation">
-  <h2>Why complex numbers again: rotations</h2>
+  <h2 id="why-complex-numbers-again-rotations">Why complex numbers again: rotations</h2>
   <p>R<sub>θ</sub> = <span class="mx"><span>cos θ</span><span>−sin θ</span><span>sin θ</span><span>cos θ</span></span> rotates the plane by θ. For 0 &lt; θ &lt; 180°, every real arrow turns, so there is <b>no real eigenvector</b>. Over ℂ there are two:</p>
   <div class="steps">
     <span>Tr R = 2 cos θ,   det R = cos²θ + sin²θ = 1</span>
@@ -439,7 +439,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt" id="diagonalise">
-  <h2>Diagonalisation: every matrix is simple in its own eigenbasis</h2>
+  <h2 id="diagonalisation-every-matrix-is-simple-in-its-own-eigenbasis">Diagonalisation: every matrix is simple in its own eigenbasis</h2>
   <p>Suppose A (n×n) has n independent eigenvectors v₁, …, vₙ with eigenvalues λ₁, …, λₙ. Put the eigenvectors side by side as the columns of a matrix V. Multiplying by A scales each column by its own eigenvalue:</p>
   <div class="steps">
     <span>A V = A [v₁ | ⋯ | vₙ] = [λ₁v₁ | ⋯ | λₙvₙ] = V D,   D = diag(λ₁, …, λₙ)</span>
@@ -456,7 +456,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt" id="powers">
-  <h2>Powers and polynomials act on eigenvectors as numbers</h2>
+  <h2 id="powers-and-polynomials-act-on-eigenvectors-as-numbers">Powers and polynomials act on eigenvectors as numbers</h2>
   <p>If Av = λv, applying A again just multiplies by λ again:</p>
   <div class="steps">
     <span>A²v = A(λv) = λ(Av) = λ²v,    and in general  Aᵏv = λᵏv</span>
@@ -472,7 +472,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section class="xt" id="hadamard-eigen">
-  <h2>Hadamard's eigenvector points at 22.5°</h2>
+  <h2 id="hadamard-s-eigenvector-points-at-22-5">Hadamard's eigenvector points at 22.5°</h2>
   <p>H² = I, so H's eigenvalues are ±1. For λ = +1, solve (H − I)v = 0 with the first row:</p>
   <div class="steps">
     <span>(1/√2 − 1)v₁ + (1/√2)v₂ = 0</span>
@@ -487,7 +487,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 
 
 <section>
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul>
     <li><b>Subtracting λ from every entry.</b> λI has λ only on the diagonal, so A − λI changes the top-left and bottom-right numbers and leaves the other two alone.</li>
     <li><b>Sign slips with negatives.</b> (−λ)(−λ) = +λ², and (1 − λ)(−1 − λ) has four terms to multiply out. Write each one on its own line.</li>
@@ -499,12 +499,12 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section>
-  <h2>Practice</h2>
+  <h2 id="practice">Practice</h2>
   <p>Find the eigenvalues and eigenvectors of the two quantum gates X = <span class="mx"><span>0</span><span>1</span><span>1</span><span>0</span></span> and Z = <span class="mx"><span>1</span><span>0</span><span>0</span><span>−1</span></span>.</p>
   <details>
     <summary>Show answer</summary>
     <div>
-      <h3>X</h3>
+      <h3 id="x">X</h3>
       <div class="steps">
         <span>X − λI = <span class="mx"><span>0 − λ</span><span>1</span><span>1</span><span>0 − λ</span></span> = <span class="mx"><span>−λ</span><span>1</span><span>1</span><span>−λ</span></span></span>
         <span>det = (−λ)(−λ) − 1·1</span>
@@ -521,7 +521,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
         <span>X·(1, −1) = (−1, 1) = −1·(1, −1)</span>
         <span class="ok">✓ X: λ = 1 with (1, 1); λ = −1 with (1, −1)</span>
       </div>
-      <h3>Z</h3>
+      <h3 id="z">Z</h3>
       <div class="steps">
         <span>Z − λI = <span class="mx"><span>1 − λ</span><span>0</span><span>0</span><span>−1 − λ</span></span></span>
         <span>det = (1 − λ)(−1 − λ) − 0·0</span>
@@ -545,7 +545,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Eigenvalues of diag(3, −2)?</p><details><summary>Show worked answer</summary><div><div class="steps">3 and −2 (diagonal entries), eigenvectors e₁ and e₂</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Is (1, 1) an eigenvector of [2 1; 1 2]?</p><details><summary>Show worked answer</summary><div><div class="steps">[2 1; 1 2](1, 1) = (3, 3) = 3·(1, 1) → yes, λ = 3</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Find the eigenvalues and eigenvectors of [4 1; 2 3].</p><details><summary>Show worked answer</summary><div><div class="steps">trace 7, det 12 − 2 = 10
 λ² − 7λ + 10 = 0 → λ = 5, 2
@@ -562,7 +562,7 @@ off-diagonal: (59049 − 1)/2 = 29524</div></div></details></div></div>
 
 
 <section>
-  <h2>Check it with NumPy</h2>
+  <h2 id="check-it-with-numpy">Check it with NumPy</h2>
 <pre>import numpy as np
 X = np.array([[0, 1], [1, 0]]); Z = np.array([[1, 0], [0, -1]])
 Y = np.array([[0, -1j], [1j, 0]])
@@ -573,7 +573,7 @@ for name, M in (("X", X), ("Z", Z), ("Y", Y)):
 </section>
 
 <section>
-  <h2>Go deeper</h2>
+  <h2 id="go-deeper">Go deeper</h2>
   <div class="links">
     <a href="https://github.com/Sathisha/quantum-learning-lab/blob/main/quantum-foundations/concepts/08-eigenvalues/notebook.ipynb">Tutorial notebook (.ipynb, to run yourself)</a>
     <a href="notebook.html">The same tutorial as a web page of the notebook</a>
@@ -620,4 +620,4 @@ for name, M in (("X", X), ("Z", Z), ("Y", Y)):
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 08 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../07-matrices-and-linear-maps/">← Linear algebra 2: matrices</a> · <a href="../09-probability/">the probability concept: Probability: distributions and expectation →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part B · Concept 08 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../07-matrices-and-linear-maps/">← Linear algebra 2: matrices</a> · <a href="../09-probability/">the probability concept: Probability: distributions and expectation →</a></div></nav></body></html>

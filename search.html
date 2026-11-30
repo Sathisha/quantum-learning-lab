@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Search · Quantum Learning Lab</title>
+<meta name="description" content="Search every concept page, tutorial, glossary term and exercise in the Quantum Learning Lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;600&family=Spectral:wght@600;700&display=swap">
+<style>
+/* Layout: a sticky search bar on top of one phone-first column of result cards. Same palette as the home page. */
+:root{
+  --bg:#eef1f5; --paper:#ffffff; --ink:#1b2430; --muted:#566275; --rule:#d3dae4;
+  --re:#1d5bbd; --im:#b02c68; --ok:#1e7a4a; --amb:#9a5a0c; --soft:#f5f7fb; --mark:#fde68a;
+  --f-display:"Spectral",Georgia,serif; --f-body:"Atkinson Hyperlegible",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --rule:#2c3644;
+  --re:#7eb0ff; --im:#f28ab9; --ok:#6fd39d; --amb:#f0aa5a; --soft:#1b2330; --mark:#5b4a12; color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--f-body)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--rule);
+  padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.bar>div{max-width:44rem;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.88rem;color:var(--muted)}
+.top a{color:var(--re);text-decoration:none}
+.top b{font-family:var(--f-display);font-size:1.15rem;color:var(--ink)}
+.box{display:flex;align-items:center;gap:8px;background:var(--paper);border:1.5px solid var(--rule);border-radius:12px;padding:0 12px}
+.box:focus-within{border-color:var(--re)}
+.box svg{flex:none;color:var(--muted)}
+input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:17px var(--f-body);padding:11px 0}
+input::-webkit-search-cancel-button{cursor:pointer}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips button{flex:none;font:600 .78rem var(--f-mono);border:1px solid var(--rule);background:var(--paper);color:var(--muted);border-radius:999px;padding:4px 10px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--re);border-color:var(--re);color:var(--paper)}
+main{max-width:44rem;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+.count{font-size:.88rem;color:var(--muted)}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+li a{display:flex;flex-direction:column;gap:4px;background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+li a:hover,li a:focus-visible{border-color:var(--re);outline:0}
+.where{font:600 .74rem/1.4 var(--f-mono);letter-spacing:.03em;color:var(--muted);text-transform:uppercase}
+.where .k{border-radius:999px;padding:0 7px;margin-right:6px;background:var(--soft)}
+.k.concept{color:var(--re)} .k.tutorial{color:var(--ok)} .k.glossary{color:var(--im)} .k.exercises,.k.practice{color:var(--amb)}
+.head{font-weight:700;color:var(--re)}
+.snip{font-size:.92rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.empty{display:flex;flex-direction:column;gap:10px;color:var(--muted)}
+.try{display:flex;flex-wrap:wrap;gap:6px}
+.try a{font:600 .82rem var(--f-mono);text-decoration:none;color:var(--re);background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:3px 10px}
+.more{align-self:center;font:600 .9rem var(--f-body);color:var(--re);background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:6px 16px;cursor:pointer}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--rule);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="bar"><div>
+  <div class="top"><b>Search</b><span><a href="./">Home</a> · <a href="quantum-foundations/reference/glossary.html">Glossary</a></span></div>
+  <form class="box" role="search" onsubmit="event.preventDefault();document.querySelector('ol a')?.focus()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" name="q" placeholder="Gates, ideas, symbols: CNOT, S†, eigenvalue…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the learning lab">
+  </form>
+  <div class="chips" id="chips" role="group" aria-label="Filter results"></div>
+</div></div>
+<main>
+  <p class="count" id="count" aria-live="polite"></p>
+  <ol id="results"></ol>
+  <button class="more" id="more" hidden>Show more</button>
+  <div class="empty" id="empty">
+    <p>Search every concept page, tutorial, glossary term, exercise and reference page. Gate names work in any spelling: <i>CNOT</i>, <i>CX</i> and <i>controlled-NOT</i> find the same things, and so do <i>S†</i>, <i>S dagger</i> and <i>sdg</i>.</p>
+    <div class="try" id="try"></div>
+  </div>
+  <footer id="built"></footer>
+</main>
+<script src="search-index.js"></script>
+<script>
+(function(){
+"use strict";
+var IDX = window.QLL_INDEX || {pages:[],docs:[]};
+var KINDS = [["all","All"],["concept","Concepts"],["tutorial","Tutorials"],["glossary","Glossary"],["exercises","Exercises"],["reference","Reference"]];
+var KIND_OF = {home:"reference",practice:"reference"};
+var TRY = ["CNOT","Toffoli","phase kickback","Bloch sphere","eigenvalue","S dagger","GHZ","QFT","phase estimation","Grover","transpile","tensor product","e^(iθ)","global phase"];
+
+// Turn symbols into words so "S†" matches "S dagger", "√X" matches "sqrt X", and so on.
+var SYM = {"†":" dagger ","√":" sqrt ","⊗":" tensor ","ψ":" psi ","φ":" phi ","ϕ":" phi ","θ":" theta ","λ":" lambda ","π":" pi ",
+  "ω":" omega ","α":" alpha ","β":" beta ","γ":" gamma ","δ":" delta ","σ":" sigma ","∑":" sum ","Σ":" sum ","⟨":" bra ","⟩":" ket ",
+  "∈":" in ","≈":" approx ","→":" ","−":"-","–":"-","—":"-","’":"'","ⁱ":"i","ᶿ":" theta "};
+function norm(s){
+  s = s.replace(/[†√⊗ψφϕθλπωαβγδσ∑Σ⟨⟩∈≈→−–—’ⁱᶿ]/g, function(c){return SYM[c]||" ";});
+  s = s.normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase();
+  return " " + s.replace(/[^a-z0-9_]+/g," ").replace(/(^|\s)_+|_+(\s|$)/g," ").trim() + " ";
+}
+
+// Different names for the same thing. Each group is searched as one idea.
+var SYN = [
+  ["cnot","cx","controlled not","controlled x"],["toffoli","ccx","ccnot","controlled controlled not"],
+  ["fredkin","cswap","controlled swap"],["sdg","s dagger"],["tdg","t dagger"],["sx","sqrt x","root x","square root of x"],
+  ["hadamard","h gate"],["qft","fourier"],["qpe","phase estimation"],["bv","bernstein vazirani"],["dj","deutsch jozsa"],
+  ["mcx","multi controlled","multicontrolled"],["cz","controlled z"],["cp","controlled phase","cphase"],
+  ["ghz","cat state"],["epr","bell pair","bell state"],["diffuser","diffusion","inversion about the mean"],
+  ["kickback","phase kickback"],["transpil","compil"],["tensor","kronecker","kron"],["dagger","adjoint","conjugate transpose","hermitian conjugate"],
+  ["not gate","pauli x","x gate","bit flip"],["phase flip","pauli z","z gate"],["pauli y","y gate"],
+  ["e i theta","euler","eitheta"],["eigen","eigenvalue","eigenvector"],["qubit order","endian"],["rz","r z","z rotation"],["rx","r x","x rotation"],["ry","r y","y rotation"]
+];
+var SYN_N = SYN.map(function(g){return g.map(function(v){return norm(v).trim();});});
+
+var docs = IDX.docs.map(function(d){
+  var p = IDX.pages[d[0]];
+  return {p:p, url:p[0]+(d[1]?"#"+d[1]:""), page:p[1], kind:KIND_OF[p[2]]||p[2], head:d[2], text:d[3],
+          nh:norm(d[2]), nt:norm(d[3]), np:norm(p[1])};
+});
+
+function has(hay, v){ // whole word for short terms, word prefix for longer ones
+  return v.length < 3 ? hay.indexOf(" "+v+" ") >= 0 : hay.indexOf(" "+v) >= 0;
+}
+function count(hay, v){
+  var n=0, k=0, pat=" "+v+(v.length<3?" ":"");
+  while((k=hay.indexOf(pat,k))>=0 && n<6){n++;k+=pat.length;}
+  return n;
+}
+
+function parse(q){
+  var nq = norm(q), units = [], rest = nq;
+  SYN_N.forEach(function(g){
+    for(var i=0;i<g.length;i++){
+      var v=" "+g[i]+" ";
+      if(rest.indexOf(v)>=0 || (g[i].length>=4 && rest.indexOf(" "+g[i])>=0 && g[i].indexOf(" ")<0)){
+        units.push(g); rest = rest.replace(new RegExp(" "+g[i]+"[a-z0-9]*"), " "); break;
+      }
+    }
+  });
+  rest.trim().split(" ").filter(Boolean).forEach(function(t){ units.push([t]); });
+  return {units:units, whole:nq.trim()};
+}
+
+function score(d, P){
+  var s = 0;
+  for(var i=0;i<P.units.length;i++){
+    var g = P.units[i], best = 0;
+    for(var j=0;j<g.length;j++){
+      var v=g[j], b=0;
+      if(has(d.nh,v)) b += 10;
+      if(has(d.np,v)) b += 4;
+      var c = count(d.nt,v); if(c) b += 2 + c;
+      if(b>best) best=b;
+    }
+    if(!best) return 0;
+    s += best;
+  }
+  var w = P.whole;
+  if(w.length>2){
+    if(d.nh.trim()===w) s += 30;
+    else if(d.nh.indexOf(" "+w)>=0) s += 12;
+    if(d.nt.indexOf(" "+w)>=0) s += 4;
+  }
+  if(d.p[2]==="glossary" && P.units.length<=2) s += 3;
+  if(!d.head) s -= 2;
+  return s;
+}
+
+// Highlight: search the raw text for any spelling of the query words.
+var RAW = {"dagger":"†","sqrt":"√","tensor":"⊗","theta":"θ","phi":"φ","psi":"ψ","pi":"π","lambda":"λ","omega":"ω"};
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function rx(P){
+  var parts=[];
+  function w2re(w){ return w.replace(/_/g,"[_ ]"); }
+  P.units.forEach(function(g){g.forEach(function(v){
+    var ws=v.split(" ").filter(Boolean);
+    if(ws.length>1){ parts.push("\\b"+ws.map(w2re).join("[\\s\\-_]+")); }
+    else ws.forEach(function(w){ parts.push(w.length<3 ? "\\b"+w2re(w)+"\\b" : "\\b"+w2re(w)); });
+    ws.forEach(function(w){ if(RAW[w]) parts.push(RAW[w]); });
+  });});
+  parts = parts.filter(function(x,i,a){return a.indexOf(x)===i;}).sort(function(a,b){return b.length-a.length;});
+  return parts.length ? new RegExp("("+parts.join("|")+")","gi") : null;
+}
+function mark(s, re){ return re ? esc(s).replace(re, "<mark>$1</mark>") : esc(s); }
+function snippet(text, re){
+  if(!re) return text.slice(0,220);
+  re.lastIndex=0; var m = re.exec(text); re.lastIndex=0;
+  var at = m ? m.index : 0, start = Math.max(0, at-70);
+  if(start>0){ var sp=text.indexOf(" ",start); if(sp>0 && sp<at) start=sp+1; }
+  return (start>0?"… ":"") + text.slice(start, start+240) + (start+240<text.length?" …":"");
+}
+
+var $q=document.getElementById("q"), $r=document.getElementById("results"), $c=document.getElementById("count"),
+    $e=document.getElementById("empty"), $m=document.getElementById("more"), $chips=document.getElementById("chips");
+var kind="all", shown=25, last=[];
+
+KINDS.forEach(function(k){
+  var b=document.createElement("button"); b.type="button"; b.dataset.k=k[0]; b.textContent=k[1];
+  b.setAttribute("aria-pressed", k[0]===kind); b.onclick=function(){kind=k[0];shown=25;sync();run();};
+  $chips.appendChild(b);
+});
+TRY.forEach(function(t){ var a=document.createElement("a"); a.href="?q="+encodeURIComponent(t); a.textContent=t;
+  a.onclick=function(ev){ev.preventDefault();$q.value=t;shown=25;run();}; document.getElementById("try").appendChild(a); });
+document.getElementById("built").textContent = IDX.docs.length+" sections from "+IDX.pages.length+" pages · index built "+(IDX.built||"");
+
+function sync(){ [].forEach.call($chips.children,function(b){b.setAttribute("aria-pressed", b.dataset.k===kind);}); }
+
+function run(){
+  var q=$q.value.trim();
+  try{ history.replaceState(null,"", q ? "?q="+encodeURIComponent(q)+(kind!=="all"?"&k="+kind:"") : location.pathname); }catch(e){}
+  if(!q){ $r.innerHTML=""; $c.textContent=""; $m.hidden=true; $e.hidden=false; return; }
+  $e.hidden=true;
+  var P=parse(q), hits=[];
+  for(var i=0;i<docs.length;i++){
+    var d=docs[i]; if(kind!=="all" && d.kind!==kind) continue;
+    var s=score(d,P); if(s>0) hits.push([s,d]);
+  }
+  hits.sort(function(a,b){return b[0]-a[0];});
+  last=hits; render(P);
+}
+function render(P){
+  var re=rx(P), n=last.length;
+  $c.textContent = n ? n+(n===1?" match":" matches") : "No matches. Try fewer words, or another name for the same idea.";
+  $r.innerHTML = last.slice(0,shown).map(function(h){
+    var d=h[1];
+    return '<li><a href="'+esc(d.url)+'"><span class="where"><span class="k '+d.p[2]+'">'+esc(d.p[2])+'</span>'+esc(d.page)+'</span>'+
+      (d.head?'<span class="head">'+mark(d.head,re)+'</span>':'')+
+      '<span class="snip">'+mark(snippet(d.text,re),re)+'</span></a></li>';
+  }).join("");
+  $m.hidden = n<=shown;
+}
+$m.onclick=function(){shown+=25; render(parse($q.value));};
+var t; $q.addEventListener("input",function(){clearTimeout(t); shown=25; t=setTimeout(run,120);});
+document.addEventListener("keydown",function(e){ if(e.key==="/" && document.activeElement!==$q){e.preventDefault();$q.focus();} });
+
+var u=new URLSearchParams(location.search);
+if(u.get("k") && KINDS.some(function(k){return k[0]===u.get("k");})){ kind=u.get("k"); sync(); }
+if(u.get("q")){ $q.value=u.get("q"); run(); } else { $q.focus(); }
+})();
+</script>
+</body>
+</html>

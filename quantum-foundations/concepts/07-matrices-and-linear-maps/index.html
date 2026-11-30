@@ -22,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 07 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../06-inner-products-and-bases/">← Linear algebra 1: vectors and inner products</a> · <a href="../08-eigenvalues/">Eigenvalues and eigenvectors →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part B · Concept 07 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../06-inner-products-and-bases/">← Linear algebra 1: vectors and inner products</a> · <a href="../08-eigenvalues/">Eigenvalues and eigenvectors →</a></div></nav>
 <title>Linear algebra 2: matrices</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -198,7 +198,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
 <main>
 <header>
   <div class="eyebrow">Concept 07 · Part B · Linear algebra</div>
-  <h1>Linear algebra 2: matrices</h1>
+  <h1 id="linear-algebra-2-matrices">Linear algebra 2: matrices</h1>
   <p class="sub">A matrix is a grid of numbers that moves vectors around. This page shows how to read one, multiply with it, and flip it with the transpose and the dagger. Then it meets the special families quantum computing lives on: projectors, Hermitian matrices and unitary matrices, and what happens to a matrix when you change basis. Every quantum gate you meet later is one of these grids.</p>
 </header>
 
@@ -241,7 +241,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
 <section aria-labelledby="basics">
   <h2 id="basics">Back to basics</h2>
   <p>Today rests on two things you already met.</p>
-  <h3>1. Sum of products (the inner products concept's dot product)</h3>
+  <h3 id="1-sum-of-products-the-inner-products-concept-s-dot-product">1. Sum of products (the inner products concept's dot product)</h3>
   <p>Line two lists up, multiply the matching pairs, then add the results. Times before plus: do every multiplication first.</p>
   <div class="steps">
     <div class="c">Example: (2, 1) · (1, 3)</div>
@@ -251,7 +251,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
     <div class="ok">answer: 5</div>
   </div>
   <p>Every entry of a matrix product is one of these sums. If you can do this, you can multiply matrices.</p>
-  <h3>2. The conjugate (the complex numbers concept)</h3>
+  <h3 id="2-the-conjugate-the-complex-numbers-concept">2. The conjugate (the complex numbers concept)</h3>
   <p>To conjugate, keep the real part and flip the sign in front of i. A plain number with no i stays the same.</p>
   <div class="steps">
     <div>(3 − i)*  = 3 + i</div>
@@ -313,7 +313,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
     </g>
   </svg></div>
   <figcaption id="cap2"></figcaption>
-  <h3>When can you multiply? The size check</h3>
+  <h3 id="when-can-you-multiply-the-size-check">When can you multiply? The size check</h3>
   <p>Write the two sizes side by side. The two inner numbers must match; the two outer numbers give the size of the answer.</p>
   <div class="steps">
     <div>(2 × <span class="ok">2</span>) · (<span class="ok">2</span> × 1)  inner 2 = 2  → allowed, answer is 2 × 1</div>
@@ -360,13 +360,13 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
 <section aria-labelledby="moves">
   <h2 id="moves">Three special moves</h2>
   <div class="mini">
-    <div><h3>Identity I</h3>
+    <div><h3 id="identity-i">Identity I</h3>
       <div class="eq"><span>I =</span><span class="mat"><span>1</span><span>0</span><span>0</span><span>1</span></span></div>
       <p>The "do nothing" matrix. I·v = v and I·A = A, just as 1 × 7 = 7.</p></div>
-    <div><h3>Transpose Aᵀ</h3>
+    <div><h3 id="transpose-a">Transpose Aᵀ</h3>
       <div class="eq"><span class="mat"><span>1</span><span>2</span><span>3</span><span>4</span></span><span>ᵀ =</span><span class="mat"><span>1</span><span>3</span><span>2</span><span>4</span></span></div>
       <p>Row 1 becomes column 1, row 2 becomes column 2. The diagonal (1 and 4) stays put; the other two swap.</p></div>
-    <div><h3>Dagger A†</h3>
+    <div><h3 id="dagger-a">Dagger A†</h3>
       <div class="eq"><span class="mat"><span>1</span><span>i</span><span>0</span><span>2</span></span><span>† =</span><span class="mat"><span>1</span><span>0</span><span>−i</span><span>2</span></span></div>
       <p>Transpose, then conjugate every entry. Here i moves to the bottom-left and becomes −i.</p></div>
   </div>
@@ -422,7 +422,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
 </section>
 
 <section class="xt" id="linear-maps">
-  <h2>Linear maps: why a matrix is enough</h2>
+  <h2 id="linear-maps-why-a-matrix-is-enough">Linear maps: why a matrix is enough</h2>
 <p>A <b>linear map</b> L takes vectors to vectors and respects adding and scaling:</p>
   <div class="fml">L(αu + βv) = αL(u) + βL(v)</div>
   <p class="say"><b>Read it aloud:</b> "L of alpha u plus beta v equals alpha L of u plus beta L of v". Mixing first and then applying L gives the same as applying L first and then mixing.</p>
@@ -472,7 +472,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
 </section>
 
 <section class="xt" id="order-rule">
-  <h2>The order rule: the first step sits on the right</h2>
+  <h2 id="the-order-rule-the-first-step-sits-on-the-right">The order rule: the first step sits on the right</h2>
 <p>"Do A, then do B" to a vector v means: first A·v, then B·(A·v). Written as one matrix that is <b>B·A</b>: the step that happens first is written <i>last</i>, nearest the vector.</p>
   <div class="steps">
     <span>X = [0 1; 1 0] swaps entries, Z = [1 0; 0 −1] flips the sign of the second.</span>
@@ -505,11 +505,11 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
 </section>
 
 <section class="xt" id="outer">
-  <h2>Matrix entries as inner products, and outer products</h2>
+  <h2 id="matrix-entries-as-inner-products-and-outer-products">Matrix entries as inner products, and outer products</h2>
   <p>With the standard basis, the entry in row i, column j of A is an inner product:</p>
   <div class="fml">Aᵢⱼ = ⟨eᵢ, A eⱼ⟩ = eᵢ† A eⱼ</div>
   <p class="say"><b>Read it aloud:</b> "A i j equals the inner product of e i with A e j". In words: send eⱼ through A (that gives column j), then read off its i-th entry.</p>
-  <h3>Outer product: a column times a row</h3>
+  <h3 id="outer-product-a-column-times-a-row">Outer product: a column times a row</h3>
   <p>An <b>inner</b> product u†v is a row times a column: a 1 × 1 answer, one number. Turn it round and multiply a column by a row and you get a whole matrix, the <b>outer product</b>:</p>
   <div class="steps">
     <span>u v† = (u₁, u₂) as a column  ×  (v̄₁  v̄₂) as a row</span>
@@ -521,7 +521,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
   <p>An outer product acting on a vector just regroups, because matrix multiplication can be bracketed either way:</p>
   <div class="fml">(u v†) w = u (v† w) = ⟨v, w⟩ u</div>
   <p class="say"><b>Read it aloud:</b> "u v dagger, applied to w, equals the inner product of v and w, times u". So u v† measures how much w points along v, and outputs that much of u.</p>
-  <h3>Every matrix is a sum of outer products</h3>
+  <h3 id="every-matrix-is-a-sum-of-outer-products">Every matrix is a sum of outer products</h3>
   <div class="fml">A = Σᵢⱼ Aᵢⱼ eᵢ eⱼ†</div>
   <p class="say"><b>Read it aloud:</b> "A equals the sum over i and j of A i j times e i e j dagger". Each eᵢeⱼ† is a grid with a single 1 in row i, column j; multiplying by Aᵢⱼ and adding them all rebuilds A.</p>
   <div class="steps">
@@ -534,7 +534,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
 </section>
 
 <section class="xt" id="projector">
-  <h2>Projectors: flatten onto a line</h2>
+  <h2 id="projectors-flatten-onto-a-line">Projectors: flatten onto a line</h2>
   <p>For a unit vector e, the outer product P = e e† is the <b>projector onto e</b>. It keeps only the part of a vector that lies along e:</p>
   <div class="fml">P v = ⟨e, v⟩ e</div>
   <div class="steps">
@@ -549,7 +549,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
 </section>
 
 <section class="xt" id="adjoint">
-  <h2>The dagger, properly: the adjoint A†</h2>
+  <h2 id="the-dagger-properly-the-adjoint-a">The dagger, properly: the adjoint A†</h2>
   <p>You already compute A† as "transpose, then conjugate": (A†)ᵢⱼ = conj(Aⱼᵢ). The reason it matters is this property: <b>A† is what A turns into when you move it across an inner product.</b></p>
   <div class="fml">⟨u, A v⟩ = ⟨A† u, v⟩   for all u, v</div>
   <p class="say"><b>Read it aloud:</b> "the inner product of u with A v equals the inner product of A dagger u with v".</p>
@@ -558,7 +558,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
     <span>u†(Av) = (u†A)v = (A†u)†v</span>
     <span class="note">The last step uses (A†u)† = u†A, the rule (MN)† = N†M† below.</span>
   </div>
-  <h3>Rules</h3>
+  <h3 id="rules">Rules</h3>
   <div class="steps">
     <span>(AB)† = B†A†         <span class="note">the order flips</span></span>
     <span>(A†)† = A            <span class="note">dagger twice is no dagger</span></span>
@@ -575,7 +575,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
 </section>
 
 <section class="xt" id="hermitian">
-  <h2>Hermitian matrices: A† = A</h2>
+  <h2 id="hermitian-matrices-a-a">Hermitian matrices: A† = A</h2>
   <p>A matrix is <b>Hermitian</b> (also "self-adjoint") when it equals its own dagger. Reading entry by entry:</p>
   <ul>
     <li>Every <b>diagonal</b> entry equals its own conjugate, so it is <b>real</b>.</li>
@@ -599,7 +599,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
 </section>
 
 <section class="xt" id="invertible">
-  <h2>Undoing a map: invertible or not</h2>
+  <h2 id="undoing-a-map-invertible-or-not">Undoing a map: invertible or not</h2>
   <p>A square matrix A is <b>invertible</b> when some matrix A⁻¹ undoes it: A⁻¹A = AA⁻¹ = I. Then Av = w can always be solved back: v = A⁻¹w.</p>
   <div class="grid2">
     <div class="box"><b>Invertible ✓</b><p>Shear [1 0.5; 0 1]: the grid stays a grid, every output comes from exactly one input.</p><p class="m">X⁻¹ = X, Z⁻¹ = Z, H⁻¹ = H</p><p class="m">S⁻¹ = diag(1, −i)</p><p>every quantum gate</p></div>
@@ -611,7 +611,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
 </section>
 
 <section class="xt" id="unitary">
-  <h2>Unitary matrices: the quantum gates</h2>
+  <h2 id="unitary-matrices-the-quantum-gates">Unitary matrices: the quantum gates</h2>
   <div class="fml">U†U = UU† = I,  i.e. U⁻¹ = U†</div>
   <p class="say"><b>Read it aloud:</b> "U dagger U equals U U dagger equals I". The inverse costs nothing to compute: just take the dagger.</p>
   <p>Unitaries <b>preserve inner products</b>: ⟨Uu, Uv⟩ = ⟨u, U†Uv⟩ = ⟨u, v⟩. So lengths and angles survive: a unitary is a rigid motion, and a unit vector stays a unit vector. That is exactly what a gate needs, because ‖ψ‖ = 1 means "the probabilities add up to 1".</p>
@@ -635,7 +635,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
 </section>
 
 <section class="xt" id="change-basis">
-  <h2>Same map, different basis</h2>
+  <h2 id="same-map-different-basis">Same map, different basis</h2>
   <p>The grid of numbers depends on which basis you measure against. If the columns of a unitary U are the new orthonormal basis b₁, …, bₙ, then</p>
   <div class="fml">[A]<sub>new</sub> = U† A U,   ([A]<sub>new</sub>)ᵢⱼ = ⟨bᵢ, A bⱼ⟩</div>
   <p class="say"><b>Read it aloud:</b> "A in the new basis equals U dagger A U". Right to left: U turns new-basis coordinates into ordinary ones, A acts, U† turns the answer back into new-basis coordinates.</p>
@@ -670,8 +670,8 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
 
 
 <section class="xt" id="more-facts">
-  <h2>More facts worth knowing</h2>
-  <h3>Permutation matrices are unitary</h3>
+  <h2 id="more-facts-worth-knowing">More facts worth knowing</h2>
+  <h3 id="permutation-matrices-are-unitary">Permutation matrices are unitary</h3>
   <div class="steps">
     <span class="note">The cyclic shift on ℂ³: S e₁ = e₂, S e₂ = e₃, S e₃ = e₁.</span>
     <span>S = [0 0 1; 1 0 0; 0 1 0],   S(a, b, c) = (c, a, b)</span>
@@ -680,13 +680,13 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
     <span class="ok">S†S = S³ = I: unitary, and S† = S² = S⁻¹</span>
     <span class="note">Any matrix that only relabels the basis (one 1 in each row and column) just shuffles an orthonormal basis, so it is unitary. X is the 2×2 case.</span>
   </div>
-  <h3>Which matrices commute with X?</h3>
+  <h3 id="which-matrices-commute-with-x">Which matrices commute with X?</h3>
   <div class="steps">
     <span>M = [a b; c d]:  M X = [b a; d c]  (columns swapped),  X M = [c d; a b]  (rows swapped)</span>
     <span>equal ⇔ b = c and a = d</span>
     <span class="ok">M = [a b; b a] = a·I + b·X</span>
   </div>
-  <h3>A†A is always Hermitian, and never negative</h3>
+  <h3 id="a-a-is-always-hermitian-and-never-negative">A†A is always Hermitian, and never negative</h3>
   <div class="steps">
     <span>(A†A)† = A†(A†)† = A†A ✓     (AA†)† = AA† ✓</span>
     <span>⟨v, A†A v⟩ = ⟨Av, Av⟩ = ‖Av‖² ≥ 0</span>
@@ -694,7 +694,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
     <span>A†A = [1 0; 1 1]·[1 1; 0 1] = [1 1; 1 2]</span>
     <span>AA† = [1 1; 0 1]·[1 0; 1 1] = [2 1; 1 1]</span>
   </div>
-  <h3>Products of Hermitian matrices, and the commutator</h3>
+  <h3 id="products-of-hermitian-matrices-and-the-commutator">Products of Hermitian matrices, and the commutator</h3>
   <div class="steps">
     <span>If A, B are Hermitian: (AB)† = B†A† = BA</span>
     <span class="ok">so AB is Hermitian exactly when AB = BA</span>
@@ -725,7 +725,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
   <p class="q"><strong>(a)</strong> Compute X·(a, b) for X = [[0, 1], [1, 0]].<br><strong>(b)</strong> Find A† for A = [[1, i], [2, 3 − i]].</p>
   <details>
     <summary>Show answer</summary>
-    <h3>(a) X·(a, b)</h3>
+    <h3 id="a-x-a-b">(a) X·(a, b)</h3>
     <div class="steps">
       <div class="c">size check: (2 × 2) · (2 × 1), inner 2 = 2, answer is 2 × 1</div>
       <div class="c">top entry: row 1 of X = (0, 1) with (a, b)</div>
@@ -739,7 +739,7 @@ footer{color:var(--muted);font-size:.92rem;text-align:left;padding:0 2px;display
       <div class="ok">X·(a, b) = (b, a)</div>
     </div>
     <p>Check with numbers: a = 5, b = 7 gives (7, 5). The entries swapped, just like Picture 3.</p>
-    <h3>(b) A† for A = [[1, i], [2, 3 − i]]</h3>
+    <h3 id="b-a-for-a-1-i-2-3-i">(b) A† for A = [[1, i], [2, 3 − i]]</h3>
     <div class="steps">
       <div class="c">Step 1: transpose (rows become columns)</div>
       <div>row 1 of A is (1, i)      → becomes column 1</div>
@@ -861,10 +861,10 @@ print(dag(H) @ np.array([[0, 1], [1, 0]]) @ H)  # X in the Hadamard basis = Z</p
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part B · Concept 07 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../06-inner-products-and-bases/">← Linear algebra 1: vectors and inner products</a> · <a href="../08-eigenvalues/">Eigenvalues and eigenvectors →</a></div></nav></body></html
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part B · Concept 07 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../06-inner-products-and-bases/">← Linear algebra 1: vectors and inner products</a> · <a href="../08-eigenvalues/">Eigenvalues and eigenvectors →</a></div></nav></body></html
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Compute [1 2; 3 4] · (1, 1).</p><details><summary>Show worked answer</summary><div><div class="steps">(1 + 2, 3 + 4) = (3, 7)</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Compute XZ and ZX. How are they related?</p><details><summary>Show worked answer</summary><div><div class="steps">XZ = [0 −1; 1 0]
 ZX = [0 1; −1 0] = −XZ (they anticommute)</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Is [1 1; 0 1] unitary?</p><details><summary>Show worked answer</summary><div><div class="steps">No. Column 2 = (1, 1) has length √2 ≠ 1.

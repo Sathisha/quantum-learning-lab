@@ -22,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 02 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../01-trigonometry/">← Trigonometry refresher</a> · <a href="../03-euler-and-phase/">e<sup>iθ</sup> and phase →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part A · Concept 02 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../01-trigonometry/">← Trigonometry refresher</a> · <a href="../03-euler-and-phase/">e<sup>iθ</sup> and phase →</a></div></nav>
 <title>Complex numbers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Spectral:wght@500;700&display=swap">
@@ -186,12 +186,12 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
 <main>
 <header style="display:flex;flex-direction:column;gap:10px">
   <div class="eyebrow">Concept 02 · Part A · Toolkit</div>
-  <h1>Complex numbers</h1>
+  <h1 id="complex-numbers">Complex numbers</h1>
   <p style="color:var(--muted)">Every qubit is described by complex numbers. This page shows how to read them, draw them, turn them into an angle and a length, and why their angles (phases) make interference possible.</p>
 </header>
 
 <section>
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="box scroll" style="padding:4px 6px">
   <table>
     <thead><tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr></thead>
@@ -227,7 +227,7 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
 </section>
 
 <section>
-  <h2>Back to basics</h2>
+  <h2 id="back-to-basics">Back to basics</h2>
   <p><b>Pythagoras.</b> In a right-angled triangle with short sides a and b, the long side (hypotenuse) c obeys <span class="m">c² = a² + b²</span>, so <span class="m">c = √(a² + b²)</span>.</p>
   <p><b>Sine and cosine (SOH CAH TOA).</b> For the angle θ at one corner: <span class="m">sin θ = opposite ÷ hypotenuse</span>, <span class="m">cos θ = adjacent ÷ hypotenuse</span>, <span class="m">tan θ = opposite ÷ adjacent</span>.</p>
   <p><b>Degrees and radians.</b> <span class="m">180° = π rad</span>, so 90° = π/2, 45° = π/4.</p>
@@ -244,12 +244,12 @@ footer{border-top:1px solid var(--rule);padding-top:14px;color:var(--muted);font
 </section>
 
 <section>
-  <h2>The idea</h2>
+  <h2 id="the-idea">The idea</h2>
   <p>No ordinary number squares to give −1, so mathematicians invented one, called <span class="m">i</span>, and declared <span class="m">i² = −1</span>. A complex number <span class="m">a + bi</span> is then just a point on a flat plane: <span class="re">a</span> steps across, <span class="im">b</span> steps up. You can describe the same point a second way, by its <b>length</b> r and its <b>angle</b> θ. Quantum computing uses both descriptions all the time, and Euler's formula is the bridge between them.</p>
 </section>
 
 <section>
-  <h2>Pictures</h2>
+  <h2 id="pictures">Pictures</h2>
 
   <figure>
     <svg viewBox="0 0 300 250" role="img" aria-label="Powers of i cycle around a circle: 1, i, minus 1, minus i, back to 1">
@@ -345,7 +345,7 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
 </section>
 
 <section>
-  <h2>Key formula</h2>
+  <h2 id="key-formula">Key formula</h2>
   <div class="formula">
     <div class="big">e^(iθ) = cos θ + i·sin θ</div>
     <div class="read"><b>Read it aloud:</b> "e to the i theta equals cos theta plus i sine theta."</div>
@@ -355,7 +355,7 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
 </section>
 
 <section class="xt" id="why-euler">
-  <h2>Why is Euler's formula true? (optional)</h2>
+  <h2 id="why-is-euler-s-formula-true-optional">Why is Euler's formula true? (optional)</h2>
 <p>You can use e^(iθ) = cos θ + i sin θ without proving it. If you want to see why, the reason is the "Taylor series" of eˣ: an endless sum that equals eˣ for every x.</p>
   <div class="steps">
     <span>eˣ = 1 + x + x²/2! + x³/3! + x⁴/4! + …</span>
@@ -373,7 +373,7 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
 
 
 <section>
-  <h2>Worked example: z = 3 + 4i</h2>
+  <h2 id="worked-example-z-3-4i">Worked example: z = 3 + 4i</h2>
   <div class="steps">
     <span class="note">1. Real and imaginary parts</span>
     <span>a = 3,  b = 4</span>
@@ -408,7 +408,7 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
 </section>
 
 <section class="xt" id="multiply">
-  <h2>Multiplying in polar form: lengths multiply, angles add</h2>
+  <h2 id="multiplying-in-polar-form-lengths-multiply-angles-add">Multiplying in polar form: lengths multiply, angles add</h2>
 <p>Polar form makes multiplication easy. Write z₁ = r₁e^(iθ₁) and z₂ = r₂e^(iθ₂). The power rule e^a · e^b = e^(a+b) works for complex powers too:</p>
   <div class="fml">z₁ · z₂ = r₁r₂ · e^(i(θ₁ + θ₂))</div>
   <p class="say"><b>Read it aloud:</b> "z one times z two equals r one r two, e to the i, theta one plus theta two". Multiply the lengths, add the angles.</p>
@@ -427,7 +427,7 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
     <span>2.828 × cos 105° = 2.828 × (−0.259) ≈ −0.732 ✓</span>
     <span>2.828 × sin 105° = 2.828 × 0.966 ≈ 2.732 ✓</span>
   </div>
-  <h3>Three consequences you will use all the time</h3>
+  <h3 id="three-consequences-you-will-use-all-the-time">Three consequences you will use all the time</h3>
   <ul>
     <li><b>Multiplying by e^(iφ) is a pure rotation.</b> Its length is 1, so lengths don't change; the angle just grows by φ. Multiplying by i (= e^(iπ/2)) turns by 90°, by −1 (= e^(iπ)) by 180°.</li>
     <li><b>Powers: zⁿ = rⁿ · e^(inθ)</b> ("De Moivre"). Example: (1 + i√3)⁶ has length 2⁶ = 64 and angle 6 × 60° = 360°, a full turn, so it equals 64.</li>
@@ -437,7 +437,7 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
 </section>
 
 <section class="xt" id="divide">
-  <h2>Dividing, and the reciprocal 1/z</h2>
+  <h2 id="dividing-and-the-reciprocal-1-z">Dividing, and the reciprocal 1/z</h2>
   <p>In polar form, division is easy (lengths divide, angles subtract). In a + bi form, use one trick: <b>multiply top and bottom by the conjugate of the bottom</b>. That makes the bottom a real number, because (c + di)(c − di) = c² + d².</p>
   <div class="steps">
     <span>(3 + i) / (1 − i)</span>
@@ -460,7 +460,7 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
 </section>
 
 <section class="xt" id="roots">
-  <h2>Roots of unity</h2>
+  <h2 id="roots-of-unity">Roots of unity</h2>
 <p>"Unity" means 1. The <b>n-th roots of unity</b> are the n numbers z with zⁿ = 1. In polar form the length must be 1 (since 1ⁿ = 1), and n times the angle must be a whole number of full turns. So the angles are 0, 1/n, 2/n, … of a full turn:</p>
   <div class="fml">z = e^(2πik/n),   k = 0, 1, …, n − 1</div>
   <p class="say"><b>Read it aloud:</b> "e to the two pi i k over n". Write ω = e^(2πi/n) ("omega"); then the roots are 1, ω, ω², …, ω^(n−1), evenly spaced around the unit circle.</p>
@@ -500,7 +500,7 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
 </section>
 
 <section class="xt" id="phase">
-  <h2>Phase and interference</h2>
+  <h2 id="phase-and-interference">Phase and interference</h2>
 <p>A <b>phase</b> is a complex number of size 1: e^(iφ) = cos φ + i sin φ. Picture it as an arrow of length 1 pointing at angle φ ("phi"). From the section above, multiplying by a phase only rotates. It never changes a size.</p>
   <p><b>Adding is different.</b> Take two arrows of length 1, the number 1 and e^(iφ), and add them tip to tail. Pointing the same way, they make length 2. Pointing opposite ways, they cancel to 0. In between, anything in between.</p>
   <div class="steps">
@@ -539,7 +539,7 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
   </table></div>
   <p>Both arrows have size 1 in every row. Only the angle <i>between</i> them changes, yet the result runs from 0 to 4. That is <b>interference</b>.</p>
 
-  <h3>Global phase: you can't measure it</h3>
+  <h3 id="global-phase-you-can-t-measure-it">Global phase: you can't measure it</h3>
   <p>A <b>global</b> phase multiplies <i>every</i> number in a state by the same e^(iθ). It turns all the arrows by the same angle, so the angle between any two arrows is unchanged, and so is every sum and every size.</p>
   <div class="steps">
     <span>ψ = (1/√2, 1/√2)</span>
@@ -550,7 +550,7 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
     <span class="note">ψ and iψ are the same physical state.</span>
   </div>
 
-  <h3>Relative phase: you can measure it</h3>
+  <h3 id="relative-phase-you-can-measure-it">Relative phase: you can measure it</h3>
   <p>A <b>relative</b> phase sits on only <i>one</i> part of a state. Compare (1, 1)/√2 and (1, −1)/√2, where −1 = e^(iπ):</p>
   <ul>
     <li><b>Square each entry separately</b> (the 0/1 measurement): |1/√2|² = |−1/√2|² = 1/2. Both give 50/50, so the minus sign is invisible.</li>
@@ -578,7 +578,7 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
 </section>
 
 <section>
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul>
     <li><b>Forgetting i² = −1.</b> In (3 + 4i)(3 − 4i) the last term is −16i², which is +16, not −16. The answer is 25, not −7.</li>
     <li><b>Putting the i inside the modulus.</b> |3 + 4i| uses only the numbers a = 3 and b = 4: √(9 + 16) = 5. Never √(9 + (4i)²) = √(9 − 16).</li>
@@ -590,7 +590,7 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
 </section>
 
 <section>
-  <h2>Practice</h2>
+  <h2 id="practice">Practice</h2>
   <p class="q">Write <span class="m">z = (1 + i)/√2</span> in polar form, and show its modulus is 1.</p>
   <details>
     <summary>Show answer</summary>
@@ -620,7 +620,7 @@ e^(iθ) = 0.8660 + 0.5000i     length = 1</div>
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Compute (3 + 2i) + (1 − 5i) and (3 + 2i)(1 − 5i).</p><details><summary>Show worked answer</summary><div><div class="steps">Sum: 4 − 3i
 Product: 3 − 15i + 2i − 10i²
@@ -638,7 +638,7 @@ z⁸ = (z²)⁴ = i⁴ = 1
 
 
 <section>
-  <h2>Check it in NumPy</h2>
+  <h2 id="check-it-in-numpy">Check it in NumPy</h2>
   <p>Python writes i as <span class="m">1j</span>.</p>
 <pre class="code">import numpy as np
 z = (1 + 1j) / np.sqrt(2)
@@ -648,7 +648,7 @@ print(np.isclose(z, np.exp(1j * np.pi/4))) # True</pre>
 </section>
 
 <section>
-  <h2>Go deeper</h2>
+  <h2 id="go-deeper">Go deeper</h2>
   <ul class="links">
     <li><a href="https://github.com/Sathisha/quantum-learning-lab/blob/main/quantum-foundations/concepts/02-complex-numbers/notebook.ipynb">Tutorial notebook (.ipynb, to run yourself)</a></li>
     <li><a href="notebook.html">The same tutorial as a web page</a></li>
@@ -693,4 +693,4 @@ print(np.isclose(z, np.exp(1j * np.pi/4))) # True</pre>
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part A · Concept 02 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../01-trigonometry/">← Trigonometry refresher</a> · <a href="../03-euler-and-phase/">e<sup>iθ</sup> and phase →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part A · Concept 02 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../01-trigonometry/">← Trigonometry refresher</a> · <a href="../03-euler-and-phase/">e<sup>iθ</sup> and phase →</a></div></nav></body></html>

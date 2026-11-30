@@ -22,7 +22,7 @@
 .cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
 :root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 14 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../13-one-qubit-big-picture/">← One qubit, the whole picture</a> · <a href="../15-entanglement-and-qiskit/">Entanglement and your first Qiskit circuit →</a></div></nav>
+</style><nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 14 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../13-one-qubit-big-picture/">← One qubit, the whole picture</a> · <a href="../15-entanglement-and-qiskit/">Entanglement and your first Qiskit circuit →</a></div></nav>
 <title>Two qubits and tensor products</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Literata:opsz,wght@7..72,400;7..72,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -187,12 +187,12 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:.92rem;color:
 
 <header>
   <div class="eyebrow">Concept 14 · Part D · Many qubits</div>
-  <h1>Two qubits and tensor products</h1>
+  <h1 id="two-qubits-and-tensor-products">Two qubits and tensor products</h1>
   <p class="lede">How two separate qubits become one list of four numbers, and why every extra qubit doubles that list.</p>
 </header>
 
 <section>
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="box scroll">
     <table>
       <thead><tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr></thead>
@@ -228,7 +228,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:.92rem;color:
 </section>
 
 <section>
-  <h2>Back to basics: powers of two and binary</h2>
+  <h2 id="back-to-basics-powers-of-two-and-binary">Back to basics: powers of two and binary</h2>
   <p>Two ideas from school do all the work today.</p>
   <p><b>Powers of two.</b> 2ⁿ means "multiply 2 by itself n times". Each time n goes up by 1, the answer doubles.</p>
   <p><b>Binary counting.</b> With only the digits 0 and 1, two digits can make exactly four labels: 00, 01, 10, 11. Read them as numbers: the left digit is worth 2, the right digit is worth 1.</p>
@@ -247,13 +247,13 @@ binary 11 = (1 × 2) + (1 × 1)
 </section>
 
 <section>
-  <h2>The idea</h2>
+  <h2 id="the-idea">The idea</h2>
   <p>One qubit is a list of 2 numbers: how much of |0⟩ and how much of |1⟩. Two qubits together are described by a list of 4 numbers, one for each label 00, 01, 10, 11. The tensor product ⊗ builds that 4-list from the two 2-lists: take each number of the first qubit and multiply it into the whole second qubit. Because every added qubit doubles the list, n qubits need 2ⁿ numbers, which is why big quantum states are so hard to store on a normal computer.</p>
 </section>
 
 <section>
   <figure>
-    <h2>Picture 1: the block expansion</h2>
+    <h2 id="picture-1-the-block-expansion">Picture 1: the block expansion</h2>
     <div class="controls" role="group" aria-label="Choose the two qubit states">
       <span><span class="q1">Qubit 1</span>&nbsp;
         <span class="seg" id="segA"><button type="button" id="a0" data-v="0">|0⟩</button><button type="button" id="a1" data-v="1">|1⟩</button><button type="button" id="ap" data-v="p">|+⟩</button></span></span>
@@ -318,7 +318,7 @@ binary 11 = (1 × 2) + (1 × 1)
 
 <section>
   <figure>
-    <h2>Picture 2: every qubit doubles the list</h2>
+    <h2 id="picture-2-every-qubit-doubles-the-list">Picture 2: every qubit doubles the list</h2>
     <div class="controls">
       <span>Scale&nbsp;<span class="seg"><button type="button" id="sLin" aria-pressed="true">plain</button><button type="button" id="sLog">doubling steps</button></span></span>
     </div>
@@ -360,14 +360,14 @@ binary 11 = (1 × 2) + (1 × 1)
 </section>
 
 <section>
-  <h2>The key formula</h2>
+  <h2 id="the-key-formula">The key formula</h2>
   <div class="formula">(<span class="q1">a</span>, <span class="q1">b</span>) ⊗ (<span class="q2">c</span>, <span class="q2">d</span>) = (<span class="q1">a</span>·<span class="q2">c</span>, <span class="q1">a</span>·<span class="q2">d</span>, <span class="q1">b</span>·<span class="q2">c</span>, <span class="q1">b</span>·<span class="q2">d</span>)</div>
   <p class="aloud"><b>Read it aloud:</b> "The vector a, b, tensor the vector c, d, equals the vector: a times c, a times d, b times c, b times d."</p>
   <p>The four slots, in order, belong to the labels |00⟩, |01⟩, |10⟩, |11⟩. With n qubits, the list has 2ⁿ slots.</p>
 </section>
 
 <section>
-  <h2>Worked example: |+⟩ ⊗ |0⟩</h2>
+  <h2 id="worked-example-0">Worked example: |+⟩ ⊗ |0⟩</h2>
   <p>Qubit 1 is |+⟩ = (1/√2, 1/√2), so <span class="q1">a = 1/√2</span>, <span class="q1">b = 1/√2</span>. Qubit 2 is |0⟩ = (1, 0), so <span class="q2">c = 1</span>, <span class="q2">d = 0</span>.</p>
   <div class="steps">slot 1 (|00⟩):  a·c = (1/√2) × 1 = 1/√2
 slot 2 (|01⟩):  a·d = (1/√2) × 0 = 0
@@ -388,7 +388,7 @@ slot 4 (|11⟩):  b·d = (1/√2) × 0 = 0
 </section>
 
 <section class="xt" id="four-states">
-  <h2>Any two-qubit state: four amplitudes</h2>
+  <h2 id="any-two-qubit-state-four-amplitudes">Any two-qubit state: four amplitudes</h2>
 <div class="steps">
     <span>Two qubits live in ℂ² ⊗ ℂ² = ℂ⁴</span>
     <span>|ψ⟩ = α₀₀|00⟩ + α₀₁|01⟩ + α₁₀|10⟩ + α₁₁|11⟩</span>
@@ -422,7 +422,7 @@ slot 4 (|11⟩):  b·d = (1/√2) × 0 = 0
 </section>
 
 <section class="xt" id="product-vs-entangled">
-  <h2>Product state or entangled state</h2>
+  <h2 id="product-state-or-entangled-state">Product state or entangled state</h2>
 <div class="grid2">
     <div class="box"><b>Product (separable)</b><p>Each qubit has its own state, and the pair can be written |a⟩ ⊗ |b⟩, shortened to |ab⟩.</p><p class="m">|0⟩ ⊗ |1⟩ = |01⟩ = (0, 1, 0, 0)</p></div>
     <div class="box"><b>Entangled</b><p>Cannot be written as |a⟩ ⊗ |b⟩ for any single-qubit states. The qubits are correlated, not independent. Example: (|00⟩ + |11⟩)/√2.</p></div>
@@ -463,21 +463,21 @@ slot 4 (|11⟩):  b·d = (1/√2) × 0 = 0
 </section>
 
 <section class="xt" id="rules">
-  <h2>Rules for computing with ⊗</h2>
+  <h2 id="rules-for-computing-with">Rules for computing with ⊗</h2>
   <p>⊗ behaves like multiplying out brackets, with one difference: <b>you must keep the order</b>, because "first qubit" and "second qubit" are different slots.</p>
-  <h3>Bilinearity: it distributes over + and lets numbers out</h3>
+  <h3 id="bilinearity-it-distributes-over-and-lets-numbers-out">Bilinearity: it distributes over + and lets numbers out</h3>
   <div class="steps">
     <span>(u + u′) ⊗ v = u ⊗ v + u′ ⊗ v</span>
     <span>u ⊗ (v + v′) = u ⊗ v + u ⊗ v′</span>
     <span>(c·u) ⊗ v = u ⊗ (c·v) = c·(u ⊗ v)</span>
   </div>
-  <h3>Inner products multiply</h3>
+  <h3 id="inner-products-multiply">Inner products multiply</h3>
   <div class="steps">
     <span>⟨u ⊗ v, u′ ⊗ v′⟩ = ⟨u, u′⟩ · ⟨v, v′⟩</span>
     <span>‖u ⊗ v‖ = ‖u‖ · ‖v‖</span>
     <span class="note">So unit ⊗ unit is a unit vector (a valid two-qubit state), and the tensor products of two orthonormal bases give an orthonormal basis of the big space.</span>
   </div>
-  <h3>Example: |+⟩ ⊗ |+⟩, by multiplying out</h3>
+  <h3 id="example-by-multiplying-out">Example: |+⟩ ⊗ |+⟩, by multiplying out</h3>
   <div class="steps">
     <span>|+⟩ ⊗ |+⟩ = (1/√2)(|0⟩ + |1⟩) ⊗ (1/√2)(|0⟩ + |1⟩)</span>
     <span class="note">Numbers out front: (1/√2)(1/√2) = 1/2. Then multiply every term by every term, keeping left with left:</span>
@@ -495,7 +495,7 @@ slot 4 (|11⟩):  b·d = (1/√2) × 0 = 0
 </section>
 
 <section class="xt" id="matrices">
-  <h2>Tensor product of matrices: gates on two qubits</h2>
+  <h2 id="tensor-product-of-matrices-gates-on-two-qubits">Tensor product of matrices: gates on two qubits</h2>
   <p>The same "each entry scales a copy" idea works for matrices:</p>
   <div class="formula">A ⊗ B = [a₁₁B  a₁₂B; a₂₁B  a₂₂B]</div>
   <p class="aloud"><b>Read it aloud:</b> "A tensor B is the block matrix: a one-one times B, a one-two times B, and so on". For two 2×2 matrices the answer is 4×4.</p>
@@ -504,7 +504,7 @@ slot 4 (|11⟩):  b·d = (1/√2) × 0 = 0
     <div class="box"><b>I ⊗ X</b><p class="m">[0 1 0 0; 1 0 0 0; 0 0 0 1; 0 0 1 0]</p><p>Flips the <b>second</b> qubit: |00⟩ ↔ |01⟩, |10⟩ ↔ |11⟩.</p></div>
   </div>
   <p class="why">"Do nothing to the other qubit" is written ⊗ I. The position of the I tells you which qubit is left alone.</p>
-  <h3>The key rule: act on each factor separately</h3>
+  <h3 id="the-key-rule-act-on-each-factor-separately">The key rule: act on each factor separately</h3>
   <div class="formula">(A ⊗ B)(u ⊗ v) = (Au) ⊗ (Bv)</div>
   <p class="aloud"><b>Read it aloud:</b> "A tensor B, applied to u tensor v, equals A u tensor B v". Two gates side by side in one column of a circuit: A on the top wire, B on the bottom.</p>
   <div class="steps">
@@ -514,7 +514,7 @@ slot 4 (|11⟩):  b·d = (1/√2) × 0 = 0
     <span>A ⊗ B = (A ⊗ I)(I ⊗ B) = (I ⊗ B)(A ⊗ I)</span>
     <span class="note">The last line says gates on different qubits commute: the order you draw them in one column doesn't matter.</span>
   </div>
-  <h3>Example: Hadamard on every qubit</h3>
+  <h3 id="example-hadamard-on-every-qubit">Example: Hadamard on every qubit</h3>
   <div class="steps">
     <span>H ⊗ H = ½ [1 1 1 1; 1 −1 1 −1; 1 1 −1 −1; 1 −1 −1 1]</span>
     <span class="note">No 4×4 multiplication needed, by the key rule:</span>
@@ -534,7 +534,7 @@ slot 4 (|11⟩):  b·d = (1/√2) × 0 = 0
 </section>
 
 <section class="xt" id="wires">
-  <h2>Gates on wires: the recipe for any number of qubits</h2>
+  <h2 id="gates-on-wires-the-recipe-for-any-number-of-qubits">Gates on wires: the recipe for any number of qubits</h2>
   <p><b>Convention:</b> in |ab⟩ = |a⟩ ⊗ |b⟩ the left label is the top wire. "H on the top wire only" is H ⊗ I, and "X on the bottom wire" is I ⊗ X. (Qiskit prints bit strings the other way round; see <a href="../15-entanglement-and-qiskit/#qubit-order">qubit order</a>.)</p>
   <p>A controlled gate is "if the control is |0⟩ do nothing; if it is |1⟩ apply X". Written with the projectors P₀ = |0⟩⟨0| and P₁ = |1⟩⟨1|, that sentence becomes a sum of tensor products:</p>
   <div class="steps">
@@ -555,7 +555,7 @@ slot 4 (|11⟩):  b·d = (1/√2) × 0 = 0
 </section>
 
 <section class="xt" id="hadamard-n">
-  <h2>Hadamard on n qubits: the sign formula</h2>
+  <h2 id="hadamard-on-n-qubits-the-sign-formula">Hadamard on n qubits: the sign formula</h2>
   <p>One qubit first. H|0⟩ = |+⟩ and H|1⟩ = |−⟩ fit in one formula, because the only minus sign appears when both the input x and the output z are 1:</p>
   <div class="steps">
     <span>H|x⟩ = (1/√2) Σ<sub>z∈{0,1}</sub> (−1)<sup>x·z</sup> |z⟩       <span class="note">x = 0: |0⟩ + |1⟩.  x = 1: |0⟩ − |1⟩.</span></span>
@@ -574,7 +574,7 @@ slot 4 (|11⟩):  b·d = (1/√2) × 0 = 0
 
 
 <section class="xt" id="measure-one">
-  <h2>Measuring only the first qubit</h2>
+  <h2 id="measuring-only-the-first-qubit">Measuring only the first qubit</h2>
   <p>The projectors for "first qubit is 0" and "first qubit is 1" are P₀ ⊗ I and P₁ ⊗ I. The ⊗ I says "ignore the second qubit".</p>
   <div class="steps">
     <span>Pr(first qubit = a) = ‖(Pₐ ⊗ I)ψ‖²</span>
@@ -592,7 +592,7 @@ slot 4 (|11⟩):  b·d = (1/√2) × 0 = 0
 </section>
 
 <section class="xt" id="bell-correlations">
-  <h2>Bell-state correlations, in two bases</h2>
+  <h2 id="bell-state-correlations-in-two-bases">Bell-state correlations, in two bases</h2>
   <p>Measure both qubits of Φ⁺ = (|00⟩ + |11⟩)/√2: you get 00 or 11, each with probability ½, and never 01 or 10. Each qubit on its own looks like a fair coin, but the two always agree.</p>
   <p>Now write the same state in the ± basis, using bilinearity:</p>
   <div class="steps">
@@ -606,7 +606,7 @@ slot 4 (|11⟩):  b·d = (1/√2) × 0 = 0
 </section>
 
 <section>
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul class="mist">
     <li><b>Swapping the order.</b> ⊗ is not like ordinary ×. |0⟩⊗|1⟩ = (0, 1, 0, 0) = |01⟩, but |1⟩⊗|0⟩ = (0, 0, 1, 0) = |10⟩. So |0⟩⊗|1⟩ ≠ |1⟩⊗|0⟩.</li>
     <li><b>Adding sizes instead of multiplying.</b> Two 2-number vectors give 2 × 2 = 4 numbers, not 2 + 2. Three qubits give 2 × 2 × 2 = 8.</li>
@@ -616,7 +616,7 @@ slot 4 (|11⟩):  b·d = (1/√2) × 0 = 0
 </section>
 
 <section>
-  <h2>Check question</h2>
+  <h2 id="check-question">Check question</h2>
   <p>Compute |0⟩ ⊗ |1⟩ (by hand, then with <span class="m">np.kron</span>) and say which basis state it is.</p>
   <details>
     <summary>Show answer</summary>
@@ -635,7 +635,7 @@ slot 4 (|11⟩):  b·d = 0 × 1 = 0
 
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Write |1⟩ ⊗ |0⟩ as a column of 4 numbers.</p><details><summary>Show worked answer</summary><div><div class="steps">(0, 1) ⊗ (1, 0) = (0·1, 0·0, 1·1, 1·0) = (0, 0, 1, 0) = |10⟩</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Expand |+⟩ ⊗ |0⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">(|00⟩ + |10⟩)/√2</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Is ½(|00⟩ + |01⟩ − |10⟩ − |11⟩) a product state? If so, factor it.</p><details><summary>Show worked answer</summary><div><div class="steps">a = ½, b = ½, c = −½, d = −½
 ad − bc = −¼ + ¼ = 0 → product
@@ -645,7 +645,7 @@ P(0) = 2/3
 left: (|0⟩ + |1⟩)/√2 = |+⟩ on the second qubit</div></div></details></div></div>
 </section>
 <section>
-  <h2>Check it in NumPy</h2>
+  <h2 id="check-it-in-numpy">Check it in NumPy</h2>
 <pre class="code">import numpy as np
 ket0, ket1 = np.array([1, 0]), np.array([0, 1])
 state = np.kron(ket0, ket1)
@@ -654,7 +654,7 @@ print(np.argmax(state), format(np.argmax(state), "02b"))  # 1 01</pre>
 </section>
 
 <section>
-  <h2>Go deeper</h2>
+  <h2 id="go-deeper">Go deeper</h2>
   <ul class="links">
     <li><a href="https://github.com/Sathisha/quantum-learning-lab/blob/main/quantum-foundations/concepts/14-tensor-products/notebook.ipynb">Tutorial notebook (.ipynb, to run yourself)</a></li>
     <li><a href="notebook.html">The same tutorial as a web page</a></li>
@@ -709,4 +709,4 @@ print(np.argmax(state), format(np.argmax(state), "02b"))  # 1 01</pre>
 })();
 </script>
 
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 14 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../13-one-qubit-big-picture/">← One qubit, the whole picture</a> · <a href="../15-entanglement-and-qiskit/">Entanglement and your first Qiskit circuit →</a></div></nav></body></html>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 14 of 26</span> · <a href="notebook.html">Tutorial</a></div><div><a href="../13-one-qubit-big-picture/">← One qubit, the whole picture</a> · <a href="../15-entanglement-and-qiskit/">Entanglement and your first Qiskit circuit →</a></div></nav></body></html>

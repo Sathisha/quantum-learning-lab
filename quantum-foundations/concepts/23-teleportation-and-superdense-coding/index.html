@@ -115,23 +115,23 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 .bars span{font:500 .62rem var(--mono);color:var(--muted)}
 </style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 23 of 26</span></div><div><a href="../18-multi-qubit-gates/">← Multi-qubit gates and circuit identities</a> · <a href="../21-universal-gates-and-costs/">Universal gate sets and what circuits cost →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 23 of 26</span></div><div><a href="../18-multi-qubit-gates/">← Multi-qubit gates and circuit identities</a> · <a href="../21-universal-gates-and-costs/">Universal gate sets and what circuits cost →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 23 · Part D</div>
-  <h1>Teleportation, superdense coding and no-cloning</h1>
+  <h1 id="teleportation-superdense-coding-and-no-cloning">Teleportation, superdense coding and no-cloning</h1>
   <p class="lede">What a shared Bell pair is good for. No gate can copy an unknown qubit, yet one Bell pair plus two ordinary bits can move one from Alice to Bob, and one Bell pair plus one qubit can carry two bits. Neither lets anyone signal faster than light. Then the CHSH game: a test that any classical strategy loses at least 25% of the time, and entangled qubits only about 15%.</p>
   <div class="toc"><a href="#basics">Bell states</a><a href="#nocl">No-cloning</a><a href="#teleport">Teleportation</a><a href="#explore">Try it</a><a href="#deferred">Without measurement</a><a href="#nosignal">No signalling</a><a href="#superdense">Superdense coding</a><a href="#chsh">CHSH game</a><a href="#exercises">Exercises</a></div>
 </header>
 
 <section id="symbols">
-  <h2>Symbols on this page</h2>
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
   <div class="scroll"><table>
 <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr><tr><td class="sym">|Φ⁺⟩, |Φ⁻⟩</td><td class="say">phi plus, phi minus</td><td>(|00⟩ ± |11⟩)/√2: the two Bell states where the qubits agree.</td></tr><tr><td class="sym">|Ψ⁺⟩, |Ψ⁻⟩</td><td class="say">psi plus, psi minus</td><td>(|01⟩ ± |10⟩)/√2: the two Bell states where they disagree.</td></tr><tr><td class="sym">m₀, m₁</td><td class="say">m nought, m one</td><td>Alice's two measured bits: m₀ from qubit 0, m₁ from qubit 1.</td></tr><tr><td class="sym">Xᵐ</td><td class="say">X to the m</td><td>Apply X if m = 1, do nothing if m = 0 (X⁰ = I).</td></tr><tr><td class="sym">ebit</td><td class="say">e-bit</td><td>One shared Bell pair: one unit of entanglement.</td></tr><tr><td class="sym">cos²(π/8)</td><td class="say">cos squared of pi by eight</td><td>≈ 0.854: the best quantum win rate in the CHSH game.</td></tr></table></div>
 </section>
 
 <section id="basics">
-  <h2>Back to basics: the four Bell states</h2>
+  <h2 id="back-to-basics-the-four-bell-states">Back to basics: the four Bell states</h2>
   <p>You met |Φ⁺⟩ = (|00⟩ + |11⟩)/√2 on <a href="../15-entanglement-and-qiskit/">page 15</a>: H on the top qubit, then CNOT. There are four Bell states, and they form an <a href="../06-inner-products-and-bases/">orthonormal basis</a> of two qubits, just like |00⟩, |01⟩, |10⟩, |11⟩.</p>
   <div class="scroll"><table>
     <tr><th>Bell state</th><th>Amplitudes</th><th>From |Φ⁺⟩ by acting on qubit 0 alone</th></tr>
@@ -142,7 +142,7 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
   </table></div>
   <p>The last column is the whole secret of this page: <b>one person, touching only their own qubit, can turn a shared Bell pair into any of the four Bell states.</b></p>
   <div class="circrow"><div><svg viewBox="0 0 217.2 84" role="img" aria-label="Make a Bell pair: H then CNOT" style="width:272px;max-width:100%;height:auto;margin:0 auto"><text x="49.2" y="27" text-anchor="end" font-size="13">|0⟩</text><text x="49.2" y="67" text-anchor="end" font-size="13">|0⟩</text><line x1="55.2" y1="22" x2="205.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="62" x2="205.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><rect x="84.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="99.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="157.2" y1="22" x2="157.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="157.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="157.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="146.2" y1="62" x2="168.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="157.2" y1="51" x2="157.2" y2="73" stroke="var(--ang)" stroke-width="2"/></svg></div></div>
-  <h3>Measuring in the Bell basis</h3>
+  <h3 id="measuring-in-the-bell-basis">Measuring in the Bell basis</h3>
   <p>Hardware only measures 0/1 (<a href="../18-multi-qubit-gates/#measure">page 18</a>), so to ask "which Bell state?" we undo the Bell-pair circuit first: CNOT, then H on the top qubit, then measure. Read left to right, this is the Bell-pair circuit run backwards.</p>
   <div class="circrow"><div><svg viewBox="0 0 245.2 84" role="img" aria-label="Bell measurement: CNOT, H, measure both" style="width:306px;max-width:100%;height:auto;margin:0 auto"><line x1="25.2" y1="22" x2="233.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="25.2" y1="62" x2="233.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="69.2" y1="22" x2="69.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="69.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="69.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="58.2" y1="62" x2="80.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="69.2" y1="51" x2="69.2" y2="73" stroke="var(--ang)" stroke-width="2"/><rect x="112.19999999999999" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="127.19999999999999" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="170.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M176.2 28A10 10 0 0 1 194.2 28" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="185.2" y1="29" x2="193.2" y2="14" stroke="var(--cos)" stroke-width="1.6"/><rect x="170.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M176.2 68A10 10 0 0 1 194.2 68" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="185.2" y1="69" x2="193.2" y2="54" stroke="var(--cos)" stroke-width="1.6"/></svg></div></div>
   <div class="steps">|Φ⁺⟩ → 00     |Ψ⁺⟩ → 01
@@ -150,7 +150,7 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 </section>
 
 <section id="nocl">
-  <h2>No-cloning: why you cannot just copy a qubit</h2>
+  <h2 id="no-cloning-why-you-cannot-just-copy-a-qubit">No-cloning: why you cannot just copy a qubit</h2>
   <p>A CNOT with its target in |0⟩ copies a classical bit: |0⟩|0⟩ → |0⟩|0⟩ and |1⟩|0⟩ → |1⟩|1⟩. Try it on |+⟩:</p>
   <div class="circrow"><div><svg viewBox="0 0 159.2 84" role="img" aria-label="CNOT copy attempt" style="width:199px;max-width:100%;height:auto;margin:0 auto"><text x="49.2" y="27" text-anchor="end" font-size="13">|ψ⟩</text><text x="49.2" y="67" text-anchor="end" font-size="13">|0⟩</text><line x1="55.2" y1="22" x2="147.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="62" x2="147.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="99.2" y1="22" x2="99.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="99.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="99.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="88.2" y1="62" x2="110.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="99.2" y1="51" x2="99.2" y2="73" stroke="var(--ang)" stroke-width="2"/></svg></div></div>
   <div class="steps">CNOT (|+⟩|0⟩) = CNOT (|00⟩ + |10⟩)/√2
@@ -170,7 +170,7 @@ so       ⟨ψ|φ⟩ = ⟨ψ|φ⟩²
 </section>
 
 <section id="teleport">
-  <h2>Teleportation: one Bell pair + two bits = one qubit</h2>
+  <h2 id="teleportation-one-bell-pair-two-bits-one-qubit">Teleportation: one Bell pair + two bits = one qubit</h2>
   <p>Alice holds an unknown qubit |ψ⟩ = α|0⟩ + β|1⟩. She and Bob share a Bell pair made earlier. She can send Bob only ordinary bits. Can Bob end up with |ψ⟩? Yes:</p>
   <div class="circrow"><div><svg viewBox="0 0 565.2 148" role="img" aria-label="Teleportation circuit" style="width:565px;max-width:100%;height:auto;margin:0 auto"><text x="49.2" y="27" text-anchor="end" font-size="13">|ψ⟩</text><text x="49.2" y="67" text-anchor="end" font-size="13">|0⟩</text><text x="49.2" y="107" text-anchor="end" font-size="13">|0⟩</text><line x1="55.2" y1="22" x2="553.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="62" x2="553.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="102" x2="553.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><rect x="84.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="99.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="157.2" y1="62" x2="157.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="157.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="157.2" cy="102" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="146.2" y1="102" x2="168.2" y2="102" stroke="var(--ang)" stroke-width="2"/><line x1="157.2" y1="91" x2="157.2" y2="113" stroke="var(--ang)" stroke-width="2"/><line x1="215.2" y1="6" x2="215.2" y2="118" stroke="var(--muted)" stroke-dasharray="4 4"/><line x1="273.2" y1="22" x2="273.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="273.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="273.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="262.2" y1="62" x2="284.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="273.2" y1="51" x2="273.2" y2="73" stroke="var(--ang)" stroke-width="2"/><rect x="316.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="331.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="374.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M380.2 28A10 10 0 0 1 398.2 28" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="389.2" y1="29" x2="397.2" y2="14" stroke="var(--cos)" stroke-width="1.6"/><rect x="374.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M380.2 68A10 10 0 0 1 398.2 68" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="389.2" y1="69" x2="397.2" y2="54" stroke="var(--cos)" stroke-width="1.6"/><rect x="432.2" y="88" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="447.2" y="107" text-anchor="middle" font-size="13" style="fill:var(--ang)">X</text><text x="447.2" y="132" text-anchor="middle" font-size="11" class="mut">if m₁</text><rect x="490.20000000000005" y="88" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="505.20000000000005" y="107" text-anchor="middle" font-size="13" style="fill:var(--ang)">Z</text><text x="505.20000000000005" y="132" text-anchor="middle" font-size="11" class="mut">if m₀</text></svg></div></div>
   <ol>
@@ -179,7 +179,7 @@ so       ⟨ψ|φ⟩ = ⟨ψ|φ⟩²
     <li><b>She sends m₀ m₁</b> to Bob by phone, email, anything classical.</li>
     <li><b>Bob fixes his qubit</b>: X if m₁ = 1, then Z if m₀ = 1. Now q2 is |ψ⟩.</li>
   </ol>
-  <h3>Worked through, every step shown</h3>
+  <h3 id="worked-through-every-step-shown">Worked through, every step shown</h3>
   <div class="steps"><span class="n">Start (q0 q1 q2):</span>
 (α|0⟩ + β|1⟩) ⊗ (|00⟩ + |11⟩)/√2
 = (1/√2) [ α|000⟩ + α|011⟩
@@ -215,7 +215,7 @@ so       ⟨ψ|φ⟩ = ⟨ψ|φ⟩²
 </section>
 
 <section id="explore">
-  <h2>Try it: pick a state and an outcome</h2>
+  <h2 id="try-it-pick-a-state-and-an-outcome">Try it: pick a state and an outcome</h2>
   <p>Choose the state Alice sends with the Bloch angles θ and φ (|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩, <a href="../11-bloch-sphere/">page 11</a>), then pick which outcome her measurement gave.</p>
   <div class="ctl"><label for="tth">θ = <span id="tthv">60</span>°</label><input id="tth" type="range" min="0" max="180" value="60"></div>
   <div class="ctl"><label for="tph">φ = <span id="tphv">45</span>°</label><input id="tph" type="range" min="0" max="359" value="45"></div>
@@ -224,14 +224,14 @@ so       ⟨ψ|φ⟩ = ⟨ψ|φ⟩²
 </section>
 
 <section id="deferred">
-  <h2>The same circuit with no measurement in the middle</h2>
+  <h2 id="the-same-circuit-with-no-measurement-in-the-middle">The same circuit with no measurement in the middle</h2>
   <p>"Measure, then apply X if the bit is 1" gives the same results as "apply a CNOT from that qubit, then measure (or never measure)". This is the <b>deferred measurement principle</b> from <a href="../18-multi-qubit-gates/#classical">page 18</a>. For teleportation, the classically controlled X and Z become a CNOT from q1 and a CZ from q0:</p>
   <div class="circrow"><div><svg viewBox="0 0 449.2 124" role="img" aria-label="Teleportation with the corrections as gates" style="width:562px;max-width:100%;height:auto;margin:0 auto"><text x="49.2" y="27" text-anchor="end" font-size="13">|ψ⟩</text><text x="49.2" y="67" text-anchor="end" font-size="13">|0⟩</text><text x="49.2" y="107" text-anchor="end" font-size="13">|0⟩</text><line x1="55.2" y1="22" x2="437.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="62" x2="437.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><line x1="55.2" y1="102" x2="437.2" y2="102" stroke="var(--muted)" stroke-width="1.5"/><rect x="84.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="99.2" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="157.2" y1="62" x2="157.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="157.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="157.2" cy="102" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="146.2" y1="102" x2="168.2" y2="102" stroke="var(--ang)" stroke-width="2"/><line x1="157.2" y1="91" x2="157.2" y2="113" stroke="var(--ang)" stroke-width="2"/><line x1="215.2" y1="22" x2="215.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="215.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="215.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="204.2" y1="62" x2="226.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="215.2" y1="51" x2="215.2" y2="73" stroke="var(--ang)" stroke-width="2"/><rect x="258.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="273.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="331.2" y1="62" x2="331.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="331.2" cy="62" r="5.5" fill="var(--ang)"/><circle cx="331.2" cy="102" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="320.2" y1="102" x2="342.2" y2="102" stroke="var(--ang)" stroke-width="2"/><line x1="331.2" y1="91" x2="331.2" y2="113" stroke="var(--ang)" stroke-width="2"/><line x1="389.2" y1="22" x2="389.2" y2="102" stroke="var(--ang)" stroke-width="2"/><circle cx="389.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="389.2" cy="102" r="5.5" fill="var(--ang)"/></svg></div></div>
   <p>Now the whole thing is one unitary on three qubits, and q2 ends up as |ψ⟩ in all four branches. This form is easier to check in a simulator with <span class="m">Statevector</span>, and it's the form used when teleportation is a building block inside a larger circuit. (It is no longer "teleportation at a distance", since the CNOT and CZ need the qubits side by side.)</p>
 </section>
 
 <section id="nosignal">
-  <h2>Why entanglement can't send a message</h2>
+  <h2 id="why-entanglement-can-t-send-a-message">Why entanglement can't send a message</h2>
   <p>Before Alice's bits arrive, what does Bob see if he measures his qubit? Add up the four branches, each with probability 1/4:</p>
   <div class="steps">P(Bob reads 0), one term per branch:
 = ¼ [ |α|² + |β|² + |α|² + |β|² ]
@@ -241,7 +241,7 @@ so       ⟨ψ|φ⟩ = ⟨ψ|φ⟩²
 </section>
 
 <section id="superdense">
-  <h2>Superdense coding: the reverse trade</h2>
+  <h2 id="superdense-coding-the-reverse-trade">Superdense coding: the reverse trade</h2>
   <p>Teleportation spends 1 Bell pair + 2 bits to send 1 qubit. Superdense coding spends 1 Bell pair + 1 qubit to send 2 bits. Alice holds q0, Bob holds q1. To send the bits m₁ m₀, Alice applies X if m₁ = 1, then Z if m₀ = 1, to her qubit only, and posts it to Bob. Bob then does a Bell measurement.</p>
   <div class="circrow"><div><svg viewBox="0 0 615.2 84" role="img" aria-label="Superdense coding" style="width:677px;max-width:100%;height:auto;margin:0 auto"><text x="41.2" y="27" text-anchor="end" font-size="13">q0</text><text x="41.2" y="67" text-anchor="end" font-size="13">q1</text><line x1="47.2" y1="22" x2="603.2" y2="22" stroke="var(--muted)" stroke-width="1.5"/><line x1="47.2" y1="62" x2="603.2" y2="62" stroke="var(--muted)" stroke-width="1.5"/><rect x="76.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="91.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="149.2" y1="22" x2="149.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="149.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="149.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="138.2" y1="62" x2="160.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="149.2" y1="51" x2="149.2" y2="73" stroke="var(--ang)" stroke-width="2"/><line x1="207.2" y1="6" x2="207.2" y2="78" stroke="var(--muted)" stroke-dasharray="4 4"/><rect x="245.7" y="8" width="39" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="265.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">Xᵐ¹</text><rect x="303.7" y="8" width="39" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="323.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">Zᵐ⁰</text><line x1="381.2" y1="6" x2="381.2" y2="78" stroke="var(--muted)" stroke-dasharray="4 4"/><line x1="439.2" y1="22" x2="439.2" y2="62" stroke="var(--ang)" stroke-width="2"/><circle cx="439.2" cy="22" r="5.5" fill="var(--ang)"/><circle cx="439.2" cy="62" r="11" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><line x1="428.2" y1="62" x2="450.2" y2="62" stroke="var(--ang)" stroke-width="2"/><line x1="439.2" y1="51" x2="439.2" y2="73" stroke="var(--ang)" stroke-width="2"/><rect x="482.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="497.2" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><rect x="540.2" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M546.2 28A10 10 0 0 1 564.2 28" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="555.2" y1="29" x2="563.2" y2="14" stroke="var(--cos)" stroke-width="1.6"/><rect x="540.2" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--cos)" stroke-width="2"/><path d="M546.2 68A10 10 0 0 1 564.2 68" fill="none" stroke="var(--cos)" stroke-width="1.6"/><line x1="555.2" y1="69" x2="563.2" y2="54" stroke="var(--cos)" stroke-width="1.6"/></svg></div></div>
   <div class="scroll"><table>
@@ -256,9 +256,9 @@ so       ⟨ψ|φ⟩ = ⟨ψ|φ⟩²
 </section>
 
 <section id="chsh">
-  <h2>The CHSH game: a test that classical physics fails</h2>
+  <h2 id="the-chsh-game-a-test-that-classical-physics-fails">The CHSH game: a test that classical physics fails</h2>
   <p>A referee sends a random bit x to Alice and a random bit y to Bob. Without talking, they answer bits a and b. <b>They win if a ⊕ b = x AND y</b>: their answers must differ only when both questions are 1.</p>
-  <h3>Best classical strategy: 3/4</h3>
+  <h3 id="best-classical-strategy-3-4">Best classical strategy: 3/4</h3>
   <p>A deterministic strategy fixes Alice's answer for x = 0, 1 and Bob's for y = 0, 1: 2² × 2² = 16 strategies. "Both always answer 0" wins on (0,0), (0,1), (1,0) and loses on (1,1): 3 out of 4. Checking all 16 shows none wins all four, because the four conditions</p>
   <div class="steps">a₀ ⊕ b₀ = 0     a₀ ⊕ b₁ = 0
 a₁ ⊕ b₀ = 0     a₁ ⊕ b₁ = 1
@@ -267,7 +267,7 @@ appears twice → 0
 XOR the four right sides → 1
 0 ≠ 1, so at most three can hold.</div>
   <p>Shared randomness doesn't help: a random mix of strategies can't beat the best one. So <b>any classical strategy wins at most 75%</b>.</p>
-  <h3>Quantum strategy: cos²(π/8) ≈ 85.4%</h3>
+  <h3 id="quantum-strategy-cos-8-85-4">Quantum strategy: cos²(π/8) ≈ 85.4%</h3>
   <p>Share |Φ⁺⟩. Each player measures along an angle in the x–z plane of the Bloch sphere (rotate with R<sub>y</sub>(−2·angle), then measure): Alice uses 0 for x = 0 and π/4 for x = 1; Bob uses π/8 for y = 0 and −π/8 for y = 1. For |Φ⁺⟩, the chance that the two results agree is cos²(difference of the angles):</p>
   <div class="steps">(0,0): angles 0, π/8
        P(agree) = cos²(π/8)   want agree ✓
@@ -283,7 +283,7 @@ Every round: cos²(π/8) = (2+√2)/4 ≈ 0.854</div>
 </section>
 
 <section id="mistakes">
-  <h2>Common mistakes</h2>
+  <h2 id="common-mistakes">Common mistakes</h2>
   <ul>
     <li><b>Mixing up which bit controls which fix.</b> With Alice's CNOT q0→q1 then H on q0: m₁ (from q1) controls X, m₀ (from q0) controls Z.</li>
     <li><b>Applying the fixes in the wrong order.</b> Bob holds XZ|ψ⟩ when both bits are 1, so he undoes X first, then Z. The other order gives −|ψ⟩: only a global phase, so harmless here, but it shows the order is not arbitrary.</li>
@@ -294,7 +294,7 @@ Every round: cos²(π/8) = (2+√2)/4 ≈ 0.854</div>
 </section>
 
 <section id="practice">
-  <h2>Practice</h2>
+  <h2 id="practice-2">Practice</h2>
   <ol>
     <li>Alice teleports |ψ⟩ = |+⟩ and measures m₀m₁ = 01. Write Bob's qubit before and after his fix.</li>
     <li>Show that the Bell measurement circuit (CNOT, then H on q0) sends |Ψ⁻⟩ to |11⟩ (up to sign).</li>
@@ -320,7 +320,7 @@ Every round: cos²(π/8) = (2+√2)/4 ≈ 0.854</div>
 </section>
 
 <section id="exercises">
-  <h2>Exercises</h2>
+  <h2 id="exercises-2">Exercises</h2>
   <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
   <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>How many Bell pairs and classical bits does it take to teleport 3 qubits?</p><details><summary>Show worked answer</summary><div><div class="steps">3 Bell pairs and 3 × 2 = 6 bits</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Alice reads m₀m₁ = 10. What does Bob apply?</p><details><summary>Show worked answer</summary><div><div class="steps">Z (m₀ = 1 controls Z, m₁ = 0 so no X)</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Alice teleports |1⟩ and reads 11. Follow Bob's qubit through the fix.</p><details><summary>Show worked answer</summary><div><div class="steps">α = 0, β = 1. Branch 11: α|1⟩ − β|0⟩ = −|0⟩
 X: −|1⟩
@@ -334,7 +334,7 @@ Bell measurement → q0 q1 = 11</div></div></details></div><div class="exq"><spa
 
 
 <section id="numpy">
-  <h2>Check it in Qiskit</h2>
+  <h2 id="check-it-in-qiskit">Check it in Qiskit</h2>
 <pre>import numpy as np
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import Statevector, partial_trace
@@ -381,5 +381,5 @@ draw();
 })();
 </script>
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <span>Part D · Concept 23 of 26</span></div><div><a href="../18-multi-qubit-gates/">← Multi-qubit gates and circuit identities</a> · <a href="../21-universal-gates-and-costs/">Universal gate sets and what circuits cost →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 23 of 26</span></div><div><a href="../18-multi-qubit-gates/">← Multi-qubit gates and circuit identities</a> · <a href="../21-universal-gates-and-costs/">Universal gate sets and what circuits cost →</a></div></nav>
 </body></html>
