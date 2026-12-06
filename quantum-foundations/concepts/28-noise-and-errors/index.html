@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Noise: errors, how they spread, and how to measure them</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+ color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
+ padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cnav:not(.bottom){margin-bottom:22px}
+.cnav.bottom{border-bottom:0;border-top:1px solid var(--cn-rule);margin-top:32px}
+.cnav a{color:var(--cn-a);text-decoration:none}.cnav a:hover{text-decoration:underline}
+.cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
+:root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
+</style>
+
+<style>
+/* Toolkit pages: one reading column; colour carries meaning throughout: cos / real part = blue, sin / imaginary part = magenta, angle / phase = amber. */
+:root{
+  --bg:#f4f6f9; --paper:#ffffff; --ink:#1a2330; --muted:#59667a; --line:#d6dde6; --soft:#eef2f7;
+  --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e;
+  --cos-soft:#e3ecfb; --sin-soft:#f8e3ec; --ang-soft:#fbeedd; --ok-soft:#e1f2e8; --bad-soft:#fbe4e2;
+  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px;display:flex;flex-direction:column;gap:38px}
+header{display:flex;flex-direction:column;gap:10px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,2.7rem)}
+h2{font-size:1.45rem}
+h3{font-size:1.1rem;margin-top:6px}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+a{color:var(--cos)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cos);outline-offset:2px;border-radius:4px}
+.eyebrow{font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);font-size:1.07rem}
+.m{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+.c{color:var(--cos);font-weight:600}.s{color:var(--sin);font-weight:600}.a{color:var(--ang);font-weight:600}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.key{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
+.why{background:var(--ang-soft);border-left:4px solid var(--ang);border-radius:0 10px 10px 0;padding:12px 14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td.sym{font-family:var(--mono)}
+td.say{font-style:italic}
+.steps{font-family:var(--mono);font-size:.86rem;line-height:1.8;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cos);border-radius:0 10px 10px 0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+.steps .n{font-family:var(--body);color:var(--muted);font-size:.9rem}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.6vw,1.6rem);text-align:center;padding:20px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-wrap:balance}
+.aloud{color:var(--muted);text-align:center;margin-top:-4px}
+.aloud b{color:var(--ink)}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:.92rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+svg .mut{fill:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ctl label{font-family:var(--mono);font-size:.92rem}
+.ctl input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--ang)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 .86rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--ang)}
+button[aria-pressed=true]{background:var(--ang-soft);border-color:var(--ang)}
+.readout{font-family:var(--mono);font-size:.9rem;line-height:1.7;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+details>div{display:flex;flex-direction:column;gap:10px}
+pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font:400 .86rem/1.55 var(--mono)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:12px}
+.grid2>*{min-width:0}
+.box .m,.key .m,.warn .m,.why .m{white-space:normal}
+.pill{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);vertical-align:2px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem}
+
+.box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
+.key ul,.warn ul{margin-top:6px}
+.circrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px}
+.circrow>div{flex:0 1 auto;min-width:0;max-width:100%}
+.circrow svg{max-width:100%;height:auto}
+.circrow .eq{font:600 1.4rem var(--mono);color:var(--muted)}
+p .m,li .m{white-space:normal;overflow-wrap:anywhere}
+select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+
+</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 28 of 29</span></div><div><a href="../26-compiling-for-real-chips/">← Compiling circuits for real chips</a> · <a href="../29-simulating-a-quantum-magnet/">Simulating a quantum magnet →</a></div></nav>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Concept 28 · Part D · Many qubits</div>
+  <h1 id="noise-errors-and-how-to-measure-them">Noise: errors, how they spread, and how to measure them</h1>
+  <p class="lede">So far every gate has been perfect. Real gates are not: each one has a small chance of doing something extra. This page names the few kinds of error that matter, shows how a CNOT can <b>copy</b> an error onto other qubits, and gives two numbers, <b>fidelity</b> and <b>Hellinger distance</b>, for "how close is what I measured to what I wanted?"</p>
+  <div class="toc"><a href="#basics">Pauli recap</a><a href="#kinds">Kinds of error</a><a href="#model">Error model</a><a href="#depth">Many gates</a><a href="#cnot">CNOT spreads errors</a><a href="#ghz">GHZ example</a><a href="#shots">Shots</a><a href="#hellinger">Fidelity</a><a href="#tryit">Try it</a><a href="#next">What next</a><a href="#exercises">Exercises</a></div>
+</header>
+
+<section id="symbols">
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
+  <div class="scroll"><table>
+<tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+<tr><td class="sym">p</td><td class="say">p</td><td>Error rate: the chance that a gate adds an error. 1 − p is the chance it doesn't.</td></tr>
+<tr><td class="sym">X, Y, Z</td><td class="say">Pauli X, Y, Z</td><td>The three basic errors: bit flip, both, phase flip (<a href="../12-gates/">page 12</a>).</td></tr>
+<tr><td class="sym">X⊗X</td><td class="say">X on both</td><td>An X on the first qubit and an X on the second (<a href="../14-tensor-products/">page 14</a>).</td></tr>
+<tr><td>shots</td><td class="say">shots</td><td>How many times the same circuit is run and measured.</td></tr>
+<tr><td class="sym">p<sub>i</sub>, q<sub>i</sub></td><td class="say">p-i, q-i</td><td>Two probability lists over the same outcomes i (for example ideal and measured).</td></tr>
+<tr><td class="sym">Σ √(p<sub>i</sub> q<sub>i</sub>)</td><td class="say">sum over i of root p-i times q-i</td><td>The overlap of two distributions. 1 if identical, 0 if they never share an outcome.</td></tr>
+<tr><td class="sym">F<sub>H</sub></td><td class="say">Hellinger fidelity</td><td>The overlap, squared. Qiskit's <span class="m">hellinger_fidelity</span>.</td></tr>
+<tr><td class="sym">d<sub>H</sub></td><td class="say">Hellinger distance</td><td>√(1 − overlap). 0 when identical, 1 when completely different.</td></tr>
+</table></div>
+</section>
+
+<section id="basics">
+  <h2 id="back-to-basics-the-three-paulis">Back to basics: the three Paulis</h2>
+  <div class="scroll"><table>
+  <tr><th>Gate</th><th>Does</th><th>On the Bloch sphere</th></tr>
+  <tr><td class="sym">X</td><td>|0⟩ ↔ |1⟩</td><td>half-turn about x</td></tr>
+  <tr><td class="sym">Z</td><td>|1⟩ → −|1⟩, |0⟩ unchanged</td><td>half-turn about z</td></tr>
+  <tr><td class="sym">Y = iXZ</td><td>both at once (plus a global phase)</td><td>half-turn about y</td></tr>
+  </table></div>
+  <p>Two facts from <a href="../12-gates/">page 12</a> do most of the work below:</p>
+  <ul>
+    <li><b>HZH = X</b> and <b>HXH = Z</b>. A Hadamard swaps the roles of bit flips and phase flips.</li>
+    <li><b>A global phase changes nothing you can measure.</b> −|ψ⟩ and |ψ⟩ give the same counts.</li>
+  </ul>
+</section>
+
+<section id="kinds">
+  <h2 id="the-kinds-of-error">The kinds of error</h2>
+  <div class="grid2">
+    <div class="box"><b>Bit flip (an extra X).</b> 0 and 1 swap. A qubit that should read 0 reads 1. You see it directly in the counts.</div>
+    <div class="box"><b>Phase flip (an extra Z).</b> The sign of the |1⟩ part flips. <b>Invisible</b> if you measure right away in the 0/1 basis. It shows up only after a later H turns it into a bit flip.</div>
+    <div class="box"><b>Both (an extra Y).</b> A bit flip and a phase flip together.</div>
+    <div class="box"><b>Small rotation error.</b> The gate turns a little too far or not far enough: an X meant as a half-turn becomes a half-turn plus ε.</div>
+  </div>
+  <div class="steps"><span class="n">Phase flip, seen and unseen:</span>
+Z|0⟩ = |0⟩                → nothing happened at all
+Z|+⟩ = |−⟩                → measured in 0/1: still 50/50, looks fine
+H Z|+⟩ = H|−⟩ = |1⟩       → measured after H: reads 1 instead of 0, always wrong</div>
+  <div class="steps"><span class="n">Over-rotation by 10°:</span>
+X should take |0⟩ to |1⟩ exactly.
+Rx(180° + 10°)|0⟩:  P(still 0) = sin²(10°/2) = sin²(5°) ≈ 0.0076
+<span class="n">So a 10° slip gives a 0.76% error. A 1° slip gives 0.0076%: errors scale with the square of the angle.</span></div>
+  <div class="why"><b>Why only X, Y, Z?</b> Any small mistake on one qubit can be written as a mix of "nothing", X, Y and Z (they form a basis for 2×2 matrices). If you can deal with those three, you can deal with any single-qubit error. That is the starting point of error correction.</div>
+</section>
+
+<section id="model">
+  <h2 id="a-simple-error-model">A simple error model</h2>
+  <p>The usual starting model: after each gate, with probability 1 − p nothing happens; with probability p an error happens, and it is X, Y or Z with equal chance, <b>p/3 each</b>. This is called <b>depolarizing noise</b>.</p>
+  <div class="steps"><span class="n">A qubit in |0⟩, depolarizing p = 3%:</span>
+nothing  (97%) → reads 0
+X        (1%)  → reads 1
+Y        (1%)  → reads 1
+Z        (1%)  → reads 0   (phase flip, invisible here)
+<span class="n">P(wrong) = 2p/3 = 2%</span></div>
+  <p>Only two of the three errors are visible in any one basis. The same 2p/3 holds for |+⟩ measured in the X basis: there X is the invisible one.</p>
+</section>
+
+<section id="depth">
+  <h2 id="many-gates-small-errors-add-up">Many gates: small errors add up</h2>
+  <p>If each gate fails with probability p, the chance that a circuit of g gates runs with no error at all is (1 − p)<sup>g</sup>:</p>
+  <div class="scroll"><table>
+  <tr><th>error rate p</th><th>100 gates</th><th>1000 gates</th></tr>
+  <tr><td>1% (0.01)</td><td>0.366</td><td>0.00004</td></tr>
+  <tr><td>0.1% (0.001)</td><td>0.905</td><td>0.368</td></tr>
+  </table></div>
+  <p>Two-qubit gates are the weak spot: on today's chips they fail roughly ten times more often than one-qubit gates. This is why the extra SWAPs a compiler adds (<a href="../26-compiling-for-real-chips/">page 26</a>, 3 CNOTs each) matter so much.</p>
+</section>
+
+<section id="cnot">
+  <h2 id="cnot-copies-errors-onto-other-qubits">CNOT copies errors onto other qubits</h2>
+  <p>A CNOT does not just pass an error along. It can <b>spread</b> it. Push an error through a CNOT and see what comes out the other side:</p>
+  <div class="scroll"><table>
+  <tr><th>Error before the CNOT</th><th>Same as, after the CNOT</th><th>In words</th></tr>
+  <tr><td class="sym">X on control</td><td class="sym bad">X on control and X on target</td><td>bit flips spread forward, control → target</td></tr>
+  <tr><td class="sym">X on target</td><td class="sym">X on target</td><td>stays put</td></tr>
+  <tr><td class="sym">Z on control</td><td class="sym">Z on control</td><td>stays put</td></tr>
+  <tr><td class="sym">Z on target</td><td class="sym bad">Z on control and Z on target</td><td>phase flips spread backward, target → control</td></tr>
+  </table></div>
+  <div class="formula">CNOT · (X⊗I) · CNOT = X⊗X &nbsp;&nbsp; CNOT · (I⊗Z) · CNOT = Z⊗Z</div>
+  <p class="aloud">Read it aloud: <b>"an X on the control becomes X on both; a Z on the target becomes Z on both."</b></p>
+  <p><b>Why X spreads forward:</b> if the control is wrongly flipped, the CNOT now does (or skips) the target flip by mistake, so the target is wrong too. <b>Why Z spreads backward:</b> this is phase kickback from <a href="../16-deutsch-algorithm/">page 16</a>; a phase on the target is kicked back to the control. It is the H-sandwiched mirror image: with H on both qubits a CNOT reverses direction (<a href="../18-multi-qubit-gates/">page 18</a>), and H swaps X with Z.</p>
+  <div class="warn"><b>The danger:</b> one faulty gate early in a circuit full of CNOTs can corrupt many qubits. Error-correcting codes are designed so that a single fault can only spread to a limited number of qubits, which is why their circuits are laid out so carefully.</div>
+</section>
+
+<section id="ghz">
+  <h2 id="worked-example-errors-in-a-3-qubit-ghz-circuit">Worked example: errors in a 3-qubit GHZ circuit</h2>
+  <p>The chain GHZ circuit from <a href="../15-entanglement-and-qiskit/">page 15</a>: H on q0, CNOT q0→q1, CNOT q1→q2. Ideal counts: 000 and 111, half each. Now drop in one error at different places (bits written q0 q1 q2):</p>
+  <div class="scroll"><table>
+  <tr><th>Error</th><th>Where</th><th>Counts</th><th>Why</th></tr>
+  <tr><td>none</td><td>–</td><td>000, 111</td><td>ideal</td></tr>
+  <tr><td>X on q0</td><td>right after H</td><td class="ok">000, 111</td><td>X|+⟩ = |+⟩: no effect at all</td></tr>
+  <tr><td>X on q0</td><td>before H</td><td class="ok">000, 111</td><td>becomes a Z after H: the state gets a minus sign (|000⟩ − |111⟩), counts look perfect</td></tr>
+  <tr><td>X on q1</td><td>between the CNOTs</td><td class="bad">011, 100</td><td>spreads forward to q2 through the second CNOT</td></tr>
+  <tr><td>X on q2</td><td>at the end</td><td class="bad">001, 110</td><td>hits only q2</td></tr>
+  <tr><td>Z on q1</td><td>between the CNOTs</td><td class="ok">000, 111</td><td>phase only: invisible in the counts</td></tr>
+  </table></div>
+  <div class="key"><b>Lesson:</b> where an error lands matters as much as whether it happens. Some errors vanish, some hide as phases (and wreck the result only if a later step needs those phases, as in phase estimation or Grover), and some spread.</div>
+  <h3 id="the-bell-pair-under-depolarizing-noise">The Bell pair under depolarizing noise</h3>
+  <p>Bell circuit (H, then CNOT), depolarizing p = 3% on q0 after the H, and on each qubit after the CNOT. Exact result:</p>
+  <div class="steps">P(00) = P(11) = 0.4804
+P(01) = P(10) = 0.0196        wrong total = 0.0392
+<span class="n">Where does 0.0392 come from?</span>
+The error after H never shows: X|+⟩ = |+⟩, and Z, Y only flip a sign.
+After the CNOT each qubit reads wrong with 2p/3 = 0.02.
+Exactly one wrong: 2 × 0.02 × 0.98 = 0.0392.  (Both wrong: 11 ↔ 00, still looks right.)</div>
+  <h3 id="superdense-coding-with-a-noisy-channel">Superdense coding with a noisy channel</h3>
+  <p>In superdense coding (<a href="../23-teleportation-and-superdense-coding/">page 23</a>) Alice encodes 2 bits on her half of a Bell pair with I, X, Z or ZX and sends that one qubit. If the qubit picks up an error on the way, Bob decodes the wrong message, in a predictable way: <b>an X in transit flips the second bit, a Z flips the first</b>. The same structure is used in quantum key distribution, where errors are what reveal an eavesdropper.</p>
+</section>
+
+<section id="shots">
+  <h2 id="shots-even-a-perfect-machine-gives-wobbly-counts">Shots: even a perfect machine gives wobbly counts</h2>
+  <p>A measurement gives one outcome. To estimate probabilities you run the circuit many times (<b>shots</b>) and count. The counts themselves wobble: for a true probability P and S shots, the typical error of the estimate is</p>
+  <div class="formula">√( P(1 − P) / S )</div>
+  <p class="aloud">Read it aloud: <b>"root of P times one-minus-P, over the number of shots."</b></p>
+  <p>For P = 0.5 and 1000 shots: √(0.25/1000) ≈ 0.016, so a perfect Bell pair will typically show something like 484/516, not exactly 500/500. Four times the shots halves the wobble.</p>
+</section>
+
+<section id="hellinger">
+  <h2 id="how-close-is-close-fidelity-and-hellinger-distance">How close is close? Fidelity and Hellinger distance</h2>
+  <p><b>For states</b> you already have a closeness number: the <b>fidelity</b> |⟨ψ|φ⟩|², 1 for the same state, 0 for orthogonal ones (<a href="../24-phase-estimation/">page 24</a> measured it with the swap test). |⟨0|+⟩|² = 0.5.</p>
+  <p><b>From a real machine</b> you get counts, not states. So compare the two probability lists, ideal p and measured q, outcome by outcome:</p>
+  <div class="formula">overlap = Σ √(p<sub>i</sub> q<sub>i</sub>) &nbsp;&nbsp; F<sub>H</sub> = overlap² &nbsp;&nbsp; d<sub>H</sub> = √(1 − overlap)</div>
+  <p class="aloud">Read it aloud: <b>"multiply matching probabilities, take square roots, add them up."</b></p>
+  <p>It is a dot product (<a href="../06-inner-products-and-bases/">page 6</a>) of the two lists of square roots. Each list of square roots has length 1 (because probabilities add to 1), just like a state's amplitudes, so the overlap is a cosine between two unit vectors.</p>
+  <div class="steps"><span class="n">Ideal Bell pair vs 1000 shots on a noisy machine:</span>
+ideal:     00: 0.5    11: 0.5
+measured:  00: 480    11: 490    01: 15    10: 15
+overlap = √(0.5 × 0.480) + √(0.5 × 0.490) + 0 + 0
+        = 0.4899 + 0.4950 = 0.9849
+Hellinger fidelity F_H = 0.9849² = 0.970
+Hellinger distance d_H = √(1 − 0.9849) = 0.123</div>
+  <div class="why"><b>Two things to keep in mind.</b> First, a perfect machine with 1000 shots still averages F<sub>H</sub> ≈ 0.9997, not 1, because of shot wobble. Second, counts can't see phases: the GHZ with a hidden minus sign above scores a perfect F<sub>H</sub> = 1. A high Hellinger fidelity means "the counts look right", not "the state is right".</div>
+</section>
+
+<section id="tryit">
+  <h2 id="try-it-a-noisy-bell-pair">Try it: a noisy Bell pair</h2>
+  <p>A small noise simulator: it runs the Bell circuit shot by shot, and after each gate it injects X, Y or Z with probability p/3 each (on q0 after H, on both qubits after the CNOT). Then it compares the counts with the ideal 50/50.</p>
+  <div class="ctl"><label for="np">p = <span id="npv"></span>%</label><input type="range" id="np" min="0" max="30" value="3" step="0.5"></div>
+  <div class="ctl"><label for="ns">shots</label><select id="ns"><option>100</option><option selected>1000</option><option>10000</option></select><button id="nrun" type="button">Run again</button></div>
+  <div class="bars" id="nbars" style="height:120px"></div>
+  <div class="readout" id="nout" aria-live="polite"></div>
+</section>
+
+<section id="next">
+  <h2 id="what-people-do-about-noise">What people do about noise</h2>
+  <ul>
+    <li><b>Make better qubits and gates</b>: lower p directly.</li>
+    <li><b>Compile smarter</b>: fewer two-qubit gates, shorter circuits (<a href="../26-compiling-for-real-chips/">page 26</a>).</li>
+    <li><b>Error mitigation</b>: run the circuit at deliberately raised noise levels and extrapolate back to zero noise, or correct the counts for known readout errors. No extra qubits, but more shots.</li>
+    <li><b>Error correction</b>: spread one logical qubit over many physical ones so errors can be detected and undone. The simplest idea, the 3-qubit repetition code |0⟩ → |000⟩, |1⟩ → |111⟩, fixes any single bit flip by majority vote; real codes protect against phase flips too.</li>
+  </ul>
+</section>
+
+<section id="mistakes">
+  <h2 id="common-mistakes">Common mistakes</h2>
+  <ul>
+    <li><b>"No wrong counts, so no errors."</b> Phase errors don't show in the 0/1 basis until something turns them into bit flips.</li>
+    <li><b>Treating a CNOT as error-neutral.</b> It copies X forward and Z backward.</li>
+    <li><b>Expecting exact probabilities.</b> With S shots, expect a wobble of about √(P(1 − P)/S).</li>
+    <li><b>Mixing up the two fidelities.</b> State fidelity compares states; Hellinger fidelity compares count distributions and is blind to phases.</li>
+  </ul>
+</section>
+
+<section id="practice">
+  <h2 id="practice-2">Practice</h2>
+  <ol>
+    <li>Push a Z on the target through a CNOT. What comes out?</li>
+    <li>A circuit has 200 CNOTs with p = 0.5% each. Chance of no CNOT error?</li>
+    <li>Ideal: 0 with 100%. Measured: 0 with 96%, 1 with 4%. Hellinger fidelity?</li>
+    <li>Why does an X error right after the H in a Bell circuit do nothing?</li>
+  </ol>
+  <details><summary>Show worked solutions</summary><div>
+    <div class="steps">1.  Z on control and Z on target (Z⊗Z)
+2.  0.995^200 ≈ 0.367
+3.  overlap = √(1 × 0.96) = 0.9798 → F_H = 0.96
+4.  After H, q0 is |+⟩, and X|+⟩ = |+⟩.</div>
+  </div></details>
+</section>
+
+<section id="exercises">
+  <h2 id="exercises-2">Exercises</h2>
+  <p>All numbers are verified by <span class="m">reference/checks/shor-noise-magnet-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex">
+  <div class="exq"><span class="lvl w">1. Warm-up</span><p>|1⟩ under depolarizing noise with p = 6%. P(read 0)?</p><details><summary>Show worked answer</summary><div><div class="steps">X and Y flip it: 2p/3 = 4%</div></div></details></div>
+  <div class="exq"><span class="lvl w">2. Warm-up</span><p>Where does an X on the target of a CNOT end up?</p><details><summary>Show worked answer</summary><div><div class="steps">Still only on the target.</div></div></details></div>
+  <div class="exq"><span class="lvl c">3. Core</span><p>Ideal 50/50 over 00 and 11. Measured 00: 0.45, 11: 0.45, 01: 0.05, 10: 0.05. Find F<sub>H</sub> and d<sub>H</sub>.</p><details><summary>Show worked answer</summary><div><div class="steps">overlap = 2 × √(0.5 × 0.45) = 2 × 0.4743 = 0.9487
+F_H = 0.900,  d_H = √(0.0513) = 0.227</div></div></details></div>
+  <div class="exq"><span class="lvl c">4. Core</span><p>How many shots to get the wobble on P = 0.5 down to 0.005?</p><details><summary>Show worked answer</summary><div><div class="steps">√(0.25/S) = 0.005 → 0.25/S = 0.000025 → S = 10,000</div></div></details></div>
+  <div class="exq"><span class="lvl s">5. Stretch</span><p>Two CNOTs in a row, both control q0, targets q1 then q2. An X hits q0 before the first. Which qubits are flipped at the end?</p><details><summary>Show worked answer</summary><div><div class="steps">After CNOT 1: X on q0, q1
+After CNOT 2: the X on q0 spreads to q2 → X on q0, q1, q2</div></div></details></div>
+  </div>
+</section>
+
+<section id="numpy">
+  <h2 id="check-it-in-python">Check it in Python</h2>
+<pre>import numpy as np
+X = np.array([[0, 1], [1, 0]]); Z = np.diag([1, -1]); I = np.eye(2)
+CX = np.array([[1,0,0,0],[0,1,0,0],[0,0,0,1],[0,0,1,0]])
+print(np.allclose(CX @ np.kron(X, I) @ CX, np.kron(X, X)))   # True
+print(np.allclose(CX @ np.kron(I, Z) @ CX, np.kron(Z, Z)))   # True
+
+ideal = {"00": .5, "11": .5}
+counts = {"00": 480, "11": 490, "01": 15, "10": 15}
+q = {k: v / 1000 for k, v in counts.items()}
+overlap = sum(np.sqrt(ideal.get(k, 0) * q[k]) for k in q)
+print(overlap**2, np.sqrt(1 - overlap))                      # 0.970 0.123
+# Qiskit: from qiskit.quantum_info import hellinger_fidelity
+#         noisy simulation: qiskit_aer.noise.depolarizing_error</pre>
+  <p>Verified by <span class="m">reference/checks/shor-noise-magnet-check.py</span>.</p>
+</section>
+
+<script>
+(()=>{
+const sp=document.getElementById('np'),ss=document.getElementById('ns'),bars=document.getElementById('nbars'),out=document.getElementById('nout');
+// state: 4 complex amplitudes, index = 2*q0 + q1
+const C=(r,i=0)=>[r,i];
+function pauli(st,q,k){ // k: 1 = X, 2 = Y, 3 = Z on qubit q (0 = left bit)
+  const r=[C(0),C(0),C(0),C(0)];
+  for(let b=0;b<4;b++){
+    const bit=q===0?(b>>1)&1:b&1, f=q===0?b^2:b^1, a=st[b];
+    if(k===1) r[f]=a;                                  // X: move amplitude
+    else if(k===3) r[b]=bit?[-a[0],-a[1]]:a;           // Z: sign on |1>
+    else r[f]=bit?[a[1],-a[0]]:[-a[1],a[0]];           // Y: |0> -> i|1>, |1> -> -i|0>
+  }
+  return r;
+}
+function noise(st,q,p){const r=Math.random();if(r<p){return pauli(st,q,1+Math.floor(Math.random()*3))}return st}
+function shot(p){
+  const h=Math.SQRT1_2;let st=[C(h),C(0),C(h),C(0)]; // H on q0
+  st=noise(st,0,p);
+  st=[st[0],st[1],st[3],st[2]]; // CNOT q0->q1
+  st=noise(st,0,p);st=noise(st,1,p);
+  const pr=st.map(a=>a[0]*a[0]+a[1]*a[1]);let r=Math.random(),c=0;
+  for(let i=0;i<4;i++){c+=pr[i];if(r<c)return i}return 3;
+}
+function run(){
+  const p=sp.value/100,S=+ss.value;document.getElementById('npv').textContent=(+sp.value).toFixed(1);
+  const n=[0,0,0,0];for(let i=0;i<S;i++)n[shot(p)]++;
+  const lab=['00','01','10','11'],mx=Math.max(...n);
+  bars.innerHTML=n.map((v,i)=>`<div><i class="${i===1||i===2?'neg':''}" style="height:${(v/mx*100).toFixed(1)}%"></i><span>${lab[i]}: ${v}</span></div>`).join('');
+  const q=n.map(v=>v/S),ov=Math.sqrt(.5*q[0])+Math.sqrt(.5*q[3]);
+  const exact=2*(2*p/3)*(1-2*p/3);
+  out.textContent=`Wrong (01 + 10): ${((q[1]+q[2])*100).toFixed(2)}%   exact: ${(exact*100).toFixed(2)}%\n`+
+    `Hellinger fidelity = ${(ov*ov).toFixed(4)}   Hellinger distance = ${Math.sqrt(Math.max(0,1-ov)).toFixed(4)}`;
+}
+sp.oninput=ss.onchange=document.getElementById('nrun').onclick=run;run();
+})();
+</script>
+</div>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 28 of 29</span></div><div><a href="../26-compiling-for-real-chips/">← Compiling circuits for real chips</a> · <a href="../29-simulating-a-quantum-magnet/">Simulating a quantum magnet →</a></div></nav>
+</body></html>

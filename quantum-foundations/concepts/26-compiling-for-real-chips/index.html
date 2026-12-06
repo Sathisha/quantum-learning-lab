@@ -115,7 +115,7 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 .bars span{font:500 .62rem var(--mono);color:var(--muted)}
 </style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 26 of 26</span></div><div><a href="../21-universal-gates-and-costs/">← Universal gate sets and what circuits cost</a> · <a href="../16-deutsch-algorithm/">Deutsch's algorithm →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 26 of 29</span></div><div><a href="../21-universal-gates-and-costs/">← Universal gate sets and what circuits cost</a> · <a href="../28-noise-and-errors/">Noise and errors →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 26 · Part D · Many qubits</div>
@@ -357,6 +357,8 @@ SWAP then CX (same pair)  → 2 CNOTs, not 3 + 1 = 4</div>
   <p>Level 0 → 1 is the big jump, mostly from the seating. Level 3 costs more compile time and, for this circuit, gives nothing extra. The heuristics use random choices, so results depend on the <b>seed</b>: fix it, and report the spread over several seeds. Exact numbers also shift between Qiskit versions.</p>
 </section>
 
+<div class="key"><b>Next:</b> every extra gate is another chance for an error. <a href="../28-noise-and-errors/">Page 28</a> looks at what those errors are, how a CNOT spreads them, and how to measure the damage.</div>
+
 <section id="mistakes">
   <h2 id="common-mistakes">Common mistakes</h2>
   <ul>
@@ -471,5 +473,5 @@ reset();
 })();
 </script>
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 26 of 26</span></div><div><a href="../21-universal-gates-and-costs/">← Universal gate sets and what circuits cost</a> · <a href="../16-deutsch-algorithm/">Deutsch's algorithm →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 26 of 29</span></div><div><a href="../21-universal-gates-and-costs/">← Universal gate sets and what circuits cost</a> · <a href="../28-noise-and-errors/">Noise and errors →</a></div></nav>
 </body></html>

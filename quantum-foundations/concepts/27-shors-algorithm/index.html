@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shor's algorithm: factoring by finding a cycle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+ color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
+ padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cnav:not(.bottom){margin-bottom:22px}
+.cnav.bottom{border-bottom:0;border-top:1px solid var(--cn-rule);margin-top:32px}
+.cnav a{color:var(--cn-a);text-decoration:none}.cnav a:hover{text-decoration:underline}
+.cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
+:root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
+</style>
+
+<style>
+/* Toolkit pages: one reading column; colour carries meaning throughout: cos / real part = blue, sin / imaginary part = magenta, angle / phase = amber. */
+:root{
+  --bg:#f4f6f9; --paper:#ffffff; --ink:#1a2330; --muted:#59667a; --line:#d6dde6; --soft:#eef2f7;
+  --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e;
+  --cos-soft:#e3ecfb; --sin-soft:#f8e3ec; --ang-soft:#fbeedd; --ok-soft:#e1f2e8; --bad-soft:#fbe4e2;
+  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px;display:flex;flex-direction:column;gap:38px}
+header{display:flex;flex-direction:column;gap:10px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,2.7rem)}
+h2{font-size:1.45rem}
+h3{font-size:1.1rem;margin-top:6px}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+a{color:var(--cos)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cos);outline-offset:2px;border-radius:4px}
+.eyebrow{font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);font-size:1.07rem}
+.m{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+.c{color:var(--cos);font-weight:600}.s{color:var(--sin);font-weight:600}.a{color:var(--ang);font-weight:600}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.key{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
+.why{background:var(--ang-soft);border-left:4px solid var(--ang);border-radius:0 10px 10px 0;padding:12px 14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td.sym{font-family:var(--mono)}
+td.say{font-style:italic}
+.steps{font-family:var(--mono);font-size:.86rem;line-height:1.8;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cos);border-radius:0 10px 10px 0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+.steps .n{font-family:var(--body);color:var(--muted);font-size:.9rem}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.6vw,1.6rem);text-align:center;padding:20px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-wrap:balance}
+.aloud{color:var(--muted);text-align:center;margin-top:-4px}
+.aloud b{color:var(--ink)}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:.92rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+svg .mut{fill:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ctl label{font-family:var(--mono);font-size:.92rem}
+.ctl input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--ang)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 .86rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--ang)}
+button[aria-pressed=true]{background:var(--ang-soft);border-color:var(--ang)}
+.readout{font-family:var(--mono);font-size:.9rem;line-height:1.7;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+details>div{display:flex;flex-direction:column;gap:10px}
+pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font:400 .86rem/1.55 var(--mono)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:12px}
+.grid2>*{min-width:0}
+.box .m,.key .m,.warn .m,.why .m{white-space:normal}
+.pill{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);vertical-align:2px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem}
+
+.box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
+.key ul,.warn ul{margin-top:6px}
+.circrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px}
+.circrow>div{flex:0 1 auto;min-width:0;max-width:100%}
+.circrow svg{max-width:100%;height:auto}
+.circrow .eq{font:600 1.4rem var(--mono);color:var(--muted)}
+p .m,li .m{white-space:normal;overflow-wrap:anywhere}
+select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+
+</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 27 of 29</span></div><div><a href="../24-phase-estimation/">← Phase estimation</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Concept 27 · Part E · Algorithms</div>
+  <h1 id="shor-s-algorithm-factoring-by-finding-a-cycle">Shor's algorithm: factoring by finding a cycle</h1>
+  <p class="lede">Splitting a big number into its prime factors is so hard for ordinary computers that most internet encryption relies on it. Shor's algorithm turns factoring into a different question, <b>"how long is the cycle when you keep multiplying by a?"</b>, and answers that question with phase estimation (<a href="../24-phase-estimation/">page 24</a>). Everything else is ordinary school arithmetic, which this page rebuilds from scratch.</p>
+  <div class="toc"><a href="#basics">Clock arithmetic</a><a href="#gcd">GCD</a><a href="#rsa">Why it matters</a><a href="#reduction">The trick</a><a href="#n15">N = 15</a><a href="#quantum">Quantum part</a><a href="#cf">Reading the answer</a><a href="#n21">N = 21</a><a href="#tryit">Try it</a><a href="#cost">Cost</a><a href="#exercises">Exercises</a></div>
+</header>
+
+<section id="symbols">
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
+  <div class="scroll"><table>
+<tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+<tr><td class="sym">N</td><td class="say">N</td><td>The number we want to factor, for example 15 or 21.</td></tr>
+<tr><td class="sym">a mod N</td><td class="say">a mod N</td><td>The remainder when a is divided by N. 49 mod 15 = 4.</td></tr>
+<tr><td class="sym">x ≡ y (mod N)</td><td class="say">x is congruent to y, mod N</td><td>x and y leave the same remainder when divided by N. 49 ≡ 4 (mod 15).</td></tr>
+<tr><td class="sym">gcd(a, b)</td><td class="say">G-C-D of a and b</td><td>Greatest common divisor: the biggest number that divides both. gcd(12, 15) = 3.</td></tr>
+<tr><td class="sym">Z<sub>N</sub>*</td><td class="say">Z-N-star</td><td>The numbers from 1 to N − 1 that share no factor with N.</td></tr>
+<tr><td class="sym">φ(N)</td><td class="say">phi of N, Euler's totient</td><td>How many numbers are in Z<sub>N</sub>*. Not the same φ as a phase.</td></tr>
+<tr><td class="sym">s = ord(a)</td><td class="say">s, the order of a</td><td>The smallest s ≥ 1 with a<sup>s</sup> ≡ 1 (mod N): the cycle length.</td></tr>
+<tr><td class="sym">U<sub>a</sub></td><td class="say">U-a</td><td>The quantum gate that sends |y⟩ to |a·y mod N⟩.</td></tr>
+<tr><td class="sym">[0; 6, 42, 2]</td><td class="say">continued fraction zero; six, forty-two, two</td><td>Shorthand for 0 + 1/(6 + 1/(42 + 1/2)).</td></tr>
+</table></div>
+</section>
+
+<section id="basics">
+  <h2 id="back-to-basics-clock-arithmetic">Back to basics: clock arithmetic</h2>
+  <p>On a 12-hour clock, 9 o'clock plus 5 hours is 2 o'clock. You add, then throw away whole turns of 12. That is all "mod" means: <b>keep only the remainder</b>.</p>
+  <div class="steps"><span class="n">Remainders, by hand:</span>
+49 mod 15:  15 × 3 = 45,  49 − 45 = 4   → 4
+28 mod 15:  15 × 1 = 15,  28 − 15 = 13  → 13
+64 mod 33:  33 × 1 = 33,  64 − 33 = 31  → 31</div>
+  <p>Multiplying works the same way: multiply, then take the remainder. You can take remainders at any step without changing the final answer, which keeps the numbers small.</p>
+  <div class="steps">7 × 7 = 49 → 4 (mod 15)
+7 × 4 = 28 → 13 (mod 15)
+7 × 13 = 91 → 91 − 90 = 1 (mod 15)</div>
+  <div class="key"><b>Keep multiplying by 7 (mod 15) and you come back to 1:</b> 1 → 7 → 4 → 13 → 1. It always cycles back, as long as the number shares no factor with N. The cycle length, here <b>4</b>, is the <b>order</b> of 7. This one number is what Shor's algorithm hunts for.</div>
+</section>
+
+<section id="gcd">
+  <h2 id="the-greatest-common-divisor-and-euclid-s-shortcut">The greatest common divisor, and Euclid's shortcut</h2>
+  <p>gcd(a, b) is the biggest number dividing both. You could list all divisors, but for big numbers that is as hopeless as factoring. Euclid (about 300 BC) found a shortcut: <b>gcd(a, b) = gcd(b, a mod b)</b>. Replace the pair, repeat until the remainder is 0.</p>
+  <div class="steps"><span class="n">gcd(48, 15):</span>
+48 mod 15 = 3   → gcd(15, 3)
+15 mod 3  = 0   → stop. Answer: 3</div>
+  <div class="why"><b>Why this matters:</b> each step at least halves the numbers every two steps, so even a 600-digit gcd takes only a few thousand steps. <b>Finding a common factor with a given number is easy. Finding the factors of one number on its own is hard.</b> Shor's trick is to manufacture a number that shares a factor with N, and then let Euclid do the rest.</div>
+  <h3 id="two-more-tools-inverses-and-z-n">Two more tools: inverses and Z<sub>N</sub>*</h3>
+  <p><b>Modular inverse.</b> The inverse of 7 mod 15 is the number that times 7 gives 1: 7 × 13 = 91 ≡ 1, so 7<sup>−1</sup> = 13. It exists exactly when gcd(a, N) = 1. Running Euclid backwards (the <b>extended</b> Euclidean algorithm) finds it, by producing whole numbers x, y with 7x + 15y = 1.</p>
+  <p><b>Z<sub>15</sub>*</b> is the list of numbers that have an inverse mod 15: {1, 2, 4, 7, 8, 11, 13, 14}. There are 8 of them, and 8 = (3 − 1)(5 − 1). In general, for N = P × Q with P and Q prime, <b>φ(N) = (P − 1)(Q − 1)</b>. Notice the trap: to compute φ(N) this way you must already know P and Q.</p>
+</section>
+
+<section id="rsa">
+  <h2 id="why-anyone-cares-rsa-in-six-lines">Why anyone cares: RSA in six lines</h2>
+  <p>RSA, the classic public-key code, hides two primes inside their product. Here it is with toy numbers:</p>
+  <div class="steps"><span class="n">Secret:</span>   P = 3, Q = 11
+<span class="n">Public:</span>   N = 33, and e = 3
+<span class="n">Private:</span>  φ = (3 − 1)(11 − 1) = 20
+          d = inverse of 3 mod 20 = 7   (3 × 7 = 21 ≡ 1)
+<span class="n">Encrypt 4:</span>  4³ = 64 → 64 mod 33 = 31
+<span class="n">Decrypt:</span>   31⁷ mod 33 = 4   ✓</div>
+  <p>Anyone can encrypt with (N, e). Decrypting needs d, and d needs φ, and φ needs P and Q. <b>Factor N and the code falls.</b> Real keys use N with about 617 digits (2048 bits), far beyond any classical factoring method.</p>
+</section>
+
+<section id="reduction">
+  <h2 id="the-trick-turn-factoring-into-cycle-finding">The trick: turn factoring into cycle-finding</h2>
+  <p>Suppose you know the order s of some a, so a<sup>s</sup> ≡ 1 (mod N), and suppose s is even. Then:</p>
+  <div class="formula">a<sup>s</sup> − 1 = (a<sup>s/2</sup> − 1)(a<sup>s/2</sup> + 1) ≡ 0 (mod N)</div>
+  <p class="aloud">Read it aloud: <b>"N divides the product of a-to-the-s-over-2 minus one and a-to-the-s-over-2 plus one."</b></p>
+  <p>N divides the product. If N does not divide either bracket on its own, then each bracket must contain <i>part</i> of N, so gcd(bracket, N) is a real factor. This is the "difference of two squares" from school algebra, x² − 1 = (x − 1)(x + 1), used mod N.</p>
+  <div class="steps"><span class="n">The recipe</span>
+1. Pick a random a between 2 and N − 1.
+2. If gcd(a, N) > 1, you got lucky: that is a factor.
+3. Find the order s of a.            ← the only hard step
+4. If s is odd, go back to 1.
+5. x = a^(s/2) mod N. If x = N − 1, go back to 1.
+6. gcd(x − 1, N) and gcd(x + 1, N) are factors.</div>
+  <div class="why"><b>Why step 5?</b> x = N − 1 means x ≡ −1, so the second bracket x + 1 is a multiple of N and gives nothing. A number x with x² ≡ 1 is a <b>square root of 1</b> mod N. The "boring" roots are 1 and −1. When N has two or more different prime factors there are other roots too, and each one exposes a factor. Mod 15, 4² = 16 ≡ 1, and 4 is neither 1 nor 14.</div>
+  <p>Picking a at random works at least half the time when N is a product of two different odd primes, so a handful of tries is enough.</p>
+</section>
+
+<section id="n15">
+  <h2 id="worked-example-factor-15">Worked example: factor 15</h2>
+  <div class="steps"><span class="n">a = 7.  gcd(7, 15) = 1, carry on.</span>
+7⁰ = 1,  7¹ = 7,  7² = 49 ≡ 4,  7³ ≡ 13,  7⁴ ≡ 1
+<span class="n">Order s = 4 (even).</span>
+x = 7² mod 15 = 4      (not 14, carry on)
+gcd(4 − 1, 15) = gcd(3, 15) = 3
+gcd(4 + 1, 15) = gcd(5, 15) = 5
+15 = 3 × 5  ✓</div>
+  <p>Every choice of a for N = 15:</p>
+  <div class="scroll"><table>
+  <tr><th>a</th><th>order s</th><th>a<sup>s/2</sup></th><th>result</th></tr>
+  <tr><td>2, 7, 8, 13</td><td>4</td><td>4</td><td class="ok">3 and 5</td></tr>
+  <tr><td>4</td><td>2</td><td>4</td><td class="ok">3 and 5</td></tr>
+  <tr><td>11</td><td>2</td><td>11</td><td class="ok">gcd(10, 15) = 5, gcd(12, 15) = 3</td></tr>
+  <tr><td>14</td><td>2</td><td>14 = −1</td><td class="bad">fails, try another a</td></tr>
+  </table></div>
+  <p>Six of the seven choices in Z<sub>15</sub>* (other than 1) work. For 15 you could just guess the factors, of course. The recipe matters because steps 1, 2, 5 and 6 stay fast for a 600-digit N. Only step 3 explodes.</p>
+</section>
+
+<section id="quantum">
+  <h2 id="the-quantum-part-cycle-length-is-hiding-in-a-phase">The quantum part: the cycle length is hiding in a phase</h2>
+  <p>Classically, finding s means multiplying until you get back to 1, which can take about N steps: hopeless for 617 digits. Quantumly, make "multiply by a" into a gate:</p>
+  <div class="formula">U<sub>a</sub> |y⟩ = |a · y mod N⟩</div>
+  <p class="aloud">Read it aloud: <b>"U-a takes the basis state y to the basis state a-times-y mod N."</b></p>
+  <p>Because a has an inverse, U<sub>a</sub> only reshuffles basis states (a <b>permutation</b>), so it is unitary. For a = 7, N = 15 it shuffles Z<sub>15</sub>* in two loops of the same length:</p>
+  <div class="steps">1 → 7 → 4 → 13 → 1
+2 → 14 → 8 → 11 → 2       (every loop has length s = 4)</div>
+  <h3 id="the-eigenvectors-of-a-loop">The eigenvectors of a loop</h3>
+  <p>You met this on <a href="../24-phase-estimation/">page 24</a>: a gate that moves states around a loop of length s has eigenvalues that are the s-th roots of unity (<a href="../22-quantum-fourier-transform/">page 22</a>). For the loop through 1:</p>
+  <div class="steps">|u_k⟩ = ½ ( |1⟩ + ω^(−k)|7⟩ + ω^(−2k)|4⟩ + ω^(−3k)|13⟩ ),  ω = e^(2πi/4) = i
+U₇ |u_k⟩ = e^(2πi·k/4) |u_k⟩      k = 0, 1, 2, 3</div>
+  <p>So the eigenphases are φ = k/s: <b>the cycle length s sits in the denominator</b>. Phase estimation reads φ, and from φ we get s.</p>
+  <div class="key"><b>The catch, and the clever escape.</b> Phase estimation wants an eigenvector as input, and building |u<sub>k</sub>⟩ needs the cycle we don't know. But add all four eigenvectors and everything cancels except |1⟩:
+  <div class="steps" style="margin-top:8px">|u₀⟩ + |u₁⟩ + |u₂⟩ + |u₃⟩ = 2|1⟩</div>
+  So the easy state |1⟩ is already an equal mix of all the eigenvectors. Feed in |1⟩, and phase estimation returns k/s for a <b>random</b> k. That is good enough.</div>
+  <h3 id="powers-of-u-cheaply-repeated-squaring">Powers of U, cheaply: repeated squaring</h3>
+  <p>Phase estimation needs controlled U, U², U⁴, U⁸, … (<a href="../24-phase-estimation/">page 24</a>). U<sup>2<sup>j</sup></sup> is just "multiply by a<sup>2<sup>j</sup></sup> mod N", and that number is found by squaring j times, not by multiplying 2<sup>j</sup> times:</p>
+  <div class="steps">7¹ = 7,   7² = 49 ≡ 4,   7⁴ = 4² ≡ 1,   7⁸ = 1² = 1   (mod 15)</div>
+  <p>So each controlled power is a single modular-multiplication circuit with a pre-computed constant. This is why the quantum part costs only polynomially many gates.</p>
+  <h3 id="the-whole-circuit">The whole circuit</h3>
+  <div class="steps">counting register: t qubits, all H  ──●──────●───── … ──●──────── QFT† ── measure → y
+work register:     |1⟩               ─U^1───U^2──── … ──U^(2^(t−1))─
+<span class="n">Read y, then φ ≈ y / 2^t ≈ k / s.</span></div>
+  <p>The usual choice is t = 2n counting qubits, where n is the number of bits in N, so that the estimate is close enough to pin down k/s exactly.</p>
+</section>
+
+<section id="cf">
+  <h2 id="reading-the-answer-continued-fractions">Reading the answer: continued fractions</h2>
+  <p>The machine gives y/2<sup>t</sup>, something like 85/512. We want the simple fraction k/s hiding behind it, with s smaller than N. <b>Continued fractions</b> find the best simple fractions close to any number, using Euclid's steps again:</p>
+  <div class="steps"><span class="n">85/512:</span>
+512 = 6 × 85 + 2      → 85/512 = 1 / (6 + 2/85)
+ 85 = 42 × 2 + 1      → 2/85  = 1 / (42 + 1/2)
+<span class="n">So 85/512 = [0; 6, 42, 2]. Cut it off early:</span>
+[0; 6]        = 1/6          ← denominator below 21
+[0; 6, 42]    = 42/253       ← too big
+<span class="n">Guess: k/s = 1/6, so s = 6. Check: 2⁶ = 64 = 3·21 + 1 ✓</span></div>
+  <p>Each cut-off is called a <b>convergent</b>. You keep the last one whose denominator is below N, then check it by computing a<sup>s</sup> mod N.</p>
+  <div class="warn"><b>When it goes wrong, and the fix.</b> If the random k shares a factor with s, the fraction simplifies and hides part of s: k = 2, s = 6 gives 2/6 = <b>1/3</b>, and you'd guess s = 3. The check a<sup>3</sup> ≢ 1 catches it. Run again and take the <b>least common multiple</b> of the denominators: lcm(3, 2) = 6.</div>
+</section>
+
+<section id="n21">
+  <h2 id="worked-example-factor-21-with-9-counting-qubits">Worked example: factor 21 with 9 counting qubits</h2>
+  <div class="steps"><span class="n">a = 2.</span>  2, 4, 8, 16, 32 ≡ 11, 64 ≡ 1      → s = 6
+<span class="n">Classical finish:</span>  x = 2³ = 8
+gcd(7, 21) = 7,  gcd(9, 21) = 3     → 21 = 3 × 7 ✓</div>
+  <p>The quantum part, simulated exactly with t = 9 (2⁹ = 512): the possible phases are k/6, and k/6 × 512 is not a whole number, so the readings spread a little around the six targets.</p>
+  <div class="scroll"><table>
+  <tr><th>k</th><th>k/6 × 512</th><th>likely reading y</th><th>probability</th><th>continued fraction gives</th></tr>
+  <tr><td>0</td><td>0</td><td>0</td><td>0.167</td><td class="bad">nothing (0)</td></tr>
+  <tr><td>1</td><td>85.3</td><td>85</td><td>0.114</td><td class="ok">1/6 → s = 6</td></tr>
+  <tr><td>2</td><td>170.7</td><td>171</td><td>0.114</td><td>1/3 → 3, a divisor of 6</td></tr>
+  <tr><td>3</td><td>256</td><td>256</td><td>0.167</td><td>1/2 → 2, a divisor of 6</td></tr>
+  <tr><td>4</td><td>341.3</td><td>341</td><td>0.114</td><td>2/3 → 3</td></tr>
+  <tr><td>5</td><td>426.7</td><td>427</td><td>0.114</td><td class="ok">5/6 → s = 6</td></tr>
+  </table></div>
+  <p>Adding up every reading (including the near misses), one run hands you s = 6 directly about <b>31%</b> of the time. Two runs combined with lcm succeed about <b>61%</b> of the time. A few runs are plenty, and each run is cheap to check.</p>
+  <p>Not every a works for 21: of the 11 choices in Z<sub>21</sub>* (other than 1), the ones that factor are 2, 8, 10, 11, 13 and 19. For example a = 5 has order 6 but 5³ = 125 ≡ 20 ≡ −1, so step 5 sends you back.</p>
+</section>
+
+<section id="tryit">
+  <h2 id="try-it-the-classical-half">Try it: the classical half</h2>
+  <p>Pick N and a. The page finds the cycle by brute force (the slow way a quantum computer avoids) and then finishes with the gcd step.</p>
+  <div class="ctl"><label for="sN">N</label><select id="sN"><option>15</option><option selected>21</option><option>33</option><option>35</option><option>39</option><option>55</option><option>77</option><option>91</option></select>
+  <label for="sA">a</label><select id="sA"></select></div>
+  <div class="readout" id="sOut" aria-live="polite"></div>
+</section>
+
+<section id="cost">
+  <h2 id="what-it-costs-and-what-it-threatens">What it costs, and what it threatens</h2>
+  <ul>
+    <li><b>Classically</b>, the best known method (the number field sieve) takes time that grows faster than any power of the number of digits. 2048-bit RSA is far out of reach.</li>
+    <li><b>Shor's algorithm</b> needs roughly n³ gates for an n-bit number: polynomial. The heavy part is the modular multiplication circuits, built from the reversible adders of <a href="../19-reversible-logic-and-oracles/">page 19</a>.</li>
+    <li><b>In practice</b>, today's chips are far too small and noisy (<a href="../28-noise-and-errors/">page 28</a>). A 2025 resource estimate by Craig Gidney put 2048-bit RSA at under a million noisy qubits running for under a week, with error correction.</li>
+    <li><b>The response</b> is <b>post-quantum cryptography</b>: codes built on problems Shor does not help with, mostly lattice problems. NIST published the first standards in 2024 (ML-KEM for key exchange, ML-DSA and SLH-DSA for signatures). Data recorded today could be decrypted later, so the switch is already under way.</li>
+  </ul>
+  <div class="key"><b>The pattern to remember.</b> Simon (<a href="../20-bernstein-vazirani-and-simon/">page 20</a>), Shor and many later algorithms share one shape: hide the answer in a <b>periodic structure</b>, put everything in superposition, let a Fourier transform turn the period into a sharp peak, measure, and finish classically.</div>
+</section>
+
+<section id="mistakes">
+  <h2 id="common-mistakes">Common mistakes</h2>
+  <ul>
+    <li><b>Thinking the quantum computer does the factoring.</b> It only finds the order s. Picking a, gcd and continued fractions are classical.</li>
+    <li><b>Mixing up the two φ's.</b> φ(N) is Euler's totient, a count. φ in phase estimation is a fraction of a turn. Shor's algorithm uses the second.</li>
+    <li><b>Forgetting to check s.</b> The continued fraction gives a candidate. Always confirm a<sup>s</sup> ≡ 1 (mod N), and use lcm over runs if it fails.</li>
+    <li><b>Using a with gcd(a, N) > 1.</b> Then a has no cycle back to 1, but you have already found a factor, so just stop.</li>
+    <li><b>Expecting it to work for primes or prime powers.</b> Test for those classically first; the square-root trick needs two different prime factors.</li>
+  </ul>
+</section>
+
+<section id="practice">
+  <h2 id="practice-2">Practice</h2>
+  <ol>
+    <li>Find the order of 2 mod 15 and use it to factor 15.</li>
+    <li>What is gcd(91, 35)? Show Euclid's steps.</li>
+    <li>Why does a = 14 fail for N = 15?</li>
+    <li>Write 7/16 as a continued fraction.</li>
+    <li>A run for N = 21 reads y = 427 with t = 9. What s do you guess?</li>
+  </ol>
+  <details><summary>Show worked solutions</summary><div>
+    <div class="steps">1.  2, 4, 8, 16 ≡ 1 → s = 4
+    x = 2² = 4 → gcd(3, 15) = 3, gcd(5, 15) = 5
+2.  91 mod 35 = 21 → gcd(35, 21)
+    35 mod 21 = 14 → gcd(21, 14)
+    21 mod 14 = 7  → gcd(14, 7)
+    14 mod 7  = 0  → answer 7
+3.  14² = 196 = 13·15 + 1, so s = 2, and
+    x = 14 = −1 (mod 15): the + bracket is 15.
+4.  16 = 2·7 + 2;  7 = 3·2 + 1;  2 = 2·1
+    7/16 = [0; 2, 3, 2]
+5.  427/512 = [0; 1, 5, 42, 2]
+    convergents 0, 1, 5/6, 211/253, …
+    last denominator below 21: 5/6 → s = 6
+    check 2⁶ = 64 ≡ 1 (mod 21) ✓</div>
+  </div></details>
+</section>
+
+<section id="exercises">
+  <h2 id="exercises-2">Exercises</h2>
+  <p>Six more questions, from warm-up to stretch. All numbers are verified by <span class="m">reference/checks/shor-noise-magnet-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex">
+  <div class="exq"><span class="lvl w">1. Warm-up</span><p>List Z<sub>10</sub>* and give φ(10).</p><details><summary>Show worked answer</summary><div><div class="steps">Numbers 1–9 sharing no factor with 10: 1, 3, 7, 9
+φ(10) = 4 = (2 − 1)(5 − 1)</div></div></details></div>
+  <div class="exq"><span class="lvl w">2. Warm-up</span><p>Find the inverse of 2 mod 15.</p><details><summary>Show worked answer</summary><div><div class="steps">2 × 8 = 16 ≡ 1 → 2⁻¹ = 8</div></div></details></div>
+  <div class="exq"><span class="lvl c">3. Core</span><p>Factor 21 with a = 10.</p><details><summary>Show worked answer</summary><div><div class="steps">10, 100 ≡ 16, 160 ≡ 13, 130 ≡ 4, 40 ≡ 19, 190 ≡ 1 → s = 6
+x = 10³ mod 21 = 13 (not 20)
+gcd(12, 21) = 3,  gcd(14, 21) = 7</div></div></details></div>
+  <div class="exq"><span class="lvl c">4. Core</span><p>Compute 7<sup>8</sup> mod 15 using only squaring.</p><details><summary>Show worked answer</summary><div><div class="steps">7² ≡ 4,  7⁴ ≡ 4² = 16 ≡ 1,  7⁸ ≡ 1² = 1</div></div></details></div>
+  <div class="exq"><span class="lvl c">5. Core</span><p>Toy RSA with N = 33, e = 3, d = 7. Encrypt the message 2, then decrypt it.</p><details><summary>Show worked answer</summary><div><div class="steps">2³ = 8 → ciphertext 8
+8⁷ mod 33: 8² = 64 ≡ 31, 8⁴ ≡ 31² = 961 ≡ 4,
+8⁷ = 8⁴·8²·8 ≡ 4·31·8 = 992 ≡ 2 ✓</div></div></details></div>
+  <div class="exq"><span class="lvl s">6. Stretch</span><p>Two runs for N = 21, a = 2 give the guesses s = 3 and s = 2. What do you do?</p><details><summary>Show worked answer</summary><div><div class="steps">2³ = 8 ≢ 1 and 2² = 4 ≢ 1: both are only divisors of s.
+lcm(3, 2) = 6, and 2⁶ = 64 ≡ 1 ✓ → s = 6</div></div></details></div>
+  </div>
+</section>
+
+<section id="numpy">
+  <h2 id="check-it-in-python">Check it in Python</h2>
+<pre>from fractions import Fraction
+from math import gcd
+
+N, a = 21, 2
+s = next(k for k in range(1, N) if pow(a, k, N) == 1)    # brute force (the slow part)
+x = pow(a, s // 2, N)
+print(s, gcd(x - 1, N), gcd(x + 1, N))                  # 6 7 3
+
+# what the quantum part hands you: y / 2^t; recover k/s
+print(Fraction(85, 512).limit_denominator(N - 1))        # 1/6
+# Qiskit: build U_a as a permutation, then use the phase-estimation circuit of page 24</pre>
+  <p>Verified by <span class="m">reference/checks/shor-noise-magnet-check.py</span>, including the eigenvectors of U<sub>7</sub>, the 9-qubit outcome table for N = 21 and the success rates.</p>
+</section>
+
+<script>
+(()=>{
+const sN=document.getElementById('sN'),sA=document.getElementById('sA'),out=document.getElementById('sOut');
+const g=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+const pw=(b,e,m)=>{let r=1;b%=m;while(e>0){if(e&1)r=r*b%m;b=b*b%m;e>>=1}return r};
+function fillA(){const N=+sN.value;sA.innerHTML='';for(let a=2;a<N;a++){const o=document.createElement('option');o.textContent=a;sA.appendChild(o)}sA.value=2;run()}
+function run(){
+  const N=+sN.value,a=+sA.value,d=g(a,N);
+  if(d>1){out.textContent=`gcd(${a}, ${N}) = ${d}: a already shares a factor with N.\n${N} = ${d} × ${N/d}  (lucky guess, no quantum step needed)`;return}
+  const seq=[1];let x=a%N;while(x!==1){seq.push(x);x=x*a%N}
+  const s=seq.length;let t=`Powers of ${a} mod ${N}: ${seq.join(' → ')} → 1\nOrder s = ${s}\n`;
+  if(s%2){out.textContent=t+'s is odd → try another a';return}
+  const h=pw(a,s/2,N);t+=`x = ${a}^${s/2} mod ${N} = ${h}\n`;
+  if(h===N-1){out.textContent=t+`x = ${N} − 1 ≡ −1 → try another a`;return}
+  const p=g(h-1,N),q=g(h+1,N);out.textContent=t+`gcd(${h-1}, ${N}) = ${p},  gcd(${h+1}, ${N}) = ${q}\n${N} = ${p} × ${N/p}  ✓`;
+}
+sN.onchange=fillA;sA.onchange=run;fillA();
+})();
+</script>
+</div>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 27 of 29</span></div><div><a href="../24-phase-estimation/">← Phase estimation</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
+</body></html>

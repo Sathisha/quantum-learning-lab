@@ -115,7 +115,7 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 .bars span{font:500 .62rem var(--mono);color:var(--muted)}
 </style>
 </head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 24 of 26</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 24 of 29</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../27-shors-algorithm/">Shor's algorithm →</a></div></nav>
 <div class="wrap">
 <header>
   <div class="eyebrow">Concept 24 · Part E</div>
@@ -306,7 +306,7 @@ weights: |1/√2|² = ½ on each eigenvector
     <li><b>Not every number can be divided by.</b> Addition always has an inverse; multiplication doesn't. Mod 18, 6 × 6 = 36 = 0 and no k gives 6k = 1, so "1/6" doesn't exist mod 18. A number has an inverse mod N exactly when it shares no factor with N. With a prime modulus every nonzero number has one, but factoring is about composite N such as a product of two primes.</li>
     <li><b>Testing for prime is easy; factoring is hard.</b> Fast classical tests decide whether a number is prime in time that depends only on its number of digits. No comparably fast classical method is known for finding the factors, which is why RSA is safe today and why Shor matters.</li>
   </ul>
-  <p>Shor's algorithm will combine the QFT (page 22), phase estimation (this page), Euclid's gcd algorithm and the numbers mod N that have inverses.</p>
+  <p>Shor's algorithm combines the QFT (page 22), phase estimation (this page), Euclid's gcd algorithm and the numbers mod N that have inverses. The full story, with worked examples for 15 and 21, is on <a href="../27-shors-algorithm/">page 27</a>.</p>
 </section>
 
 <section id="mistakes">
@@ -396,5 +396,5 @@ sp.oninput=st.oninput=draw;draw();
 })();
 </script>
 </div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 24 of 26</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../25-grover-search/">Grover's search →</a></div></nav>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 24 of 29</span></div><div><a href="../22-quantum-fourier-transform/">← The quantum Fourier transform</a> · <a href="../27-shors-algorithm/">Shor's algorithm →</a></div></nav>
 </body></html>

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simulating a quantum magnet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+ color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
+ padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.cnav:not(.bottom){margin-bottom:22px}
+.cnav.bottom{border-bottom:0;border-top:1px solid var(--cn-rule);margin-top:32px}
+.cnav a{color:var(--cn-a);text-decoration:none}.cnav a:hover{text-decoration:underline}
+.cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
+:root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
+</style>
+
+<style>
+/* Toolkit pages: one reading column; colour carries meaning throughout: cos / real part = blue, sin / imaginary part = magenta, angle / phase = amber. */
+:root{
+  --bg:#f4f6f9; --paper:#ffffff; --ink:#1a2330; --muted:#59667a; --line:#d6dde6; --soft:#eef2f7;
+  --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e;
+  --cos-soft:#e3ecfb; --sin-soft:#f8e3ec; --ang-soft:#fbeedd; --ok-soft:#e1f2e8; --bad-soft:#fbe4e2;
+  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
+  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
+  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px;display:flex;flex-direction:column;gap:38px}
+header{display:flex;flex-direction:column;gap:10px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,2.7rem)}
+h2{font-size:1.45rem}
+h3{font-size:1.1rem;margin-top:6px}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
+a{color:var(--cos)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cos);outline-offset:2px;border-radius:4px}
+.eyebrow{font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);font-size:1.07rem}
+.m{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+.c{color:var(--cos);font-weight:600}.s{color:var(--sin);font-weight:600}.a{color:var(--ang);font-weight:600}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.key{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
+.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
+.why{background:var(--ang-soft);border-left:4px solid var(--ang);border-radius:0 10px 10px 0;padding:12px 14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+td.sym{font-family:var(--mono)}
+td.say{font-style:italic}
+.steps{font-family:var(--mono);font-size:.86rem;line-height:1.8;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cos);border-radius:0 10px 10px 0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+.steps .n{font-family:var(--body);color:var(--muted);font-size:.9rem}
+.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.6vw,1.6rem);text-align:center;padding:20px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-wrap:balance}
+.aloud{color:var(--muted);text-align:center;margin-top:-4px}
+.aloud b{color:var(--ink)}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:.92rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+svg .mut{fill:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ctl label{font-family:var(--mono);font-size:.92rem}
+.ctl input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--ang)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 .86rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--ang)}
+button[aria-pressed=true]{background:var(--ang-soft);border-color:var(--ang)}
+.readout{font-family:var(--mono);font-size:.9rem;line-height:1.7;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+details>div{display:flex;flex-direction:column;gap:10px}
+pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font:400 .86rem/1.55 var(--mono)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:12px}
+.grid2>*{min-width:0}
+.box .m,.key .m,.warn .m,.why .m{white-space:normal}
+.pill{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);vertical-align:2px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem}
+
+.box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
+.key ul,.warn ul{margin-top:6px}
+.circrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px}
+.circrow>div{flex:0 1 auto;min-width:0;max-width:100%}
+.circrow svg{max-width:100%;height:auto}
+.circrow .eq{font:600 1.4rem var(--mono);color:var(--muted)}
+p .m,li .m{white-space:normal;overflow-wrap:anywhere}
+select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+
+</style><style>
+.ex{display:flex;flex-direction:column;gap:12px}
+.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
+.exq details{padding:8px 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
+.bars i.hl{background:var(--ang)}
+.bars i.neg{background:var(--sin)}
+.bars span{font:500 .62rem var(--mono);color:var(--muted)}
+</style>
+</head><body>
+<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 29 of 29</span></div><div><a href="../28-noise-and-errors/">← Noise and errors</a> · <a href="../16-deutsch-algorithm/">Deutsch's algorithm: your first quantum speedup →</a></div></nav>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Concept 29 · Part D · Many qubits</div>
+  <h1 id="simulating-a-quantum-magnet">Simulating a quantum magnet</h1>
+  <p class="lede">The job quantum computers were first imagined for (Feynman, 1981) is <b>simulating nature</b>: materials, molecules, magnets. This page builds the simplest interesting example, a row of tiny magnets called the <b>transverse-field Ising model</b>, and turns its physics into a circuit of RZZ and RX gates applied <b>step by step</b>.</p>
+  <div class="toc"><a href="#needles">Compass needles</a><a href="#ising">Ising energy</a><a href="#field">Sideways field</a><a href="#hard">Why it's hard</a><a href="#time">Time steps</a><a href="#gates">The gates</a><a href="#results">Results</a><a href="#tryit">Try it</a><a href="#cost">Cost and noise</a><a href="#exercises">Exercises</a></div>
+</header>
+
+<section id="symbols">
+  <h2 id="symbols-on-this-page">Symbols on this page</h2>
+  <div class="scroll"><table>
+<tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
+<tr><td class="sym">Z<sub>i</sub></td><td class="say">Z on spin i</td><td>Measures spin i: +1 for |0⟩ (up), −1 for |1⟩ (down).</td></tr>
+<tr><td class="sym">Z<sub>i</sub>Z<sub>i+1</sub></td><td class="say">Z-i Z-i-plus-one</td><td>+1 if neighbours agree, −1 if they disagree.</td></tr>
+<tr><td class="sym">J</td><td class="say">J, the coupling</td><td>How strongly neighbours want to line up.</td></tr>
+<tr><td class="sym">h</td><td class="say">h, the transverse field</td><td>Strength of a sideways (x direction) field that tips spins over.</td></tr>
+<tr><td class="sym">H<sub>mag</sub></td><td class="say">the Hamiltonian</td><td>The energy rule of the system. It also decides how the state changes in time.</td></tr>
+<tr><td class="sym">e<sup>−iHt</sup></td><td class="say">e to the minus i H t</td><td>The gate that runs the system forward by time t.</td></tr>
+<tr><td class="sym">Δt</td><td class="say">delta t</td><td>The size of one time step.</td></tr>
+<tr><td class="sym">⟨Z<sub>i</sub>⟩</td><td class="say">expectation of Z-i</td><td>The average reading of spin i over many shots, between −1 and +1 (<a href="../09-probability/">page 9</a>).</td></tr>
+<tr><td class="sym">M</td><td class="say">magnetisation</td><td>Average of ⟨Z<sub>i</sub>⟩ over all spins: 1 = all up, 0 = no net direction.</td></tr>
+</table></div>
+</section>
+
+<section id="needles">
+  <h2 id="the-picture-a-row-of-compass-needles">The picture: a row of compass needles</h2>
+  <p>Lay compass needles in a row, close together. Each needle feels its neighbours and likes to point the same way they do, so the row settles all-up or all-down. That shared alignment is what makes a fridge magnet a magnet.</p>
+  <p>Now switch on a magnet held <b>sideways</b>. It pulls every needle toward the side, fighting their wish to line up with each other. Which wins depends on the two strengths. In the quantum version each needle is a qubit:</p>
+  <div class="scroll"><table>
+  <tr><th>Needle</th><th>Qubit</th></tr>
+  <tr><td>points up</td><td>|0⟩, Z reads +1</td></tr>
+  <tr><td>points down</td><td>|1⟩, Z reads −1</td></tr>
+  <tr><td>points sideways</td><td>|+⟩, an equal superposition (<a href="../11-bloch-sphere/">page 11</a>)</td></tr>
+  </table></div>
+  <div class="why"><b>Why bother?</b> The same competition, "neighbours want order, something else stirs it up", appears in real magnetic materials, in some models of superconductivity, and in optimisation problems written as "energy landscapes". The Ising model is the standard test bed.</div>
+</section>
+
+<section id="ising">
+  <h2 id="the-ising-energy-neighbours-want-to-agree">The Ising energy: neighbours want to agree</h2>
+  <div class="formula">E = −J ( Z<sub>1</sub>Z<sub>2</sub> + Z<sub>2</sub>Z<sub>3</sub> + … )</div>
+  <p class="aloud">Read it aloud: <b>"energy is minus J times the sum, over neighbouring pairs, of Z-times-Z."</b></p>
+  <p>Each agreeing pair contributes −J, each disagreeing pair +J. Nature prefers low energy, so with J &gt; 0 it prefers agreement. Four spins in a row (3 neighbour pairs), J = 1:</p>
+  <div class="scroll"><table>
+  <tr><th>Spins</th><th>Pairs agreeing</th><th>Energy</th></tr>
+  <tr><td class="sym">0000 or 1111</td><td>3 of 3</td><td class="ok">−3 (lowest)</td></tr>
+  <tr><td class="sym">0011</td><td>2 of 3</td><td>−1</td></tr>
+  <tr><td class="sym">0101</td><td>0 of 3</td><td class="bad">+3 (highest)</td></tr>
+  </table></div>
+  <p>With only Z terms, every basis state already has a definite energy. Nothing quantum happens yet: |0000⟩ just stays |0000⟩.</p>
+</section>
+
+<section id="field">
+  <h2 id="add-the-sideways-field">Add the sideways field</h2>
+  <div class="formula">H<sub>mag</sub> = −J Σ Z<sub>i</sub>Z<sub>i+1</sub> − h Σ X<sub>i</sub></div>
+  <p class="aloud">Read it aloud: <b>"minus J times the sum of Z-Z over neighbours, minus h times the sum of X over every spin."</b></p>
+  <p>X does not commute with Z: it flips spins, so the two terms pull in different directions. The ZZ term wants spins aligned up or down, the X term wants each spin pointing sideways (|+⟩). This competition is why the model is called <b>transverse-field Ising</b>, and it is genuinely quantum: the states it produces are entangled.</p>
+  <div class="key"><b>What we will measure: the magnetisation.</b> Start with every spin up (|0000⟩, M = 1). Switch on the field and watch M(t). Does the order survive (M stays near 1), or melt away (M drops toward 0)?</div>
+</section>
+
+<section id="hard">
+  <h2 id="why-ordinary-computers-struggle">Why ordinary computers struggle</h2>
+  <p>A computer simulating n qubits directly has to store 2<sup>n</sup> complex amplitudes (<a href="../14-tensor-products/">page 14</a>), 16 bytes each:</p>
+  <div class="scroll"><table>
+  <tr><th>Spins</th><th>Amplitudes</th><th>Memory</th></tr>
+  <tr><td>10</td><td>1,024</td><td>16 KB</td></tr>
+  <tr><td>30</td><td>about 10⁹</td><td>16 GiB, a laptop</td></tr>
+  <tr><td>50</td><td>about 1.1 × 10¹⁵</td><td>18 petabytes</td></tr>
+  <tr><td>100</td><td>about 1.3 × 10³⁰</td><td>more than all storage on Earth</td></tr>
+  </table></div>
+  <p>Every extra spin doubles the cost. A quantum computer holds the state in n qubits, for free. Clever classical tricks can handle some cases (states with little entanglement, special structure), which is why claims of "quantum advantage" are argued over carefully.</p>
+</section>
+
+<section id="time">
+  <h2 id="running-time-forward-one-small-step-at-a-time">Running time forward, one small step at a time</h2>
+  <p>Quantum physics says the state after time t is e<sup>−iH t</sup>|start⟩ (the "e to a matrix" from <a href="../08-eigenvalues/">page 8</a>). For our H that is one giant gate on all the qubits. We can't build it directly, but we can build the pieces:</p>
+  <ul>
+    <li>e<sup>+iJΔt Z<sub>i</sub>Z<sub>i+1</sub></sup> is a two-qubit gate on a neighbouring pair.</li>
+    <li>e<sup>+ihΔt X<sub>i</sub></sup> is a one-qubit rotation.</li>
+  </ul>
+  <p>If the pieces commuted, doing them one after the other would be exact. They don't, but for a <b>small</b> time step Δt the error is tiny. So: do all the ZZ pieces, then all the X pieces, and repeat, t/Δt times. This is called <b>Trotterisation</b> (after the mathematician Hale Trotter).</p>
+  <div class="formula">e<sup>−iHt</sup> ≈ ( e<sup>+iJΔt ΣZZ</sup> · e<sup>+ihΔt ΣX</sup> )<sup>t/Δt</sup></div>
+  <p class="aloud">Read it aloud: <b>"run the ZZ part for a short time, then the X part, and repeat."</b></p>
+  <div class="why"><b>The domino picture.</b> Each step only touches neighbours. A change at one spin reaches its neighbour after one step, the next one after two, and so on: information and entanglement spread through the chain like a wave of falling dominoes, at a limited speed. Simulations exploit this "light cone".</div>
+</section>
+
+<section id="gates">
+  <h2 id="the-gates-in-one-step">The gates in one step</h2>
+  <h3 id="the-neighbour-term-rzz">The neighbour term: RZZ</h3>
+  <div class="formula">RZZ(θ) = e<sup>−iθ/2 · Z⊗Z</sup> = CNOT · (I ⊗ Rz(θ)) · CNOT</div>
+  <p class="aloud">Read it aloud: <b>"R-Z-Z of theta is a CNOT, a Z-rotation on the target, and another CNOT."</b></p>
+  <p>It is diagonal: it gives phase e<sup>−iθ/2</sup> to 00 and 11 (agree) and e<sup>+iθ/2</sup> to 01 and 10 (disagree). Why the CNOT sandwich works: the first CNOT writes "do they disagree?" (q0 XOR q1) onto the target, Rz puts a phase on that, the second CNOT undoes the XOR. In the language of <a href="../28-noise-and-errors/">page 28</a>, the CNOTs turn Z on the target into Z⊗Z. Our step needs θ = −2JΔt.</p>
+  <h3 id="the-field-term-rx">The field term: RX</h3>
+  <p>e<sup>+ihΔt X</sup> = RX(−2hΔt), a small turn about the x axis on each qubit (<a href="../12-gates/">page 12</a>).</p>
+  <div class="steps"><span class="n">One time step on 4 spins (■ ■ = one RZZ on that pair):</span>
+q0 ─■─────────── RX ─
+q1 ─■──────■──── RX ─
+q2 ─■──────■──── RX ─
+q3 ─■─────────── RX ─
+   layer 1  layer 2  layer 3
+<span class="n">Layer 1: RZZ on (q0, q1) and on (q2, q3) at the same time, as they share no qubit.
+Layer 2: RZZ on (q1, q2).   Layer 3: RX on every qubit.
+So a step is 2 layers of RZZ + 1 layer of RX however long the chain is ("brick" order).</span></div>
+</section>
+
+<section id="results">
+  <h2 id="what-the-simulation-shows-4-spins">What the simulation shows (4 spins)</h2>
+  <p>Exact results (computing e<sup>−iHt</sup> directly, possible for 4 spins), starting from |0000⟩, M at t = 0, 0.5, 1, …, 3:</p>
+  <div class="scroll"><table>
+  <tr><th>J</th><th>h</th><th>M(t)</th><th>What happens</th></tr>
+  <tr><td>1</td><td>0</td><td>1, 1, 1, …</td><td>no field: order is permanent</td></tr>
+  <tr><td>0</td><td>1</td><td>cos(2t)</td><td>no neighbours: each spin just rotates on its own</td></tr>
+  <tr><td>1</td><td>0.2</td><td>never below 0.957</td><td>weak field: order survives with a small wobble</td></tr>
+  <tr><td>1</td><td>0.5</td><td>1, 0.90, 0.77, 0.70, 0.67, 0.71, 0.77</td><td>dips and partly recovers</td></tr>
+  <tr><td>1</td><td>1</td><td>1, 0.62, 0.14, −0.04, 0.02, 0.01, −0.04</td><td>strong field: order melts to about 0</td></tr>
+  </table></div>
+  <p><b>How good are the time steps?</b> Largest error in M over 0 ≤ t ≤ 3, for J = h = 1:</p>
+  <div class="scroll"><table>
+  <tr><th>Δt</th><th>0.1</th><th>0.25</th><th>0.5</th><th>0.75</th></tr>
+  <tr><td>steps to t = 3</td><td>30</td><td>12</td><td>6</td><td>4</td></tr>
+  <tr><td>max error in M</td><td>0.003</td><td>0.018</td><td>0.077</td><td>0.272</td></tr>
+  </table></div>
+  <p>Halving the step roughly quarters the error here. Smaller steps are more accurate but mean more gates, and on real hardware more gates means more noise. That trade-off is the whole game.</p>
+</section>
+
+<section id="tryit">
+  <h2 id="try-it-6-spins">Try it: 6 spins</h2>
+  <p>The page simulates 6 spins (64 amplitudes) in your browser. The blue curve uses tiny steps (Δt = 0.01, effectively exact); the amber curve uses your Δt. Numbers differ slightly from the 4-spin table because the chain is longer.</p>
+  <div class="ctl"><label for="mJ">J = <span id="mJv"></span></label><input type="range" id="mJ" min="0" max="2" step="0.1" value="1"></div>
+  <div class="ctl"><label for="mh">h = <span id="mhv"></span></label><input type="range" id="mh" min="0" max="2" step="0.1" value="1"></div>
+  <div class="ctl"><label for="mdt">Δt = <span id="mdtv"></span></label><input type="range" id="mdt" min="0.05" max="1" step="0.05" value="0.5"></div>
+  <figure><svg id="mplot" viewBox="0 0 340 180" role="img" aria-label="Magnetisation over time"></svg>
+  <figcaption>M(t) from t = 0 to 4. Blue: fine steps. Amber dots: your time step. Dashed line: M = 0.</figcaption></figure>
+  <div class="readout" id="mout" aria-live="polite"></div>
+</section>
+
+<section id="cost">
+  <h2 id="what-it-costs-and-why-noise-is-the-limit">What it costs, and why noise is the limit</h2>
+  <div class="steps"><span class="n">50 spins, 100 time steps:</span>
+per step: 49 RZZ = 98 CNOTs, plus 50 RX
+total:    9,800 CNOTs and 5,000 RX
+<span class="n">With a 0.1% error per CNOT (page 28):</span>
+P(no CNOT error) = 0.999^9800 ≈ 0.000055</div>
+  <p>Almost every run would contain an error. This is where today's experiments live: in 2023 IBM ran a version of this model on 127 qubits and used <b>error mitigation</b> (<a href="../28-noise-and-errors/">page 28</a>) to pull reliable magnetisation values out of noisy runs. Whether classical methods can match such results is still actively debated, which is exactly what "quantum advantage" arguments are about.</p>
+  <div class="key"><b>The pattern.</b> Physics gives an H. Split H into local pieces. Each piece is a small gate (RZZ, RX). Repeat in time steps. Measure simple averages like ⟨Z⟩ over many shots. The same recipe simulates molecules for chemistry, just with more complicated pieces.</div>
+</section>
+
+<section id="mistakes">
+  <h2 id="common-mistakes">Common mistakes</h2>
+  <ul>
+    <li><b>Thinking you read the whole state.</b> You only get averages such as M, estimated from shots. The 2<sup>n</sup> amplitudes stay hidden.</li>
+    <li><b>Forgetting the factor 2 in rotation angles.</b> RZZ(θ) is e<sup>−iθ/2 Z⊗Z</sup>, so e<sup>+iJΔt ZZ</sup> needs θ = −2JΔt.</li>
+    <li><b>Taking Δt as large as possible to save gates.</b> The Trotter error grows quickly with Δt.</li>
+    <li><b>Expecting the ZZ part alone to change the counts.</b> It only adds phases; the X field is what makes spins actually flip.</li>
+  </ul>
+</section>
+
+<section id="practice">
+  <h2 id="practice-2">Practice</h2>
+  <ol>
+    <li>Energy of 0110 with J = 1?</li>
+    <li>With J = 0 and h = 1, what is M at t = π/4?</li>
+    <li>How many CNOTs per time step for a chain of 10 spins?</li>
+    <li>Which states get phase e<sup>−iθ/2</sup> from RZZ(θ)?</li>
+  </ol>
+  <details><summary>Show worked solutions</summary><div>
+    <div class="steps">1.  pairs (0,1) disagree, (1,1) agree, (1,0) disagree
+    E = −(−1 + 1 − 1) = +1
+2.  M = cos(2 × π/4) = cos(π/2) = 0
+3.  9 neighbour pairs × 2 CNOTs = 18
+4.  00 and 11 (the neighbours agree)</div>
+  </div></details>
+</section>
+
+<section id="exercises">
+  <h2 id="exercises-2">Exercises</h2>
+  <p>All numbers are verified by <span class="m">reference/checks/shor-noise-magnet-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
+  <div class="ex">
+  <div class="exq"><span class="lvl w">1. Warm-up</span><p>How many amplitudes describe 20 spins?</p><details><summary>Show worked answer</summary><div><div class="steps">2²⁰ = 1,048,576</div></div></details></div>
+  <div class="exq"><span class="lvl w">2. Warm-up</span><p>Lowest possible energy for 5 spins in a row with J = 2?</p><details><summary>Show worked answer</summary><div><div class="steps">4 pairs, all agree: E = −2 × 4 = −8</div></div></details></div>
+  <div class="exq"><span class="lvl c">3. Core</span><p>Write the gate angles for one step with J = 1, h = 0.5, Δt = 0.1.</p><details><summary>Show worked answer</summary><div><div class="steps">RZZ(−2JΔt) = RZZ(−0.2) on each neighbour pair
+RX(−2hΔt)  = RX(−0.1) on each spin</div></div></details></div>
+  <div class="exq"><span class="lvl c">4. Core</span><p>Shots measure spin 1 as up 700 times and down 300 times. Estimate ⟨Z<sub>1</sub>⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">(+1)(0.7) + (−1)(0.3) = 0.4</div></div></details></div>
+  <div class="exq"><span class="lvl s">5. Stretch</span><p>A 20-spin chain is run for 50 steps. With 0.5% error per CNOT, what is P(no CNOT error)?</p><details><summary>Show worked answer</summary><div><div class="steps">CNOTs = 50 × 2 × 19 = 1,900
+0.995^1900 ≈ 0.000073</div></div></details></div>
+  </div>
+</section>
+
+<section id="numpy">
+  <h2 id="check-it-in-python">Check it in Python</h2>
+<pre>import numpy as np
+from scipy.linalg import expm
+X = np.array([[0, 1], [1, 0]]); Z = np.diag([1., -1]); I = np.eye(2)
+def on(g, i, n):
+    m = [I] * n; m[i] = g; out = m[0]
+    for a in m[1:]: out = np.kron(out, a)
+    return out
+n, J, h = 4, 1, 1
+H = -J * sum(on(Z, i, n) @ on(Z, i + 1, n) for i in range(n - 1)) - h * sum(on(X, i, n) for i in range(n))
+psi = expm(-1j * H * 1.0)[:, 0]                       # start in |0000>, run to t = 1
+print(np.real(sum(psi.conj() @ on(Z, i, n) @ psi for i in range(n)) / n))   # 0.135
+# Qiskit: from qiskit.circuit.library import PauliEvolutionGate
+#         from qiskit.synthesis import LieTrotter</pre>
+  <p>Verified by <span class="m">reference/checks/shor-noise-magnet-check.py</span>, including the RZZ = CNOT · Rz · CNOT identity and the Trotter error table.</p>
+</section>
+
+<script>
+(()=>{
+const n=6,D=1<<n,T=4;
+const sJ=document.getElementById('mJ'),sh=document.getElementById('mh'),sd=document.getElementById('mdt'),svg=document.getElementById('mplot'),out=document.getElementById('mout');
+function evolve(J,h,dt,steps){
+  let re=new Float64Array(D),im=new Float64Array(D);re[0]=1;
+  const M=[mag(re,im)];
+  const zzPh=new Float64Array(D);
+  for(let b=0;b<D;b++){let s=0;for(let i=0;i<n-1;i++){const a=(b>>i)&1,c=(b>>(i+1))&1;s+=a===c?1:-1}zzPh[b]=J*dt*s}
+  const c=Math.cos(h*dt),sn=Math.sin(h*dt);
+  for(let k=0;k<steps;k++){
+    for(let b=0;b<D;b++){const p=zzPh[b],cr=Math.cos(p),ci=Math.sin(p),r=re[b],m=im[b];re[b]=r*cr-m*ci;im[b]=r*ci+m*cr}
+    for(let q=0;q<n;q++){const bit=1<<q;for(let b=0;b<D;b++){if(b&bit)continue;const f=b|bit;
+      const r0=re[b],i0=im[b],r1=re[f],i1=im[f];
+      // e^{i h dt X} = c I + i s X
+      re[b]=c*r0-sn*i1;im[b]=c*i0+sn*r1;re[f]=c*r1-sn*i0;im[f]=c*i1+sn*r0;}}
+    M.push(mag(re,im));
+  }
+  return M;
+}
+function mag(re,im){let m=0;for(let b=0;b<D;b++){const p=re[b]*re[b]+im[b]*im[b];let s=0;for(let i=0;i<n;i++)s+=(b>>i)&1?-1:1;m+=p*s}return m/n}
+const X0=30,Y0=10,W=300,Hh=150,px=t=>X0+t/T*W,py=m=>Y0+(1-m)/2*Hh;
+function draw(){
+  const J=+sJ.value,h=+sh.value,dt=+sd.value;
+  document.getElementById('mJv').textContent=J.toFixed(1);document.getElementById('mhv').textContent=h.toFixed(1);document.getElementById('mdtv').textContent=dt.toFixed(2);
+  const fine=evolve(J,h,0.01,400),st=Math.round(T/dt),coarse=evolve(J,h,dt,st);
+  let s=`<line x1="${X0}" y1="${py(0)}" x2="${X0+W}" y2="${py(0)}" stroke="var(--muted)" stroke-dasharray="4 4"/>`+
+    `<line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y0+Hh}" stroke="var(--line)"/>`+
+    `<text x="4" y="${py(1)+4}" class="mut" font-size="10">+1</text><text x="8" y="${py(0)+4}" class="mut" font-size="10">0</text><text x="4" y="${py(-1)+4}" class="mut" font-size="10">−1</text>`+
+    [0,1,2,3,4].map(t=>`<text x="${px(t)-3}" y="${Y0+Hh+14}" class="mut" font-size="10">${t}</text>`).join('');
+  s+=`<polyline fill="none" stroke="var(--cos)" stroke-width="2" points="${fine.map((m,k)=>px(k*0.01).toFixed(1)+','+py(m).toFixed(1)).join(' ')}"/>`;
+  s+=`<polyline fill="none" stroke="var(--ang)" stroke-width="1.5" stroke-dasharray="3 3" points="${coarse.map((m,k)=>px(Math.min(T,k*dt)).toFixed(1)+','+py(m).toFixed(1)).join(' ')}"/>`;
+  s+=coarse.map((m,k)=>k*dt<=T+1e-9?`<circle cx="${px(k*dt).toFixed(1)}" cy="${py(m).toFixed(1)}" r="3" fill="var(--ang)"/>`:'').join('');
+  svg.innerHTML=s;
+  let err=0;coarse.forEach((m,k)=>{const t=k*dt;if(t<=T+1e-9){const i=Math.round(t/0.01);err=Math.max(err,Math.abs(m-fine[i]))}});
+  const cn=st*2*(n-1);
+  out.textContent=`Steps: ${st}   CNOTs: ${cn}   largest error vs fine steps: ${err.toFixed(3)}\nM at t = 4 (fine): ${fine[400].toFixed(3)}`;
+}
+sJ.oninput=sh.oninput=sd.oninput=draw;draw();
+})();
+</script>
+</div>
+<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part D · Concept 29 of 29</span></div><div><a href="../28-noise-and-errors/">← Noise and errors</a> · <a href="../16-deutsch-algorithm/">Deutsch's algorithm: your first quantum speedup →</a></div></nav>
+</body></html>

@@ -66,7 +66,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
 <div class="route" style="border-left-color:var(--im)">
   <b>See the whole road map at once</b>
   <span><a href="quantum-foundations/course-map.html">Interactive mind map</a>: every topic as a tree you can open and fold, with what's covered, what's next, and threads that connect ideas across topics. Each idea links to its page here.</span>
-  <span><a href="quantum-foundations/exercises.html">All 156 exercises</a> in one place, by part, with worked answers.</span>
+  <span><a href="quantum-foundations/exercises.html">All 172 exercises</a> in one place, by part, with worked answers.</span>
   <span><a href="quantum-foundations/practice/gates-and-algorithms.html">Python practice notebook</a>: build every gate and algorithm yourself in NumPy, 35 exercises with automatic checks (<a href="quantum-foundations/practice/gates-and-algorithms.ipynb">download .ipynb</a>).</span>
 </div>
 
@@ -164,6 +164,12 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
     <li class="row"><span class="tag">26</span>
       <a class="main" href="quantum-foundations/concepts/26-compiling-for-real-chips/">Compiling circuits for real chips<span class="pill new">Week 5</span><span class="pill fresh">New</span></a>
       <span class="sub"><span>native gates and virtual Z, coupling maps (line, ring, heavy-hex), seating and SWAPs at 3 CNOTs each, why routing is NP-hard, greedy vs SABRE look-ahead, the routing tax, the transpiler pipeline and optimisation levels, a route-it-yourself puzzle</span></span></li>
+    <li class="row"><span class="tag">28</span>
+      <a class="main" href="quantum-foundations/concepts/28-noise-and-errors/">Noise: errors, how they spread, and how to measure them<span class="pill new">Week 6</span><span class="pill fresh">New</span></a>
+      <span class="sub"><span>bit flip, phase flip and rotation errors, depolarizing noise, CNOT copies X forward and Z backward, errors in a GHZ circuit, shot noise, Hellinger fidelity and distance, a noisy Bell-pair simulator</span></span></li>
+    <li class="row"><span class="tag">29</span>
+      <a class="main" href="quantum-foundations/concepts/29-simulating-a-quantum-magnet/">Simulating a quantum magnet<span class="pill new">Week 6</span><span class="pill fresh">New</span></a>
+      <span class="sub"><span>compass needles and the Ising energy, the transverse field, why 2ⁿ amplitudes defeat classical computers, Trotter time steps, RZZ = CNOT · Rz · CNOT, magnetisation over time, what noise does to it</span></span></li>
   </ul>
 </section>
 
@@ -186,6 +192,9 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
     <li class="row"><span class="tag">24</span>
       <a class="main" href="quantum-foundations/concepts/24-phase-estimation/">Phase estimation<span class="pill new">Week 5</span><span class="pill fresh">Updated</span></a>
       <span class="sub"><span>why eigenphases reveal cycle lengths, two bits by hand, kickback + powers of U + inverse QFT, the 4/π² guarantee, non-eigenvector inputs and the swap test, uses, the number theory Shor needs</span></span></li>
+    <li class="row"><span class="tag">27</span>
+      <a class="main" href="quantum-foundations/concepts/27-shors-algorithm/">Shor's algorithm: factoring by finding a cycle<span class="pill new">Week 6</span><span class="pill fresh">New</span></a>
+      <span class="sub"><span>clock arithmetic, Euclid's gcd, toy RSA, factoring reduced to the order of a, multiply-by-a as a permutation and its eigenphases k/s, repeated squaring, continued fractions, 15 and 21 worked, what it threatens</span></span></li>
     <li class="row"><span class="tag">25</span>
       <a class="main" href="quantum-foundations/concepts/25-grover-search/">Grover's search<span class="pill">Preview</span></a>
       <span class="sub"><span>phase oracle, inversion about the mean, two reflections = a rotation, sin²((2k+1)θ), overshooting, many answers, an honest look at the speedup</span></span></li>
@@ -209,7 +218,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--rule);padd
       <span class="sub"><span>Every symbol with how to say it aloud, plus the school-maths basics</span></span></li>
     <li class="row"><span class="tag">Gloss</span>
       <a class="main" href="quantum-foundations/reference/glossary.html">Glossary</a>
-      <span class="sub"><span>288 terms in reading order, with formulas, diagrams and links to the concept pages</span></span></li>
+      <span class="sub"><span>316 terms in reading order, with formulas, diagrams and links to the concept pages</span></span></li>
     <li class="row"><span class="tag">Qiskit</span>
       <a class="main" href="quantum-foundations/reference/qiskit-gates.html">Qiskit gate and circuit reference<span class="pill fresh">New</span></a>
       <span class="sub"><span>Every gate with its matrix and Qiskit call, plus checked recipes: Bell, GHZ, W, teleportation, QFT, phase estimation, Grover, compiling</span></span></li>

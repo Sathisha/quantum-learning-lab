@@ -35,11 +35,14 @@ Material is organised by concept, in learning order. Each concept folder holds:
 | D · Many qubits | 23 | Teleportation, superdense coding and no-cloning | Week 4 | [page](concepts/23-teleportation-and-superdense-coding/index.html) | – | – |
 | D · Many qubits | 21 | Universal gate sets and what circuits cost | Week 4 | [page](concepts/21-universal-gates-and-costs/index.html) | – | – |
 | D · Many qubits | 26 | Compiling circuits for real chips | Week 5 | [page](concepts/26-compiling-for-real-chips/index.html) | – | – |
+| D · Many qubits | 28 | Noise: errors, how they spread, and how to measure them | Week 6 | [page](concepts/28-noise-and-errors/index.html) | – | – |
+| D · Many qubits | 29 | Simulating a quantum magnet | Week 6 | [page](concepts/29-simulating-a-quantum-magnet/index.html) | – | – |
 | E · Algorithms | 16 | Deutsch's algorithm | Weeks 2–3 | [page](concepts/16-deutsch-algorithm/index.html) | – | – |
 | E · Algorithms | 19 | Reversible logic and oracles | Week 3 | [page](concepts/19-reversible-logic-and-oracles/index.html) | – | – |
 | E · Algorithms | 20 | Bernstein–Vazirani and Simon | Week 4 | [page](concepts/20-bernstein-vazirani-and-simon/index.html) | – | – |
 | E · Algorithms | 22 | The quantum Fourier transform | Weeks 4–5 | [page](concepts/22-quantum-fourier-transform/index.html) | – | – |
 | E · Algorithms | 24 | Phase estimation | Week 5 | [page](concepts/24-phase-estimation/index.html) | – | – |
+| E · Algorithms | 27 | Shor's algorithm: factoring by finding a cycle | Week 6 | [page](concepts/27-shors-algorithm/index.html) | – | – |
 | E · Algorithms | 25 | Grover's search | preview | [page](concepts/25-grover-search/index.html) | – | – |
 | F · AI bridge | 17 | AI/ML maths bridge |  | [page](concepts/17-ml-maths-bridge/index.html) | [tutorial](concepts/17-ml-maths-bridge/notebook.html) | [notebook](concepts/17-ml-maths-bridge/notebook.ipynb) |
 
@@ -52,11 +55,11 @@ Material is organised by concept, in learning order. Each concept folder holds:
 | File | What it is |
 | --- | --- |
 | [reading-maths-symbols.html](reference/reading-maths-symbols.html) / [.ipynb](reference/reading-maths-symbols.ipynb) | Symbol dictionary with how to say each one aloud, plus a refresher on powers, roots, fractions, angles, sin/cos, Σ and slopes. Keep it open while you work. |
-| [glossary.html](reference/glossary.html) | 288 terms in reading order, each with a short definition, the key formula, a diagram where one helps, and links to the concept pages. Searchable. |
+| [glossary.html](reference/glossary.html) | 316 terms in reading order, each with a short definition, the key formula, a diagram where one helps, and links to the concept pages. Searchable. |
 | [qiskit-gates.html](reference/qiskit-gates.html) | Every gate and circuit on the path with its matrix, its Qiskit 2.x call and a link to its concept page, plus checked recipes (Bell, GHZ chain vs fan-out, W, teleportation with `if_test`, QFT, phase estimation, Grover, compiling) and a table of old-to-new Qiskit names |
 | [../search.html](../search.html) | Site-wide search over every page, section by section. Gate names match in any spelling (CNOT / CX / controlled-NOT, S† / sdg). Rebuild the index with `python tools/build_search_index.py` after editing any page (`build_tutorials.py` runs it for you) |
-| [checks/](reference/checks/) | NumPy scripts that verify the worked examples: `compiling-and-qpe-check.py` (concept 26, and the newer parts of 22 and 24), `foundations-check.py` (concepts 02, 05–07), `quantum-basics-check.py` (concepts 10–16), `toolkit-and-synthesis-check.py` (concepts 01, 03, 04, 13 and the 31 Oct additions), `gates-and-circuits-check.py` (12, 18, 19), `algorithms-check.py` (20), `universality-and-qft-check.py` (21, 22), `protocols-qpe-grover-check.py` (23, 24, 25 and the 28 Nov additions to 12, 15, 18, 20, 22), `qiskit-gates-check.py` (every matrix and recipe on the Qiskit reference page, run with Qiskit itself), `exercises-check.py` (all Exercises sections) and `linear-maps-check.py` (linear maps, adjoints, eigenvalues and tensor products in 07, 08, 14) |
-| [exercises.html](exercises.html) | All 156 exercises in learning order, with worked answers |
+| [checks/](reference/checks/) | NumPy scripts that verify the worked examples: `shor-noise-magnet-check.py` (concepts 27, 28 and 29), `compiling-and-qpe-check.py` (concept 26, and the newer parts of 22 and 24), `foundations-check.py` (concepts 02, 05–07), `quantum-basics-check.py` (concepts 10–16), `toolkit-and-synthesis-check.py` (concepts 01, 03, 04, 13 and the 31 Oct additions), `gates-and-circuits-check.py` (12, 18, 19), `algorithms-check.py` (20), `universality-and-qft-check.py` (21, 22), `protocols-qpe-grover-check.py` (23, 24, 25 and the 28 Nov additions to 12, 15, 18, 20, 22), `qiskit-gates-check.py` (every matrix and recipe on the Qiskit reference page, run with Qiskit itself), `exercises-check.py` (all Exercises sections) and `linear-maps-check.py` (linear maps, adjoints, eigenvalues and tensor products in 07, 08, 14) |
+| [exercises.html](exercises.html) | All 172 exercises in learning order, with worked answers |
 | [practice/gates-and-algorithms.ipynb](practice/gates-and-algorithms.ipynb) ([web page](practice/gates-and-algorithms.html)) | Python practice notebook: build every gate, protocol and algorithm in NumPy; 35 exercises with automatic checks, hidden solutions and a scoreboard |
 | [course-map.html](course-map.html) | Interactive mind map of the whole road map, linking each idea to its page |
 | [prep-plan.md](reference/prep-plan.md) | The original 11-day prep plan (historical) |
