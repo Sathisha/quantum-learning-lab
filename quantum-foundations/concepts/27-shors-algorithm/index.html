@@ -176,6 +176,7 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 <span class="n">Encrypt 4:</span>  4³ = 64 → 64 mod 33 = 31
 <span class="n">Decrypt:</span>   31⁷ mod 33 = 4   ✓</div>
   <p>Anyone can encrypt with (N, e). Decrypting needs d, and d needs φ, and φ needs P and Q. <b>Factor N and the code falls.</b> Real keys use N with about 617 digits (2048 bits), far beyond any classical factoring method.</p>
+  <div class="key"><b>Easy and hard, side by side.</b> Testing whether a 600-digit number is <i>prime</i> is fast: the standard tests take time that grows like a small power of the number of digits, and they answer "composite" without naming a factor. <i>Finding</i> the factors has no known fast classical method. Shor's algorithm needs about n³ steps for an n-bit number. RSA lives in that gap.</div>
 </section>
 
 <section id="reduction">
@@ -191,7 +192,7 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 4. If s is odd, go back to 1.
 5. x = a^(s/2) mod N. If x = N − 1, go back to 1.
 6. gcd(x − 1, N) and gcd(x + 1, N) are factors.</div>
-  <div class="why"><b>Why step 5?</b> x = N − 1 means x ≡ −1, so the second bracket x + 1 is a multiple of N and gives nothing. A number x with x² ≡ 1 is a <b>square root of 1</b> mod N. The "boring" roots are 1 and −1. When N has two or more different prime factors there are other roots too, and each one exposes a factor. Mod 15, 4² = 16 ≡ 1, and 4 is neither 1 nor 14.</div>
+  <div class="why"><b>Why step 5?</b> x = N − 1 means x ≡ −1, so the second bracket x + 1 is a multiple of N and gives nothing. A number x with x² ≡ 1 is a <b>square root of 1</b> mod N. The "boring" roots are 1 and −1. When N has two or more different prime factors there are other roots too, and each one exposes a factor. Mod 15, 4² = 16 ≡ 1, and 4 is neither 1 nor 14. Mod 15 the full list of square roots of 1 is 1, 4, 11, 14: four of them. That is the <b>Chinese remainder theorem</b> at work: x ≡ ±1 (mod 3) and x ≡ ±1 (mod 5) can be combined in 2 × 2 = 4 ways, and the two mixed ones (4 and 11) are the useful ones.</div>
   <p>Picking a at random works at least half the time when N is a product of two different odd primes, so a handful of tries is enough.</p>
 </section>
 
@@ -254,6 +255,8 @@ work register:     |1⟩               ─U^1───U^2──── … ──
 <span class="n">Guess: k/s = 1/6, so s = 6. Check: 2⁶ = 64 = 3·21 + 1 ✓</span></div>
   <p>Each cut-off is called a <b>convergent</b>. You keep the last one whose denominator is below N, then check it by computing a<sup>s</sup> mod N.</p>
   <div class="warn"><b>When it goes wrong, and the fix.</b> If the random k shares a factor with s, the fraction simplifies and hides part of s: k = 2, s = 6 gives 2/6 = <b>1/3</b>, and you'd guess s = 3. The check a<sup>3</sup> ≢ 1 catches it. Run again and take the <b>least common multiple</b> of the denominators: lcm(3, 2) = 6.</div>
+  <h3 id="how-many-counting-qubits">How many counting qubits?</h3>
+  <p>Two different fractions whose denominators are both below N can't be closer than 1/N²: |k/s − k′/s′| = |ks′ − k′s|/(ss′) ≥ 1/(ss′) > 1/N². So if the reading y/2<sup>t</sup> lands within 1/(2N²) of k/s, k/s is the only simple fraction that close, and continued fractions will find it. That needs 2<sup>t</sup> ≥ N²: <b>about twice as many counting qubits as N has bits</b>. For N = 21 (5 bits) that means t = 9 or 10; 2⁹ = 512 ≥ 441 just works.</p>
 </section>
 
 <section id="n21">

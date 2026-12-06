@@ -183,6 +183,7 @@ Y        (1%)  → reads 1
 Z        (1%)  → reads 0   (phase flip, invisible here)
 <span class="n">P(wrong) = 2p/3 = 2%</span></div>
   <p>Only two of the three errors are visible in any one basis. The same 2p/3 holds for |+⟩ measured in the X basis: there X is the invisible one.</p>
+  <div class="key"><b>Where the errors go, precisely.</b> Every qubit a gate touches gets its <b>own, independent</b> chance: a one-qubit gate is one error location, a CNOT is two (control and target can each fail). Errors are usually not added after measurement, reset or idle waits in this simple model. A typical experiment sweeps p from 0 to about 5% and watches how the answer degrades.</div>
 </section>
 
 <section id="depth">
@@ -194,6 +195,7 @@ Z        (1%)  → reads 0   (phase flip, invisible here)
   <tr><td>0.1% (0.001)</td><td>0.905</td><td>0.368</td></tr>
   </table></div>
   <p>Two-qubit gates are the weak spot: on today's chips they fail roughly ten times more often than one-qubit gates. This is why the extra SWAPs a compiler adds (<a href="../26-compiling-for-real-chips/">page 26</a>, 3 CNOTs each) matter so much.</p>
+  <p>A useful rule of thumb from simulations of small algorithms: once the error rate per location passes about <b>1–2%</b>, the chance of getting the right answer drops sharply. Below that, short circuits still mostly work.</p>
 </section>
 
 <section id="cnot">
@@ -210,6 +212,8 @@ Z        (1%)  → reads 0   (phase flip, invisible here)
   <p class="aloud">Read it aloud: <b>"an X on the control becomes X on both; a Z on the target becomes Z on both."</b></p>
   <p><b>Why X spreads forward:</b> if the control is wrongly flipped, the CNOT now does (or skips) the target flip by mistake, so the target is wrong too. <b>Why Z spreads backward:</b> this is phase kickback from <a href="../16-deutsch-algorithm/">page 16</a>; a phase on the target is kicked back to the control. It is the H-sandwiched mirror image: with H on both qubits a CNOT reverses direction (<a href="../18-multi-qubit-gates/">page 18</a>), and H swaps X with Z.</p>
   <div class="warn"><b>The danger:</b> one faulty gate early in a circuit full of CNOTs can corrupt many qubits. Error-correcting codes are designed so that a single fault can only spread to a limited number of qubits, which is why their circuits are laid out so carefully.</div>
+  <h3 id="simulating-noise-by-sampling">Simulating noise by sampling</h3>
+  <p>With L error locations there are 4<sup>L</sup> possible error patterns (I, X, Y or Z at each): 4²⁰⁰ for a modest circuit, far too many to list. So noise simulators <b>sample</b>: for each run, draw an error (or none) at every location with the model's probabilities, insert those Paulis into a copy of the circuit, run that copy for some shots, and add all the counts together. With enough random copies the summed histogram approaches the true noisy distribution. This is called <b>Monte Carlo fault injection</b>, and it is what a noise model in Qiskit Aer does for you.</p>
 </section>
 
 <section id="ghz">

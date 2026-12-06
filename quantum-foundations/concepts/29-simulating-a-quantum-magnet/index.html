@@ -218,6 +218,13 @@ q3 ─■─────────── RX ─
 <span class="n">Layer 1: RZZ on (q0, q1) and on (q2, q3) at the same time, as they share no qubit.
 Layer 2: RZZ on (q1, q2).   Layer 3: RX on every qubit.
 So a step is 2 layers of RZZ + 1 layer of RX however long the chain is ("brick" order).</span></div>
+  <h3 id="chain-or-ring">Chain or ring</h3>
+  <div class="scroll"><table>
+    <tr><th>Shape</th><th>Bonds</th><th>CNOTs per step</th><th>RZ per step</th><th>RX per step</th></tr>
+    <tr><td>chain of n</td><td>n − 1</td><td>2(n − 1)</td><td>n − 1</td><td>n</td></tr>
+    <tr><td>ring of n</td><td>n</td><td>2n</td><td>n</td><td>n</td></tr>
+  </table></div>
+  <p>A ring adds one bond between the two ends. Every bond is a two-qubit gate, so the two spins must sit on <b>neighbouring</b> qubits of the chip (<a href="../26-compiling-for-real-chips/">page 26</a>). A chain maps onto a line of qubits for free; the ring's closing bond is free on a ring-shaped chip but costs SWAPs every step on a line. Simulating a material whose shape matches the chip is the cheap case.</p>
 </section>
 
 <section id="results">
@@ -260,6 +267,7 @@ total:    9,800 CNOTs and 5,000 RX
 P(no CNOT error) = 0.999^9800 ≈ 0.000055</div>
   <p>Almost every run would contain an error. This is where today's experiments live: in 2023 IBM ran a version of this model on 127 qubits and used <b>error mitigation</b> (<a href="../28-noise-and-errors/">page 28</a>) to pull reliable magnetisation values out of noisy runs. Whether classical methods can match such results is still actively debated, which is exactly what "quantum advantage" arguments are about.</p>
   <div class="key"><b>The pattern.</b> Physics gives an H. Split H into local pieces. Each piece is a small gate (RZZ, RX). Repeat in time steps. Measure simple averages like ⟨Z⟩ over many shots. The same recipe simulates molecules for chemistry, just with more complicated pieces.</div>
+  <p><b>Same gates, different job.</b> Sums of Z<sub>i</sub>Z<sub>j</sub> terms also appear in optimisation problems such as Max-Cut, where each ZZ scores one edge of a graph. There the goal is the lowest-energy state; here the goal is to watch how a state changes over time. Simulation is about dynamics; optimisation is about the ground state.</p>
 </section>
 
 <section id="mistakes">

@@ -253,6 +253,7 @@ so       ⟨ψ|φ⟩ = ⟨ψ|φ⟩²
   </table></div>
   <p>Bob's q0 carries m₀ and his q1 carries m₁. (Qiskit prints bit strings as q1 q0, so its counts show <span class="m">m₁m₀</span> in the order Alice wrote them.)</p>
   <div class="key"><b>The resource sums.</b> 1 ebit + 2 bits ≥ 1 qubit (teleportation). 1 ebit + 1 qubit ≥ 2 bits (superdense coding). Without the shared pair, one qubit can carry at most one bit (Holevo's bound).</div>
+  <p><b>Read the accounting honestly.</b> It looks like 2 bits for 1 qubit, but the pair was 2 qubits, one of which Bob already had. To send n bits you transmit n/2 qubits <i>and</i> must have shared n/2 Bell pairs beforehand. The gain is timing: the pairs can be shared in advance, when the channel is quiet. And an eavesdropper who grabs only the qubit in transit learns nothing: on its own, Alice's half of any Bell state is a perfectly random qubit, whatever the message. That "one half alone looks random" fact is also part of why quantum key distribution works.</p>
 </section>
 
 <section id="chsh">
