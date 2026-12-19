@@ -95,6 +95,10 @@
 :root[data-theme="dark"]{
   --bg:#10161c; --surface:#18212a; --fg:#e4eaef; --muted:#9aa8b4; --line:#2c3a46;
   --accent:#4fc1c8; --th:#7fa8f5; --ph:#f0aa5a; --thsoft:#1d2c48; --phsoft:#3a2a16; --code:#1d2731; --ball:#15232b; color-scheme:dark}
+/* Step-through animation palette (was undefined on this page, so gate boxes and labels did not render) */
+:root{--paper:#ffffff; --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e; --ang-soft:#fbeedd}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#18212a; --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86; --ang-soft:#3a2a16}}
+:root[data-theme="dark"]{--paper:#18212a; --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86; --ang-soft:#3a2a16}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.65}
 .wrap{max-width:46rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px;display:flex;flex-direction:column;gap:34px}
 h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
