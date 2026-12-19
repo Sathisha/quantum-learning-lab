@@ -115,6 +115,59 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
 .bars i.neg{background:var(--sin)}
 .bars span{font:500 .62rem var(--mono);color:var(--muted)}
 </style>
+<!--dd:css:start--><style>
+.qd{display:flex;flex-direction:column;gap:12px;min-width:0}
+.qd-params{display:flex;flex-wrap:wrap;gap:8px 16px}
+.qd-params label{font:500 .88rem var(--mono);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.qd-steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.qd-pill{flex:0 0 auto;white-space:nowrap;border-radius:999px;font:500 .8rem var(--mono);padding:5px 11px}
+.qd-pill[aria-current=step]{background:var(--ang-soft);border-color:var(--ang);font-weight:600}
+.qd-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qd-b:disabled{opacity:.45;cursor:default}
+.qd-p{background:var(--ang-soft);border-color:var(--ang)}
+.qd-badge{margin-left:auto;font:500 .76rem var(--mono);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--muted)}
+.qd-badge.on{border-color:var(--ok);color:var(--ok)}
+.qd-plotbox{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 8px 10px}
+.qd-plot{position:relative;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px}
+.qd-area{position:relative;height:200px}
+.qd-plot.signed .qd-area:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--muted);opacity:.6}
+.qd-bar{position:absolute;left:14%;right:14%;border-radius:3px;background:var(--cos)}
+.qd-ghost{position:absolute;left:6%;right:6%;height:0;border-top:2px solid var(--muted)}
+.qd-v{font:500 .66rem/1.25 var(--mono);text-align:center;margin-top:5px;min-height:2.5em;white-space:nowrap}
+.qd-l{font:600 .78rem var(--mono);text-align:center;margin-top:2px}
+.qd-l.mk{color:var(--ang);text-decoration:underline;text-underline-offset:3px}
+.qd-plot.dense .qd-v{font-size:.56rem}.qd-plot.dense .qd-l{font-size:.62rem}
+.qd-mean{position:absolute;left:0;right:0;border-top:2px dashed var(--muted);pointer-events:none;transition:opacity .3s;opacity:0}
+.qd-mean span{position:absolute;right:0;top:-19px;font:500 .7rem var(--mono);color:var(--muted);background:var(--paper);padding:0 4px}
+.qd-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--muted);margin-top:10px;padding:0 6px;align-items:center}
+.qd-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.qd-legend i.g,.qd-legend i.m{height:0;width:12px;border-radius:0;border-top:2px solid var(--muted);vertical-align:3px}
+.qd-legend i.m{border-top-style:dashed}
+.qd-wheel{display:inline-block;width:90px;height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(0,62%,52%),hsl(60,62%,52%),hsl(120,62%,52%),hsl(180,62%,52%),hsl(240,62%,52%),hsl(300,62%,52%),hsl(360,62%,52%))}
+.qd-note{color:var(--bad)}
+.qd-cap{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.qd-cap h3{margin:0;font-size:1.05rem}
+.qd-extra:empty{display:none}
+.qd-extra table{font:400 .8rem var(--mono)}
+.qd-extra td.hit{background:var(--ang-soft);font-weight:600}
+.qd-circ{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:4px 0}
+.qd-circ svg{display:block;width:auto;max-width:none;height:auto}
+.qd-circ svg text{font-family:var(--mono)}
+.qd-circ .w{stroke:var(--muted);stroke-width:1.2}
+.qd-circ .wl{font-size:12px}
+.qd-circ .fe{fill:transparent;stroke:var(--line);stroke-width:1.5}
+.qd-circ .fr.on .fe{stroke:var(--ang);stroke-width:2;fill:var(--ang);fill-opacity:.09}
+.qd-circ .has-on .fr:not(.on){opacity:.5}
+.qd-circ .fl{font-size:11px;fill:var(--muted)}
+.qd-circ .bx{fill:var(--paper);stroke:var(--ang);stroke-width:2}
+.qd-circ .bx.ph{stroke:var(--sin)}
+.qd-circ .bt{font-size:12px;fill:var(--ang)}
+.qd-circ .d{fill:var(--ang)}
+.qd-circ .v{stroke:var(--ang);stroke-width:1.6}
+.qd-circ .tg{fill:var(--paper);stroke:var(--ang);stroke-width:1.6}
+.qd-circ .pl{font-size:10px;fill:var(--muted)}
+
+.src{font-size:.92rem;color:var(--muted)}</style><!--dd:css:end-->
 </head><body>
 <nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 22 of 30</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon: finding a hidden string</a> · <a href="../24-phase-estimation/">Phase estimation →</a></div></nav>
 <div class="wrap">
@@ -123,7 +176,7 @@ select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);bord
   <div class="eyebrow">Concept 22 · Part E · Algorithms</div>
   <h1 id="the-quantum-fourier-transform">The quantum Fourier transform</h1>
   <p class="lede">Concept 20 used the Hadamard transform to read a hidden <i>bit-string</i> shift. The <b>quantum Fourier transform</b> (QFT) is the same idea for shifts in ordinary numbers: it changes basis from "which number x?" to "which wave g?", so that a repeating pattern turns into a few sharp peaks. It is the engine of period finding and so of factoring. This page builds it from roots of unity, works two examples by hand, shows the circuit, and counts the gates.</p>
-  <div class="toc"><a href="#basics">Back to basics</a><a href="#why">Why we need it</a><a href="#idea">The idea</a><a href="#def">The definition</a><a href="#small">N = 2 and 4</a><a href="#ex8">Worked: N = 8</a><a href="#period">Period ↔ frequency</a><a href="#play">Try it</a><a href="#circuit">The circuit</a><a href="#catch">The catch</a><a href="#inverse">Inverse QFT</a><a href="#product">Product form</a><a href="#byhand">Qubit by qubit</a><a href="#exercises">Exercises</a></div>
+  <div class="toc"><a href="#basics">Back to basics</a><a href="#why">Why we need it</a><a href="#idea">The idea</a><a href="#def">The definition</a><a href="#small">N = 2 and 4</a><a href="#ex8">Worked: N = 8</a><a href="#period">Period ↔ frequency</a><a href="#play">Try it</a><a href="#circuit">The circuit</a><a href="#catch">The catch</a><a href="#inverse">Inverse QFT</a><a href="#product">Product form</a><a href="#byhand">Qubit by qubit</a><a href="#exercises">Exercises</a><a href="#dd-qft" data-dd="1">Real life + animation</a></div>
 </header>
 
 <section id="symbols">
@@ -330,6 +383,15 @@ coefficients of |00⟩, |01⟩, |10⟩, |11⟩: ½(1, i, −1, −i)
   <p><b>Hardware reality.</b> Chips with around a hundred physical qubits exist today, but error correction needs many physical qubits for each reliable logical qubit, so the number of qubits you can trust through a long QFT is far smaller. Large-scale factoring is still years away.</p>
 </section>
 
+<!--dd:sec:qft:start--><section id="dd-qft">
+  <h2 id="dd-qft-h">In real life: hearing the period of a signal, gate by gate</h2>
+  <p><b>The problem.</b> You have a signal of N samples that repeats every r samples, and you want r (or the frequencies in it). Think of a machine that vibrates every 4th sample, or a seasonal pattern in daily data. The classical tool is the fast Fourier transform: about N·log N steps for N = 2<sup>n</sup> samples, which is n·2<sup>n</sup>.</p>
+  <p><b>What the quantum version does.</b> The QFT acts on the n-qubit state whose amplitudes are the samples, and outputs the state whose amplitudes are the Fourier coefficients. It needs only about n² gates (here: 4 Hadamards, 6 controlled rotations and 2 swaps for n = 4). The animation starts from a pattern with period 4, 2 or 8 on 16 points and shows each wire's gates one at a time. The colour of a bar is its phase, so you can watch the phase ramps appear.</p>
+  <div class="box"><div id="qd-qft"></div></div>
+  <div class="why"><b>Reading the picture.</b> A pattern repeating every r puts all its weight on outputs spaced N/r apart (here 16/r). Starting the pattern later (the shift menu) does not move the peaks; it only turns their colours, because a shift is a phase in Fourier space. That is why the QFT is the right tool for finding periods.</div>
+  <p><b>Honest limits.</b> The output is a quantum state, not a list of numbers. Measuring gives <i>one</i> frequency, at random, weighted by size. You cannot read out all N coefficients, and loading N classical samples into amplitudes already takes N steps. So the QFT never replaces an FFT on your data. It is a <b>subroutine</b>, valuable only when the input state is produced by another quantum step, as in phase estimation (page 24) and Shor (page 27).</p>
+</section>
+<!--dd:sec:qft:end-->
 <section id="mistakes">
   <h2 id="common-mistakes">Common mistakes</h2>
   <ul>
@@ -422,6 +484,590 @@ print(np.allclose(F.conj().T @ F, np.eye(N)))              # True: unitary</div>
 
 </script>
 
+<!--dd:rt:start--><script>
+/* qd: a tiny state-vector stepper. Runs the real gates, shows every amplitude after each stage, measures nothing until the last step. */
+(function(root){
+'use strict';
+var TAU=2*Math.PI;
+function bm(n,q){return 1<<(n-1-q)}
+function ext(i,n,qs){var v=0;for(var k=0;k<qs.length;k++)v=(v<<1)|((i>>(n-1-qs[k]))&1);return v}
+function ins(i,n,qs,v){var m=qs.length;for(var k=0;k<m;k++){var b=1<<(n-1-qs[k]);i=((v>>(m-1-k))&1)?(i|b):(i&~b)}return i}
+function cmask(n,c){var m=0;(c||[]).forEach(function(q){m|=bm(n,q)});return m}
+function zero(n,basis){var N=1<<n,re=new Float64Array(N),im=new Float64Array(N);re[basis||0]=1;return {n:n,re:re,im:im}}
+function clone(s){return {n:s.n,re:s.re.slice(),im:s.im.slice()}}
+function mat(g){
+  var h=Math.SQRT1_2,t=g.th||0;
+  switch(g.t){
+    case 'H':return [h,0,h,0,h,0,-h,0];
+    case 'X':return [0,0,1,0,1,0,0,0];
+    case 'Z':return [1,0,0,0,0,0,-1,0];
+    case 'P':return [1,0,0,0,0,0,Math.cos(t),Math.sin(t)];
+    case 'RY':return [Math.cos(t/2),0,-Math.sin(t/2),0,Math.sin(t/2),0,Math.cos(t/2),0];
+  }
+  throw new Error('gate '+g.t);
+}
+function apply1(s,g){
+  var n=s.n,N=1<<n,b=bm(n,g.q),cm=cmask(n,g.c),m=mat(g);
+  for(var i=0;i<N;i++){
+    if(i&b)continue; if((i&cm)!==cm)continue;
+    var j=i|b,ar=s.re[i],ai=s.im[i],br=s.re[j],bi=s.im[j];
+    s.re[i]=m[0]*ar-m[1]*ai+m[2]*br-m[3]*bi; s.im[i]=m[0]*ai+m[1]*ar+m[2]*bi+m[3]*br;
+    s.re[j]=m[4]*ar-m[5]*ai+m[6]*br-m[7]*bi; s.im[j]=m[4]*ai+m[5]*ar+m[6]*bi+m[7]*br;
+  }
+}
+function applyGate(s,g){
+  if(g.t==='M')return;
+  if(g.seq){g.seq.forEach(function(h){applyGate(s,h)});return}
+  var n=s.n,N=1<<n,cm=cmask(n,g.c),i;
+  if(g.t==='SWAP'){
+    var a=bm(n,g.a),b=bm(n,g.b);
+    for(i=0;i<N;i++){ if((i&cm)!==cm)continue; if((i&a)&&!(i&b)){var j=(i^a)|b,tr=s.re[i],ti=s.im[i];s.re[i]=s.re[j];s.im[i]=s.im[j];s.re[j]=tr;s.im[j]=ti} }
+    return;
+  }
+  if(g.t==='BOX'){
+    if(g.f){
+      var nr=new Float64Array(N),ni=new Float64Array(N),seen=new Uint8Array(N);
+      for(i=0;i<N;i++){
+        var j2=i;
+        if((i&cm)===cm){j2=ins(i,n,g.qs,g.f(ext(i,n,g.qs)))}
+        if(seen[j2])throw new Error('box is not a permutation');
+        seen[j2]=1;nr[j2]=s.re[i];ni[j2]=s.im[i];
+      }
+      s.re=nr;s.im=ni;return;
+    }
+    if(g.ph){
+      for(i=0;i<N;i++){ if((i&cm)!==cm)continue; var a2=g.ph(ext(i,n,g.qs));if(!a2)continue;
+        var c=Math.cos(a2),d=Math.sin(a2),r=s.re[i],q=s.im[i];s.re[i]=r*c-q*d;s.im[i]=r*d+q*c }
+      return;
+    }
+  }
+  apply1(s,g);
+}
+/* ---- frames, stages, states ---- */
+function prepare(spec){
+  var off=0;
+  spec.frames.forEach(function(f){
+    var mx=0;f.gates.forEach(function(g){mx=Math.max(mx,g.col)});
+    f.c0=off;f.c1=off+mx;off+=mx+2;
+    f.gates.forEach(function(g){g.gc=f.c0+g.col});
+  });
+  spec.ncols=off;
+  var byId={};spec.frames.forEach(function(f){byId[f.id]=f});
+  var s=zero(spec.n,spec.basis);
+  if(spec.init)spec.init(s);
+  var states=[clone(s)];
+  spec.stages.forEach(function(st){
+    var f=st.frame?byId[st.frame]:null;
+    if(f)f.gates.forEach(function(g){applyGate(s,g)});
+    if(st.run)st.run(s);
+    states.push(clone(s));
+  });
+  spec.states=states;spec.byId=byId;
+  /* what each state looks like on the chosen register */
+  var v=spec.view;
+  spec.disp=states.map(function(st,idx){return reduce(st,v,idx)});
+  var mx=1e-9;spec.disp.forEach(function(d){d.val.forEach(function(x){mx=Math.max(mx,Math.abs(x))})});
+  spec.ymax=v.ymax||Math.min(1,mx*1.08);
+  return spec;
+}
+function reduce(s,v,idx){
+  var n=s.n,N=1<<n,reg=v.reg,R=1<<reg.length,i,k;
+  var prob=new Float64Array(R),are=new Float64Array(R),aim=new Float64Array(R);
+  var others=[];for(k=0;k<n;k++)if(reg.indexOf(k)<0)others.push(k);
+  var proj=v.proj||[];
+  var projQ=proj.map(function(p){return p.q});
+  var covered=others.every(function(q){return projQ.indexOf(q)>=0});
+  for(i=0;i<N;i++){
+    var vv=ext(i,n,reg);prob[vv]+=s.re[i]*s.re[i]+s.im[i]*s.im[i];
+    if(covered){
+      var wr=1,wi=0;
+      proj.forEach(function(p){var pv=typeof p.vec==='function'?p.vec(idx):p.vec;var bit=(i>>(n-1-p.q))&1,er=pv[bit][0],ei=-pv[bit][1];var t=wr*er-wi*ei;wi=wr*ei+wi*er;wr=t});
+      are[vv]+=wr*s.re[i]-wi*s.im[i];aim[vv]+=wr*s.im[i]+wi*s.re[i];
+    }
+  }
+  var tot=0,nrm=0;for(k=0;k<R;k++){tot+=prob[k];nrm+=are[k]*are[k]+aim[k]*aim[k]}
+  var pure=covered&&Math.abs(nrm-tot)<1e-9;
+  var mode=v.mode;
+  if(!pure&&mode!=='prob')mode='prob';
+  var val=new Float64Array(R),ph=new Float64Array(R);
+  for(k=0;k<R;k++){
+    if(mode==='signed')val[k]=are[k];
+    else if(mode==='phase'){val[k]=Math.hypot(are[k],aim[k]);ph[k]=Math.atan2(aim[k],are[k])}
+    else val[k]=prob[k];
+  }
+  return {mode:mode,asked:v.mode,val:val,ph:ph,prob:prob,re:are,im:aim,pure:pure};
+}
+/* ---- drawing ---- */
+var NS='http://www.w3.org/2000/svg';
+function E(tag,at,par,txt){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e}
+function drawCircuit(svg,spec){
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var nW=spec.wires.length,GY=36,TOP=40,X0=64,colW=[],gaps=6,c;
+  for(c=0;c<spec.ncols;c++)colW[c]=26;
+  spec.frames.forEach(function(f){f.gates.forEach(function(g){
+    if(g.t==='BOX'&&!g.hidden){colW[g.gc]=Math.max(colW[g.gc],Math.max(32,(g.label||'').length*8+14))}
+  })});
+  var xs=[],x=X0;for(c=0;c<spec.ncols;c++){xs[c]=x+colW[c]/2+gaps;x+=colW[c]+gaps*2}
+  var W=x+10,H=TOP+(nW-1)*GY+30;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  var Y=function(q){return TOP+q*GY};
+  for(var q=0;q<nW;q++){
+    E('line',{x1:X0-6,x2:W-6,y1:Y(q),y2:Y(q),'class':'w'},svg);
+    E('text',{x:4,y:Y(q)+4,'class':'wl'},svg,spec.wires[q]+(spec.kets?' '+spec.kets[q]:''));
+  }
+  spec.frames.forEach(function(f){
+    var g=E('g',{'class':'fr','data-f':f.id},svg);
+    var xl=xs[f.c0]-colW[f.c0]/2-gaps-2,xr=xs[f.c1]+colW[f.c1]/2+gaps+2;
+    E('rect',{'class':'fe',x:xl,y:TOP-26,width:xr-xl,height:(nW-1)*GY+52,rx:8},g);
+    E('text',{'class':'fl',x:xl+5,y:TOP-31},g,f.name);
+    f.gates.forEach(function(gt){if(!gt.hidden)drawGate(g,gt,xs[gt.gc],Y,colW[gt.gc])});
+  });
+}
+function dot(g,x,y){E('circle',{'class':'d',cx:x,cy:y,r:4.5},g)}
+function drawGate(g,gt,x,Y,cw){
+  var ctr=gt.c||[],ys=ctr.map(Y),t;
+  if(gt.t==='SWAP'){
+    var ya=Y(gt.a),yb=Y(gt.b);
+    ctr.forEach(function(q){dot(g,x,Y(q))});
+    var all=ys.concat([ya,yb]);E('line',{'class':'v',x1:x,x2:x,y1:Math.min.apply(null,all),y2:Math.max.apply(null,all)},g);
+    [ya,yb].forEach(function(y){E('line',{'class':'v',x1:x-6,x2:x+6,y1:y-6,y2:y+6},g);E('line',{'class':'v',x1:x-6,x2:x+6,y1:y+6,y2:y-6},g)});
+    return;
+  }
+  if(gt.t==='BOX'){
+    var y0=Y(Math.min.apply(null,gt.qs)),y1=Y(Math.max.apply(null,gt.qs));
+    if(ys.length){var lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys);E('line',{'class':'v',x1:x,x2:x,y1:Math.min(lo,y0),y2:Math.max(hi,y1)},g);ys.forEach(function(y){dot(g,x,y)})}
+    E('rect',{'class':'bx'+(gt.cls?' '+gt.cls:''),x:x-cw/2,y:y0-13,width:cw,height:y1-y0+26,rx:5},g);
+    E('text',{'class':'bt',x:x,y:(y0+y1)/2+4,'text-anchor':'middle'},g,gt.label||'U');
+    return;
+  }
+  var yt=Y(gt.q);
+  if(ys.length){var l2=Math.min.apply(null,ys.concat([yt])),h2=Math.max.apply(null,ys.concat([yt]));E('line',{'class':'v',x1:x,x2:x,y1:l2,y2:h2},g);ys.forEach(function(y){dot(g,x,y)})}
+  if(gt.t==='M'){
+    E('rect',{'class':'bx',x:x-13,y:yt-13,width:26,height:26,rx:4},g);
+    E('path',{'class':'v',d:'M'+(x-7)+' '+(yt+5)+' A7 7 0 0 1 '+(x+7)+' '+(yt+5),fill:'none'},g);
+    E('line',{'class':'v',x1:x,y1:yt+5,x2:x+5,y2:yt-6},g);return;
+  }
+  if(ctr.length&&gt.t==='X'){
+    E('circle',{'class':'tg',cx:x,cy:yt,r:9},g);E('line',{'class':'v',x1:x-9,x2:x+9,y1:yt,y2:yt},g);E('line',{'class':'v',x1:x,x2:x,y1:yt-9,y2:yt+9},g);return;
+  }
+  if(ctr.length&&(gt.t==='Z'||gt.t==='P')){
+    dot(g,x,yt);
+    if(gt.t==='P'&&gt.label)E('text',{'class':'pl',x:x+7,y:yt-7},g,gt.label);
+    return;
+  }
+  var lab=gt.label||gt.t;
+  E('rect',{'class':'bx',x:x-13,y:yt-13,width:26,height:26,rx:4},g);
+  E('text',{'class':'bt',x:x,y:yt+4,'text-anchor':'middle'},g,lab);
+}
+/* ---- UI ---- */
+function hue(a){var h=((a/TAU)%1+1)%1*360;return 'hsl('+h.toFixed(0)+',62%,52%)'}
+function fmt(x,d){var s=Math.abs(x).toFixed(d==null?3:d);return (x<0&&+s!==0?'−':'')+s}
+function mount(rootEl,build,paramDefs){
+  var params={};(paramDefs||[]).forEach(function(p){params[p.id]=p.value});
+  var spec,k=0,shown,prevShown,raf=0,timer=0,playing=false;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  rootEl.classList.add('qd');
+  rootEl.innerHTML='<div class="qd-params"></div><div class="qd-steps" role="group" aria-label="Steps"></div>'+
+   '<div class="qd-ctl"><button type="button" class="qd-b" data-a="back" aria-label="Previous step">←</button><button type="button" class="qd-b qd-p" data-a="play">Play</button><button type="button" class="qd-b" data-a="next" aria-label="Next step">→</button><button type="button" class="qd-b" data-a="restart">Restart</button><span class="qd-badge"></span></div>'+
+   '<div class="qd-plotbox"><div class="qd-plot"></div><div class="qd-legend"></div></div>'+
+   '<div class="qd-cap" aria-live="polite"><h3 id="section"></h3><p></p></div><div class="qd-extra"></div><div class="readout qd-read"></div>'+
+   '<div class="qd-circ"><svg role="img"></svg></div>';
+  var q=function(s){return rootEl.querySelector(s)};
+  var elParams=q('.qd-params'),elSteps=q('.qd-steps'),elPlot=q('.qd-plot'),elLegend=q('.qd-legend'),elBadge=q('.qd-badge'),
+      elH=q('.qd-cap h3'),elP=q('.qd-cap p'),elX=q('.qd-extra'),elR=q('.qd-read'),elC=q('.qd-circ'),svg=q('svg');
+  (paramDefs||[]).forEach(function(p){
+    var l=document.createElement('label');l.textContent=p.label+' ';
+    var s=document.createElement('select');s.id=rootEl.id+'-'+p.id;
+    p.options.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if(String(o[0])===String(p.value))op.selected=true;s.appendChild(op)});
+    s.addEventListener('change',function(){params[p.id]=p.num?+s.value:s.value;stop();setup()});
+    l.appendChild(s);elParams.appendChild(l);
+  });
+  var bars=[];
+  function setup(){
+    spec=prepare(build(params));
+    k=0;
+    elSteps.innerHTML='';
+    var names=['Start'].concat(spec.stages.map(function(s){return s.pill||s.title}));
+    names.forEach(function(nm,i){var b=document.createElement('button');b.type='button';b.className='qd-pill';b.textContent=nm;b.addEventListener('click',function(){stop();go(i)});elSteps.appendChild(b)});
+    drawCircuit(svg,spec);
+    /* plot skeleton */
+    var d0=spec.disp[0],R=d0.val.length;
+    elPlot.innerHTML='';elPlot.style.setProperty('--cols',R);elPlot.classList.toggle('dense',R>16);
+    bars=[];
+    for(var i=0;i<R;i++){
+      var c=document.createElement('div');c.className='qd-col';
+      c.innerHTML='<div class="qd-area"><div class="qd-ghost"></div><div class="qd-bar"></div></div><div class="qd-v"></div><div class="qd-l"></div>';
+      elPlot.appendChild(c);
+      bars.push({bar:c.querySelector('.qd-bar'),ghost:c.querySelector('.qd-ghost'),v:c.querySelector('.qd-v'),l:c.querySelector('.qd-l'),area:c.querySelector('.qd-area')});
+      bars[i].l.textContent=spec.view.label?spec.view.label(i):i.toString(2).padStart(Math.log2(R),'0');
+      if(spec.view.mark&&spec.view.mark(i))bars[i].l.classList.add('mk');
+    }
+    var meanEl=document.createElement('div');meanEl.className='qd-mean';meanEl.innerHTML='<span></span>';elPlot.appendChild(meanEl);bars.mean=meanEl;
+    shown=Array.prototype.slice.call(spec.disp[0].val);
+    go(0,true);
+  }
+  function areaH(){return bars[0].area.clientHeight||200}
+  function paint(vals,dispIdx,prevIdx){
+    var d=spec.disp[dispIdx],H=areaH(),signed=d.mode==='signed',base=signed?H/2:H,sc=(base-4)/spec.ymax;
+    elPlot.classList.toggle('signed',signed);
+    for(var i=0;i<vals.length;i++){
+      var x=vals[i],b=bars[i],px=Math.abs(x)*sc;
+      b.bar.style.height=px+'px';
+      if(signed){
+        if(x>=0){b.bar.style.bottom=base+'px';b.bar.style.top='auto'}else{b.bar.style.top=base+'px';b.bar.style.bottom='auto'}
+        b.bar.style.background=x>=0?'var(--cos)':'var(--sin)';
+      }else{
+        b.bar.style.bottom='0';b.bar.style.top='auto';
+        b.bar.style.background=d.mode==='phase'?hue(d.ph[i]):'var(--cos)';
+      }
+      var pv=spec.disp[prevIdx].val[i];
+      b.ghost.style.top=(signed?(base-pv*sc):(H-Math.abs(pv)*sc))+'px';
+      b.ghost.style.opacity=(dispIdx===0?0:.6);
+    }
+  }
+  function words(i){
+    var d=spec.disp[k];
+    if(d.mode==='signed')return fmt(d.val[i],2);
+    if(d.mode==='phase')return fmt(d.val[i],2)+'<br>'+Math.round(((d.ph[i]*180/Math.PI)%360+360)%360)+'°';
+    if(d.val[i]<0.0005)return '';
+    return (d.val[i]*100).toFixed(d.val[i]<0.1?1:0)+'%';
+  }
+  function labels(){
+    var d=spec.disp[k];
+    for(var i=0;i<bars.length;i++)bars[i].v.innerHTML=words(i);
+    var m=spec.stages[k-1]&&spec.stages[k-1].mean;
+    if(d.mode==='signed'&&m){
+      var arr=m==='prev'?spec.disp[k-1].val:d.val,mean=0;for(var i2=0;i2<arr.length;i2++)mean+=arr[i2];mean/=arr.length;
+      var H=areaH(),base=H/2,sc=(base-4)/spec.ymax,area=bars[0].area,top=area.offsetTop;
+      bars.mean.style.top=(top+base-mean*sc)+'px';bars.mean.firstChild.textContent='mean '+fmt(mean,3);bars.mean.style.opacity=1;
+    }else bars.mean.style.opacity=0;
+  }
+  function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+  function animate(from,to,dispIdx,prevIdx){
+    cancelAnimationFrame(raf);
+    if(reduce||from.length!==to.length){shown=to.slice();paint(shown,dispIdx,prevIdx);return}
+    var t0=performance.now(),D=800;
+    (function tick(now){var t=Math.min(1,(now-t0)/D),e=ease(t);
+      shown=from.map(function(x,i){return x+(to[i]-x)*e});paint(shown,dispIdx,prevIdx);
+      if(t<1)raf=requestAnimationFrame(tick)})(t0);
+  }
+  function go(i,first){
+    k=Math.max(0,Math.min(spec.stages.length,i));
+    var d=spec.disp[k],st=k>0?spec.stages[k-1]:null;
+    var info={k:k,d:d,disp:spec.disp,state:spec.states[k],spec:spec,params:params};
+    Array.prototype.forEach.call(elSteps.children,function(b,j){if(j===k)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+    elH.textContent=k===0?(spec.startTitle||'Start'):st.title;
+    var txt=k===0?(spec.startText||''):st.text;elP.innerHTML=typeof txt==='function'?txt(info):txt;
+    var meas=st&&st.measure;elBadge.textContent=meas?'measured':'not measured';elBadge.className='qd-badge'+(meas?' on':'');
+    q('[data-a=back]').disabled=k===0;q('[data-a=next]').disabled=k===spec.stages.length;
+    q('.qd-p').textContent=playing?'Pause':(k===spec.stages.length?'Replay':'Play');
+    var legend=d.mode==='signed'?'<span><i style="background:var(--cos)"></i>positive amplitude</span><span><i style="background:var(--sin)"></i>negative amplitude</span><span><i class="g"></i>previous step</span><span><i class="m"></i>mean</span>'
+      :d.mode==='phase'?'<span>Bar height = amplitude size. Colour = phase:</span><span class="qd-wheel"></span><span><i class="g"></i>previous step</span>'
+      :'<span>Bar height = chance of reading this value if you measured now.</span><span><i class="g"></i>previous step</span>';
+    if(d.asked!==d.mode)legend+='<span class="qd-note">This register is entangled with the rest, so only probabilities mean anything here.</span>';
+    elLegend.innerHTML=legend;
+    elX.innerHTML=spec.extra?spec.extra(info)||'':'';
+    var ro=spec.readout?spec.readout(info):'';elR.textContent=Array.isArray(ro)?ro.join('\n'):ro;
+    elR.style.display=ro?'block':'none';
+    var from=shown||Array.prototype.slice.call(spec.disp[0].val);
+    labels();
+    animate(first?Array.prototype.slice.call(d.val):from,Array.prototype.slice.call(d.val),k,Math.max(0,k-1));
+    if(first)paint(Array.prototype.slice.call(d.val),k,Math.max(0,k-1));
+    labels();
+    var fr=st&&st.frame;
+    svg.classList.toggle('has-on',!!fr);
+    Array.prototype.forEach.call(svg.querySelectorAll('.fr'),function(g){g.classList.toggle('on',g.getAttribute('data-f')===fr)});
+    if(fr){var rc=svg.querySelector('.fr.on .fe');if(rc){var left=Math.max(0,(+rc.getAttribute('x'))-16);try{elC.scrollTo({left:left,behavior:reduce?'auto':'smooth'})}catch(e){elC.scrollLeft=left}}}
+    else elC.scrollLeft=0;
+  }
+  function stop(){playing=false;clearTimeout(timer);q('.qd-p').textContent=k===spec.stages.length?'Replay':'Play'}
+  function play(){
+    if(k===spec.stages.length)go(0);
+    playing=true;q('.qd-p').textContent='Pause';
+    (function loop(){timer=setTimeout(function(){if(!playing)return;if(k<spec.stages.length){go(k+1);loop()}else stop()},3600)})();
+  }
+  rootEl.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;
+    var a=b.getAttribute('data-a');
+    if(a==='play'){playing?stop():play()}else{stop();if(a==='next')go(k+1);else if(a==='back')go(k-1);else go(0)}
+  });
+  window.addEventListener('resize',function(){if(spec){paint(shown,k,Math.max(0,k-1));labels()}});
+  setup();
+  return {go:go,spec:function(){return spec}};
+}
+var API={prepare:prepare,zero:zero,clone:clone,applyGate:applyGate,reduce:reduce,mount:mount,ext:ext,ins:ins};
+if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.QD=API;
+})(typeof window!=='undefined'?window:this);
+
+/* Eight algorithm demos for the stepper in qd-engine.js. Each build(params) returns a spec; the engine runs the gates. */
+(function(root){
+'use strict';
+var PI=Math.PI,H2=Math.SQRT1_2;
+var KET0=[[1,0],[0,0]],KET1=[[0,0],[1,0]],MINUS=[[H2,0],[-H2,0]];
+function g(t,q,col,x){var o={t:t,q:q,col:col};if(x)for(var k in x)o[k]=x[k];return o}
+function bits(v,n){return v.toString(2).padStart(n,'0')}
+function pc(x,d){return (x*100).toFixed(d==null?1:d)+'%'}
+function f3(x){var s=Math.abs(x).toFixed(3);return (x<0&&+s!==0?'−':'')+s}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function table(rows,hit){return '<div class="scroll"><table>'+rows.map(function(r,i){return '<tr>'+r.map(function(c,j){var h=hit&&hit(i,j)?' class="hit"':'';return (i===0?'<th>':'<td'+h+'>')+c+(i===0?'</th>':'</td>')}).join('')+'</tr>'}).join('')+'</table></div>'}
+function readLast(n,wires){return wires.map(function(q){return g('M',q,0)})}
+
+/* ---------- 1. Deutsch–Jozsa, 3 input bits ---------- */
+var DJ={
+  const0:{name:'always 0',f:function(){return 0},gates:function(){return [g('BOX',3,0,{qs:[3],f:function(v){return v},label:'f = 0',hidden:false})]}},
+  const1:{name:'always 1',f:function(){return 1},gates:function(){return [g('X',3,0)]}},
+  parity:{name:'x₀ ⊕ x₁ ⊕ x₂',f:function(x){return ((x>>2)^(x>>1)^x)&1},gates:function(){return [g('X',3,0,{c:[0]}),g('X',3,1,{c:[1]}),g('X',3,2,{c:[2]})]}},
+  bit0:{name:'x₀',f:function(x){return (x>>2)&1},gates:function(){return [g('X',3,0,{c:[0]})]}},
+  major:{name:'majority(x₀, x₁, x₂)',f:function(x){var a=(x>>2)&1,b=(x>>1)&1,c=x&1;return (a&b)^(a&c)^(b&c)},gates:function(){return [g('X',3,0,{c:[0,1]}),g('X',3,1,{c:[0,2]}),g('X',3,2,{c:[1,2]})]}},
+  and:{name:'x₀ AND x₁ (breaks the promise)',f:function(x){return ((x>>2)&1)&((x>>1)&1)},gates:function(){return [g('X',3,0,{c:[0,1]})]}}
+};
+function djSpec(p){
+  var o=DJ[p.f],n=4;
+  var ones=0;for(var x=0;x<8;x++)ones+=o.f(x);
+  var kind=ones===0||ones===8?'constant':(ones===4?'balanced':'neither');
+  return {
+    n:n,wires:['x₀','x₁','x₂','y'],kets:['|0⟩','|0⟩','|0⟩','|0⟩'],
+    frames:[
+      {id:'prep',name:'prepare',gates:[g('X',3,0),g('H',0,1),g('H',1,1),g('H',2,1),g('H',3,1)]},
+      {id:'oracle',name:'oracle U_f',gates:o.gates()},
+      {id:'had',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0)]},
+      {id:'read',name:'read x',gates:readLast(3,[0,1,2])}
+    ],
+    stages:[
+      {pill:'Prepare',frame:'prep',title:'Prepare: X on y, then H on everything',text:'The input wires go into an equal superposition of all 8 inputs (amplitude 0.354 each). The helper wire y goes to |−⟩. Only the x wires are plotted: y stays in |−⟩ for the rest of the run, so it can be left out without losing anything.'},
+      {pill:'Oracle',frame:'oracle',title:'The oracle writes f into the signs',text:function(i){return 'Because y is in |−⟩, calling the box does not change y. It puts the sign (−1)^f(x) on each x instead. Here f = '+o.name+', which is 1 for '+ones+' of the 8 inputs, so '+ones+' bars flip. Nothing was measured, and the chances are still 12.5% each.'}},
+      {pill:'Hadamards',frame:'had',title:'H on the x wires: interference',text:function(i){var a0=i.d.val[0];return 'Each output amplitude adds up all eight signed contributions. The amplitude on |000⟩ is (1/8)·(sum of the signs) = '+f3(a0)+'. '+(kind==='constant'?'All signs agree, so everything piles onto |000⟩.':kind==='balanced'?'Half the signs are + and half are −, so |000⟩ cancels to exactly 0.':'This f is neither constant nor balanced, so the promise is broken and the answer is not clean: |000⟩ keeps probability '+pc(a0*a0)+'.')}},
+      {pill:'Read',frame:'read',measure:true,title:'Measure the x wires',text:function(i){var p0=i.d.prob[0];return 'Chance of reading 000: '+pc(p0)+'. '+(kind==='neither'?'Outside the promise, a single run cannot tell you the type, which is why the promise matters.':'So one run decides it: all zeros means constant, anything else means balanced. The box was called once.')}}
+    ],
+    view:{mode:'signed',reg:[0,1,2],proj:[{q:3,vec:function(k){return k===0?KET0:MINUS}}]},
+    extra:function(i){var r1=['x'],r2=['f(x)'];for(var x=0;x<8;x++){r1.push(bits(x,3));r2.push(o.f(x))}return table([r1,r2],function(r,c){return r===1&&c>0&&o.f(c-1)===1})},
+    readout:function(i){return ['Box: f = '+o.name+' ('+ones+' ones out of 8, '+kind+')',i.k>=3?'P(x = 000) = '+pc(i.d.prob[0],1)+'   (classical worst case: 5 calls)':'']}
+  };
+}
+
+/* ---------- 2. Bernstein–Vazirani, 4 input bits ---------- */
+function bvSpec(p){
+  var s=p.s,n=5,og=[],col=0;
+  for(var i=0;i<4;i++)if((s>>(3-i))&1)og.push(g('X',4,col++,{c:[i]}));
+  return {
+    n:n,wires:['x₀','x₁','x₂','x₃','y'],kets:['|0⟩','|0⟩','|0⟩','|0⟩','|0⟩'],
+    frames:[
+      {id:'prep',name:'prepare',gates:[g('X',4,0),g('H',0,1),g('H',1,1),g('H',2,1),g('H',3,1),g('H',4,1)]},
+      {id:'oracle',name:'oracle: y ⊕= s·x',gates:og},
+      {id:'had',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0),g('H',3,0)]},
+      {id:'read',name:'read x',gates:readLast(4,[0,1,2,3])}
+    ],
+    stages:[
+      {pill:'Prepare',frame:'prep',title:'Prepare: all 16 inputs at once, y in |−⟩',text:'Equal amplitude 0.25 on every 4-bit input. y sits in |−⟩ and is left out of the plot.'},
+      {pill:'Oracle',frame:'oracle',title:'One call: signs (−1)^(s·x)',text:function(){var cnt=0;for(var x=0;x<16;x++)if(parity(s&x))cnt++;return 'The box computes the parity of the bits of x that sit under the 1s of the secret, written s·x. One CNOT per 1 in s builds it ('+og.length+' here). '+cnt+' of the 16 bars flip sign: exactly the x with s·x = 1. The sign pattern is a wave, and the wave is the secret.'}},
+      {pill:'Hadamards',frame:'had',title:'H on every wire turns the wave into one bar',text:function(i){return 'The Hadamards add the 16 signed amplitudes back up for each output y. Every y except one cancels to zero. The surviving bar is y = '+bits(s,4)+', with amplitude '+f3(i.d.val[s])+', so it is the secret.'}},
+      {pill:'Read',frame:'read',measure:true,title:'Measure',text:function(i){return 'You read '+bits(s,4)+' with probability '+pc(i.d.prob[s])+'. The secret came out of one call to the box.'}}
+    ],
+    view:{mode:'signed',reg:[0,1,2,3],proj:[{q:4,vec:function(k){return k===0?KET0:MINUS}}]},
+    readout:function(i){return ['Secret s = '+bits(s,4),'Classical: 4 calls (try x = 1000, 0100, 0010, 0001).','Quantum: 1 call.']}
+  };
+}
+function parity(v){var c=0;while(v){c^=v&1;v>>=1}return c}
+
+/* ---------- 3. Simon, 3-bit inputs ---------- */
+var SIM_P=[1,0,3,4,2,6,7,5],SIM_K1=6,SIM_K2=3;
+function simonF(p){
+  var f=[],s;
+  if(p.v==='cipher'){s=SIM_K1;for(var x=0;x<8;x++)f.push(SIM_P[x^SIM_K1]^SIM_K2^SIM_P[x]);return {f:f,s:s,piv:-1}}
+  s=parseInt(p.v,2);var piv=0;for(var i=0;i<3;i++)if((s>>(2-i))&1){piv=i;break}
+  for(var x2=0;x2<8;x2++)f.push(x2^(((x2>>(2-piv))&1)?s:0));
+  return {f:f,s:s,piv:piv};
+}
+function simonSpec(p){
+  var F=simonF(p),f=F.f,s=F.s,n=6,og=[],col=0,i;
+  if(p.v==='cipher'){
+    og=[g('BOX',0,0,{qs:[0,1,2,3,4,5],f:function(v){var x=v>>3,y=v&7;return (x<<3)|(y^f[x])},label:'U_f'})];
+  }else{
+    for(i=0;i<3;i++)og.push(g('X',3+i,col++,{c:[i]}));
+    for(i=0;i<3;i++)if((s>>(2-i))&1)og.push(g('X',3+i,col++,{c:[F.piv]}));
+  }
+  function allowed(){var a=[];for(var y=0;y<8;y++)if(!parity(y&s))a.push(bits(y,3));return a}
+  return {
+    n:n,wires:['x₀','x₁','x₂','y₀','y₁','y₂'],kets:['|0⟩','|0⟩','|0⟩','|0⟩','|0⟩','|0⟩'],
+    frames:[
+      {id:'h1',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0)]},
+      {id:'oracle',name:p.v==='cipher'?'oracle: f(x) = E(x) ⊕ P(x)':'oracle',gates:og},
+      {id:'h2',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0)]},
+      {id:'read',name:'read x',gates:readLast(3,[0,1,2])}
+    ],
+    stages:[
+      {pill:'Hadamards',frame:'h1',title:'All 8 inputs at once',text:'The x wires go into an equal superposition, 12.5% for each of the 8 inputs. The y wires are still |000⟩.'},
+      {pill:'Oracle',frame:'oracle',title:'Write f(x) into the y wires',text:function(){return 'The state is now the sum over x of |x⟩|f(x)⟩. Inputs that share an f value are tied together in pairs {x, x⊕s}. The plot shows the x wires alone, and it still looks flat: the pairing lives in the correlation with y, not in the x chances. The table below shows the pairs. (Looking at y now would pick one pair at random and leave x in an equal mix of its two members.)'}},
+      {pill:'Hadamards',frame:'h2',title:'H on x: interference removes half the outcomes',text:function(i){return 'Each pair {x, x⊕s} interferes. The outputs y with y·s = 1 cancel and the outputs with y·s = 0 add. Only '+allowed().length+' of 8 outputs survive, '+pc(1/4)+' each: '+allowed().join(', ')+'. Every one of them satisfies y·s = 0, which is a linear equation about the secret.'}},
+      {pill:'Read',frame:'read',measure:true,title:'Measure x',text:function(){return 'You get one of the '+allowed().length+' allowed values, at random. Each run gives one equation y·s = 0. About n = 3 runs with independent y give enough equations to solve for s = '+bits(s,3)+' (the all-zero y tells you nothing and is just retried).'}}
+    ],
+    view:{mode:'prob',reg:[0,1,2]},
+    extra:function(i){
+      if(i.k<2)return '';
+      var groups={},x;for(x=0;x<8;x++){(groups[f[x]]=groups[f[x]]||[]).push(x)}
+      var rows=[['f(x)','inputs that give it','difference x⊕x′']];
+      Object.keys(groups).sort(function(a,b){return a-b}).forEach(function(k){var xs=groups[k];rows.push([bits(+k,3),xs.map(function(v){return bits(v,3)}).join(' and '),xs.length===2?bits(xs[0]^xs[1],3):'—'])});
+      return table(rows);
+    },
+    readout:function(i){return ['Hidden s = '+bits(s,3)+(p.v==='cipher'?'   (the key k₁ of the toy cipher)':''),'Classical: about 2^(n/2) calls to find a collision (about 3 here).','Quantum: about n calls, each giving one equation.']}
+  };
+}
+
+/* ---------- 4. Quantum Fourier transform, 4 qubits ---------- */
+function qftGates(n){
+  var out=[],j,m;
+  for(j=0;j<n;j++){var fr=[g('H',j,0)];for(m=j+1;m<n;m++)fr.push(g('P',j,m-j,{c:[m],th:PI/Math.pow(2,m-j),label:'R'+(m-j+1)}));out.push({id:'q'+j,name:'qubit '+j,gates:fr})}
+  var sw=[],a=0,b=n-1,c=0;while(a<b){sw.push({t:'SWAP',a:a,b:b,col:c++});a++;b--}
+  out.push({id:'swap',name:'reverse order',gates:sw});
+  return out;
+}
+function flat(frames){var o=[];frames.forEach(function(f){f.gates.forEach(function(x){o.push(x)})});return o}
+function inverseGates(list){return list.slice().reverse().map(function(x){return x.t==='P'?Object.assign({},x,{th:-x.th}):x})}
+function qftSpec(p){
+  var n=4,N=16,fr=qftGates(n),per=p.period,sh=p.shift%per;
+  var peaks=[];for(var k=0;k<N;k+=N/per)peaks.push(k);
+  var frames=fr.concat([{id:'read',name:'read',gates:readLast(n,[0,1,2,3])}]);
+  var tx=[
+    'The first (most significant) wire gets a Hadamard, then a controlled rotation from each of the three wires below it. This wire now carries the slowest wave. The wires are not yet in the right order.',
+    'Second wire: Hadamard, then rotations from the wires below.',
+    'Third wire: Hadamard and one rotation.',
+    'Last wire: just a Hadamard.',
+    'The circuit writes the answer with the wires in reverse order, so two swaps put them right.'
+  ];
+  var stages=fr.map(function(f,i){return {pill:i<4?'Wire '+i:'Swaps',frame:f.id,title:i<4?'Wire '+i+': Hadamard and rotations':'Reverse the wire order',text:tx[i]}});
+  stages[4].text=function(inf){return tx[4]+' The output has weight on k = '+peaks.join(', ')+' only, each of size '+f3(inf.d.val[peaks[0]])+'. Its colour changes by '+(360*sh/N)+'° from one peak to the next, because the pattern starts at '+sh+' and not at 0.'};
+  stages.push({pill:'Read',frame:'read',measure:true,title:'Measure: one peak, at random',text:'A measurement returns one of the peaks, each with probability '+pc(1/per,0)+'. A single reading gives a multiple of N/period = '+(N/per)+'. Two or three readings pin down the period.'});
+  return {
+    n:n,wires:['q₀','q₁','q₂','q₃'],kets:['','','',''],
+    startTitle:'Input: a pattern that repeats every '+per,
+    startText:'The input puts equal amplitude on every x that is '+sh+' more than a multiple of '+per+', and nothing elsewhere: x = '+(function(){var a=[];for(var x=sh;x<N;x+=per)a.push(x);return a.join(', ')})()+'. This state is simply given; building it is another problem.',
+    init:function(s){s.re[0]=0;var cnt=0,x;for(x=sh;x<N;x+=per)cnt++;for(x=sh;x<N;x+=per)s.re[x]=1/Math.sqrt(cnt)},
+    frames:frames,stages:stages,
+    view:{mode:'phase',reg:[0,1,2,3],label:function(i){return String(i)}},
+    readout:function(i){return ['Plot labels are the number k (0 to 15), not bits.','Period '+per+' in x  ⇒  peaks every '+(N/per)+' in k.',i.k===0?'':'Nonzero amplitudes now: '+Array.prototype.map.call(i.d.val,function(v,k){return v>1e-9?k:null}).filter(function(v){return v!==null}).join(', ')]}
+  };
+}
+
+/* ---------- 5. Phase estimation, 4 counting qubits ---------- */
+function qpeSpec(p){
+  var t=4,n=5,phi=p.phi,fr=qftGates(t),inv=inverseGates(flat(fr));
+  var frames=[{id:'h',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0),g('H',3,0)]}];
+  var pw=[8,4,2,1];
+  pw.forEach(function(e,j){frames.push({id:'u'+j,name:'U^'+e,gates:[g('BOX',4,0,{qs:[4],c:[j],ph:function(v){return v===1?2*PI*phi*e:0},label:'U'+(e>1?'^'+e:'')})]})});
+  frames.push({id:'iqft',name:'inverse QFT',gates:[g('BOX',0,0,{qs:[0,1,2,3],seq:inv,label:'QFT†',cls:'ph'})]});
+  frames.push({id:'read',name:'read',gates:readLast(4,[0,1,2,3])});
+  function top(i){var idx=[];for(var k=0;k<16;k++)idx.push(k);idx.sort(function(a,b){return i.d.prob[b]-i.d.prob[a]});return idx}
+  var stages=[
+    {pill:'Hadamards',frame:'h',title:'Counting wires into superposition',text:'Four counting wires get a Hadamard: amplitude 0.25 on every value y from 0 to 15, all with phase 0. The fifth wire holds the eigenstate |1⟩, which the gate U multiplies by e^(2πiφ). It is left out of the plot because it never changes.'}
+  ];
+  pw.forEach(function(e,j){stages.push({pill:'U'+(e>1?'^'+e:'')+' from q'+j,frame:'u'+j,title:'Kickback from wire '+j+': U^'+e,text:j===0?'If wire 0 is 1, the eigenstate picks up the phase of U⁸, which is e^(2πi·8φ). That phase belongs to the whole term, so it lands on the control wire. The colours below start to turn: every y with first bit 1 has been rotated by '+(360*((8*phi)%1)).toFixed(1)+'°.':'Same trick with U^'+e+': every y whose bit '+j+' is 1 is rotated by '+(360*((e*phi)%1)).toFixed(1)+'° more.'})});
+  stages.push({pill:'QFT†',frame:'iqft',title:'Inverse QFT: turn the phase ramp into a number',text:function(i){var ix=top(i);return 'Before this step the colours form a steady ramp: y is rotated by 2π·φ·y. That is a wave of "frequency" φ, and the inverse QFT converts a wave into its frequency. Most weight lands on y = '+ix[0]+' (chance '+pc(i.d.prob[ix[0]])+'), which means φ ≈ '+ix[0]+'/16 = '+(ix[0]/16)+'.'+(Math.abs(phi*16-Math.round(phi*16))<1e-9?' Here φ is exactly a 4-bit fraction, so the peak is a single bar.':' Here φ is not an exact 4-bit fraction, so some weight spills onto the neighbours (next best y = '+ix[1]+', chance '+pc(i.d.prob[ix[1]])+').')}});
+  stages.push({pill:'Read',frame:'read',measure:true,title:'Measure the counting wires',text:function(i){var ix=top(i);return 'You read y = '+ix[0]+' with probability '+pc(i.d.prob[ix[0]])+', so your estimate is φ ≈ '+ix[0]+'/16 = '+(ix[0]/16)+'. The true value is '+phi.toFixed(4)+'.'}});
+  return {
+    n:n,basis:1,wires:['q₀','q₁','q₂','q₃','eig'],kets:['|0⟩','|0⟩','|0⟩','|0⟩','|1⟩'],
+    frames:frames,stages:stages,
+    view:{mode:'phase',reg:[0,1,2,3],proj:[{q:4,vec:KET1}],label:function(i){return String(i)}},
+    readout:function(i){return ['True phase φ = '+phi.toFixed(4)+' of a full turn. Plot labels are y (0 to 15); the estimate is y/16.']}
+  };
+}
+
+/* ---------- 6. Grover on three jobs (A, B, C; helpers h1, h2) ---------- */
+function groverJobsSpec(){
+  var oracle=[g('X',3,0,{c:[0]}),g('X',3,1,{c:[1]}),g('X',4,2,{c:[1]}),g('X',4,3,{c:[2]}),g('Z',2,4,{c:[3,4]}),
+              g('X',4,5,{c:[2]}),g('X',4,6,{c:[1]}),g('X',3,7,{c:[1]}),g('X',3,8,{c:[0]})];
+  var diff=[g('H',0,0),g('H',1,0),g('H',2,0),g('X',0,1),g('X',1,1),g('X',2,1),g('Z',2,2,{c:[0,1]}),g('X',0,3),g('X',1,3),g('X',2,3),g('H',0,4),g('H',1,4),g('H',2,4),
+            g('BOX',0,0,{qs:[0],ph:function(){return PI},hidden:true})];
+  var SOLN=5;
+  return {
+    n:5,wires:['A','B','C','h₁','h₂'],kets:['|0⟩','|0⟩','|0⟩','|0⟩','|0⟩'],
+    frames:[
+      {id:'h',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0)]},
+      {id:'oracle',name:'oracle: A≠B, B≠C, C=1',gates:oracle},
+      {id:'diff',name:'diffusion',gates:diff},
+      {id:'read',name:'read',gates:readLast(3,[0,1,2])}
+    ],
+    stages:[
+      {pill:'Hadamards',frame:'h',title:'All 8 schedules at once',text:'Each schedule (A, B, C each 0 = morning or 1 = afternoon) has the same amplitude, 1/√8 = 0.354. Measuring now would give each 12.5%. The helper wires h₁, h₂ stay at |0⟩ between steps, so they are left out of the plot.'},
+      {pill:'Oracle 1',frame:'oracle',mean:'cur',title:'Oracle, round 1: flip the sign of the valid schedule',text:'Compute: four CNOTs leave h₁ = A⊕B and h₂ = B⊕C on the helpers. Mark: a CCZ flips the sign only if h₁, h₂ and C are all 1, which means all three rules hold. Uncompute: the same CNOTs reversed return the helpers to |0⟩. Only |101⟩ passes, so only that bar goes negative. The mean drops a little (dashed line).'},
+      {pill:'Diffusion 1',frame:'diff',mean:'prev',title:'Diffusion, round 1: reflect about the mean',text:function(i){return 'Every amplitude a becomes 2·mean − a, where mean is the dashed line. The seven wrong schedules drop to '+f3(i.d.val[0])+' and |101⟩ rises to '+f3(i.d.val[SOLN])+'. Chance of the right one: '+pc(i.d.val[SOLN]*i.d.val[SOLN])+'. (The circuit as drawn differs from the reflection by an overall minus sign, which is invisible; the animation cancels it so the bars are easy to read.)'}},
+      {pill:'Oracle 2',frame:'oracle',mean:'cur',title:'Oracle, round 2',text:function(i){return 'The oracle flips |101⟩ again, now to '+f3(i.d.val[SOLN])+'. With the target pointing down, the mean is only about '+f3(i.d.val.reduce(function(a,b){return a+b},0)/8)+'.'}},
+      {pill:'Diffusion 2',frame:'diff',mean:'prev',title:'Diffusion, round 2',text:function(i){return 'Reflecting about that small mean pushes |101⟩ to '+f3(i.d.val[SOLN])+' and the others to '+f3(i.d.val[0])+'. Chance of the right schedule: '+pc(i.d.val[SOLN]*i.d.val[SOLN])+'. Two rounds is the best stop for 8 items; a third would fall back to about 33%.'}},
+      {pill:'Read',frame:'read',measure:true,title:'Measure A, B, C',text:function(i){return 'You read 101 (A afternoon, B morning, C afternoon) with probability '+pc(i.d.prob[SOLN])+'. Check it against the three rules; if it is wrong, run again.'}}
+    ],
+    view:{mode:'signed',reg:[0,1,2],proj:[{q:3,vec:KET0},{q:4,vec:KET0}],mark:function(i){return i===SOLN}},
+    readout:function(i){return ['Amplitudes are shown with signs; the ★-underlined label is the schedule the oracle accepts.',i.k>0?'Chance of 101 now: '+pc(i.d.val[SOLN]*i.d.val[SOLN]):'']}
+  };
+}
+
+/* ---------- 7. Shor, N = 15 ---------- */
+function order(a,N){var r=1,v=a%N;while(v!==1){v=(v*a)%N;r++}return r}
+function powmod(a,e,N){var r=1;a%=N;while(e){if(e&1)r=r*a%N;a=a*a%N;e>>=1}return r}
+function shorSpec(p){
+  var N=15,a=p.a,r=order(a,N),t=4,n=8;
+  var frames=[{id:'h',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0),g('H',3,0)]}];
+  var me=[];
+  [8,4,2,1].forEach(function(e,j){var m=powmod(a,e,N);me.push(m);
+    frames.length===1&&frames.push({id:'modexp',name:'controlled ×a^(2^j) mod 15',gates:[]});
+    frames[1].gates.push(g('BOX',4,j,{qs:[4,5,6,7],c:[j],f:function(y){return y<N?(y*m)%N:y},label:'×'+m}));
+  });
+  var inv=inverseGates(flat(qftGates(t)));
+  frames.push({id:'iqft',name:'inverse QFT',gates:[g('BOX',0,0,{qs:[0,1,2,3],seq:inv,label:'QFT†',cls:'ph'})]});
+  frames.push({id:'read',name:'read',gates:readLast(4,[0,1,2,3])});
+  var peaks=[];for(var k=0;k<16;k+=16/r)peaks.push(k);
+  var half=powmod(a,r/2,N),ok=r%2===0&&half!==N-1;
+  return {
+    n:n,basis:1,wires:['c₀','c₁','c₂','c₃','w₀','w₁','w₂','w₃'],kets:['|0⟩','|0⟩','|0⟩','|0⟩','|0⟩','|0⟩','|0⟩','|1⟩'],
+    frames:frames,
+    stages:[
+      {pill:'Hadamards',frame:'h',title:'Counting wires: every x from 0 to 15',text:'Four counting wires hold x, all 16 values with equal chance. The four work wires hold the number 1 (that is |0001⟩). Only the counting wires are plotted.'},
+      {pill:'Modular powers',frame:'modexp',title:'Compute a^x mod 15 into the work wires',text:'Each counting wire controls a multiplication of the work register: wire 0 by a⁸, wire 1 by a⁴, wire 2 by a², wire 3 by a, all mod 15. Together the work wires end up holding a^x mod 15 for every x at once, paired with that x. The plot looks the same as before, because the structure is in the pairing between the two registers. The table shows the pairing: the value a^x mod 15 repeats every r = '+r+' steps.'},
+      {pill:'QFT†',frame:'iqft',title:'Inverse QFT: the repeat length becomes peaks',text:function(i){return 'Every x with the same work value is a pattern repeating every '+r+'. The inverse QFT turns "repeats every '+r+'" into peaks spaced 16/'+r+' = '+(16/r)+' apart: y = '+peaks.join(', ')+', each with chance '+pc(1/r,0)+'. The interference did the work: no other y survives.'}},
+      {pill:'Read',frame:'read',measure:true,title:'Measure, then finish on a normal computer',text:function(i){
+        var s='You read one peak y at random. Then y/16 is a fraction j/r. ';
+        s+=r===4?'Reading y = 4 or 12 gives 1/4 or 3/4, so r = 4. Reading y = 8 gives 1/2, which would suggest r = 2 (wrong, because a² ≠ 1), so you run again. Reading y = 0 says nothing. ':'Reading y = 8 gives 1/2, so r = 2. Reading y = 0 says nothing, so you run again. ';
+        s+=ok?('With r = '+r+': a^(r/2) = '+a+'^'+(r/2)+' ≡ '+half+' (mod 15). gcd('+half+'−1, 15) = '+gcd(half-1,N)+' and gcd('+half+'+1, 15) = '+gcd(half+1,N)+', so 15 = '+gcd(half-1,N)+' × '+gcd(half+1,N)+'.'):('With r = '+r+': a^(r/2) = '+half+' ≡ −1 (mod 15), the unlucky case. The gcds give only 1 and 15, no factor, so you pick a different a.');
+        return s}}
+    ],
+    view:{mode:'prob',reg:[0,1,2,3],label:function(i){return String(i)}},
+    extra:function(i){
+      if(i.k<2)return '';
+      var r1=['x'],r2=['a^x mod 15'];for(var x=0;x<16;x++){r1.push(x);r2.push(powmod(a,x,N))}
+      return table([r1,r2],function(rw,c){return rw===1&&c>0&&powmod(a,c-1,N)===1});
+    },
+    readout:function(){return ['a = '+a+', N = 15, order r = '+r+(ok?'':'  (unlucky: a^(r/2) ≡ −1)'),'Counting wires: 4 (so 16 peaks possible); labels are y, not bits.']}
+  };
+}
+
+/* ---------- 8. Amplitude amplification on one qubit ---------- */
+function aaSpec(p){
+  var pr=p.p,th=Math.asin(Math.sqrt(pr)),kopt=Math.max(1,Math.round(PI/(4*th)-0.5)),K=kopt+p.extra;
+  var A=function(c,l){return g('RY',0,c,{th:2*th,label:l||'A'})};
+  var frames=[{id:'A',name:'A (the algorithm)',gates:[A(0)]},
+    {id:'round',name:'one round Q',gates:[g('Z',0,0,{label:'flag'}),g('RY',0,1,{th:-2*th,label:'A†'}),g('BOX',0,2,{qs:[0],ph:function(v){return v===0?0:PI},label:'S₀'}),A(3)]},
+    {id:'read',name:'read',gates:readLast(1,[0])}];
+  var stages=[{pill:'A',frame:'A',title:'Run A once',text:'A is any algorithm that works with probability p = '+pr+'. Here it is one rotation that puts amplitude sin θ = '+Math.sqrt(pr).toFixed(3)+' on "good" and cos θ = '+Math.cos(th).toFixed(3)+' on "bad" (θ = '+(th*180/PI).toFixed(2)+'°). Measuring now gives good with chance '+pc(pr)+'.'}];
+  for(var r=1;r<=K;r++)(function(r){stages.push({pill:'Round '+r,frame:'round',title:'Round '+r+': flag good, undo A, reflect, redo A',text:function(i){var ang=(2*r+1)*th;return 'Flag the good answers with a minus sign, then run A backwards, flip the sign of everything except |0⟩, and run A forwards. Net effect: the vector turns by 2θ = '+(2*th*180/PI).toFixed(2)+'°, to (2·'+r+'+1)θ = '+(ang*180/PI).toFixed(1)+'°. Chance of good: sin²('+(ang*180/PI).toFixed(1)+'°) = '+pc(Math.sin(ang)*Math.sin(ang))+'.'+(r>kopt?' That is one round too many: the vector has gone past 90° and the chance falls.':'')}})})(r);
+  stages.push({pill:'Read',frame:'read',measure:true,title:'Measure',text:function(i){return 'Chance of reading a good answer: '+pc(i.d.prob[1])+'. Cost: '+(2*K+1)+' uses of A (or A†), against about '+Math.round(1/pr)+' repeated runs classically.'}});
+  return {
+    n:1,wires:['q'],kets:['|0⟩'],frames:frames,stages:stages,
+    view:{mode:'signed',reg:[0],ymax:1,label:function(i){return i===0?'bad':'good'}},
+    extra:function(i){
+      var ang=(2*Math.max(0,i.k-1)+1)*th;if(i.k===0)ang=0;
+      var R=70,cx=15,cy=84,x=cx+R*Math.cos(ang),y=cy-R*Math.sin(ang);
+      return '<svg viewBox="0 0 240 100" style="max-width:260px;margin:0 auto" role="img" aria-label="Rotation picture"><line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R+10)+'" y2="'+cy+'" stroke="var(--muted)"/><line x1="'+cx+'" y1="'+cy+'" x2="'+cx+'" y2="'+(cy-R-10)+'" stroke="var(--muted)"/><text x="'+(cx+R+12)+'" y="'+(cy+4)+'" font-size="11">bad</text><text x="'+(cx+4)+'" y="'+(cy-R-12)+'" font-size="11">good</text><path d="M'+cx+' '+(cy-R)+'A'+R+' '+R+' 0 0 1 '+(cx+R)+' '+cy+'" fill="none" stroke="var(--line)"/><line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--ang)" stroke-width="3"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4" fill="var(--ang)"/></svg>';
+    },
+    readout:function(i){var ang=i.k===0?th:(2*Math.max(0,i.k-1)+1)*th;if(i.k===0)return ['Start: |0⟩, chance of good = 0.'];return ['Angle from "bad" axis = '+(ang*180/PI).toFixed(1)+'°','P(good) = '+pc(Math.sin(ang)*Math.sin(ang),2),'Uses of A so far: '+(i.k===1?1:2*(i.k-1)+1)]}
+  };
+}
+
+var API={dj:djSpec,bv:bvSpec,simon:simonSpec,qft:qftSpec,qpe:qpeSpec,grover:groverJobsSpec,shor:shorSpec,aa:aaSpec,DJ:DJ,simonF:simonF,SIM:{P:SIM_P,K1:SIM_K1,K2:SIM_K2}};
+if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.QDS=API;
+})(typeof window!=='undefined'?window:this);
+
+(function(){try{
+QD.mount(document.getElementById('qd-qft'),QDS.qft,[{id:'period',label:'Period in x:',value:4,num:true,options:[[2,"2"],[4,"4"],[8,"8"]]},{id:'shift',label:'Starts at x =',value:0,num:true,options:[[0,"0"],[1,"1"],[3,"3"]]}]);
+}catch(e){console.error(e)}})();
+</script><!--dd:rt:end-->
 </div>
 <nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 22 of 30</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon: finding a hidden string</a> · <a href="../24-phase-estimation/">Phase estimation →</a></div></nav>
 </body></html>
