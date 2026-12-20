@@ -1341,7 +1341,7 @@
 "part": "G",
 "folder": "30-ml-maths-bridge",
 "title": "From quantum maths to machine learning",
-"lede": "The tools of this course, vectors, inner products, matrices and probabilities, are also the working parts of machine learning. This page walks the bridge in both directions: how a neural network uses them, and how a quantum circuit can become a learning model.",
+"lede": "The tools of these pages, vectors, inner products, matrices and probabilities, are also the working parts of machine learning. This page walks the bridge in both directions: how a neural network uses them, and how a quantum circuit can become a learning model.",
 "cards": [
 [
 "Cosine similarity of parallel vectors?",
