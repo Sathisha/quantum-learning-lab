@@ -124,6 +124,9 @@ def build(num, metas):
         f'<a href="../{folder(k)}/"><b>{k} · {metas[k]["title"] if k in metas else folder(k)}</b><br>{why}</a>'
         for k, why in meta.get("next", [])
     )
+    nb_dir = os.path.join(QF, "concepts", f"{n}-{slug}")
+    nb = ('<p class="cap">Hands-on tutorial for this topic: <a href="notebook.html">read it as a web page</a> or '
+          '<a href="notebook.ipynb" download>download the notebook</a> to run it yourself.</p>') if os.path.exists(os.path.join(nb_dir, "notebook.ipynb")) else ""
     def pn(o, label):
         if not o:
             return "<span></span>"
@@ -163,7 +166,7 @@ def build(num, metas):
 </aside>
 <nav class="toc learn" aria-label="On this page"><ol>{toc}</ol></nav>
 {body.strip()}
-<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next">{nexts}</div></section>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next">{nexts}</div>{nb}</section>
 <nav class="pn" aria-label="Previous and next page">{pn(prev_, "Previous")}{pn(next_, "Next")}</nav>
 </main>
 <script type="application/json" id="cards">{json.dumps(cards, ensure_ascii=False)}</script>
