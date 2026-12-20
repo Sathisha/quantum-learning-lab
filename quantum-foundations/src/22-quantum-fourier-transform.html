@@ -1,0 +1,193 @@
+<!--meta
+{"title":"The quantum Fourier transform",
+"lede":"A Fourier transform rewrites a signal as a mix of pure waves: from 'what happens when' to 'which rhythms are present'. The QFT does this to the 2ⁿ amplitudes of n qubits with only about n²/2 gates. It cannot hand you the whole spectrum, but it can make a hidden period show up in a single measurement, which is the engine of phase estimation and Shor's algorithm.",
+"revise":{"points":[
+"ω = e^{2πi/N}. F<sub>N</sub>|x⟩ = (1/√N) Σ<sub>k</sub> ω<sup>xk</sup>|k⟩: each basis state becomes a wave with frequency x.",
+"N = 2: F₂ = H. F<sub>N</sub> is unitary; its inverse uses ω̄ (negated phases).",
+"Period ↔ frequency: a state repeating every r (with N/r whole) goes to peaks at multiples of N/r.",
+"Shift rule: shifting the input multiplies output k by ω<sup>k·shift</sup>: same probabilities. F² = negation, F⁴ = I.",
+"Product form: F|x₁…x<sub>n</sub>⟩ = ⊗ (|0⟩ + e^{2πi·0.x<sub>j</sub>…x<sub>n</sub>}|1⟩)/√2 (binary fractions).",
+"Circuit: on each qubit H, then controlled phases π/2, π/4, …; finally reverse the qubit order with SWAPs. About n²/2 gates (FFT: N log N operations).",
+"The catch: measuring gives one k, sampled with probability |amplitude|². Useful only when the answer is concentrated."],
+"formulas":[["F<sub>N</sub>|x⟩ = <span class='frac'><span>1</span><span>√N</span></span> Σ<sub>k</sub> e<sup>2πi xk/N</sup>|k⟩","the QFT of a basis state"],["R<sub>k</sub> = diag(1, e<sup>2πi/2<sup>k</sup></sup>)","the controlled phase rotations of the circuit"],["0.x₁x₂x₃ = x₁/2 + x₂/4 + x₃/8","a binary fraction"]]},
+"cards":[["F₂ = ?","H"],["F₄|1⟩ = ?","½(|0⟩ + i|1⟩ − |2⟩ − i|3⟩)"],["F_N of the uniform superposition?","|0⟩"],["A state with period r goes to?","Peaks at multiples of N/r"],["Does shifting the input change output probabilities?","No, only phases."],["F⁴ = ?","I"],["Gate count of the QFT on n qubits?","About n²/2 (n H's and n(n−1)/2 controlled phases), plus swaps"],["Why do we need swaps at the end?","The circuit outputs the qubits in reversed order."],["0.101 in binary = ?","1/2 + 1/8 = 5/8"],["Can you read out all N amplitudes of a QFT?","No: one measurement gives one k."]],
+"next":[["23","Phase estimation: the inverse QFT reads an eigenvalue's phase."],["24","Shor: period finding with the QFT."],["21","The bit-string version: H⊗n is the Fourier transform over XOR."]]}
+-->
+<section class="hook">
+<p>A guitar tuner app listens to the microphone, a wiggly line of air pressure, and tells you "110 Hz: that's your A string". It does it with a Fourier transform: it asks how much of each pure frequency is hiding in the wiggle.</p>
+<p>Pick notes to play together and see the transform pull them apart:</p>
+<div class="w wide" data-w="tuner"><div class="wt">A Fourier transform finds the notes in a sound</div></div>
+<p>The quantum Fourier transform does the same job on a list of amplitudes, using exponentially fewer steps. Its trick is not reading the whole spectrum (you cannot) but making a hidden repetition, a <b>period</b>, jump out in one measurement.</p>
+</section>
+
+<section>
+<h2 id="idea"><span class="step-h"><span class="n">1</span>The idea: same sound, two descriptions</span></h2>
+<p class="learn">A list of N numbers a₀, a₁, …, a<sub>N−1</sub> can be described value by value ("the standard basis"), or as a mix of N pure waves. Wave number k goes round the unit circle k times as x runs from 0 to N − 1:</p>
+<div class="key"><div class="formula">wave k at position x = ω<sup>kx</sup>/√N, &nbsp;&nbsp; ω = e<sup>2πi/N</sup></div><p class="say">omega is the first N-th root of unity; wave k at x is omega to the k x, over root N</p></div>
+<p class="learn">These N waves are an orthonormal basis: two different waves have inner product (1/N)Σ<sub>x</sub>ω<sup>(k−k′)x</sup>, a sum of roots of unity, which is 0 (page 02). The Fourier transform is the change of basis between the two descriptions.</p>
+</section>
+
+<section>
+<h2 id="def"><span class="step-h"><span class="n">2</span>The definition</span></h2>
+<div class="key"><div class="formula">F<sub>N</sub>|x⟩ = <span class="frac"><span>1</span><span>√N</span></span> Σ<sub>k=0</sub><sup>N−1</sup> ω<sup>xk</sup>|k⟩</div><p class="say">the QFT turns basis state x into a wave whose frequency is x</p></div>
+<p class="learn">By linearity, a general state Σ<sub>x</sub> a<sub>x</sub>|x⟩ goes to Σ<sub>k</sub> â<sub>k</sub>|k⟩ with â<sub>k</sub> = (1/√N)Σ<sub>x</sub> a<sub>x</sub>ω<sup>xk</sup>: the Fourier coefficients. The matrix has entry ω<sup>xk</sup>/√N in row k, column x.</p>
+<div class="grid2">
+<div class="card"><h3>N = 2</h3><p>ω = e<sup>iπ</sup> = −1, so F₂ = (1/√2)[[1, 1], [1, −1]] = H. The Hadamard is the smallest Fourier transform.</p></div>
+<div class="card"><h3>N = 4</h3><p>ω = i. F₄ = ½[[1, 1, 1, 1], [1, i, −1, −i], [1, −1, 1, −1], [1, −i, −1, i]]. Column x is the wave of frequency x: F₄|1⟩ = ½(|0⟩ + i|1⟩ − |2⟩ − i|3⟩).</p></div>
+</div>
+<p class="learn"><b>Conventions differ.</b> These pages (and Qiskit, and most quantum books) use +2πi in F. NumPy's <code>np.fft.fft</code> uses −2πi and no 1/√N, so the QFT equals <code>np.fft.ifft(a, norm="ortho")</code>.</p>
+</section>
+
+<section>
+<h2 id="explore"><span class="step-h"><span class="n">3</span>See it: spikes, waves and periods</span></h2>
+<div class="w wide" data-w="qft-explore"><div class="wt">QFT explorer</div></div>
+<ul class="learn">
+<li><b>Narrow in, wide out.</b> One spike |x⟩ becomes a flat spread over all N outcomes, with phases that turn x times round the circle. A pure wave becomes one spike. (The same mathematics as the uncertainty principle.)</li>
+<li><b>Period ↔ frequency.</b> A comb with spacing r (when r divides N) goes to a comb with spacing N/r. Measuring after the QFT gives a multiple of N/r, from which r can be recovered.</li>
+<li><b>Shift rule.</b> Shifting the input (x → x + s mod N) multiplies output k by ω<sup>ks</sup>: phases change, probabilities do not. So where a periodic pattern starts never matters.</li>
+<li><b>Phases in, positions out.</b> (|0⟩ + |4⟩)/√2 and (|0⟩ − |4⟩)/√2 look identical if measured, but F₈ sends the first to the even outcomes and the second to the odd ones.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="inverse"><span class="step-h"><span class="n">4</span>The inverse, and four useful facts</span></h2>
+<p class="learn">F<sub>N</sub> is unitary. Its inverse F<sub>N</sub>† is the same matrix with ω replaced by ω̄ = ω<sup>−1</sup>: it turns each wave back into a spike. As a circuit, run the QFT backwards with every phase negated. Measuring after F† samples k with probability |â<sub>k</sub>|²; that is how phase estimation ends (page 23).</p>
+<div class="tablewrap"><table><tr><th>Fact</th><th>Meaning</th></tr>
+<tr><td>F<sub>N</sub>² |x⟩ = |−x mod N⟩</td><td>applying it twice negates the label</td></tr>
+<tr><td>F<sub>N</sub>⁴ = I</td><td>four times is nothing</td></tr>
+<tr><td>F<sub>N</sub>(uniform) = |0⟩</td><td>the flat state is the frequency-0 wave</td></tr>
+<tr><td>F<sub>N</sub> of a shifted state</td><td>same probabilities, extra phases ω<sup>ks</sup></td></tr></table></div>
+</section>
+
+<section>
+<h2 id="product"><span class="step-h"><span class="n">5</span>Why a short circuit exists: the product form</span></h2>
+<p class="learn">Write N = 2ⁿ and x in binary, x = x₁x₂…x<sub>n</sub> (x₁ most significant). Write binary fractions as 0.x<sub>j</sub>…x<sub>n</sub> = x<sub>j</sub>/2 + x<sub>j+1</sub>/4 + …. Then, remarkably, the QFT of a basis state is a <b>product state</b>:</p>
+<div class="key"><div class="formula">F|x₁…x<sub>n</sub>⟩ = <span class="frac"><span>(|0⟩ + e<sup>2πi·0.x<sub>n</sub></sup>|1⟩)(|0⟩ + e<sup>2πi·0.x<sub>n−1</sub>x<sub>n</sub></sup>|1⟩)…(|0⟩ + e<sup>2πi·0.x₁…x<sub>n</sub></sup>|1⟩)</span><span>2<sup>n/2</sup></span></span></div></div>
+<p class="learn">Each output qubit is on the equator of its Bloch sphere, turned by a binary fraction of the input. The first output qubit only sees the last input bit (it turns 0 or ½ a turn); the last sees all of them. Pick an input and look:</p>
+<div class="w wide" data-w="dials"><div class="wt">Each output qubit is a clock hand</div></div>
+<p class="learn"><b>Proof sketch.</b> ω<sup>xk</sup> = e<sup>2πi xk/2ⁿ</sup>. Write k = Σ k<sub>l</sub>2<sup>n−l</sup>; the exponential of a sum is a product over the bits k<sub>l</sub>, and each factor only depends on xk<sub>l</sub>/2<sup>l</sup> mod 1, a binary fraction built from the last l bits of x. Summing each k<sub>l</sub> over 0 and 1 gives one factor (|0⟩ + e<sup>…</sup>|1⟩) per qubit.</p>
+</section>
+
+<section>
+<h2 id="circuit"><span class="step-h"><span class="n">6</span>The circuit, gate by gate</span></h2>
+<p class="learn">To put e<sup>2πi·0.x₁x₂…x<sub>n</sub></sup> on the top qubit: H gives (|0⟩ + e<sup>2πi·0.x₁</sup>|1⟩)/√2 (since e<sup>iπx₁</sup> = (−1)<sup>x₁</sup>); then a controlled R₂ from qubit 2 adds x₂/4 of a turn, a controlled R₃ from qubit 3 adds x₃/8, and so on. Repeat on each lower qubit with one fewer rotation. The outputs come out in reversed order, so finish with SWAPs.</p>
+<div class="key"><div class="formula">R<sub>k</sub> = <span class="mat c2"><span>1</span><span>0</span><span>0</span><span>e<sup>2πi/2<sup>k</sup></sup></span></span> &nbsp;&nbsp; (as a controlled phase: CP(2π/2<sup>k</sup>), symmetric in its two qubits)</div></div>
+<div class="w wide" data-w="qft-circuit"><div class="wt">Build F₈ from gates, and check it</div></div>
+<p class="learn"><b>Cost:</b> n Hadamards, n(n − 1)/2 controlled phases and ⌊n/2⌋ SWAPs: about n²/2 gates for N = 2ⁿ amplitudes. The classical FFT needs about N log N = n·2ⁿ operations. <b>Approximate QFT:</b> rotations smaller than about 1/n² of a turn hardly change anything, so they are dropped; that leaves about n log n gates with tiny error.</p>
+</section>
+
+<section>
+<h2 id="catch"><span class="step-h"><span class="n">7</span>The catch: what you can read out</span></h2>
+<p class="learn">After the QFT, the N Fourier coefficients sit in the amplitudes, but a measurement returns one k, chosen with probability |â<sub>k</sub>|², and destroys the rest. So the QFT does not "do FFTs exponentially faster" for data you care to read in full. It helps when (a) the input state is prepared by a quantum process, not loaded from data, and (b) the answer is concentrated on a few k. Periods are exactly that kind of answer: page 23 and page 24.</p>
+</section>
+
+<section>
+<h2 id="worked">Worked example: F₈ of a periodic state</h2>
+<p>Apply F₈ to (|2⟩ + |6⟩)/√2 (period 4, starting at 2).</p>
+<div class="reveal">
+<div class="s"><span class="lab">Use linearity</span>â<sub>k</sub> = (1/√2)(1/√8)(ω<sup>2k</sup> + ω<sup>6k</sup>) with ω = e<sup>iπ/4</sup>.</div>
+<div class="s"><span class="lab">Factor</span>ω<sup>6k</sup> = ω<sup>2k</sup>·ω<sup>4k</sup> and ω⁴ = −1, so the bracket is ω<sup>2k</sup>(1 + (−1)<sup>k</sup>): zero for odd k, 2ω<sup>2k</sup> for even k.</div>
+<div class="s"><span class="lab">Amplitudes</span>â<sub>k</sub> = (2/4)ω<sup>2k</sup> = ½ i<sup>k</sup> for k = 0, 2, 4, 6: ½(|0⟩ − |2⟩ + |4⟩ − |6⟩).</div>
+<div class="s"><span class="lab">Read the period</span>Outcomes 0, 2, 4, 6 with probability ¼ each: multiples of N/r = 8/4 = 2. The start position 2 only produced the signs (shift rule).</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where Fourier transforms work</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🎸</span><h3>Tuners, Shazam, equalisers</h3><p>A song-recognition app turns a few seconds of audio into a "fingerprint" of peaks in the frequency domain and looks it up.</p></div>
+<div class="card app"><span class="ico">🖼️</span><h3>JPEG and MP3</h3><p>Both store a cousin of the Fourier transform (the cosine transform) and throw away the frequencies your eyes or ears barely notice.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3>MRI images</h3><p>An MRI scanner measures the image's Fourier coefficients directly ("k-space"); the picture you see is an inverse Fourier transform.</p></div>
+<div class="card app"><span class="ico">🔓</span><h3>Shor's algorithm</h3><p>The QFT finds the period of a<sup>x</sup> mod N, which factors N and breaks RSA (page 24). Its cost there is tiny next to the arithmetic.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Forgetting the final SWAPs (or forgetting that a library may leave them out on request).</span></div>
+<div class="trap"><span class="x">✗</span><span>Mixing sign conventions: +2πi here, −2πi in NumPy's fft.</span></div>
+<div class="trap"><span class="x">✗</span><span>Mixing bit orders: textbook x₁ is the top wire and most significant; Qiskit's qubit 0 is the least significant.</span></div>
+<div class="trap"><span class="x">✗</span><span>Claiming the QFT gives an exponential speed-up for any FFT task. Read-out kills that.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"F₄|2⟩ = ?","opts":["½(|0⟩ − |1⟩ + |2⟩ − |3⟩)","½(|0⟩ + i|1⟩ − |2⟩ − i|3⟩)","|2⟩","½(|0⟩ + |1⟩ + |2⟩ + |3⟩)"],"a":0,"why":"ω = i, ω^{2k} = (−1)^k: ½(1, −1, 1, −1).","hint":"i² = −1."},
+{"lvl":"Warm-up","q":"0.011 in binary, as a decimal?","num":0.375,"tol":0.0001,"why":"0/2 + 1/4 + 1/8 = 3/8 = 0.375.","hint":"Halves, quarters, eighths."},
+{"lvl":"Core","q":"A state on N = 16 has period 4. Which outcomes can the QFT give?","opts":["0, 4, 8, 12","0, 1, 2, 3","0, 2, 4, …, 14","all 16"],"a":0,"why":"Multiples of N/r = 16/4 = 4.","hint":"N/r."},
+{"lvl":"Core","q":"How many controlled-phase gates does the QFT on 6 qubits use (no approximation)?","num":15,"tol":0,"why":"n(n − 1)/2 = 6·5/2 = 15.","hint":"n(n − 1)/2."},
+{"lvl":"Core","q":"In the product form for n = 3 and x = 110, what phase (as a fraction of a turn) does the LAST output factor carry?","num":0.75,"tol":0.0001,"why":"The last factor has 0.x₁x₂x₃ = 0.110 = ½ + ¼ = ¾ of a turn.","hint":"The last factor sees all bits."},
+{"lvl":"Stretch","q":"What is F₈ applied twice to |3⟩?","opts":["|3⟩","|5⟩","|0⟩","|6⟩"],"a":1,"why":"F² negates the label: −3 mod 8 = 5.","hint":"F² |x⟩ = |−x mod N⟩."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Build it in Qiskit, and check it</h2>
+<pre>import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import QFTGate
+from qiskit.quantum_info import Operator
+def my_qft(n):
+    qc = QuantumCircuit(n)
+    for j in reversed(range(n)):            # Qiskit: qubit n-1 is the most significant
+        qc.h(j)
+        for k in reversed(range(j)):
+            qc.cp(np.pi / 2**(j - k), k, j)
+    for i in range(n // 2):
+        qc.swap(i, n - 1 - i)
+    return qc
+ref = QuantumCircuit(4); ref.append(QFTGate(4), range(4))
+print(Operator(my_qft(4)).equiv(Operator(ref)))   # True</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, C} = QL;
+const qft = (a, sign = 1) => { const N = a.length, out = []; for (let k = 0; k < N; k++) { let s = [0, 0]; for (let x = 0; x < N; x++) s = C.add(s, C.mul(a[x], C.exp((sign * 2 * Math.PI * x * k) / N))); out.push(C.scale(s, 1 / Math.sqrt(N))); } return out; };
+QL.def("tuner", (h) => {
+  const notes = {"E₂ 82 Hz": 82.4, "A₂ 110 Hz": 110, "D₃ 147 Hz": 146.8, "G₃ 196 Hz": 196, "B₃ 247 Hz": 246.9, "E₄ 330 Hz": 329.6}; const on = new Set(["A₂ 110 Hz"]);
+  const W = el("div"), S = el("div"); h.append(W);
+  const f1 = QL.fig(W, {xmin: 0, xmax: 1, ymin: -3.2, ymax: 3.2, aspect: 0.3});
+  const N = 256, fs = 1024, dur = N / fs;
+  const sig = (t) => [...on].reduce((s, k) => s + Math.sin(2 * Math.PI * notes[k] * t) + 0.3 * Math.sin(4 * Math.PI * notes[k] * t), 0);
+  f1.onDraw = () => { f1.line(0, 0, 1, 0, "--muted", 1); f1.fn((u) => sig(u * dur * 0.5), 0, 1, "--touch", 1.8, 400); };
+  const upd = () => { f1.redraw(); const a = [...Array(N).keys()].map((i) => [sig(i / fs) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N)), 0]); const spec = qft(a, -1).slice(0, 96).map((z) => C.abs(z)); const mx = Math.max(...spec, 1e-9);
+    QL.probBars(S, spec.map((v) => v / mx), spec.map((_, i) => (i % 16 === 0 ? Math.round((i * fs) / N) + "" : "")), {h: 120, max: 1, color: () => "var(--prob)"}); };
+  const row = el("div", {class: "row"}); Object.keys(notes).forEach((k) => { const b = el("button", {class: "btn" + (on.has(k) ? " on" : ""), onclick: () => { on.has(k) ? on.delete(k) : on.add(k); b.classList.toggle("on"); if (!on.size) { on.add(k); b.classList.add("on"); } upd(); }}, k); row.append(b); });
+  h.append(row, el("p", {class: "muted"}, "Spectrum (frequency in Hz along the bottom):"), S, el("p", {class: "cap"}, "Top: the sound as the microphone sees it (time). Bottom: the same sound as amounts of each frequency. Each string shows a peak at its note and a smaller one at twice the note (its first overtone)."));
+  upd();
+});
+QL.def("qft-explore", (h) => {
+  let N = 8, kind = "comb", x = 3, r = 4, off = 1; const inB = el("div"), outB = el("div"), out = el("div", {class: "readout"});
+  const make = () => { const a = Array.from({length: N}, () => [0, 0]); if (kind === "spike") a[x % N] = [1, 0]; else if (kind === "wave") { for (let i = 0; i < N; i++) a[i] = C.scale(C.exp((2 * Math.PI * x * i) / N), 1 / Math.sqrt(N)); } else { const pts = []; for (let i = off % r; i < N; i += r) pts.push(i); pts.forEach((i) => (a[i] = [1 / Math.sqrt(pts.length), 0])); } return a; };
+  const upd = () => { const a = make(), b = qft(a); QL.ampBars(inB, a, {n: Math.log2(N), max: 1, small: true, rebuild: true, labels: a.map((_, i) => String(i)), signed: false}); QL.ampBars(outB, b, {n: Math.log2(N), max: 1, small: true, rebuild: true, labels: b.map((_, i) => String(i)), signed: false});
+    const peaks = b.map((z, i) => [i, C.abs(z) ** 2]).filter((p) => p[1] > 1e-9); out.innerHTML = `outcomes after the QFT: ${peaks.map(([i, p]) => `${i} (${num(p, 3)})`).join(", ")}` + (kind === "comb" ? `<br>input period r = ${r}${N % r ? ` does not divide N = ${N}: the peaks smear out around multiples of N/r = ${num(N / r, 2)}` : `: peaks at multiples of N/r = ${N / r}`}` : ""); };
+  const mkSel = (opts, cur, set) => { const s = el("select", {class: "btn"}); opts.forEach(([v, l]) => s.append(el("option", {value: v, selected: v === cur || null}, l))); s.onchange = () => { set(s.value); upd(); }; return s; };
+  const sx = el("input", {type: "range", min: 0, max: 15, value: x}), sr = el("input", {type: "range", min: 1, max: 8, value: r}), so = el("input", {type: "range", min: 0, max: 7, value: off});
+  sx.oninput = () => { x = +sx.value; upd(); }; sr.oninput = () => { r = +sr.value; upd(); }; so.oninput = () => { off = +so.value; upd(); };
+  h.append(el("div", {class: "row"}, "N =", mkSel([["8", "8"], ["16", "16"]], "8", (v) => (N = +v)), "input:", mkSel([["comb", "periodic comb"], ["spike", "one spike |x⟩"], ["wave", "a pure wave"]], kind, (v) => (kind = v))), el("label", {}, "x / frequency", sx), el("label", {}, "period r", sr), el("label", {}, "start", so),
+    el("p", {class: "muted"}, "Input amplitudes:"), inB, el("p", {class: "muted"}, "After the QFT:"), outB, out);
+  upd();
+});
+QL.def("dials", (h) => {
+  const n = 3; let x = 6; const wrap = el("div", {class: "grid2"}), out = el("div", {class: "readout"}); h.append(el("div", {class: "row"}, "input x =", ...[...Array(8).keys()].map((v) => el("button", {class: "btn" + (v === x ? " on" : ""), onclick: (e) => { x = v; e.target.parentNode.querySelectorAll("button").forEach((b) => b.classList.remove("on")); e.target.classList.add("on"); draw(); }}, QL.bits(v, 3)))), wrap, out);
+  const figs = [0, 1, 2].map(() => { const d = el("div"); wrap.append(d); return QL.fig(d, {xmin: -1.4, xmax: 1.4, ymin: -1.4, ymax: 1.4, maxH: 150}); });
+  const draw = () => { const b = QL.bits(x, 3); const fr = [b.slice(2), b.slice(1), b]; figs.forEach((f, j) => { const frac = [...fr[j]].reduce((s, c, i) => s + (+c) / Math.pow(2, i + 1), 0); f.onDraw = () => { f.circle(0, 0, 1, "--rule"); for (let k = 0; k < 8; k++) { const p = C.exp((2 * Math.PI * k) / 8); f.dot(p[0], p[1], "--rule", 2.5); } f.arrow(0, 0, Math.cos(2 * Math.PI * frac), Math.sin(2 * Math.PI * frac), QL.phaseColor(2 * Math.PI * frac), 3); f.text(`output ${j + 1}: 0.${fr[j]} = ${num(frac, 3)} turn`, 0, -1.25, "--ink", {size: 11}); }; f.redraw(); });
+    out.innerHTML = `F|${b}⟩: output qubit 1 turns by 0.${fr[0]}, qubit 2 by 0.${fr[1]}, qubit 3 by 0.${fr[2]} of a turn. Together they are the wave of frequency ${x}: amplitude of |k⟩ is e<sup>2πi·${x}k/8</sup>/√8.`; };
+  draw();
+});
+QL.def("qft-circuit", (h) => {
+  const n = 3; let x = 5; const host = el("div"), chk = el("div", {class: "readout"});
+  const build = () => { host.innerHTML = ""; const pre = [...QL.bits(x, 3)].map((b, q) => (b === "1" ? {g: "X", q} : null)).filter(Boolean);
+    const cols = []; if (pre.length) cols.push(pre, {g: "B"}); const caps = [`Input |${QL.bits(x, 3)}⟩ = |${x}⟩.`]; if (pre.length) caps.push("Prepare the input.", "(barrier)");
+    for (let j = 0; j < n; j++) { cols.push({g: "H", q: j}); caps.push(`H on q${j}: it gets half a turn if its own bit is 1.`); for (let m = j + 1; m < n; m++) { const k = m - j + 1; cols.push({g: "CP", c: m, t: j, p: (2 * Math.PI) / Math.pow(2, k), label: "R" + k}); caps.push(`Controlled R${k} from q${m}: adds 1/${Math.pow(2, k)} of a turn to q${j} if q${m} is 1.`); } }
+    cols.push({g: "SWAP", q: [0, 2]}); caps.push("SWAP the top and bottom qubits: the outputs were in reverse order.");
+    QL.circuitStepper(host, {n, cols, caps, labels: ["q0 (x₁)", "q1 (x₂)", "q2 (x₃)"], signed: false, max: 1});
+    const s = new QL.Sim(n, x).run(cols.filter((c) => !Array.isArray(c) || true).slice(pre.length ? 2 : 0)); const a = Array.from({length: 8}, (_, i) => (i === x ? [1, 0] : [0, 0])); const ref = qft(a); let err = 0; for (let k = 0; k < 8; k++) err = Math.max(err, C.abs(C.sub(ref[k], s.amp(k))));
+    chk.innerHTML = `Compared with the matrix F₈ applied to |${x}⟩: largest difference ${num(err, 10)} ${err < 1e-9 ? "<b class='probc'>✓ identical</b>" : ""}`; };
+  const sel = el("select", {class: "btn"}); for (let v = 0; v < 8; v++) sel.append(el("option", {value: v, selected: v === x || null}, `input |${QL.bits(v, 3)}⟩`)); sel.onchange = () => { x = +sel.value; build(); };
+  h.append(sel, host, chk); build();
+});
+})();
+</script>

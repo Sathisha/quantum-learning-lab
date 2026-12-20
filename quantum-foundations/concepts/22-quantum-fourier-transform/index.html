@@ -1,1073 +1,217 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>The quantum Fourier transform</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<style>
-.cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
- display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
- color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
- padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.cnav:not(.bottom){margin-bottom:22px}
-.cnav.bottom{border-bottom:0;border-top:1px solid var(--cn-rule);margin-top:32px}
-.cnav a{color:var(--cn-a);text-decoration:none}.cnav a:hover{text-decoration:underline}
-.cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
-:root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style>
-
-<style>
-/* Toolkit pages: one reading column; colour carries meaning throughout: cos / real part = blue, sin / imaginary part = magenta, angle / phase = amber. */
-:root{
-  --bg:#f4f6f9; --paper:#ffffff; --ink:#1a2330; --muted:#59667a; --line:#d6dde6; --soft:#eef2f7;
-  --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e;
-  --cos-soft:#e3ecfb; --sin-soft:#f8e3ec; --ang-soft:#fbeedd; --ok-soft:#e1f2e8; --bad-soft:#fbe4e2;
-  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
-  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
-  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
-  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
-  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
-.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px;display:flex;flex-direction:column;gap:38px}
-header{display:flex;flex-direction:column;gap:10px}
-section{display:flex;flex-direction:column;gap:12px;min-width:0}
-h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
-h1{font-size:clamp(2rem,7vw,2.7rem)}
-h2{font-size:1.45rem}
-h3{font-size:1.1rem;margin-top:6px}
-p{margin:0}
-ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
-a{color:var(--cos)}
-a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cos);outline-offset:2px;border-radius:4px}
-.eyebrow{font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.lede{color:var(--muted);font-size:1.07rem}
-.m{font-family:var(--mono);font-size:.92em;white-space:nowrap}
-.c{color:var(--cos);font-weight:600}.s{color:var(--sin);font-weight:600}.a{color:var(--ang);font-weight:600}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
-.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.key{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
-.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
-.why{background:var(--ang-soft);border-left:4px solid var(--ang);border-radius:0 10px 10px 0;padding:12px 14px}
-.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
-table{border-collapse:collapse;width:100%;font-size:.94rem}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-tr:last-child td{border-bottom:0}
-th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
-td.sym{font-family:var(--mono)}
-td.say{font-style:italic}
-.steps{font-family:var(--mono);font-size:.86rem;line-height:1.8;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cos);border-radius:0 10px 10px 0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
-.steps .n{font-family:var(--body);color:var(--muted);font-size:.9rem}
-.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.6vw,1.6rem);text-align:center;padding:20px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-wrap:balance}
-.aloud{color:var(--muted);text-align:center;margin-top:-4px}
-.aloud b{color:var(--ink)}
-figure{margin:0;display:flex;flex-direction:column;gap:8px}
-figcaption{font-size:.92rem;color:var(--muted)}
-svg{display:block;width:100%;height:auto}
-svg text{font-family:var(--mono);fill:var(--ink)}
-svg .mut{fill:var(--muted)}
-.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.ctl label{font-family:var(--mono);font-size:.92rem}
-.ctl input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--ang)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-button{font:500 .86rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
-button:hover{border-color:var(--ang)}
-button[aria-pressed=true]{background:var(--ang-soft);border-color:var(--ang)}
-.readout{font-family:var(--mono);font-size:.9rem;line-height:1.7;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
-details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-summary{cursor:pointer;font-weight:700}
-details[open] summary{margin-bottom:10px}
-details>div{display:flex;flex-direction:column;gap:10px}
-pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font:400 .86rem/1.55 var(--mono)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:12px}
-.grid2>*{min-width:0}
-.box .m,.key .m,.warn .m,.why .m{white-space:normal}
-.pill{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);vertical-align:2px}
-.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem}
-
-.box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
-.key ul,.warn ul{margin-top:6px}
-.circrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px}
-.circrow>div{flex:0 1 auto;min-width:0;max-width:100%}
-.circrow svg{max-width:100%;height:auto}
-.circrow .eq{font:600 1.4rem var(--mono);color:var(--muted)}
-p .m,li .m{white-space:normal;overflow-wrap:anywhere}
-select{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
-
-</style><style>.links{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}footer a{color:var(--cos)}button{font:500 .95rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}</style>
-<style>
-.ex{display:flex;flex-direction:column;gap:12px}
-.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
-.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
-.exq details{padding:8px 12px}
-.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
-.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
-.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
-.bars i.hl{background:var(--ang)}
-.bars i.neg{background:var(--sin)}
-.bars span{font:500 .62rem var(--mono);color:var(--muted)}
-</style>
-<!--dd:css:start--><style>
-.qd{display:flex;flex-direction:column;gap:12px;min-width:0}
-.qd-params{display:flex;flex-wrap:wrap;gap:8px 16px}
-.qd-params label{font:500 .88rem var(--mono);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.qd-steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-.qd-pill{flex:0 0 auto;white-space:nowrap;border-radius:999px;font:500 .8rem var(--mono);padding:5px 11px}
-.qd-pill[aria-current=step]{background:var(--ang-soft);border-color:var(--ang);font-weight:600}
-.qd-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.qd-b:disabled{opacity:.45;cursor:default}
-.qd-p{background:var(--ang-soft);border-color:var(--ang)}
-.qd-badge{margin-left:auto;font:500 .76rem var(--mono);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--muted)}
-.qd-badge.on{border-color:var(--ok);color:var(--ok)}
-.qd-plotbox{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 8px 10px}
-.qd-plot{position:relative;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px}
-.qd-area{position:relative;height:200px}
-.qd-plot.signed .qd-area:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--muted);opacity:.6}
-.qd-bar{position:absolute;left:14%;right:14%;border-radius:3px;background:var(--cos)}
-.qd-ghost{position:absolute;left:6%;right:6%;height:0;border-top:2px solid var(--muted)}
-.qd-v{font:500 .66rem/1.25 var(--mono);text-align:center;margin-top:5px;min-height:2.5em;white-space:nowrap}
-.qd-l{font:600 .78rem var(--mono);text-align:center;margin-top:2px}
-.qd-l.mk{color:var(--ang);text-decoration:underline;text-underline-offset:3px}
-.qd-plot.dense .qd-v{font-size:.56rem}.qd-plot.dense .qd-l{font-size:.62rem}
-.qd-mean{position:absolute;left:0;right:0;border-top:2px dashed var(--muted);pointer-events:none;transition:opacity .3s;opacity:0}
-.qd-mean span{position:absolute;right:0;top:-19px;font:500 .7rem var(--mono);color:var(--muted);background:var(--paper);padding:0 4px}
-.qd-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--muted);margin-top:10px;padding:0 6px;align-items:center}
-.qd-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.qd-legend i.g,.qd-legend i.m{height:0;width:12px;border-radius:0;border-top:2px solid var(--muted);vertical-align:3px}
-.qd-legend i.m{border-top-style:dashed}
-.qd-wheel{display:inline-block;width:90px;height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(0,62%,52%),hsl(60,62%,52%),hsl(120,62%,52%),hsl(180,62%,52%),hsl(240,62%,52%),hsl(300,62%,52%),hsl(360,62%,52%))}
-.qd-note{color:var(--bad)}
-.qd-cap{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
-.qd-cap h3{margin:0;font-size:1.05rem}
-.qd-extra:empty{display:none}
-.qd-extra table{font:400 .8rem var(--mono)}
-.qd-extra td.hit{background:var(--ang-soft);font-weight:600}
-.qd-circ{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:4px 0}
-.qd-circ svg{display:block;width:auto;max-width:none;height:auto}
-.qd-circ svg text{font-family:var(--mono)}
-.qd-circ .w{stroke:var(--muted);stroke-width:1.2}
-.qd-circ .wl{font-size:12px}
-.qd-circ .fe{fill:transparent;stroke:var(--line);stroke-width:1.5}
-.qd-circ .fr.on .fe{stroke:var(--ang);stroke-width:2;fill:var(--ang);fill-opacity:.09}
-.qd-circ .has-on .fr:not(.on){opacity:.5}
-.qd-circ .fl{font-size:11px;fill:var(--muted)}
-.qd-circ .bx{fill:var(--paper);stroke:var(--ang);stroke-width:2}
-.qd-circ .bx.ph{stroke:var(--sin)}
-.qd-circ .bt{font-size:12px;fill:var(--ang)}
-.qd-circ .d{fill:var(--ang)}
-.qd-circ .v{stroke:var(--ang);stroke-width:1.6}
-.qd-circ .tg{fill:var(--paper);stroke:var(--ang);stroke-width:1.6}
-.qd-circ .pl{font-size:10px;fill:var(--muted)}
-
-.src{font-size:.92rem;color:var(--muted)}</style><!--dd:css:end-->
-</head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 22 of 30</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon: finding a hidden string</a> · <a href="../24-phase-estimation/">Phase estimation →</a></div></nav>
-<div class="wrap">
-
-<header>
-  <div class="eyebrow">Concept 22 · Part E · Algorithms</div>
-  <h1 id="the-quantum-fourier-transform">The quantum Fourier transform</h1>
-  <p class="lede">Concept 20 used the Hadamard transform to read a hidden <i>bit-string</i> shift. The <b>quantum Fourier transform</b> (QFT) is the same idea for shifts in ordinary numbers: it changes basis from "which number x?" to "which wave g?", so that a repeating pattern turns into a few sharp peaks. It is the engine of period finding and so of factoring. This page builds it from roots of unity, works two examples by hand, shows the circuit, and counts the gates.</p>
-  <div class="toc"><a href="#basics">Back to basics</a><a href="#why">Why we need it</a><a href="#idea">The idea</a><a href="#def">The definition</a><a href="#small">N = 2 and 4</a><a href="#ex8">Worked: N = 8</a><a href="#period">Period ↔ frequency</a><a href="#play">Try it</a><a href="#circuit">The circuit</a><a href="#catch">The catch</a><a href="#inverse">Inverse QFT</a><a href="#product">Product form</a><a href="#byhand">Qubit by qubit</a><a href="#exercises">Exercises</a><a href="#dd-qft" data-dd="1">Real life + animation</a></div>
+<title>22 The quantum Fourier transform · Quantum Learning Lab</title>
+<meta name="description" content="A Fourier transform rewrites a signal as a mix of pure waves: from &#x27;what happens when&#x27; to &#x27;which rhythms are present&#x27;. The QFT does this to the 2ⁿ amplitudes of n qubits with only about n²/2 gates. It cannot hand you the whole spectrum, but it can make a hidden period show up in a single measurement, which is the engine of phase estimation and Shor&#x27;s algorithm.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22none%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3Cpath d=%22M8 8L12 3%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/ql.css">
+<script src="../../assets/ql.js"></script>
+</head>
+<body data-page="22">
+<div class="bar">
+<a class="home" href="../../../">QLL</a>
+<span class="where">22 · The quantum Fourier transform</span>
+<a class="iconbtn" href="../../../search.html" aria-label="Search" style="display:grid;place-items:center;text-decoration:none">⌕</a>
+<div class="mode" role="group" aria-label="Reading mode"><button data-mode="learn">Learn</button><button data-mode="revise">Revise</button></div>
+<button class="iconbtn" data-theme-toggle aria-label="Colour theme"></button>
+</div>
+<main>
+<header class="page">
+<span class="part">Part F: Algorithms · page 22 of 30</span>
+<h1>The quantum Fourier transform</h1>
+<p class="lede">A Fourier transform rewrites a signal as a mix of pure waves: from 'what happens when' to 'which rhythms are present'. The QFT does this to the 2ⁿ amplitudes of n qubits with only about n²/2 gates. It cannot hand you the whole spectrum, but it can make a hidden period show up in a single measurement, which is the engine of phase estimation and Shor's algorithm.</p>
 </header>
-
-<section id="symbols">
-  <h2 id="symbols-on-this-page">Symbols on this page</h2>
-  <div class="scroll"><table>
-    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
-    <tr><td class="sym">N, n</td><td class="say">capital N, little n</td><td>N is the number of basis states, N = 2<sup>n</sup> for n qubits.</td></tr>
-    <tr><td class="sym">ω = e<sup>2πi/N</sup></td><td class="say">omega</td><td>The first N-th root of unity: ω<sup>N</sup> = 1. For N = 8 it is e<sup>iπ/4</sup>, an eighth of a turn.</td></tr>
-    <tr><td class="sym">ω<sup>gx</sup></td><td class="say">omega to the g times x</td><td>The number at angle 2π·gx/N on the unit circle. g is the wave number, x the position.</td></tr>
-    <tr><td class="sym">|f<sub>g</sub>⟩</td><td class="say">ket f g</td><td>The g-th <b>wave</b>: (1/√N) Σ<sub>x</sub> ω<sup>gx</sup> |x⟩.</td></tr>
-    <tr><td class="sym">F<sub>N</sub></td><td class="say">F N</td><td>The Fourier matrix; F<sub>N</sub>|x⟩ = |f<sub>x</sub>⟩.</td></tr>
-    <tr><td class="sym">â<sub>g</sub></td><td class="say">a hat g</td><td>The Fourier coefficient: how much of wave g the state contains, â<sub>g</sub> = ⟨f<sub>g</sub>|ψ⟩.</td></tr>
-    <tr><td class="sym">x mod N</td><td class="say">x mod N</td><td>The remainder after dividing by N: the clock that wraps from N − 1 back to 0.</td></tr>
-    <tr><td class="sym">R<sub>k</sub></td><td class="say">R k</td><td>The phase gate diag(1, e<sup>2πi/2<sup>k</sup></sup>). R<sub>2</sub> = S, R<sub>3</sub> = T.</td></tr>
-  </table></div>
-</section>
-
-<section id="basics">
-  <h2 id="back-to-basics">Back to basics</h2>
-  <h3 id="1-roots-of-unity">1. Roots of unity</h3>
-  <p>The N-th roots of unity are the N solutions of z<sup>N</sup> = 1. They sit evenly spaced on the unit circle, the first one being ω = e<sup>2πi/N</sup> and the others its powers. For N = 8:</p>
-  <figure><svg viewBox="0 0 320 224" role="img" aria-label="The eight 8th roots of unity on the unit circle"><circle cx="160" cy="112" r="88" fill="none" stroke="var(--muted)" stroke-width="1.5"/><line x1="40" y1="112" x2="280" y2="112" stroke="var(--muted)" stroke-dasharray="3 4"/><line x1="160" y1="10" x2="160" y2="214" stroke="var(--muted)" stroke-dasharray="3 4"/><line x1="160" y1="112" x2="248.0" y2="112.0" stroke="var(--line)"/><circle cx="248.0" cy="112.0" r="5.5" fill="var(--ang)"/><text x="270.0" y="112.0" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">0</tspan></text><line x1="160" y1="112" x2="222.2" y2="49.8" stroke="var(--line)"/><circle cx="222.2" cy="49.8" r="5.5" fill="var(--ang)"/><text x="237.8" y="34.2" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">1</tspan></text><line x1="160" y1="112" x2="160.0" y2="24.0" stroke="var(--line)"/><circle cx="160.0" cy="24.0" r="5.5" fill="var(--ang)"/><text x="160.0" y="2.0" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">2</tspan></text><line x1="160" y1="112" x2="97.8" y2="49.8" stroke="var(--line)"/><circle cx="97.8" cy="49.8" r="5.5" fill="var(--ang)"/><text x="82.2" y="34.2" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">3</tspan></text><line x1="160" y1="112" x2="72.0" y2="112.0" stroke="var(--line)"/><circle cx="72.0" cy="112.0" r="5.5" fill="var(--ang)"/><text x="50.0" y="112.0" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">4</tspan></text><line x1="160" y1="112" x2="97.8" y2="174.2" stroke="var(--line)"/><circle cx="97.8" cy="174.2" r="5.5" fill="var(--ang)"/><text x="82.2" y="189.8" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">5</tspan></text><line x1="160" y1="112" x2="160.0" y2="200.0" stroke="var(--line)"/><circle cx="160.0" cy="200.0" r="5.5" fill="var(--ang)"/><text x="160.0" y="222.0" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">6</tspan></text><line x1="160" y1="112" x2="222.2" y2="174.2" stroke="var(--line)"/><circle cx="222.2" cy="174.2" r="5.5" fill="var(--ang)"/><text x="237.8" y="189.8" font-size="13" text-anchor="middle" dominant-baseline="middle">ω<tspan font-size="9" dy="-6">7</tspan></text></svg><figcaption>ω<sup>0</sup> = 1, ω<sup>1</sup> = e<sup>iπ/4</sup>, ω<sup>2</sup> = i, …, ω<sup>4</sup> = −1, …, ω<sup>7</sup> = e<sup>−iπ/4</sup>. After ω<sup>7</sup> the next power wraps to ω<sup>8</sup> = 1.</figcaption></figure>
-  <div class="key"><b>The cancelling fact.</b> If ω<sup>j</sup> ≠ 1 then 1 + ω<sup>j</sup> + ω<sup>2j</sup> + … + ω<sup>(N−1)j</sup> = 0. Why: the sum equals (1 − ω<sup>jN</sup>)/(1 − ω<sup>j</sup>) = (1 − 1)/(1 − ω<sup>j</sup>) = 0. Picture: N equal arrows around a circle cancel out. This one fact makes every wave below orthogonal to every other.</div>
-  <h3 id="2-clock-arithmetic">2. Clock arithmetic</h3>
-  <p>Work mod N: positions 0, 1, …, N − 1 on a clock face that wraps. Adding 3 to position 6 on an 8-clock lands on 9 mod 8 = 1.</p>
-  <h3 id="3-a-change-of-basis-you-already-know">3. A change of basis you already know</h3>
-  <p>One qubit has two bases, |0⟩, |1⟩ and |+⟩, |−⟩. The same state ψ = c<sub>0</sub>|0⟩ + c<sub>1</sub>|1⟩ = c<sub>+</sub>|+⟩ + c<sub>−</sub>|−⟩ has two sets of coordinates, c<sub>±</sub> = ⟨±|ψ⟩, and H converts one set into the other. The QFT does the same for N-dimensional states with a different, wave-shaped, basis.</p>
-</section>
-
-<section id="why">
-  <h2 id="why-we-need-it-from-simon-s-pairs-to-bigger-groups">Why we need it: from Simon's pairs to bigger groups</h2>
-  <p>Simon's problem (<a href="../20-bernstein-vazirani-and-simon/">page 20</a>) hid a string s with f(x) = f(x ⊕ s): inputs came in <b>pairs</b> with equal outputs. Now picture a long array of N cells, coloured by a function f with an unknown <b>period</b> s: cells 0, s, 2s, 3s, … all share one colour, cells 1, s + 1, 2s + 1, … share another, and so on. Instead of pairs we get bigger groups, every member s steps from the next.</p>
-  <div class="steps">s = 3:   f = red, blue, green, red, blue, green, red, …
-                 0    1     2     3    4     5     6
-Simon:  groups of 2 (x and x ⊕ s)
-Now:    groups of N/s (x, x + s, x + 2s, …)</div>
-  <p>Finding s classically means scanning the array, which is exponentially long when N = 2ⁿ. Repeating patterns are exactly what Fourier analysis is for. Simon's Hadamard transform used the signs ±1 = (−1)<sup>z·x</sup>, the square roots of unity. Periods in ordinary numbers need all the N-th roots of unity instead. <b>Solving this period-finding problem is what makes factoring possible</b> (Shor's algorithm, via <a href="../24-phase-estimation/">page 24</a>).</p>
-</section>
-
-<section id="idea">
-  <h2 id="the-idea-same-sound-two-descriptions">The idea: same sound, two descriptions</h2>
-  <p>A C-major chord written in time looks complicated: a wiggly curve. Written in frequency it is three spikes. A short click needs many frequencies; a pure tone is a single spike. The Fourier transform is the change of basis from "the value at each moment" to "how much of each wave".</p>
-  <h3 id="which-waves">Which waves?</h3>
-  <p>We want waves that respect addition mod N: a function χ with χ(x + y) = χ(x)·χ(y) and χ(0) = 1. Then χ(1)<sup>N</sup> = χ(N) = χ(0) = 1, so χ(1) must be an N-th root of unity. That gives exactly N waves:</p>
-  <div class="formula">χ<sub>g</sub>(x) = ω<sup>gx</sup>,   g = 0, 1, …, N − 1</div>
-  <div class="aloud"><b>Read it aloud:</b> "wave number g, at position x, has the value omega to the g times x."</div>
-  <p>Wave 0 is constant, wave 1 goes once round the circle as x runs from 0 to N, wave 2 goes round twice, and so on. For bit strings with XOR the waves were χ<sub>g</sub>(x) = (−1)<sup>g·x</sup> and the transform was H<sup>⊗n</sup> (concept 20); the QFT swaps XOR for addition mod N, and the signs ±1 for roots of unity.</p>
-</section>
-
-<section id="def">
-  <h2 id="the-definition">The definition</h2>
-  <div class="formula">F<sub>N</sub>|x⟩ = (1/√N) Σ<sub>g=0</sub><sup>N−1</sup> ω<sup>gx</sup> |g⟩</div>
-  <div class="aloud"><b>Read it aloud:</b> "F N sends the basis state x to an equal mix of all g, where the g-th term is turned by omega to the g x."</div>
-  <p>So the matrix has entry ω<sup>gx</sup>/√N in row g, column x, and column x is the wave |f<sub>x</sub>⟩. Three facts, all provable from the cancelling fact:</p>
-  <div class="steps"><b>Orthonormal.</b> ⟨f<sub>g</sub>|f<sub>h</sub>⟩ = (1/N) Σ<sub>x</sub> ω<sup>(h−g)x</sup> = 1 if g = h (each term is 1, N terms, divided by N),
-             and 0 if g ≠ h (the cancelling fact).
-<b>Unitary.</b>    So the columns are an orthonormal basis and F<sub>N</sub>†F<sub>N</sub> = I. Probabilities stay summing to 1.
-<b>Inverse.</b>    F<sub>N</sub><sup>−1</sup> = F<sub>N</sub>† has entries ω<sup>−gx</sup>/√N.</div>
-  <div class="why"><b>Sign convention.</b> Texts differ on the sign in the exponent and on the factor in front (1, 1/N or 1/√N). Here the <i>coefficients</i> of a state are â<sub>g</sub> = ⟨f<sub>g</sub>|ψ⟩ = (1/√N) Σ<sub>x</sub> ω<sup>−gx</sup> a<sub>x</sub> (the minus sign comes from the conjugate on the left of the inner product), while the <i>gate</i> F<sub>N</sub> carries ω<sup>+gx</sup>, as in Qiskit. The 1/√N makes the map unitary, so Parseval holds: Σ|a<sub>x</sub>|² = Σ|â<sub>g</sub>|² = 1.</div>
-</section>
-
-<section id="small">
-  <h2 id="n-2-and-n-4">N = 2 and N = 4</h2>
-  <p><b>N = 2.</b> ω = e<sup>iπ</sup> = −1, so F<sub>2</sub> = (1/√2)[1 1 ; 1 −1] = H. The one-qubit QFT is the Hadamard gate: the waves are |+⟩ and |−⟩.</p>
-  <p><b>N = 4.</b> ω = e<sup>iπ/2</sup> = i, and the entries are powers of i:</p>
-  <div class="steps">F<sub>4</sub> = (1/2) [ 1   1    1    1  ]        row g, column x holds i<sup>gx</sup>:
-        [ 1   i   −1   −i  ]        row 1: i<sup>0</sup>, i<sup>1</sup>, i<sup>2</sup>, i<sup>3</sup> = 1, i, −1, −i
-        [ 1  −1    1   −1  ]        row 2: i<sup>0</sup>, i<sup>2</sup>, i<sup>4</sup>, i<sup>6</sup> = 1, −1, 1, −1
-        [ 1  −i   −1    i  ]        row 3: i<sup>0</sup>, i<sup>3</sup>, i<sup>6</sup>, i<sup>9</sup> = 1, −i, −1, i
-<span class="n">Column 1 is F<sub>4</sub>|1⟩ = (1/2)(1, i, −1, −i): the wave that turns a quarter-turn per step.</span></div>
-  <p>Notice F<sub>4</sub> is symmetric but <b>not</b> equal to its conjugate transpose (entry (1,1) is i/2, its conjugate −i/2), so it is unitary without being Hermitian.</p>
-</section>
-
-<section id="ex8">
-  <h2 id="worked-example-n-8-two-spikes">Worked example: N = 8, two spikes</h2>
-  <p>Take the state with two equal spikes four apart, (|0⟩ + |4⟩)/√2. The amplitude of |g⟩ after F<sub>8</sub> is</p>
-  <div class="steps">(1/√2)(1/√8) (ω<sup>0</sup> + ω<sup>4g</sup>) = (1/4)(1 + ω<sup>4g</sup>)        <span class="n">ω<sup>4</sup> = e<sup>iπ</sup> = −1, so ω<sup>4g</sup> = (−1)<sup>g</sup></span>
-                              = (1/4)(1 + (−1)<sup>g</sup>)
-g even:  (1/4)(1 + 1) = 1/2        g odd:  (1/4)(1 − 1) = 0
-<b>Result:</b>  F<sub>8</sub>(|0⟩ + |4⟩)/√2 = (1/2)(|0⟩ + |2⟩ + |4⟩ + |6⟩)
-<span class="n">Check: 4 terms of size 1/2 → probabilities 4 × 1/4 = 1. ✓  Spikes 4 apart in x became peaks 2 = N/4 apart in g.</span></div>
-  <p>Flip the relative sign, (|0⟩ − |4⟩)/√2:</p>
-  <div class="steps">(1/4)(1 − ω<sup>4g</sup>) = (1/4)(1 − (−1)<sup>g</sup>)
-g even: 0        g odd: (1/4)(1 + 1) = 1/2
-<b>Result:</b>  (1/2)(|1⟩ + |3⟩ + |5⟩ + |7⟩)
-<span class="n">The waves with ω<sup>4g</sup> = −1 (odd g) now match the input, and the even ones cancel.</span></div>
-</section>
-
-<section id="period">
-  <h2 id="period-frequency">Period ↔ frequency</h2>
-  <div class="key"><b>The rule.</b> If a state is spread evenly over positions that repeat every r steps (r divides N), then after the QFT it is spread evenly over g = 0, N/r, 2N/r, …: exactly r peaks, each with probability 1/r, spaced N/r apart. A <i>small</i> spacing in x gives a <i>large</i> spacing in g, and vice versa.</div>
-  <p>Where the pattern starts (the offset 0, 1, …, r − 1) changes only phases, never the peak positions or probabilities. That is the <b>shift rule</b>: shifting the input by a multiplies the output coefficient g by ω<sup>ga</sup>, a number of length 1.</p>
-  <p>This is why the QFT finds periods. A function with an unknown period r produces (after the preparation steps of Shor's algorithm) a state of exactly this repeating shape. Measuring after the QFT returns one of the r peaks, which hands you N/r and hence r.</p>
-</section>
-
-<section id="inverse">
-  <h2 id="the-inverse-qft-and-four-useful-facts">The inverse QFT, and four useful facts</h2>
-  <div class="formula">F<sub>N</sub>† |f<sub>γ</sub>⟩ = |γ⟩     (wave → spike)</div>
-  <p class="aloud">Read it aloud: <b>"the inverse QFT turns each Fourier wave back into a single basis state."</b></p>
-  <p>F<sub>N</sub>† is the conjugate transpose: the same matrix with ω replaced by ω̄ = ω<sup>−1</sup>. As a circuit, run the QFT circuit backwards with every phase negated (R<sub>k</sub>† instead of R<sub>k</sub>). Applied to any state, it puts the Fourier coefficient â<sub>γ</sub> on |γ⟩, so measuring after F<sub>N</sub>† samples γ with probability |â<sub>γ</sub>|². This is how <a href="../24-phase-estimation/">phase estimation</a> ends.</p>
-  <ul>
-    <li><b>F applied twice negates:</b> F<sub>N</sub>²|x⟩ = |−x mod N⟩. So F<sub>N</sub>² ≠ I (for N &gt; 2), but <b>F<sub>N</sub>⁴ = I</b>. And F<sub>N</sub>|f<sub>γ</sub>⟩ = |−γ⟩: using F instead of F† gives the same outcome probabilities with γ relabelled as −γ.</li>
-    <li><b>Shift rule:</b> shifting the input amplitudes by k (x → x + k mod N) multiplies output amplitude γ by ω<sup>γk</sup>. Probabilities don't change, so a periodic pattern gives the same statistics wherever it starts. Example: F₈ (|1⟩ + |5⟩)/√2 = ½(|0⟩ + i|2⟩ − |4⟩ − i|6⟩): same positions as (|0⟩ + |4⟩)/√2, different phases.</li>
-    <li><b>Phases in, positions out:</b> (|0⟩ + |4⟩)/√2 and (|0⟩ − |4⟩)/√2 look identical when measured, but F₈ sends the first to the even outcomes and the second to the odd ones. The QFT converts phase information into position information and back.</li>
-    <li><b>Narrow in, wide out:</b> one spike becomes a flat spread over all N outcomes, and a pure wave becomes one spike. This trade-off is the same mathematics as the uncertainty principle between position and momentum.</li>
-  </ul>
-  <p>The QFT is defined for every N, not just powers of 2: for N = 12, the multiples of 3 (period 3) go to the multiples of 4 (= 12/3).</p>
-</section>
-
-
-<section id="play">
-  <h2 id="try-it-n-16">Try it: N = 16</h2>
-  <div class="box">
-    <div class="ctl"><label for="q-r">period r =</label><select id="q-r"><option>2</option><option selected>4</option><option>8</option></select>
-    <label for="q-o">offset =</label><input id="q-o" type="range" min="0" max="3" value="1"><span class="m" id="q-ov">1</span></div>
-    <div class="readout" id="q-out" aria-live="polite"></div>
-  </div>
-  <p>The input has equal amplitude on positions offset, offset + r, offset + 2r, … Slide the offset: the peaks never move.</p>
-</section>
-
-<section id="circuit">
-  <h2 id="the-circuit">The circuit</h2>
-  <p>On n qubits (N = 2<sup>n</sup>) the QFT is built from Hadamards and controlled phase gates, then a row of swaps. For n = 3, with q₀ the most significant bit:</p>
-  <div class="scroll" style="padding:8px"><svg viewBox="0 0 446 140" role="img" aria-label="The 3-qubit quantum Fourier transform circuit" style="min-width:560px"><text x="4" y="28" font-size="13" dominant-baseline="middle">q₀</text><line x1="42" y1="28" x2="440" y2="28" stroke="var(--muted)" stroke-width="1.5"/><text x="4" y="70" font-size="13" dominant-baseline="middle">q₁</text><line x1="42" y1="70" x2="440" y2="70" stroke="var(--muted)" stroke-width="1.5"/><text x="4" y="112" font-size="13" dominant-baseline="middle">q₂</text><line x1="42" y1="112" x2="440" y2="112" stroke="var(--muted)" stroke-width="1.5"/><rect x="64.0" y="14" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="79.0" y="28" font-size="13" text-anchor="middle" dominant-baseline="middle">H</text><line x1="133.0" y1="70" x2="133.0" y2="28" stroke="var(--ink)" stroke-width="1.5"/><circle cx="133.0" cy="70" r="4.5" fill="var(--ink)"/><rect x="117.0" y="14" width="32" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="133.0" y="28" font-size="13" text-anchor="middle" dominant-baseline="middle">R₂</text><line x1="187.0" y1="112" x2="187.0" y2="28" stroke="var(--ink)" stroke-width="1.5"/><circle cx="187.0" cy="112" r="4.5" fill="var(--ink)"/><rect x="171.0" y="14" width="32" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="187.0" y="28" font-size="13" text-anchor="middle" dominant-baseline="middle">R₃</text><rect x="226.0" y="56" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="241.0" y="70" font-size="13" text-anchor="middle" dominant-baseline="middle">H</text><line x1="295.0" y1="112" x2="295.0" y2="70" stroke="var(--ink)" stroke-width="1.5"/><circle cx="295.0" cy="112" r="4.5" fill="var(--ink)"/><rect x="279.0" y="56" width="32" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="295.0" y="70" font-size="13" text-anchor="middle" dominant-baseline="middle">R₂</text><rect x="334.0" y="98" width="30" height="28" rx="6" fill="var(--ang-soft)" stroke="var(--ang)" stroke-width="1.5"/><text x="349.0" y="112" font-size="13" text-anchor="middle" dominant-baseline="middle">H</text><line x1="403.0" y1="28" x2="403.0" y2="112" stroke="var(--ink)" stroke-width="1.5"/><line x1="396.0" y1="21" x2="410.0" y2="35" stroke="var(--ink)" stroke-width="2"/><line x1="396.0" y1="35" x2="410.0" y2="21" stroke="var(--ink)" stroke-width="2"/><line x1="396.0" y1="105" x2="410.0" y2="119" stroke="var(--ink)" stroke-width="2"/><line x1="396.0" y1="119" x2="410.0" y2="105" stroke="var(--ink)" stroke-width="2"/></svg></div>
-  <figure><figcaption>H on a qubit, then a controlled R<sub>k</sub> from every lower qubit (R<sub>2</sub> from the next one down, R<sub>3</sub> from the one after, …); repeat on the next qubit; finish by reversing the order of the wires.</figcaption></figure>
-  <p>The swaps are needed because the circuit writes the answer with the bits in reverse order. This circuit was multiplied out numerically for n = 1 to 5 and equals F<sub>2<sup>n</sup></sub> exactly (it is the standard construction, Nielsen &amp; Chuang §5.1).</p>
-  <div class="steps"><b>Gate count</b> for n qubits:   n Hadamards + n(n − 1)/2 controlled phases + ⌊n/2⌋ swaps   (about n²/2)
-n = 3:   3 + 3 + 1 = 7 gates
-n = 4:   4 + 6 + 2 = 12 gates
-n = 10:  10 + 45 + 5 = 60 gates     <span class="n">for a 1024 × 1024 matrix</span>
-<span class="n">Classically, the fast Fourier transform needs about N log₂N operations: for N = 1024 that is 1024 × 10 = 10 240.</span></div>
-  <div class="warn"><b>Compare like with like.</b> The quantum count grows like n², the classical like N log N = n·2<sup>n</sup>. Writing the classical cost as "n log n" mixes up n and N.</div>
-</section>
-
-<section id="product">
-  <h2 id="why-the-circuit-works-the-product-form">Why the circuit works: the product form</h2>
-  <p>For N = 2ⁿ, write the output γ with its most significant bit first, γ = 2ⁿ⁻¹γ₀ + … + γ<sub>n−1</sub>. Then ω<sup>γx</sup> splits into one factor per output bit, and the QFT of a basis state is a <b>product state</b>:</p>
-  <div class="formula">F<sub>N</sub>|x⟩ = (|0⟩ + ω<sup>2ⁿ⁻¹x</sup>|1⟩)/√2 ⊗ (|0⟩ + ω<sup>2ⁿ⁻²x</sup>|1⟩)/√2 ⊗ … ⊗ (|0⟩ + ω<sup>x</sup>|1⟩)/√2</div>
-  <div class="steps">N = 4 (ω = i), x = 1:
-first factor:  (|0⟩ + i²|1⟩)/√2 = (|0⟩ − |1⟩)/√2
-second factor: (|0⟩ + i|1⟩)/√2
-product: ½(|00⟩ + i|01⟩ − |10⟩ − i|11⟩)
-       = ½(|0⟩ + i|1⟩ − |2⟩ − i|3⟩) = column 1 of F₄ ✓</div>
-  <p>Each factor is a single qubit with a phase that depends on some bits of x. The first factor's phase ω<sup>2ⁿ⁻¹x</sup> = (−1)<sup>x₀</sup> depends only on the lowest bit, which is why one Hadamard makes it; later factors need the controlled R<sub>k</sub> gates to add the finer phases from higher bits. Because the outputs come out in reverse order, the circuit ends with swaps (or you simply read the wires in reverse).</p>
-  <h3 id="the-approximate-qft">The approximate QFT</h3>
-  <p>R<sub>k</sub> rotates by 2π/2<sup>k</sup>, which is tiny for large k: R₁₀ is a third of a degree. Dropping every controlled R<sub>k</sub> with k above some cut-off m changes the transform very little but saves most gates: about n·m instead of n²/2.</p>
-  <div class="steps">n = 6 qubits, average overlap with the exact QFT:
-keep k ≤ 2:  0.63
-keep k ≤ 3:  0.93
-keep k ≤ 4:  0.99
-(exact: 15 controlled phases; k ≤ 3 keeps 9)</div>
-  <p>Shor's algorithm only needs m around log₂n, and on noisy hardware the approximate QFT is often <i>more</i> accurate in practice, because the tiny rotations it drops would have added more noise than signal.</p>
-  <h3 id="matching-numpy-s-fft">Matching NumPy's FFT</h3>
-  <p>NumPy puts the minus sign in the forward transform. With our convention, F<sub>N</sub>x = <span class="m">np.fft.ifft(x) * √N</span> and F<sub>N</sub>†x = <span class="m">np.fft.fft(x) / √N</span>.</p>
-</section>
-
-
-<section id="byhand">
-  <h2 id="building-the-circuit-qubit-by-qubit">Building the circuit qubit by qubit</h2>
-  <p>Here is the same circuit derived from the product form, for n = 3 (N = 8), so that every gate has a reason.</p>
-  <h3 id="what-we-want-an-example">What we want: an example</h3>
-  <p>Feed in x = 5 (binary 101). The output should be column 5 of F₈:</p>
-  <div class="steps">F₈|5⟩ = (1/√8) Σ_k ω^(5k) |k⟩,   ω = e^(2πi/8)
-= (1/√8)(|0⟩ + ω⁵|1⟩ + ω¹⁰|2⟩ + ω¹⁵|3⟩ + … + ω³⁵|7⟩)
-ω⁸ = 1, so reduce exponents mod 8:
-ω¹⁰ = ω², ω¹⁵ = ω⁷, ω³⁵ = ω³</div>
-  <p>Eight amplitudes from three qubits. Writing them all down classically takes 2ⁿ numbers; the circuit will need only about n² gates.</p>
-  <h3 id="a-labelling-trick">A labelling trick</h3>
-  <p>Write the <b>output</b> γ with its most significant bit first, γ = 4γ₀ + 2γ₁ + γ₂, but the <b>input</b> x with its least significant bit first, x = x₀ + 2x₁ + 4x₂. Then the bits line up so that no swaps are needed: the answer for γ₀ ends up on the wire that held x₀.</p>
-  <h3 id="one-output-qubit-at-a-time">One output qubit at a time</h3>
-  <div class="steps"><span class="n">γ₀ (factor ω^(4x)):</span>
-ω⁴ = e^(iπ) = −1, so ω^(4x) = (−1)^x = (−1)^x₀
-(the even parts 2x₁ + 4x₂ vanish)
-factor = (|0⟩ + (−1)^x₀ |1⟩)/√2 = H|x₀⟩
-→ just a Hadamard on x₀
-<span class="n">γ₁ (factor ω^(2x)):</span>
-ω^(2x) = ω^(2x₀) · ω^(4x₁) · ω^(8x₂)
-       = i^x₀ · (−1)^x₁ · 1
-→ Hadamard on x₁, then multiply |1⟩ by i
-  if x₀ = 1: a controlled R₂ (90°) from x₀
-<span class="n">γ₂ (factor ω^x):</span>
-ω^x = ω^x₀ · i^x₁ · (−1)^x₂
-→ Hadamard on x₂, controlled R₂ (90°) from x₁,
-  controlled R₃ (45°) from x₀</div>
-  <div class="circrow"><div><svg viewBox="0 0 400 124" role="img" aria-label="Three-qubit QFT circuit without swaps: H, controlled R2, controlled R3 on x2; H, controlled R2 on x1; H on x0" style="width:440px;max-width:100%;height:auto;margin:0 auto"><text x="40" y="27" text-anchor="end" font-size="13">x2</text><line x1="46" y1="22" x2="370" y2="22" stroke="var(--muted)" stroke-width="1.5"/><text x="40" y="67" text-anchor="end" font-size="13">x1</text><line x1="46" y1="62" x2="370" y2="62" stroke="var(--muted)" stroke-width="1.5"/><text x="40" y="107" text-anchor="end" font-size="13">x0</text><line x1="46" y1="102" x2="370" y2="102" stroke="var(--muted)" stroke-width="1.5"/><rect x="65" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="80" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="130" y1="62" x2="130" y2="8" stroke="var(--ang)" stroke-width="2"/><circle cx="130" cy="62" r="5.5" fill="var(--ang)"/><rect x="115" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="130" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">R₂</text><line x1="180" y1="102" x2="180" y2="8" stroke="var(--ang)" stroke-width="2"/><circle cx="180" cy="102" r="5.5" fill="var(--ang)"/><rect x="165" y="8" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="180" y="27" text-anchor="middle" font-size="13" style="fill:var(--ang)">R₃</text><rect x="215" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="230" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><line x1="280" y1="102" x2="280" y2="48" stroke="var(--ang)" stroke-width="2"/><circle cx="280" cy="102" r="5.5" fill="var(--ang)"/><rect x="265" y="48" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="280" y="67" text-anchor="middle" font-size="13" style="fill:var(--ang)">R₂</text><rect x="315" y="88" width="30" height="28" rx="4" fill="var(--paper)" stroke="var(--ang)" stroke-width="2"/><text x="330" y="107" text-anchor="middle" font-size="13" style="fill:var(--ang)">H</text><text x="376" y="27" font-size="13" style="fill:var(--cos)">γ2</text><text x="376" y="67" font-size="13" style="fill:var(--cos)">γ1</text><text x="376" y="107" font-size="13" style="fill:var(--cos)">γ0</text></svg></div></div>
-  <p>Process x₂ first (it needs x₀ and x₁ as controls while they still hold the input), then x₁, then x₀. Each further qubit adds one more controlled rotation, each <b>half the angle</b> of the previous one: 90°, 45°, 22.5°, …</p>
-  <div class="steps">Check with 2 qubits, x = 1 (ω = i):
-γ₀ factor: (|0⟩ + (−1)¹|1⟩)/√2
-γ₁ factor: (|0⟩ + i|1⟩)/√2
-coefficients of |00⟩, |01⟩, |10⟩, |11⟩: ½(1, i, −1, −i)
-= ½(i⁰, i¹, i², i³) ✓  (powers of the 4th root of unity)</div>
-  <p><b>Gate count:</b> 1 + 2 + … + n = n(n + 1)/2 gates (n Hadamards plus n(n − 1)/2 rotations): about n²/2, against 2ⁿ amplitudes to write out by hand.</p>
-  <ul>
-    <li><b>N not a power of 2</b> (say N = 12) leaves some basis states unused, and the circuit becomes more complicated. That is why we always take N = 2ⁿ.</li>
-    <li><b>Tiny rotations</b> like R₁₀ aren't native gates; any of them can be approximated as closely as needed by a small universal set (<a href="../21-universal-gates-and-costs/">page 21</a>), or dropped altogether (the approximate QFT below). Simulators simply assume every R<sub>θ</sub> exists.</li>
-    <li><b>Inverse QFT:</b> run the gates in reverse order with every rotation conjugated, e<sup>iθ</sup> → e<sup>−iθ</sup>. Since F<sub>N</sub> is unitary, its inverse is its conjugate transpose.</li>
-  </ul>
-</section>
-
-<section id="catch">
-  <h2 id="the-catch-what-you-can-read-out">The catch: what you can read out</h2>
-  <p>The QFT acts on all 2<sup>n</sup> amplitudes at once, but a measurement returns only <b>one</b> outcome g, sampled with probability |â<sub>g</sub>|². You cannot print the Fourier transform of an arbitrary list. The trick of period finding is to prepare a state whose transform has only a few large peaks, so that one sample already tells you something useful, and repeat a few times. Direct evaluation of the transform costs N² multiplications, the FFT about N log N, the quantum circuit about n² gates, but only the last of these leaves you with just a sample.</p>
-  <p><b>It is not parallel computation.</b> All 2ⁿ amplitudes are present at once, but you cannot probe each one: one measurement returns one outcome and destroys the rest.</p>
-  <p><b>Hardware reality.</b> Chips with around a hundred physical qubits exist today, but error correction needs many physical qubits for each reliable logical qubit, so the number of qubits you can trust through a long QFT is far smaller. Large-scale factoring is still years away.</p>
-</section>
-
-<!--dd:sec:qft:start--><section id="dd-qft">
-  <h2 id="dd-qft-h">In real life: hearing the period of a signal, gate by gate</h2>
-  <p><b>The problem.</b> You have a signal of N samples that repeats every r samples, and you want r (or the frequencies in it). Think of a machine that vibrates every 4th sample, or a seasonal pattern in daily data. The classical tool is the fast Fourier transform: about N·log N steps for N = 2<sup>n</sup> samples, which is n·2<sup>n</sup>.</p>
-  <p><b>What the quantum version does.</b> The QFT acts on the n-qubit state whose amplitudes are the samples, and outputs the state whose amplitudes are the Fourier coefficients. It needs only about n² gates (here: 4 Hadamards, 6 controlled rotations and 2 swaps for n = 4). The animation starts from a pattern with period 4, 2 or 8 on 16 points and shows each wire's gates one at a time. The colour of a bar is its phase, so you can watch the phase ramps appear.</p>
-  <div class="box"><div id="qd-qft"></div></div>
-  <div class="why"><b>Reading the picture.</b> A pattern repeating every r puts all its weight on outputs spaced N/r apart (here 16/r). Starting the pattern later (the shift menu) does not move the peaks; it only turns their colours, because a shift is a phase in Fourier space. That is why the QFT is the right tool for finding periods.</div>
-  <p><b>Honest limits.</b> The output is a quantum state, not a list of numbers. Measuring gives <i>one</i> frequency, at random, weighted by size. You cannot read out all N coefficients, and loading N classical samples into amplitudes already takes N steps. So the QFT never replaces an FFT on your data. It is a <b>subroutine</b>, valuable only when the input state is produced by another quantum step, as in phase estimation (page 24) and Shor (page 27).</p>
-</section>
-<!--dd:sec:qft:end-->
-<section id="mistakes">
-  <h2 id="common-mistakes">Common mistakes</h2>
-  <ul>
-    <li><b>Dropping the conjugate.</b> The coefficient â<sub>g</sub> uses ω<sup>−gx</sup>; the QFT gate uses ω<sup>+gx</sup>. Mixing them gives the inverse transform.</li>
-    <li><b>Expecting to read out the whole transform.</b> One run returns one g.</li>
-    <li><b>Thinking the offset matters for the peaks.</b> A shift of the input changes phases only; the probabilities are untouched.</li>
-    <li><b>Forgetting the swaps.</b> Without them the circuit computes the transform with the output bits in reverse order.</li>
-    <li><b>Believing the QFT alone is a speed-up.</b> It is a fast basis change; the advantage comes from combining it with a state whose structure it can expose.</li>
-  </ul>
-</section>
-
-<section id="practice">
-  <h2 id="practice-2">Practice</h2>
-  <ol>
-    <li>Write F<sub>4</sub>|2⟩ as a column.</li>
-    <li>N = 8, input (|1⟩ + |5⟩)/√2. Find the output state and the probabilities.</li>
-    <li>N = 16 with period 4: which g can be measured, and with what probability each?</li>
-    <li>How many gates does the QFT circuit need on 5 qubits?</li>
-  </ol>
-  <details><summary>Show worked solutions</summary><div>
-    <div class="steps">1.  Column x = 2 of F<sub>4</sub>: entries i<sup>2g</sup>/2 for g = 0..3 = (1, −1, 1, −1)/2.
-2.  Amplitude of |g⟩: (1/√2)(1/√8)(ω<sup>g</sup> + ω<sup>5g</sup>) = (1/4) ω<sup>g</sup> (1 + ω<sup>4g</sup>) = (1/4) ω<sup>g</sup> (1 + (−1)<sup>g</sup>).
-    Odd g give 0. Even g give (1/2) ω<sup>g</sup>.   Output = (1/2)(|0⟩ + ω²|2⟩ + ω⁴|4⟩ + ω⁶|6⟩) = (1/2)(|0⟩ + i|2⟩ − |4⟩ − i|6⟩).
-    Each of g = 0, 2, 4, 6 has probability 1/4. Same peaks as the offset-0 case: only phases changed.
-3.  Peaks at multiples of N/r = 16/4 = 4:  g = 0, 4, 8, 12, each with probability 1/4.
-4.  n = 5:  5 + 5·4/2 + ⌊5/2⌋ = 5 + 10 + 2 = 17 gates.</div>
-  </div></details>
-</section>
-
-<section id="exercises">
-  <h2 id="exercises-2">Exercises</h2>
-  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
-  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>What is F₂?</p><details><summary>Show worked answer</summary><div><div class="steps">F₂ = (1/√2)[1 1; 1 −1] = H</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>What is ω for N = 8?</p><details><summary>Show worked answer</summary><div><div class="steps">e^(2πi/8) = e^(iπ/4) = (1 + i)/√2</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Compute F₄|2⟩.</p><details><summary>Show worked answer</summary><div><div class="steps">Column 2 of F₄, entries ½ i^(2γ) = ½(−1)^γ:
-½(|0⟩ − |1⟩ + |2⟩ − |3⟩)</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>Compute F₈ applied to ½(|0⟩ + |2⟩ + |4⟩ + |6⟩).</p><details><summary>Show worked answer</summary><div><div class="steps">Period r = 2 → spikes spaced N/r = 4:
-(|0⟩ + |4⟩)/√2</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>After F₈, what are the outcome probabilities for (|3⟩ + |7⟩)/√2?</p><details><summary>Show worked answer</summary><div><div class="steps">It is (|0⟩ + |4⟩)/√2 shifted by 3: only phases change.
-Outcomes 0, 2, 4, 6, each ¼</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>Count the gates in the QFT circuit for n = 8.</p><details><summary>Show worked answer</summary><div><div class="steps">8 H + 8·7/2 = 28 controlled phases + 4 swaps = 40</div></div></details></div></div>
-</section>
-
-
-<section>
-  <h2 id="run-it-in-python">Run it in Python</h2>
-  <div class="steps">import numpy as np
-N = 8
-w = np.exp(2j*np.pi/N)
-F = np.array([[w**(g*x) for x in range(N)] for g in range(N)]) / np.sqrt(N)
-v = np.zeros(N, complex); v[0] = v[4] = 1/np.sqrt(2)      # (|0> + |4>)/sqrt(2)
-print(np.round(F @ v, 3))                                  # 0.5 at g = 0, 2, 4, 6
-print(np.allclose(F.conj().T @ F, np.eye(N)))              # True: unitary</div>
-  <p>Every number on this page, including the circuit for n = 1 to 5, is checked in <a href="../../reference/checks/universality-and-qft-check.py">universality-and-qft-check.py</a>.</p>
+<aside class="revise" aria-label="Revise in five minutes">
+<h2>Revise in 5 minutes</h2>
+<div class="rv-body"><ul><li>ω = e^{2πi/N}. F<sub>N</sub>|x⟩ = (1/√N) Σ<sub>k</sub> ω<sup>xk</sup>|k⟩: each basis state becomes a wave with frequency x.</li><li>N = 2: F₂ = H. F<sub>N</sub> is unitary; its inverse uses ω̄ (negated phases).</li><li>Period ↔ frequency: a state repeating every r (with N/r whole) goes to peaks at multiples of N/r.</li><li>Shift rule: shifting the input multiplies output k by ω<sup>k·shift</sup>: same probabilities. F² = negation, F⁴ = I.</li><li>Product form: F|x₁…x<sub>n</sub>⟩ = ⊗ (|0⟩ + e^{2πi·0.x<sub>j</sub>…x<sub>n</sub>}|1⟩)/√2 (binary fractions).</li><li>Circuit: on each qubit H, then controlled phases π/2, π/4, …; finally reverse the qubit order with SWAPs. About n²/2 gates (FFT: N log N operations).</li><li>The catch: measuring gives one k, sampled with probability |amplitude|². Useful only when the answer is concentrated.</li></ul>
+<div class="fx"><div>F<sub>N</sub>|x⟩ = <span class='frac'><span>1</span><span>√N</span></span> Σ<sub>k</sub> e<sup>2πi xk/N</sup>|k⟩<small>the QFT of a basis state</small></div><div>R<sub>k</sub> = diag(1, e<sup>2πi/2<sup>k</sup></sup>)<small>the controlled phase rotations of the circuit</small></div><div>0.x₁x₂x₃ = x₁/2 + x₂/4 + x₃/8<small>a binary fraction</small></div></div></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (10)</button><a href="../../revise.html">All topics</a></div>
+<div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
+</aside>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#idea">The idea: same sound, two descriptions</a></li><li><a href="#def">The definition</a></li><li><a href="#explore">See it: spikes, waves and periods</a></li><li><a href="#inverse">The inverse, and four useful facts</a></li><li><a href="#product">Why a short circuit exists: the product form</a></li><li><a href="#circuit">The circuit, gate by gate</a></li><li><a href="#catch">The catch: what you can read out</a></li><li><a href="#worked">Worked example: F₈ of a periodic state</a></li><li><a href="#uses">Where Fourier transforms work</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Build it in Qiskit, and check it</a></li></ol></nav>
+<section class="hook">
+<p>A guitar tuner app listens to the microphone, a wiggly line of air pressure, and tells you "110 Hz: that's your A string". It does it with a Fourier transform: it asks how much of each pure frequency is hiding in the wiggle.</p>
+<p>Pick notes to play together and see the transform pull them apart:</p>
+<div class="w wide" data-w="tuner"><div class="wt">A Fourier transform finds the notes in a sound</div></div>
+<p>The quantum Fourier transform does the same job on a list of amplitudes, using exponentially fewer steps. Its trick is not reading the whole spectrum (you cannot) but making a hidden repetition, a <b>period</b>, jump out in one measurement.</p>
 </section>
 
 <section>
-  <h2 id="go-deeper">Go deeper</h2>
-  <ul class="links">
-    <li>Nielsen &amp; Chuang §5.1 (the quantum Fourier transform and its circuit) and §5.2 (phase estimation); Mermin's treatment of the Fourier transform and period finding.</li>
-    <li><a href="../20-bernstein-vazirani-and-simon/">Concept 20</a>: the same idea over bit strings. <a href="../12-gates/">Concept 12</a>: the phase gates S and T that appear as R<sub>2</sub> and R<sub>3</sub>.</li>
-    <li><a href="https://algassert.com/quirk">Quirk</a> has a QFT gate: feed it a periodic input and watch the peaks.</li>
-    <li><a href="../../reference/reading-maths-symbols.html">Symbol dictionary: how to read maths symbols</a></li>
-  </ul>
+<h2 id="idea"><span class="step-h"><span class="n">1</span><span>The idea: same sound, two descriptions</span></span></h2>
+<p class="learn">A list of N numbers a₀, a₁, …, a<sub>N−1</sub> can be described value by value ("the standard basis"), or as a mix of N pure waves. Wave number k goes round the unit circle k times as x runs from 0 to N − 1:</p>
+<div class="key"><div class="formula">wave k at position x = ω<sup>kx</sup>/√N, &nbsp;&nbsp; ω = e<sup>2πi/N</sup></div><p class="say">omega is the first N-th root of unity; wave k at x is omega to the k x, over root N</p></div>
+<p class="learn">These N waves are an orthonormal basis: two different waves have inner product (1/N)Σ<sub>x</sub>ω<sup>(k−k′)x</sup>, a sum of roots of unity, which is 0 (page 02). The Fourier transform is the change of basis between the two descriptions.</p>
 </section>
 
-<footer>
-  <span>Study time: 70 min</span>
-  <a href="../../../">All concepts</a>
-</footer>
+<section>
+<h2 id="def"><span class="step-h"><span class="n">2</span><span>The definition</span></span></h2>
+<div class="key"><div class="formula">F<sub>N</sub><span class="ket">|x⟩</span> = <span class="frac"><span>1</span><span>√N</span></span> Σ<sub>k=0</sub><sup>N−1</sup> ω<sup>xk</sup><span class="ket">|k⟩</span></div><p class="say">the QFT turns basis state x into a wave whose frequency is x</p></div>
+<p class="learn">By linearity, a general state Σ<sub>x</sub> a<sub>x</sub><span class="ket">|x⟩</span> goes to Σ<sub>k</sub> â<sub>k</sub><span class="ket">|k⟩</span> with â<sub>k</sub> = (1/√N)Σ<sub>x</sub> a<sub>x</sub>ω<sup>xk</sup>: the Fourier coefficients. The matrix has entry ω<sup>xk</sup>/√N in row k, column x.</p>
+<div class="grid2">
+<div class="card"><h3>N = 2</h3><p>ω = e<sup>iπ</sup> = −1, so F₂ = (1/√2)[[1, 1], [1, −1]] = H. The Hadamard is the smallest Fourier transform.</p></div>
+<div class="card"><h3>N = 4</h3><p>ω = i. F₄ = ½[[1, 1, 1, 1], [1, i, −1, −i], [1, −1, 1, −1], [1, −i, −1, i]]. Column x is the wave of frequency x: F₄<span class="ket">|1⟩</span> = ½(<span class="ket">|0⟩</span> + i<span class="ket">|1⟩</span> − <span class="ket">|2⟩</span> − i<span class="ket">|3⟩</span>).</p></div>
+</div>
+<p class="learn"><b>Conventions differ.</b> These pages (and Qiskit, and most quantum books) use +2πi in F. NumPy's <code>np.fft.fft</code> uses −2πi and no 1/√N, so the QFT equals <code>np.fft.ifft(a, norm="ortho")</code>.</p>
+</section>
+
+<section>
+<h2 id="explore"><span class="step-h"><span class="n">3</span><span>See it: spikes, waves and periods</span></span></h2>
+<div class="w wide" data-w="qft-explore"><div class="wt">QFT explorer</div></div>
+<ul class="learn">
+<li><b>Narrow in, wide out.</b> One spike <span class="ket">|x⟩</span> becomes a flat spread over all N outcomes, with phases that turn x times round the circle. A pure wave becomes one spike. (The same mathematics as the uncertainty principle.)</li>
+<li><b>Period ↔ frequency.</b> A comb with spacing r (when r divides N) goes to a comb with spacing N/r. Measuring after the QFT gives a multiple of N/r, from which r can be recovered.</li>
+<li><b>Shift rule.</b> Shifting the input (x → x + s mod N) multiplies output k by ω<sup>ks</sup>: phases change, probabilities do not. So where a periodic pattern starts never matters.</li>
+<li><b>Phases in, positions out.</b> (<span class="ket">|0⟩</span> + <span class="ket">|4⟩</span>)/√2 and (<span class="ket">|0⟩</span> − <span class="ket">|4⟩</span>)/√2 look identical if measured, but F₈ sends the first to the even outcomes and the second to the odd ones.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="inverse"><span class="step-h"><span class="n">4</span><span>The inverse, and four useful facts</span></span></h2>
+<p class="learn">F<sub>N</sub> is unitary. Its inverse F<sub>N</sub>† is the same matrix with ω replaced by ω̄ = ω<sup>−1</sup>: it turns each wave back into a spike. As a circuit, run the QFT backwards with every phase negated. Measuring after F† samples k with probability |â<sub>k</sub>|²; that is how phase estimation ends (page 23).</p>
+<div class="tablewrap"><table><tr><th>Fact</th><th>Meaning</th></tr>
+<tr><td>F<sub>N</sub>² <span class="ket">|x⟩</span> = |−x mod N⟩</td><td>applying it twice negates the label</td></tr>
+<tr><td>F<sub>N</sub>⁴ = I</td><td>four times is nothing</td></tr>
+<tr><td>F<sub>N</sub>(uniform) = <span class="ket">|0⟩</span></td><td>the flat state is the frequency-0 wave</td></tr>
+<tr><td>F<sub>N</sub> of a shifted state</td><td>same probabilities, extra phases ω<sup>ks</sup></td></tr></table></div>
+</section>
+
+<section>
+<h2 id="product"><span class="step-h"><span class="n">5</span><span>Why a short circuit exists: the product form</span></span></h2>
+<p class="learn">Write N = 2ⁿ and x in binary, x = x₁x₂…x<sub>n</sub> (x₁ most significant). Write binary fractions as 0.x<sub>j</sub>…x<sub>n</sub> = x<sub>j</sub>/2 + x<sub>j+1</sub>/4 + …. Then, remarkably, the QFT of a basis state is a <b>product state</b>:</p>
+<div class="key"><div class="formula">F|x₁…x<sub>n</sub>⟩ = <span class="frac"><span>(<span class="ket">|0⟩</span> + e<sup>2πi·0.x<sub>n</sub></sup><span class="ket">|1⟩</span>)(<span class="ket">|0⟩</span> + e<sup>2πi·0.x<sub>n−1</sub>x<sub>n</sub></sup><span class="ket">|1⟩</span>)…(<span class="ket">|0⟩</span> + e<sup>2πi·0.x₁…x<sub>n</sub></sup><span class="ket">|1⟩</span>)</span><span>2<sup>n/2</sup></span></span></div></div>
+<p class="learn">Each output qubit is on the equator of its Bloch sphere, turned by a binary fraction of the input. The first output qubit only sees the last input bit (it turns 0 or ½ a turn); the last sees all of them. Pick an input and look:</p>
+<div class="w wide" data-w="dials"><div class="wt">Each output qubit is a clock hand</div></div>
+<p class="learn"><b>Proof sketch.</b> ω<sup>xk</sup> = e<sup>2πi xk/2ⁿ</sup>. Write k = Σ k<sub>l</sub>2<sup>n−l</sup>; the exponential of a sum is a product over the bits k<sub>l</sub>, and each factor only depends on xk<sub>l</sub>/2<sup>l</sup> mod 1, a binary fraction built from the last l bits of x. Summing each k<sub>l</sub> over 0 and 1 gives one factor (<span class="ket">|0⟩</span> + e<sup>…</sup><span class="ket">|1⟩</span>) per qubit.</p>
+</section>
+
+<section>
+<h2 id="circuit"><span class="step-h"><span class="n">6</span><span>The circuit, gate by gate</span></span></h2>
+<p class="learn">To put e<sup>2πi·0.x₁x₂…x<sub>n</sub></sup> on the top qubit: H gives (<span class="ket">|0⟩</span> + e<sup>2πi·0.x₁</sup><span class="ket">|1⟩</span>)/√2 (since e<sup>iπx₁</sup> = (−1)<sup>x₁</sup>); then a controlled R₂ from qubit 2 adds x₂/4 of a turn, a controlled R₃ from qubit 3 adds x₃/8, and so on. Repeat on each lower qubit with one fewer rotation. The outputs come out in reversed order, so finish with SWAPs.</p>
+<div class="key"><div class="formula">R<sub>k</sub> = <span class="mat c2"><span>1</span><span>0</span><span>0</span><span>e<sup>2πi/2<sup>k</sup></sup></span></span> &nbsp;&nbsp; (as a controlled phase: CP(2π/2<sup>k</sup>), symmetric in its two qubits)</div></div>
+<div class="w wide" data-w="qft-circuit"><div class="wt">Build F₈ from gates, and check it</div></div>
+<p class="learn"><b>Cost:</b> n Hadamards, n(n − 1)/2 controlled phases and ⌊n/2⌋ SWAPs: about n²/2 gates for N = 2ⁿ amplitudes. The classical FFT needs about N log N = n·2ⁿ operations. <b>Approximate QFT:</b> rotations smaller than about 1/n² of a turn hardly change anything, so they are dropped; that leaves about n log n gates with tiny error.</p>
+</section>
+
+<section>
+<h2 id="catch"><span class="step-h"><span class="n">7</span><span>The catch: what you can read out</span></span></h2>
+<p class="learn">After the QFT, the N Fourier coefficients sit in the amplitudes, but a measurement returns one k, chosen with probability |â<sub>k</sub>|², and destroys the rest. So the QFT does not "do FFTs exponentially faster" for data you care to read in full. It helps when (a) the input state is prepared by a quantum process, not loaded from data, and (b) the answer is concentrated on a few k. Periods are exactly that kind of answer: page 23 and page 24.</p>
+</section>
+
+<section>
+<h2 id="worked">Worked example: F₈ of a periodic state</h2>
+<p>Apply F₈ to (<span class="ket">|2⟩</span> + <span class="ket">|6⟩</span>)/√2 (period 4, starting at 2).</p>
+<div class="reveal">
+<div class="s"><span class="lab">Use linearity</span>â<sub>k</sub> = (1/√2)(1/√8)(ω<sup>2k</sup> + ω<sup>6k</sup>) with ω = e<sup>iπ/4</sup>.</div>
+<div class="s"><span class="lab">Factor</span>ω<sup>6k</sup> = ω<sup>2k</sup>·ω<sup>4k</sup> and ω⁴ = −1, so the bracket is ω<sup>2k</sup>(1 + (−1)<sup>k</sup>): zero for odd k, 2ω<sup>2k</sup> for even k.</div>
+<div class="s"><span class="lab">Amplitudes</span>â<sub>k</sub> = (2/4)ω<sup>2k</sup> = ½ i<sup>k</sup> for k = 0, 2, 4, 6: ½(<span class="ket">|0⟩</span> − <span class="ket">|2⟩</span> + <span class="ket">|4⟩</span> − <span class="ket">|6⟩</span>).</div>
+<div class="s"><span class="lab">Read the period</span>Outcomes 0, 2, 4, 6 with probability ¼ each: multiples of N/r = 8/4 = 2. The start position 2 only produced the signs (shift rule).</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where Fourier transforms work</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🎸</span><h3>Tuners, Shazam, equalisers</h3><p>A song-recognition app turns a few seconds of audio into a "fingerprint" of peaks in the frequency domain and looks it up.</p></div>
+<div class="card app"><span class="ico">🖼️</span><h3>JPEG and MP3</h3><p>Both store a cousin of the Fourier transform (the cosine transform) and throw away the frequencies your eyes or ears barely notice.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3>MRI images</h3><p>An MRI scanner measures the image's Fourier coefficients directly ("k-space"); the picture you see is an inverse Fourier transform.</p></div>
+<div class="card app"><span class="ico">🔓</span><h3>Shor's algorithm</h3><p>The QFT finds the period of a<sup>x</sup> mod N, which factors N and breaks RSA (page 24). Its cost there is tiny next to the arithmetic.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Forgetting the final SWAPs (or forgetting that a library may leave them out on request).</span></div>
+<div class="trap"><span class="x">✗</span><span>Mixing sign conventions: +2πi here, −2πi in NumPy's fft.</span></div>
+<div class="trap"><span class="x">✗</span><span>Mixing bit orders: textbook x₁ is the top wire and most significant; Qiskit's qubit 0 is the least significant.</span></div>
+<div class="trap"><span class="x">✗</span><span>Claiming the QFT gives an exponential speed-up for any FFT task. Read-out kills that.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"F₄|2⟩ = ?","opts":["½(|0⟩ − |1⟩ + |2⟩ − |3⟩)","½(|0⟩ + i|1⟩ − |2⟩ − i|3⟩)","|2⟩","½(|0⟩ + |1⟩ + |2⟩ + |3⟩)"],"a":0,"why":"ω = i, ω^{2k} = (−1)^k: ½(1, −1, 1, −1).","hint":"i² = −1."},
+{"lvl":"Warm-up","q":"0.011 in binary, as a decimal?","num":0.375,"tol":0.0001,"why":"0/2 + 1/4 + 1/8 = 3/8 = 0.375.","hint":"Halves, quarters, eighths."},
+{"lvl":"Core","q":"A state on N = 16 has period 4. Which outcomes can the QFT give?","opts":["0, 4, 8, 12","0, 1, 2, 3","0, 2, 4, …, 14","all 16"],"a":0,"why":"Multiples of N/r = 16/4 = 4.","hint":"N/r."},
+{"lvl":"Core","q":"How many controlled-phase gates does the QFT on 6 qubits use (no approximation)?","num":15,"tol":0,"why":"n(n − 1)/2 = 6·5/2 = 15.","hint":"n(n − 1)/2."},
+{"lvl":"Core","q":"In the product form for n = 3 and x = 110, what phase (as a fraction of a turn) does the LAST output factor carry?","num":0.75,"tol":0.0001,"why":"The last factor has 0.x₁x₂x₃ = 0.110 = ½ + ¼ = ¾ of a turn.","hint":"The last factor sees all bits."},
+{"lvl":"Stretch","q":"What is F₈ applied twice to |3⟩?","opts":["|3⟩","|5⟩","|0⟩","|6⟩"],"a":1,"why":"F² negates the label: −3 mod 8 = 5.","hint":"F² |x⟩ = |−x mod N⟩."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Build it in Qiskit, and check it</h2>
+<pre>import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import QFTGate
+from qiskit.quantum_info import Operator
+def my_qft(n):
+    qc = QuantumCircuit(n)
+    for j in reversed(range(n)):            # Qiskit: qubit n-1 is the most significant
+        qc.h(j)
+        for k in reversed(range(j)):
+            qc.cp(np.pi / 2**(j - k), k, j)
+    for i in range(n // 2):
+        qc.swap(i, n - 1 - i)
+    return qc
+ref = QuantumCircuit(4); ref.append(QFTGate(4), range(4))
+print(Operator(my_qft(4)).equiv(Operator(ref)))   # True</pre>
+</section>
 
 <script>
-
-(function(){
-  const g=id=>document.getElementById(id);
-  const R=g('q-r'),O=g('q-o'),out=g('q-out'),N=16;
-  function run(){
-    const r=+R.value; O.max=r-1; if(+O.value>r-1)O.value=r-1; const off=+O.value; g('q-ov').textContent=off;
-    const v=new Array(N).fill(0),m=N/r;
-    for(let x=off;x<N;x+=r)v[x]=1/Math.sqrt(m);
-    const L=['position x:  '+v.map((a,x)=>a?x:'.').join(' '),'','g    probability'];
-    const peaks=[];
-    for(let k=0;k<N;k++){
-      let re=0,im=0;
-      for(let x=0;x<N;x++){const a=2*Math.PI*k*x/N;re+=v[x]*Math.cos(a);im+=v[x]*Math.sin(a);}
-      const p=(re*re+im*im)/N;
-      if(p>1e-9)peaks.push(k);
-      L.push(String(k).padStart(2,' ')+'   '+p.toFixed(3)+'  '+'█'.repeat(Math.round(p*40)));
-    }
-    L.push('');L.push('peaks at g = '+peaks.join(', ')+'   (multiples of N/r = '+(N/r)+')');
-    out.textContent=L.join('\n');
-  }
-  R.onchange=run;O.oninput=run;run();
+(() => {
+const {el, num, C} = QL;
+const qft = (a, sign = 1) => { const N = a.length, out = []; for (let k = 0; k < N; k++) { let s = [0, 0]; for (let x = 0; x < N; x++) s = C.add(s, C.mul(a[x], C.exp((sign * 2 * Math.PI * x * k) / N))); out.push(C.scale(s, 1 / Math.sqrt(N))); } return out; };
+QL.def("tuner", (h) => {
+  const notes = {"E₂ 82 Hz": 82.4, "A₂ 110 Hz": 110, "D₃ 147 Hz": 146.8, "G₃ 196 Hz": 196, "B₃ 247 Hz": 246.9, "E₄ 330 Hz": 329.6}; const on = new Set(["A₂ 110 Hz"]);
+  const W = el("div"), S = el("div"); h.append(W);
+  const f1 = QL.fig(W, {xmin: 0, xmax: 1, ymin: -3.2, ymax: 3.2, aspect: 0.3});
+  const N = 256, fs = 1024, dur = N / fs;
+  const sig = (t) => [...on].reduce((s, k) => s + Math.sin(2 * Math.PI * notes[k] * t) + 0.3 * Math.sin(4 * Math.PI * notes[k] * t), 0);
+  f1.onDraw = () => { f1.line(0, 0, 1, 0, "--muted", 1); f1.fn((u) => sig(u * dur * 0.5), 0, 1, "--touch", 1.8, 400); };
+  const upd = () => { f1.redraw(); const a = [...Array(N).keys()].map((i) => [sig(i / fs) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N)), 0]); const spec = qft(a, -1).slice(0, 96).map((z) => C.abs(z)); const mx = Math.max(...spec, 1e-9);
+    QL.probBars(S, spec.map((v) => v / mx), spec.map((_, i) => (i % 16 === 0 ? Math.round((i * fs) / N) + "" : "")), {h: 120, max: 1, color: () => "var(--prob)"}); };
+  const row = el("div", {class: "row"}); Object.keys(notes).forEach((k) => { const b = el("button", {class: "btn" + (on.has(k) ? " on" : ""), onclick: () => { on.has(k) ? on.delete(k) : on.add(k); b.classList.toggle("on"); if (!on.size) { on.add(k); b.classList.add("on"); } upd(); }}, k); row.append(b); });
+  h.append(row, el("p", {class: "muted"}, "Spectrum (frequency in Hz along the bottom):"), S, el("p", {class: "cap"}, "Top: the sound as the microphone sees it (time). Bottom: the same sound as amounts of each frequency. Each string shows a peak at its note and a smaller one at twice the note (its first overtone)."));
+  upd();
+});
+QL.def("qft-explore", (h) => {
+  let N = 8, kind = "comb", x = 3, r = 4, off = 1; const inB = el("div"), outB = el("div"), out = el("div", {class: "readout"});
+  const make = () => { const a = Array.from({length: N}, () => [0, 0]); if (kind === "spike") a[x % N] = [1, 0]; else if (kind === "wave") { for (let i = 0; i < N; i++) a[i] = C.scale(C.exp((2 * Math.PI * x * i) / N), 1 / Math.sqrt(N)); } else { const pts = []; for (let i = off % r; i < N; i += r) pts.push(i); pts.forEach((i) => (a[i] = [1 / Math.sqrt(pts.length), 0])); } return a; };
+  const upd = () => { const a = make(), b = qft(a); QL.ampBars(inB, a, {n: Math.log2(N), max: 1, small: true, rebuild: true, labels: a.map((_, i) => String(i)), signed: false}); QL.ampBars(outB, b, {n: Math.log2(N), max: 1, small: true, rebuild: true, labels: b.map((_, i) => String(i)), signed: false});
+    const peaks = b.map((z, i) => [i, C.abs(z) ** 2]).filter((p) => p[1] > 1e-9); out.innerHTML = `outcomes after the QFT: ${peaks.map(([i, p]) => `${i} (${num(p, 3)})`).join(", ")}` + (kind === "comb" ? `<br>input period r = ${r}${N % r ? ` does not divide N = ${N}: the peaks smear out around multiples of N/r = ${num(N / r, 2)}` : `: peaks at multiples of N/r = ${N / r}`}` : ""); };
+  const mkSel = (opts, cur, set) => { const s = el("select", {class: "btn"}); opts.forEach(([v, l]) => s.append(el("option", {value: v, selected: v === cur || null}, l))); s.onchange = () => { set(s.value); upd(); }; return s; };
+  const sx = el("input", {type: "range", min: 0, max: 15, value: x}), sr = el("input", {type: "range", min: 1, max: 8, value: r}), so = el("input", {type: "range", min: 0, max: 7, value: off});
+  sx.oninput = () => { x = +sx.value; upd(); }; sr.oninput = () => { r = +sr.value; upd(); }; so.oninput = () => { off = +so.value; upd(); };
+  h.append(el("div", {class: "row"}, "N =", mkSel([["8", "8"], ["16", "16"]], "8", (v) => (N = +v)), "input:", mkSel([["comb", "periodic comb"], ["spike", "one spike |x⟩"], ["wave", "a pure wave"]], kind, (v) => (kind = v))), el("label", {}, "x / frequency", sx), el("label", {}, "period r", sr), el("label", {}, "start", so),
+    el("p", {class: "muted"}, "Input amplitudes:"), inB, el("p", {class: "muted"}, "After the QFT:"), outB, out);
+  upd();
+});
+QL.def("dials", (h) => {
+  const n = 3; let x = 6; const wrap = el("div", {class: "grid2"}), out = el("div", {class: "readout"}); h.append(el("div", {class: "row"}, "input x =", ...[...Array(8).keys()].map((v) => el("button", {class: "btn" + (v === x ? " on" : ""), onclick: (e) => { x = v; e.target.parentNode.querySelectorAll("button").forEach((b) => b.classList.remove("on")); e.target.classList.add("on"); draw(); }}, QL.bits(v, 3)))), wrap, out);
+  const figs = [0, 1, 2].map(() => { const d = el("div"); wrap.append(d); return QL.fig(d, {xmin: -1.4, xmax: 1.4, ymin: -1.4, ymax: 1.4, maxH: 150}); });
+  const draw = () => { const b = QL.bits(x, 3); const fr = [b.slice(2), b.slice(1), b]; figs.forEach((f, j) => { const frac = [...fr[j]].reduce((s, c, i) => s + (+c) / Math.pow(2, i + 1), 0); f.onDraw = () => { f.circle(0, 0, 1, "--rule"); for (let k = 0; k < 8; k++) { const p = C.exp((2 * Math.PI * k) / 8); f.dot(p[0], p[1], "--rule", 2.5); } f.arrow(0, 0, Math.cos(2 * Math.PI * frac), Math.sin(2 * Math.PI * frac), QL.phaseColor(2 * Math.PI * frac), 3); f.text(`output ${j + 1}: 0.${fr[j]} = ${num(frac, 3)} turn`, 0, -1.25, "--ink", {size: 11}); }; f.redraw(); });
+    out.innerHTML = `F|${b}⟩: output qubit 1 turns by 0.${fr[0]}, qubit 2 by 0.${fr[1]}, qubit 3 by 0.${fr[2]} of a turn. Together they are the wave of frequency ${x}: amplitude of |k⟩ is e<sup>2πi·${x}k/8</sup>/√8.`; };
+  draw();
+});
+QL.def("qft-circuit", (h) => {
+  const n = 3; let x = 5; const host = el("div"), chk = el("div", {class: "readout"});
+  const build = () => { host.innerHTML = ""; const pre = [...QL.bits(x, 3)].map((b, q) => (b === "1" ? {g: "X", q} : null)).filter(Boolean);
+    const cols = []; if (pre.length) cols.push(pre, {g: "B"}); const caps = [`Input |${QL.bits(x, 3)}⟩ = |${x}⟩.`]; if (pre.length) caps.push("Prepare the input.", "(barrier)");
+    for (let j = 0; j < n; j++) { cols.push({g: "H", q: j}); caps.push(`H on q${j}: it gets half a turn if its own bit is 1.`); for (let m = j + 1; m < n; m++) { const k = m - j + 1; cols.push({g: "CP", c: m, t: j, p: (2 * Math.PI) / Math.pow(2, k), label: "R" + k}); caps.push(`Controlled R${k} from q${m}: adds 1/${Math.pow(2, k)} of a turn to q${j} if q${m} is 1.`); } }
+    cols.push({g: "SWAP", q: [0, 2]}); caps.push("SWAP the top and bottom qubits: the outputs were in reverse order.");
+    QL.circuitStepper(host, {n, cols, caps, labels: ["q0 (x₁)", "q1 (x₂)", "q2 (x₃)"], signed: false, max: 1});
+    const s = new QL.Sim(n, x).run(cols.filter((c) => !Array.isArray(c) || true).slice(pre.length ? 2 : 0)); const a = Array.from({length: 8}, (_, i) => (i === x ? [1, 0] : [0, 0])); const ref = qft(a); let err = 0; for (let k = 0; k < 8; k++) err = Math.max(err, C.abs(C.sub(ref[k], s.amp(k))));
+    chk.innerHTML = `Compared with the matrix F₈ applied to |${x}⟩: largest difference ${num(err, 10)} ${err < 1e-9 ? "<b class='probc'>✓ identical</b>" : ""}`; };
+  const sel = el("select", {class: "btn"}); for (let v = 0; v < 8; v++) sel.append(el("option", {value: v, selected: v === x || null}, `input |${QL.bits(v, 3)}⟩`)); sel.onchange = () => { x = +sel.value; build(); };
+  h.append(sel, host, chk); build();
+});
 })();
-
 </script>
-
-<!--dd:rt:start--><script>
-/* qd: a tiny state-vector stepper. Runs the real gates, shows every amplitude after each stage, measures nothing until the last step. */
-(function(root){
-'use strict';
-var TAU=2*Math.PI;
-function bm(n,q){return 1<<(n-1-q)}
-function ext(i,n,qs){var v=0;for(var k=0;k<qs.length;k++)v=(v<<1)|((i>>(n-1-qs[k]))&1);return v}
-function ins(i,n,qs,v){var m=qs.length;for(var k=0;k<m;k++){var b=1<<(n-1-qs[k]);i=((v>>(m-1-k))&1)?(i|b):(i&~b)}return i}
-function cmask(n,c){var m=0;(c||[]).forEach(function(q){m|=bm(n,q)});return m}
-function zero(n,basis){var N=1<<n,re=new Float64Array(N),im=new Float64Array(N);re[basis||0]=1;return {n:n,re:re,im:im}}
-function clone(s){return {n:s.n,re:s.re.slice(),im:s.im.slice()}}
-function mat(g){
-  var h=Math.SQRT1_2,t=g.th||0;
-  switch(g.t){
-    case 'H':return [h,0,h,0,h,0,-h,0];
-    case 'X':return [0,0,1,0,1,0,0,0];
-    case 'Z':return [1,0,0,0,0,0,-1,0];
-    case 'P':return [1,0,0,0,0,0,Math.cos(t),Math.sin(t)];
-    case 'RY':return [Math.cos(t/2),0,-Math.sin(t/2),0,Math.sin(t/2),0,Math.cos(t/2),0];
-  }
-  throw new Error('gate '+g.t);
-}
-function apply1(s,g){
-  var n=s.n,N=1<<n,b=bm(n,g.q),cm=cmask(n,g.c),m=mat(g);
-  for(var i=0;i<N;i++){
-    if(i&b)continue; if((i&cm)!==cm)continue;
-    var j=i|b,ar=s.re[i],ai=s.im[i],br=s.re[j],bi=s.im[j];
-    s.re[i]=m[0]*ar-m[1]*ai+m[2]*br-m[3]*bi; s.im[i]=m[0]*ai+m[1]*ar+m[2]*bi+m[3]*br;
-    s.re[j]=m[4]*ar-m[5]*ai+m[6]*br-m[7]*bi; s.im[j]=m[4]*ai+m[5]*ar+m[6]*bi+m[7]*br;
-  }
-}
-function applyGate(s,g){
-  if(g.t==='M')return;
-  if(g.seq){g.seq.forEach(function(h){applyGate(s,h)});return}
-  var n=s.n,N=1<<n,cm=cmask(n,g.c),i;
-  if(g.t==='SWAP'){
-    var a=bm(n,g.a),b=bm(n,g.b);
-    for(i=0;i<N;i++){ if((i&cm)!==cm)continue; if((i&a)&&!(i&b)){var j=(i^a)|b,tr=s.re[i],ti=s.im[i];s.re[i]=s.re[j];s.im[i]=s.im[j];s.re[j]=tr;s.im[j]=ti} }
-    return;
-  }
-  if(g.t==='BOX'){
-    if(g.f){
-      var nr=new Float64Array(N),ni=new Float64Array(N),seen=new Uint8Array(N);
-      for(i=0;i<N;i++){
-        var j2=i;
-        if((i&cm)===cm){j2=ins(i,n,g.qs,g.f(ext(i,n,g.qs)))}
-        if(seen[j2])throw new Error('box is not a permutation');
-        seen[j2]=1;nr[j2]=s.re[i];ni[j2]=s.im[i];
-      }
-      s.re=nr;s.im=ni;return;
-    }
-    if(g.ph){
-      for(i=0;i<N;i++){ if((i&cm)!==cm)continue; var a2=g.ph(ext(i,n,g.qs));if(!a2)continue;
-        var c=Math.cos(a2),d=Math.sin(a2),r=s.re[i],q=s.im[i];s.re[i]=r*c-q*d;s.im[i]=r*d+q*c }
-      return;
-    }
-  }
-  apply1(s,g);
-}
-/* ---- frames, stages, states ---- */
-function prepare(spec){
-  var off=0;
-  spec.frames.forEach(function(f){
-    var mx=0;f.gates.forEach(function(g){mx=Math.max(mx,g.col)});
-    f.c0=off;f.c1=off+mx;off+=mx+2;
-    f.gates.forEach(function(g){g.gc=f.c0+g.col});
-  });
-  spec.ncols=off;
-  var byId={};spec.frames.forEach(function(f){byId[f.id]=f});
-  var s=zero(spec.n,spec.basis);
-  if(spec.init)spec.init(s);
-  var states=[clone(s)];
-  spec.stages.forEach(function(st){
-    var f=st.frame?byId[st.frame]:null;
-    if(f)f.gates.forEach(function(g){applyGate(s,g)});
-    if(st.run)st.run(s);
-    states.push(clone(s));
-  });
-  spec.states=states;spec.byId=byId;
-  /* what each state looks like on the chosen register */
-  var v=spec.view;
-  spec.disp=states.map(function(st,idx){return reduce(st,v,idx)});
-  var mx=1e-9;spec.disp.forEach(function(d){d.val.forEach(function(x){mx=Math.max(mx,Math.abs(x))})});
-  spec.ymax=v.ymax||Math.min(1,mx*1.08);
-  return spec;
-}
-function reduce(s,v,idx){
-  var n=s.n,N=1<<n,reg=v.reg,R=1<<reg.length,i,k;
-  var prob=new Float64Array(R),are=new Float64Array(R),aim=new Float64Array(R);
-  var others=[];for(k=0;k<n;k++)if(reg.indexOf(k)<0)others.push(k);
-  var proj=v.proj||[];
-  var projQ=proj.map(function(p){return p.q});
-  var covered=others.every(function(q){return projQ.indexOf(q)>=0});
-  for(i=0;i<N;i++){
-    var vv=ext(i,n,reg);prob[vv]+=s.re[i]*s.re[i]+s.im[i]*s.im[i];
-    if(covered){
-      var wr=1,wi=0;
-      proj.forEach(function(p){var pv=typeof p.vec==='function'?p.vec(idx):p.vec;var bit=(i>>(n-1-p.q))&1,er=pv[bit][0],ei=-pv[bit][1];var t=wr*er-wi*ei;wi=wr*ei+wi*er;wr=t});
-      are[vv]+=wr*s.re[i]-wi*s.im[i];aim[vv]+=wr*s.im[i]+wi*s.re[i];
-    }
-  }
-  var tot=0,nrm=0;for(k=0;k<R;k++){tot+=prob[k];nrm+=are[k]*are[k]+aim[k]*aim[k]}
-  var pure=covered&&Math.abs(nrm-tot)<1e-9;
-  var mode=v.mode;
-  if(!pure&&mode!=='prob')mode='prob';
-  var val=new Float64Array(R),ph=new Float64Array(R);
-  for(k=0;k<R;k++){
-    if(mode==='signed')val[k]=are[k];
-    else if(mode==='phase'){val[k]=Math.hypot(are[k],aim[k]);ph[k]=Math.atan2(aim[k],are[k])}
-    else val[k]=prob[k];
-  }
-  return {mode:mode,asked:v.mode,val:val,ph:ph,prob:prob,re:are,im:aim,pure:pure};
-}
-/* ---- drawing ---- */
-var NS='http://www.w3.org/2000/svg';
-function E(tag,at,par,txt){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e}
-function drawCircuit(svg,spec){
-  while(svg.firstChild)svg.removeChild(svg.firstChild);
-  var nW=spec.wires.length,GY=36,TOP=40,X0=64,colW=[],gaps=6,c;
-  for(c=0;c<spec.ncols;c++)colW[c]=26;
-  spec.frames.forEach(function(f){f.gates.forEach(function(g){
-    if(g.t==='BOX'&&!g.hidden){colW[g.gc]=Math.max(colW[g.gc],Math.max(32,(g.label||'').length*8+14))}
-  })});
-  var xs=[],x=X0;for(c=0;c<spec.ncols;c++){xs[c]=x+colW[c]/2+gaps;x+=colW[c]+gaps*2}
-  var W=x+10,H=TOP+(nW-1)*GY+30;
-  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
-  var Y=function(q){return TOP+q*GY};
-  for(var q=0;q<nW;q++){
-    E('line',{x1:X0-6,x2:W-6,y1:Y(q),y2:Y(q),'class':'w'},svg);
-    E('text',{x:4,y:Y(q)+4,'class':'wl'},svg,spec.wires[q]+(spec.kets?' '+spec.kets[q]:''));
-  }
-  spec.frames.forEach(function(f){
-    var g=E('g',{'class':'fr','data-f':f.id},svg);
-    var xl=xs[f.c0]-colW[f.c0]/2-gaps-2,xr=xs[f.c1]+colW[f.c1]/2+gaps+2;
-    E('rect',{'class':'fe',x:xl,y:TOP-26,width:xr-xl,height:(nW-1)*GY+52,rx:8},g);
-    E('text',{'class':'fl',x:xl+5,y:TOP-31},g,f.name);
-    f.gates.forEach(function(gt){if(!gt.hidden)drawGate(g,gt,xs[gt.gc],Y,colW[gt.gc])});
-  });
-}
-function dot(g,x,y){E('circle',{'class':'d',cx:x,cy:y,r:4.5},g)}
-function drawGate(g,gt,x,Y,cw){
-  var ctr=gt.c||[],ys=ctr.map(Y),t;
-  if(gt.t==='SWAP'){
-    var ya=Y(gt.a),yb=Y(gt.b);
-    ctr.forEach(function(q){dot(g,x,Y(q))});
-    var all=ys.concat([ya,yb]);E('line',{'class':'v',x1:x,x2:x,y1:Math.min.apply(null,all),y2:Math.max.apply(null,all)},g);
-    [ya,yb].forEach(function(y){E('line',{'class':'v',x1:x-6,x2:x+6,y1:y-6,y2:y+6},g);E('line',{'class':'v',x1:x-6,x2:x+6,y1:y+6,y2:y-6},g)});
-    return;
-  }
-  if(gt.t==='BOX'){
-    var y0=Y(Math.min.apply(null,gt.qs)),y1=Y(Math.max.apply(null,gt.qs));
-    if(ys.length){var lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys);E('line',{'class':'v',x1:x,x2:x,y1:Math.min(lo,y0),y2:Math.max(hi,y1)},g);ys.forEach(function(y){dot(g,x,y)})}
-    E('rect',{'class':'bx'+(gt.cls?' '+gt.cls:''),x:x-cw/2,y:y0-13,width:cw,height:y1-y0+26,rx:5},g);
-    E('text',{'class':'bt',x:x,y:(y0+y1)/2+4,'text-anchor':'middle'},g,gt.label||'U');
-    return;
-  }
-  var yt=Y(gt.q);
-  if(ys.length){var l2=Math.min.apply(null,ys.concat([yt])),h2=Math.max.apply(null,ys.concat([yt]));E('line',{'class':'v',x1:x,x2:x,y1:l2,y2:h2},g);ys.forEach(function(y){dot(g,x,y)})}
-  if(gt.t==='M'){
-    E('rect',{'class':'bx',x:x-13,y:yt-13,width:26,height:26,rx:4},g);
-    E('path',{'class':'v',d:'M'+(x-7)+' '+(yt+5)+' A7 7 0 0 1 '+(x+7)+' '+(yt+5),fill:'none'},g);
-    E('line',{'class':'v',x1:x,y1:yt+5,x2:x+5,y2:yt-6},g);return;
-  }
-  if(ctr.length&&gt.t==='X'){
-    E('circle',{'class':'tg',cx:x,cy:yt,r:9},g);E('line',{'class':'v',x1:x-9,x2:x+9,y1:yt,y2:yt},g);E('line',{'class':'v',x1:x,x2:x,y1:yt-9,y2:yt+9},g);return;
-  }
-  if(ctr.length&&(gt.t==='Z'||gt.t==='P')){
-    dot(g,x,yt);
-    if(gt.t==='P'&&gt.label)E('text',{'class':'pl',x:x+7,y:yt-7},g,gt.label);
-    return;
-  }
-  var lab=gt.label||gt.t;
-  E('rect',{'class':'bx',x:x-13,y:yt-13,width:26,height:26,rx:4},g);
-  E('text',{'class':'bt',x:x,y:yt+4,'text-anchor':'middle'},g,lab);
-}
-/* ---- UI ---- */
-function hue(a){var h=((a/TAU)%1+1)%1*360;return 'hsl('+h.toFixed(0)+',62%,52%)'}
-function fmt(x,d){var s=Math.abs(x).toFixed(d==null?3:d);return (x<0&&+s!==0?'−':'')+s}
-function mount(rootEl,build,paramDefs){
-  var params={};(paramDefs||[]).forEach(function(p){params[p.id]=p.value});
-  var spec,k=0,shown,prevShown,raf=0,timer=0,playing=false;
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  rootEl.classList.add('qd');
-  rootEl.innerHTML='<div class="qd-params"></div><div class="qd-steps" role="group" aria-label="Steps"></div>'+
-   '<div class="qd-ctl"><button type="button" class="qd-b" data-a="back" aria-label="Previous step">←</button><button type="button" class="qd-b qd-p" data-a="play">Play</button><button type="button" class="qd-b" data-a="next" aria-label="Next step">→</button><button type="button" class="qd-b" data-a="restart">Restart</button><span class="qd-badge"></span></div>'+
-   '<div class="qd-plotbox"><div class="qd-plot"></div><div class="qd-legend"></div></div>'+
-   '<div class="qd-cap" aria-live="polite"><h3 id="section"></h3><p></p></div><div class="qd-extra"></div><div class="readout qd-read"></div>'+
-   '<div class="qd-circ"><svg role="img"></svg></div>';
-  var q=function(s){return rootEl.querySelector(s)};
-  var elParams=q('.qd-params'),elSteps=q('.qd-steps'),elPlot=q('.qd-plot'),elLegend=q('.qd-legend'),elBadge=q('.qd-badge'),
-      elH=q('.qd-cap h3'),elP=q('.qd-cap p'),elX=q('.qd-extra'),elR=q('.qd-read'),elC=q('.qd-circ'),svg=q('svg');
-  (paramDefs||[]).forEach(function(p){
-    var l=document.createElement('label');l.textContent=p.label+' ';
-    var s=document.createElement('select');s.id=rootEl.id+'-'+p.id;
-    p.options.forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if(String(o[0])===String(p.value))op.selected=true;s.appendChild(op)});
-    s.addEventListener('change',function(){params[p.id]=p.num?+s.value:s.value;stop();setup()});
-    l.appendChild(s);elParams.appendChild(l);
-  });
-  var bars=[];
-  function setup(){
-    spec=prepare(build(params));
-    k=0;
-    elSteps.innerHTML='';
-    var names=['Start'].concat(spec.stages.map(function(s){return s.pill||s.title}));
-    names.forEach(function(nm,i){var b=document.createElement('button');b.type='button';b.className='qd-pill';b.textContent=nm;b.addEventListener('click',function(){stop();go(i)});elSteps.appendChild(b)});
-    drawCircuit(svg,spec);
-    /* plot skeleton */
-    var d0=spec.disp[0],R=d0.val.length;
-    elPlot.innerHTML='';elPlot.style.setProperty('--cols',R);elPlot.classList.toggle('dense',R>16);
-    bars=[];
-    for(var i=0;i<R;i++){
-      var c=document.createElement('div');c.className='qd-col';
-      c.innerHTML='<div class="qd-area"><div class="qd-ghost"></div><div class="qd-bar"></div></div><div class="qd-v"></div><div class="qd-l"></div>';
-      elPlot.appendChild(c);
-      bars.push({bar:c.querySelector('.qd-bar'),ghost:c.querySelector('.qd-ghost'),v:c.querySelector('.qd-v'),l:c.querySelector('.qd-l'),area:c.querySelector('.qd-area')});
-      bars[i].l.textContent=spec.view.label?spec.view.label(i):i.toString(2).padStart(Math.log2(R),'0');
-      if(spec.view.mark&&spec.view.mark(i))bars[i].l.classList.add('mk');
-    }
-    var meanEl=document.createElement('div');meanEl.className='qd-mean';meanEl.innerHTML='<span></span>';elPlot.appendChild(meanEl);bars.mean=meanEl;
-    shown=Array.prototype.slice.call(spec.disp[0].val);
-    go(0,true);
-  }
-  function areaH(){return bars[0].area.clientHeight||200}
-  function paint(vals,dispIdx,prevIdx){
-    var d=spec.disp[dispIdx],H=areaH(),signed=d.mode==='signed',base=signed?H/2:H,sc=(base-4)/spec.ymax;
-    elPlot.classList.toggle('signed',signed);
-    for(var i=0;i<vals.length;i++){
-      var x=vals[i],b=bars[i],px=Math.abs(x)*sc;
-      b.bar.style.height=px+'px';
-      if(signed){
-        if(x>=0){b.bar.style.bottom=base+'px';b.bar.style.top='auto'}else{b.bar.style.top=base+'px';b.bar.style.bottom='auto'}
-        b.bar.style.background=x>=0?'var(--cos)':'var(--sin)';
-      }else{
-        b.bar.style.bottom='0';b.bar.style.top='auto';
-        b.bar.style.background=d.mode==='phase'?hue(d.ph[i]):'var(--cos)';
-      }
-      var pv=spec.disp[prevIdx].val[i];
-      b.ghost.style.top=(signed?(base-pv*sc):(H-Math.abs(pv)*sc))+'px';
-      b.ghost.style.opacity=(dispIdx===0?0:.6);
-    }
-  }
-  function words(i){
-    var d=spec.disp[k];
-    if(d.mode==='signed')return fmt(d.val[i],2);
-    if(d.mode==='phase')return fmt(d.val[i],2)+'<br>'+Math.round(((d.ph[i]*180/Math.PI)%360+360)%360)+'°';
-    if(d.val[i]<0.0005)return '';
-    return (d.val[i]*100).toFixed(d.val[i]<0.1?1:0)+'%';
-  }
-  function labels(){
-    var d=spec.disp[k];
-    for(var i=0;i<bars.length;i++)bars[i].v.innerHTML=words(i);
-    var m=spec.stages[k-1]&&spec.stages[k-1].mean;
-    if(d.mode==='signed'&&m){
-      var arr=m==='prev'?spec.disp[k-1].val:d.val,mean=0;for(var i2=0;i2<arr.length;i2++)mean+=arr[i2];mean/=arr.length;
-      var H=areaH(),base=H/2,sc=(base-4)/spec.ymax,area=bars[0].area,top=area.offsetTop;
-      bars.mean.style.top=(top+base-mean*sc)+'px';bars.mean.firstChild.textContent='mean '+fmt(mean,3);bars.mean.style.opacity=1;
-    }else bars.mean.style.opacity=0;
-  }
-  function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
-  function animate(from,to,dispIdx,prevIdx){
-    cancelAnimationFrame(raf);
-    if(reduce||from.length!==to.length){shown=to.slice();paint(shown,dispIdx,prevIdx);return}
-    var t0=performance.now(),D=800;
-    (function tick(now){var t=Math.min(1,(now-t0)/D),e=ease(t);
-      shown=from.map(function(x,i){return x+(to[i]-x)*e});paint(shown,dispIdx,prevIdx);
-      if(t<1)raf=requestAnimationFrame(tick)})(t0);
-  }
-  function go(i,first){
-    k=Math.max(0,Math.min(spec.stages.length,i));
-    var d=spec.disp[k],st=k>0?spec.stages[k-1]:null;
-    var info={k:k,d:d,disp:spec.disp,state:spec.states[k],spec:spec,params:params};
-    Array.prototype.forEach.call(elSteps.children,function(b,j){if(j===k)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
-    elH.textContent=k===0?(spec.startTitle||'Start'):st.title;
-    var txt=k===0?(spec.startText||''):st.text;elP.innerHTML=typeof txt==='function'?txt(info):txt;
-    var meas=st&&st.measure;elBadge.textContent=meas?'measured':'not measured';elBadge.className='qd-badge'+(meas?' on':'');
-    q('[data-a=back]').disabled=k===0;q('[data-a=next]').disabled=k===spec.stages.length;
-    q('.qd-p').textContent=playing?'Pause':(k===spec.stages.length?'Replay':'Play');
-    var legend=d.mode==='signed'?'<span><i style="background:var(--cos)"></i>positive amplitude</span><span><i style="background:var(--sin)"></i>negative amplitude</span><span><i class="g"></i>previous step</span><span><i class="m"></i>mean</span>'
-      :d.mode==='phase'?'<span>Bar height = amplitude size. Colour = phase:</span><span class="qd-wheel"></span><span><i class="g"></i>previous step</span>'
-      :'<span>Bar height = chance of reading this value if you measured now.</span><span><i class="g"></i>previous step</span>';
-    if(d.asked!==d.mode)legend+='<span class="qd-note">This register is entangled with the rest, so only probabilities mean anything here.</span>';
-    elLegend.innerHTML=legend;
-    elX.innerHTML=spec.extra?spec.extra(info)||'':'';
-    var ro=spec.readout?spec.readout(info):'';elR.textContent=Array.isArray(ro)?ro.join('\n'):ro;
-    elR.style.display=ro?'block':'none';
-    var from=shown||Array.prototype.slice.call(spec.disp[0].val);
-    labels();
-    animate(first?Array.prototype.slice.call(d.val):from,Array.prototype.slice.call(d.val),k,Math.max(0,k-1));
-    if(first)paint(Array.prototype.slice.call(d.val),k,Math.max(0,k-1));
-    labels();
-    var fr=st&&st.frame;
-    svg.classList.toggle('has-on',!!fr);
-    Array.prototype.forEach.call(svg.querySelectorAll('.fr'),function(g){g.classList.toggle('on',g.getAttribute('data-f')===fr)});
-    if(fr){var rc=svg.querySelector('.fr.on .fe');if(rc){var left=Math.max(0,(+rc.getAttribute('x'))-16);try{elC.scrollTo({left:left,behavior:reduce?'auto':'smooth'})}catch(e){elC.scrollLeft=left}}}
-    else elC.scrollLeft=0;
-  }
-  function stop(){playing=false;clearTimeout(timer);q('.qd-p').textContent=k===spec.stages.length?'Replay':'Play'}
-  function play(){
-    if(k===spec.stages.length)go(0);
-    playing=true;q('.qd-p').textContent='Pause';
-    (function loop(){timer=setTimeout(function(){if(!playing)return;if(k<spec.stages.length){go(k+1);loop()}else stop()},3600)})();
-  }
-  rootEl.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;
-    var a=b.getAttribute('data-a');
-    if(a==='play'){playing?stop():play()}else{stop();if(a==='next')go(k+1);else if(a==='back')go(k-1);else go(0)}
-  });
-  window.addEventListener('resize',function(){if(spec){paint(shown,k,Math.max(0,k-1));labels()}});
-  setup();
-  return {go:go,spec:function(){return spec}};
-}
-var API={prepare:prepare,zero:zero,clone:clone,applyGate:applyGate,reduce:reduce,mount:mount,ext:ext,ins:ins};
-if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.QD=API;
-})(typeof window!=='undefined'?window:this);
-
-/* Eight algorithm demos for the stepper in qd-engine.js. Each build(params) returns a spec; the engine runs the gates. */
-(function(root){
-'use strict';
-var PI=Math.PI,H2=Math.SQRT1_2;
-var KET0=[[1,0],[0,0]],KET1=[[0,0],[1,0]],MINUS=[[H2,0],[-H2,0]];
-function g(t,q,col,x){var o={t:t,q:q,col:col};if(x)for(var k in x)o[k]=x[k];return o}
-function bits(v,n){return v.toString(2).padStart(n,'0')}
-function pc(x,d){return (x*100).toFixed(d==null?1:d)+'%'}
-function f3(x){var s=Math.abs(x).toFixed(3);return (x<0&&+s!==0?'−':'')+s}
-function gcd(a,b){return b?gcd(b,a%b):a}
-function table(rows,hit){return '<div class="scroll"><table>'+rows.map(function(r,i){return '<tr>'+r.map(function(c,j){var h=hit&&hit(i,j)?' class="hit"':'';return (i===0?'<th>':'<td'+h+'>')+c+(i===0?'</th>':'</td>')}).join('')+'</tr>'}).join('')+'</table></div>'}
-function readLast(n,wires){return wires.map(function(q){return g('M',q,0)})}
-
-/* ---------- 1. Deutsch–Jozsa, 3 input bits ---------- */
-var DJ={
-  const0:{name:'always 0',f:function(){return 0},gates:function(){return [g('BOX',3,0,{qs:[3],f:function(v){return v},label:'f = 0',hidden:false})]}},
-  const1:{name:'always 1',f:function(){return 1},gates:function(){return [g('X',3,0)]}},
-  parity:{name:'x₀ ⊕ x₁ ⊕ x₂',f:function(x){return ((x>>2)^(x>>1)^x)&1},gates:function(){return [g('X',3,0,{c:[0]}),g('X',3,1,{c:[1]}),g('X',3,2,{c:[2]})]}},
-  bit0:{name:'x₀',f:function(x){return (x>>2)&1},gates:function(){return [g('X',3,0,{c:[0]})]}},
-  major:{name:'majority(x₀, x₁, x₂)',f:function(x){var a=(x>>2)&1,b=(x>>1)&1,c=x&1;return (a&b)^(a&c)^(b&c)},gates:function(){return [g('X',3,0,{c:[0,1]}),g('X',3,1,{c:[0,2]}),g('X',3,2,{c:[1,2]})]}},
-  and:{name:'x₀ AND x₁ (breaks the promise)',f:function(x){return ((x>>2)&1)&((x>>1)&1)},gates:function(){return [g('X',3,0,{c:[0,1]})]}}
-};
-function djSpec(p){
-  var o=DJ[p.f],n=4;
-  var ones=0;for(var x=0;x<8;x++)ones+=o.f(x);
-  var kind=ones===0||ones===8?'constant':(ones===4?'balanced':'neither');
-  return {
-    n:n,wires:['x₀','x₁','x₂','y'],kets:['|0⟩','|0⟩','|0⟩','|0⟩'],
-    frames:[
-      {id:'prep',name:'prepare',gates:[g('X',3,0),g('H',0,1),g('H',1,1),g('H',2,1),g('H',3,1)]},
-      {id:'oracle',name:'oracle U_f',gates:o.gates()},
-      {id:'had',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0)]},
-      {id:'read',name:'read x',gates:readLast(3,[0,1,2])}
-    ],
-    stages:[
-      {pill:'Prepare',frame:'prep',title:'Prepare: X on y, then H on everything',text:'The input wires go into an equal superposition of all 8 inputs (amplitude 0.354 each). The helper wire y goes to |−⟩. Only the x wires are plotted: y stays in |−⟩ for the rest of the run, so it can be left out without losing anything.'},
-      {pill:'Oracle',frame:'oracle',title:'The oracle writes f into the signs',text:function(i){return 'Because y is in |−⟩, calling the box does not change y. It puts the sign (−1)^f(x) on each x instead. Here f = '+o.name+', which is 1 for '+ones+' of the 8 inputs, so '+ones+' bars flip. Nothing was measured, and the chances are still 12.5% each.'}},
-      {pill:'Hadamards',frame:'had',title:'H on the x wires: interference',text:function(i){var a0=i.d.val[0];return 'Each output amplitude adds up all eight signed contributions. The amplitude on |000⟩ is (1/8)·(sum of the signs) = '+f3(a0)+'. '+(kind==='constant'?'All signs agree, so everything piles onto |000⟩.':kind==='balanced'?'Half the signs are + and half are −, so |000⟩ cancels to exactly 0.':'This f is neither constant nor balanced, so the promise is broken and the answer is not clean: |000⟩ keeps probability '+pc(a0*a0)+'.')}},
-      {pill:'Read',frame:'read',measure:true,title:'Measure the x wires',text:function(i){var p0=i.d.prob[0];return 'Chance of reading 000: '+pc(p0)+'. '+(kind==='neither'?'Outside the promise, a single run cannot tell you the type, which is why the promise matters.':'So one run decides it: all zeros means constant, anything else means balanced. The box was called once.')}}
-    ],
-    view:{mode:'signed',reg:[0,1,2],proj:[{q:3,vec:function(k){return k===0?KET0:MINUS}}]},
-    extra:function(i){var r1=['x'],r2=['f(x)'];for(var x=0;x<8;x++){r1.push(bits(x,3));r2.push(o.f(x))}return table([r1,r2],function(r,c){return r===1&&c>0&&o.f(c-1)===1})},
-    readout:function(i){return ['Box: f = '+o.name+' ('+ones+' ones out of 8, '+kind+')',i.k>=3?'P(x = 000) = '+pc(i.d.prob[0],1)+'   (classical worst case: 5 calls)':'']}
-  };
-}
-
-/* ---------- 2. Bernstein–Vazirani, 4 input bits ---------- */
-function bvSpec(p){
-  var s=p.s,n=5,og=[],col=0;
-  for(var i=0;i<4;i++)if((s>>(3-i))&1)og.push(g('X',4,col++,{c:[i]}));
-  return {
-    n:n,wires:['x₀','x₁','x₂','x₃','y'],kets:['|0⟩','|0⟩','|0⟩','|0⟩','|0⟩'],
-    frames:[
-      {id:'prep',name:'prepare',gates:[g('X',4,0),g('H',0,1),g('H',1,1),g('H',2,1),g('H',3,1),g('H',4,1)]},
-      {id:'oracle',name:'oracle: y ⊕= s·x',gates:og},
-      {id:'had',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0),g('H',3,0)]},
-      {id:'read',name:'read x',gates:readLast(4,[0,1,2,3])}
-    ],
-    stages:[
-      {pill:'Prepare',frame:'prep',title:'Prepare: all 16 inputs at once, y in |−⟩',text:'Equal amplitude 0.25 on every 4-bit input. y sits in |−⟩ and is left out of the plot.'},
-      {pill:'Oracle',frame:'oracle',title:'One call: signs (−1)^(s·x)',text:function(){var cnt=0;for(var x=0;x<16;x++)if(parity(s&x))cnt++;return 'The box computes the parity of the bits of x that sit under the 1s of the secret, written s·x. One CNOT per 1 in s builds it ('+og.length+' here). '+cnt+' of the 16 bars flip sign: exactly the x with s·x = 1. The sign pattern is a wave, and the wave is the secret.'}},
-      {pill:'Hadamards',frame:'had',title:'H on every wire turns the wave into one bar',text:function(i){return 'The Hadamards add the 16 signed amplitudes back up for each output y. Every y except one cancels to zero. The surviving bar is y = '+bits(s,4)+', with amplitude '+f3(i.d.val[s])+', so it is the secret.'}},
-      {pill:'Read',frame:'read',measure:true,title:'Measure',text:function(i){return 'You read '+bits(s,4)+' with probability '+pc(i.d.prob[s])+'. The secret came out of one call to the box.'}}
-    ],
-    view:{mode:'signed',reg:[0,1,2,3],proj:[{q:4,vec:function(k){return k===0?KET0:MINUS}}]},
-    readout:function(i){return ['Secret s = '+bits(s,4),'Classical: 4 calls (try x = 1000, 0100, 0010, 0001).','Quantum: 1 call.']}
-  };
-}
-function parity(v){var c=0;while(v){c^=v&1;v>>=1}return c}
-
-/* ---------- 3. Simon, 3-bit inputs ---------- */
-var SIM_P=[1,0,3,4,2,6,7,5],SIM_K1=6,SIM_K2=3;
-function simonF(p){
-  var f=[],s;
-  if(p.v==='cipher'){s=SIM_K1;for(var x=0;x<8;x++)f.push(SIM_P[x^SIM_K1]^SIM_K2^SIM_P[x]);return {f:f,s:s,piv:-1}}
-  s=parseInt(p.v,2);var piv=0;for(var i=0;i<3;i++)if((s>>(2-i))&1){piv=i;break}
-  for(var x2=0;x2<8;x2++)f.push(x2^(((x2>>(2-piv))&1)?s:0));
-  return {f:f,s:s,piv:piv};
-}
-function simonSpec(p){
-  var F=simonF(p),f=F.f,s=F.s,n=6,og=[],col=0,i;
-  if(p.v==='cipher'){
-    og=[g('BOX',0,0,{qs:[0,1,2,3,4,5],f:function(v){var x=v>>3,y=v&7;return (x<<3)|(y^f[x])},label:'U_f'})];
-  }else{
-    for(i=0;i<3;i++)og.push(g('X',3+i,col++,{c:[i]}));
-    for(i=0;i<3;i++)if((s>>(2-i))&1)og.push(g('X',3+i,col++,{c:[F.piv]}));
-  }
-  function allowed(){var a=[];for(var y=0;y<8;y++)if(!parity(y&s))a.push(bits(y,3));return a}
-  return {
-    n:n,wires:['x₀','x₁','x₂','y₀','y₁','y₂'],kets:['|0⟩','|0⟩','|0⟩','|0⟩','|0⟩','|0⟩'],
-    frames:[
-      {id:'h1',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0)]},
-      {id:'oracle',name:p.v==='cipher'?'oracle: f(x) = E(x) ⊕ P(x)':'oracle',gates:og},
-      {id:'h2',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0)]},
-      {id:'read',name:'read x',gates:readLast(3,[0,1,2])}
-    ],
-    stages:[
-      {pill:'Hadamards',frame:'h1',title:'All 8 inputs at once',text:'The x wires go into an equal superposition, 12.5% for each of the 8 inputs. The y wires are still |000⟩.'},
-      {pill:'Oracle',frame:'oracle',title:'Write f(x) into the y wires',text:function(){return 'The state is now the sum over x of |x⟩|f(x)⟩. Inputs that share an f value are tied together in pairs {x, x⊕s}. The plot shows the x wires alone, and it still looks flat: the pairing lives in the correlation with y, not in the x chances. The table below shows the pairs. (Looking at y now would pick one pair at random and leave x in an equal mix of its two members.)'}},
-      {pill:'Hadamards',frame:'h2',title:'H on x: interference removes half the outcomes',text:function(i){return 'Each pair {x, x⊕s} interferes. The outputs y with y·s = 1 cancel and the outputs with y·s = 0 add. Only '+allowed().length+' of 8 outputs survive, '+pc(1/4)+' each: '+allowed().join(', ')+'. Every one of them satisfies y·s = 0, which is a linear equation about the secret.'}},
-      {pill:'Read',frame:'read',measure:true,title:'Measure x',text:function(){return 'You get one of the '+allowed().length+' allowed values, at random. Each run gives one equation y·s = 0. About n = 3 runs with independent y give enough equations to solve for s = '+bits(s,3)+' (the all-zero y tells you nothing and is just retried).'}}
-    ],
-    view:{mode:'prob',reg:[0,1,2]},
-    extra:function(i){
-      if(i.k<2)return '';
-      var groups={},x;for(x=0;x<8;x++){(groups[f[x]]=groups[f[x]]||[]).push(x)}
-      var rows=[['f(x)','inputs that give it','difference x⊕x′']];
-      Object.keys(groups).sort(function(a,b){return a-b}).forEach(function(k){var xs=groups[k];rows.push([bits(+k,3),xs.map(function(v){return bits(v,3)}).join(' and '),xs.length===2?bits(xs[0]^xs[1],3):'—'])});
-      return table(rows);
-    },
-    readout:function(i){return ['Hidden s = '+bits(s,3)+(p.v==='cipher'?'   (the key k₁ of the toy cipher)':''),'Classical: about 2^(n/2) calls to find a collision (about 3 here).','Quantum: about n calls, each giving one equation.']}
-  };
-}
-
-/* ---------- 4. Quantum Fourier transform, 4 qubits ---------- */
-function qftGates(n){
-  var out=[],j,m;
-  for(j=0;j<n;j++){var fr=[g('H',j,0)];for(m=j+1;m<n;m++)fr.push(g('P',j,m-j,{c:[m],th:PI/Math.pow(2,m-j),label:'R'+(m-j+1)}));out.push({id:'q'+j,name:'qubit '+j,gates:fr})}
-  var sw=[],a=0,b=n-1,c=0;while(a<b){sw.push({t:'SWAP',a:a,b:b,col:c++});a++;b--}
-  out.push({id:'swap',name:'reverse order',gates:sw});
-  return out;
-}
-function flat(frames){var o=[];frames.forEach(function(f){f.gates.forEach(function(x){o.push(x)})});return o}
-function inverseGates(list){return list.slice().reverse().map(function(x){return x.t==='P'?Object.assign({},x,{th:-x.th}):x})}
-function qftSpec(p){
-  var n=4,N=16,fr=qftGates(n),per=p.period,sh=p.shift%per;
-  var peaks=[];for(var k=0;k<N;k+=N/per)peaks.push(k);
-  var frames=fr.concat([{id:'read',name:'read',gates:readLast(n,[0,1,2,3])}]);
-  var tx=[
-    'The first (most significant) wire gets a Hadamard, then a controlled rotation from each of the three wires below it. This wire now carries the slowest wave. The wires are not yet in the right order.',
-    'Second wire: Hadamard, then rotations from the wires below.',
-    'Third wire: Hadamard and one rotation.',
-    'Last wire: just a Hadamard.',
-    'The circuit writes the answer with the wires in reverse order, so two swaps put them right.'
-  ];
-  var stages=fr.map(function(f,i){return {pill:i<4?'Wire '+i:'Swaps',frame:f.id,title:i<4?'Wire '+i+': Hadamard and rotations':'Reverse the wire order',text:tx[i]}});
-  stages[4].text=function(inf){return tx[4]+' The output has weight on k = '+peaks.join(', ')+' only, each of size '+f3(inf.d.val[peaks[0]])+'. Its colour changes by '+(360*sh/N)+'° from one peak to the next, because the pattern starts at '+sh+' and not at 0.'};
-  stages.push({pill:'Read',frame:'read',measure:true,title:'Measure: one peak, at random',text:'A measurement returns one of the peaks, each with probability '+pc(1/per,0)+'. A single reading gives a multiple of N/period = '+(N/per)+'. Two or three readings pin down the period.'});
-  return {
-    n:n,wires:['q₀','q₁','q₂','q₃'],kets:['','','',''],
-    startTitle:'Input: a pattern that repeats every '+per,
-    startText:'The input puts equal amplitude on every x that is '+sh+' more than a multiple of '+per+', and nothing elsewhere: x = '+(function(){var a=[];for(var x=sh;x<N;x+=per)a.push(x);return a.join(', ')})()+'. This state is simply given; building it is another problem.',
-    init:function(s){s.re[0]=0;var cnt=0,x;for(x=sh;x<N;x+=per)cnt++;for(x=sh;x<N;x+=per)s.re[x]=1/Math.sqrt(cnt)},
-    frames:frames,stages:stages,
-    view:{mode:'phase',reg:[0,1,2,3],label:function(i){return String(i)}},
-    readout:function(i){return ['Plot labels are the number k (0 to 15), not bits.','Period '+per+' in x  ⇒  peaks every '+(N/per)+' in k.',i.k===0?'':'Nonzero amplitudes now: '+Array.prototype.map.call(i.d.val,function(v,k){return v>1e-9?k:null}).filter(function(v){return v!==null}).join(', ')]}
-  };
-}
-
-/* ---------- 5. Phase estimation, 4 counting qubits ---------- */
-function qpeSpec(p){
-  var t=4,n=5,phi=p.phi,fr=qftGates(t),inv=inverseGates(flat(fr));
-  var frames=[{id:'h',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0),g('H',3,0)]}];
-  var pw=[8,4,2,1];
-  pw.forEach(function(e,j){frames.push({id:'u'+j,name:'U^'+e,gates:[g('BOX',4,0,{qs:[4],c:[j],ph:function(v){return v===1?2*PI*phi*e:0},label:'U'+(e>1?'^'+e:'')})]})});
-  frames.push({id:'iqft',name:'inverse QFT',gates:[g('BOX',0,0,{qs:[0,1,2,3],seq:inv,label:'QFT†',cls:'ph'})]});
-  frames.push({id:'read',name:'read',gates:readLast(4,[0,1,2,3])});
-  function top(i){var idx=[];for(var k=0;k<16;k++)idx.push(k);idx.sort(function(a,b){return i.d.prob[b]-i.d.prob[a]});return idx}
-  var stages=[
-    {pill:'Hadamards',frame:'h',title:'Counting wires into superposition',text:'Four counting wires get a Hadamard: amplitude 0.25 on every value y from 0 to 15, all with phase 0. The fifth wire holds the eigenstate |1⟩, which the gate U multiplies by e^(2πiφ). It is left out of the plot because it never changes.'}
-  ];
-  pw.forEach(function(e,j){stages.push({pill:'U'+(e>1?'^'+e:'')+' from q'+j,frame:'u'+j,title:'Kickback from wire '+j+': U^'+e,text:j===0?'If wire 0 is 1, the eigenstate picks up the phase of U⁸, which is e^(2πi·8φ). That phase belongs to the whole term, so it lands on the control wire. The colours below start to turn: every y with first bit 1 has been rotated by '+(360*((8*phi)%1)).toFixed(1)+'°.':'Same trick with U^'+e+': every y whose bit '+j+' is 1 is rotated by '+(360*((e*phi)%1)).toFixed(1)+'° more.'})});
-  stages.push({pill:'QFT†',frame:'iqft',title:'Inverse QFT: turn the phase ramp into a number',text:function(i){var ix=top(i);return 'Before this step the colours form a steady ramp: y is rotated by 2π·φ·y. That is a wave of "frequency" φ, and the inverse QFT converts a wave into its frequency. Most weight lands on y = '+ix[0]+' (chance '+pc(i.d.prob[ix[0]])+'), which means φ ≈ '+ix[0]+'/16 = '+(ix[0]/16)+'.'+(Math.abs(phi*16-Math.round(phi*16))<1e-9?' Here φ is exactly a 4-bit fraction, so the peak is a single bar.':' Here φ is not an exact 4-bit fraction, so some weight spills onto the neighbours (next best y = '+ix[1]+', chance '+pc(i.d.prob[ix[1]])+').')}});
-  stages.push({pill:'Read',frame:'read',measure:true,title:'Measure the counting wires',text:function(i){var ix=top(i);return 'You read y = '+ix[0]+' with probability '+pc(i.d.prob[ix[0]])+', so your estimate is φ ≈ '+ix[0]+'/16 = '+(ix[0]/16)+'. The true value is '+phi.toFixed(4)+'.'}});
-  return {
-    n:n,basis:1,wires:['q₀','q₁','q₂','q₃','eig'],kets:['|0⟩','|0⟩','|0⟩','|0⟩','|1⟩'],
-    frames:frames,stages:stages,
-    view:{mode:'phase',reg:[0,1,2,3],proj:[{q:4,vec:KET1}],label:function(i){return String(i)}},
-    readout:function(i){return ['True phase φ = '+phi.toFixed(4)+' of a full turn. Plot labels are y (0 to 15); the estimate is y/16.']}
-  };
-}
-
-/* ---------- 6. Grover on three jobs (A, B, C; helpers h1, h2) ---------- */
-function groverJobsSpec(){
-  var oracle=[g('X',3,0,{c:[0]}),g('X',3,1,{c:[1]}),g('X',4,2,{c:[1]}),g('X',4,3,{c:[2]}),g('Z',2,4,{c:[3,4]}),
-              g('X',4,5,{c:[2]}),g('X',4,6,{c:[1]}),g('X',3,7,{c:[1]}),g('X',3,8,{c:[0]})];
-  var diff=[g('H',0,0),g('H',1,0),g('H',2,0),g('X',0,1),g('X',1,1),g('X',2,1),g('Z',2,2,{c:[0,1]}),g('X',0,3),g('X',1,3),g('X',2,3),g('H',0,4),g('H',1,4),g('H',2,4),
-            g('BOX',0,0,{qs:[0],ph:function(){return PI},hidden:true})];
-  var SOLN=5;
-  return {
-    n:5,wires:['A','B','C','h₁','h₂'],kets:['|0⟩','|0⟩','|0⟩','|0⟩','|0⟩'],
-    frames:[
-      {id:'h',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0)]},
-      {id:'oracle',name:'oracle: A≠B, B≠C, C=1',gates:oracle},
-      {id:'diff',name:'diffusion',gates:diff},
-      {id:'read',name:'read',gates:readLast(3,[0,1,2])}
-    ],
-    stages:[
-      {pill:'Hadamards',frame:'h',title:'All 8 schedules at once',text:'Each schedule (A, B, C each 0 = morning or 1 = afternoon) has the same amplitude, 1/√8 = 0.354. Measuring now would give each 12.5%. The helper wires h₁, h₂ stay at |0⟩ between steps, so they are left out of the plot.'},
-      {pill:'Oracle 1',frame:'oracle',mean:'cur',title:'Oracle, round 1: flip the sign of the valid schedule',text:'Compute: four CNOTs leave h₁ = A⊕B and h₂ = B⊕C on the helpers. Mark: a CCZ flips the sign only if h₁, h₂ and C are all 1, which means all three rules hold. Uncompute: the same CNOTs reversed return the helpers to |0⟩. Only |101⟩ passes, so only that bar goes negative. The mean drops a little (dashed line).'},
-      {pill:'Diffusion 1',frame:'diff',mean:'prev',title:'Diffusion, round 1: reflect about the mean',text:function(i){return 'Every amplitude a becomes 2·mean − a, where mean is the dashed line. The seven wrong schedules drop to '+f3(i.d.val[0])+' and |101⟩ rises to '+f3(i.d.val[SOLN])+'. Chance of the right one: '+pc(i.d.val[SOLN]*i.d.val[SOLN])+'. (The circuit as drawn differs from the reflection by an overall minus sign, which is invisible; the animation cancels it so the bars are easy to read.)'}},
-      {pill:'Oracle 2',frame:'oracle',mean:'cur',title:'Oracle, round 2',text:function(i){return 'The oracle flips |101⟩ again, now to '+f3(i.d.val[SOLN])+'. With the target pointing down, the mean is only about '+f3(i.d.val.reduce(function(a,b){return a+b},0)/8)+'.'}},
-      {pill:'Diffusion 2',frame:'diff',mean:'prev',title:'Diffusion, round 2',text:function(i){return 'Reflecting about that small mean pushes |101⟩ to '+f3(i.d.val[SOLN])+' and the others to '+f3(i.d.val[0])+'. Chance of the right schedule: '+pc(i.d.val[SOLN]*i.d.val[SOLN])+'. Two rounds is the best stop for 8 items; a third would fall back to about 33%.'}},
-      {pill:'Read',frame:'read',measure:true,title:'Measure A, B, C',text:function(i){return 'You read 101 (A afternoon, B morning, C afternoon) with probability '+pc(i.d.prob[SOLN])+'. Check it against the three rules; if it is wrong, run again.'}}
-    ],
-    view:{mode:'signed',reg:[0,1,2],proj:[{q:3,vec:KET0},{q:4,vec:KET0}],mark:function(i){return i===SOLN}},
-    readout:function(i){return ['Amplitudes are shown with signs; the ★-underlined label is the schedule the oracle accepts.',i.k>0?'Chance of 101 now: '+pc(i.d.val[SOLN]*i.d.val[SOLN]):'']}
-  };
-}
-
-/* ---------- 7. Shor, N = 15 ---------- */
-function order(a,N){var r=1,v=a%N;while(v!==1){v=(v*a)%N;r++}return r}
-function powmod(a,e,N){var r=1;a%=N;while(e){if(e&1)r=r*a%N;a=a*a%N;e>>=1}return r}
-function shorSpec(p){
-  var N=15,a=p.a,r=order(a,N),t=4,n=8;
-  var frames=[{id:'h',name:'Hadamards',gates:[g('H',0,0),g('H',1,0),g('H',2,0),g('H',3,0)]}];
-  var me=[];
-  [8,4,2,1].forEach(function(e,j){var m=powmod(a,e,N);me.push(m);
-    frames.length===1&&frames.push({id:'modexp',name:'controlled ×a^(2^j) mod 15',gates:[]});
-    frames[1].gates.push(g('BOX',4,j,{qs:[4,5,6,7],c:[j],f:function(y){return y<N?(y*m)%N:y},label:'×'+m}));
-  });
-  var inv=inverseGates(flat(qftGates(t)));
-  frames.push({id:'iqft',name:'inverse QFT',gates:[g('BOX',0,0,{qs:[0,1,2,3],seq:inv,label:'QFT†',cls:'ph'})]});
-  frames.push({id:'read',name:'read',gates:readLast(4,[0,1,2,3])});
-  var peaks=[];for(var k=0;k<16;k+=16/r)peaks.push(k);
-  var half=powmod(a,r/2,N),ok=r%2===0&&half!==N-1;
-  return {
-    n:n,basis:1,wires:['c₀','c₁','c₂','c₃','w₀','w₁','w₂','w₃'],kets:['|0⟩','|0⟩','|0⟩','|0⟩','|0⟩','|0⟩','|0⟩','|1⟩'],
-    frames:frames,
-    stages:[
-      {pill:'Hadamards',frame:'h',title:'Counting wires: every x from 0 to 15',text:'Four counting wires hold x, all 16 values with equal chance. The four work wires hold the number 1 (that is |0001⟩). Only the counting wires are plotted.'},
-      {pill:'Modular powers',frame:'modexp',title:'Compute a^x mod 15 into the work wires',text:'Each counting wire controls a multiplication of the work register: wire 0 by a⁸, wire 1 by a⁴, wire 2 by a², wire 3 by a, all mod 15. Together the work wires end up holding a^x mod 15 for every x at once, paired with that x. The plot looks the same as before, because the structure is in the pairing between the two registers. The table shows the pairing: the value a^x mod 15 repeats every r = '+r+' steps.'},
-      {pill:'QFT†',frame:'iqft',title:'Inverse QFT: the repeat length becomes peaks',text:function(i){return 'Every x with the same work value is a pattern repeating every '+r+'. The inverse QFT turns "repeats every '+r+'" into peaks spaced 16/'+r+' = '+(16/r)+' apart: y = '+peaks.join(', ')+', each with chance '+pc(1/r,0)+'. The interference did the work: no other y survives.'}},
-      {pill:'Read',frame:'read',measure:true,title:'Measure, then finish on a normal computer',text:function(i){
-        var s='You read one peak y at random. Then y/16 is a fraction j/r. ';
-        s+=r===4?'Reading y = 4 or 12 gives 1/4 or 3/4, so r = 4. Reading y = 8 gives 1/2, which would suggest r = 2 (wrong, because a² ≠ 1), so you run again. Reading y = 0 says nothing. ':'Reading y = 8 gives 1/2, so r = 2. Reading y = 0 says nothing, so you run again. ';
-        s+=ok?('With r = '+r+': a^(r/2) = '+a+'^'+(r/2)+' ≡ '+half+' (mod 15). gcd('+half+'−1, 15) = '+gcd(half-1,N)+' and gcd('+half+'+1, 15) = '+gcd(half+1,N)+', so 15 = '+gcd(half-1,N)+' × '+gcd(half+1,N)+'.'):('With r = '+r+': a^(r/2) = '+half+' ≡ −1 (mod 15), the unlucky case. The gcds give only 1 and 15, no factor, so you pick a different a.');
-        return s}}
-    ],
-    view:{mode:'prob',reg:[0,1,2,3],label:function(i){return String(i)}},
-    extra:function(i){
-      if(i.k<2)return '';
-      var r1=['x'],r2=['a^x mod 15'];for(var x=0;x<16;x++){r1.push(x);r2.push(powmod(a,x,N))}
-      return table([r1,r2],function(rw,c){return rw===1&&c>0&&powmod(a,c-1,N)===1});
-    },
-    readout:function(){return ['a = '+a+', N = 15, order r = '+r+(ok?'':'  (unlucky: a^(r/2) ≡ −1)'),'Counting wires: 4 (so 16 peaks possible); labels are y, not bits.']}
-  };
-}
-
-/* ---------- 8. Amplitude amplification on one qubit ---------- */
-function aaSpec(p){
-  var pr=p.p,th=Math.asin(Math.sqrt(pr)),kopt=Math.max(1,Math.round(PI/(4*th)-0.5)),K=kopt+p.extra;
-  var A=function(c,l){return g('RY',0,c,{th:2*th,label:l||'A'})};
-  var frames=[{id:'A',name:'A (the algorithm)',gates:[A(0)]},
-    {id:'round',name:'one round Q',gates:[g('Z',0,0,{label:'flag'}),g('RY',0,1,{th:-2*th,label:'A†'}),g('BOX',0,2,{qs:[0],ph:function(v){return v===0?0:PI},label:'S₀'}),A(3)]},
-    {id:'read',name:'read',gates:readLast(1,[0])}];
-  var stages=[{pill:'A',frame:'A',title:'Run A once',text:'A is any algorithm that works with probability p = '+pr+'. Here it is one rotation that puts amplitude sin θ = '+Math.sqrt(pr).toFixed(3)+' on "good" and cos θ = '+Math.cos(th).toFixed(3)+' on "bad" (θ = '+(th*180/PI).toFixed(2)+'°). Measuring now gives good with chance '+pc(pr)+'.'}];
-  for(var r=1;r<=K;r++)(function(r){stages.push({pill:'Round '+r,frame:'round',title:'Round '+r+': flag good, undo A, reflect, redo A',text:function(i){var ang=(2*r+1)*th;return 'Flag the good answers with a minus sign, then run A backwards, flip the sign of everything except |0⟩, and run A forwards. Net effect: the vector turns by 2θ = '+(2*th*180/PI).toFixed(2)+'°, to (2·'+r+'+1)θ = '+(ang*180/PI).toFixed(1)+'°. Chance of good: sin²('+(ang*180/PI).toFixed(1)+'°) = '+pc(Math.sin(ang)*Math.sin(ang))+'.'+(r>kopt?' That is one round too many: the vector has gone past 90° and the chance falls.':'')}})})(r);
-  stages.push({pill:'Read',frame:'read',measure:true,title:'Measure',text:function(i){return 'Chance of reading a good answer: '+pc(i.d.prob[1])+'. Cost: '+(2*K+1)+' uses of A (or A†), against about '+Math.round(1/pr)+' repeated runs classically.'}});
-  return {
-    n:1,wires:['q'],kets:['|0⟩'],frames:frames,stages:stages,
-    view:{mode:'signed',reg:[0],ymax:1,label:function(i){return i===0?'bad':'good'}},
-    extra:function(i){
-      var ang=(2*Math.max(0,i.k-1)+1)*th;if(i.k===0)ang=0;
-      var R=70,cx=15,cy=84,x=cx+R*Math.cos(ang),y=cy-R*Math.sin(ang);
-      return '<svg viewBox="0 0 240 100" style="max-width:260px;margin:0 auto" role="img" aria-label="Rotation picture"><line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R+10)+'" y2="'+cy+'" stroke="var(--muted)"/><line x1="'+cx+'" y1="'+cy+'" x2="'+cx+'" y2="'+(cy-R-10)+'" stroke="var(--muted)"/><text x="'+(cx+R+12)+'" y="'+(cy+4)+'" font-size="11">bad</text><text x="'+(cx+4)+'" y="'+(cy-R-12)+'" font-size="11">good</text><path d="M'+cx+' '+(cy-R)+'A'+R+' '+R+' 0 0 1 '+(cx+R)+' '+cy+'" fill="none" stroke="var(--line)"/><line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--ang)" stroke-width="3"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4" fill="var(--ang)"/></svg>';
-    },
-    readout:function(i){var ang=i.k===0?th:(2*Math.max(0,i.k-1)+1)*th;if(i.k===0)return ['Start: |0⟩, chance of good = 0.'];return ['Angle from "bad" axis = '+(ang*180/PI).toFixed(1)+'°','P(good) = '+pc(Math.sin(ang)*Math.sin(ang),2),'Uses of A so far: '+(i.k===1?1:2*(i.k-1)+1)]}
-  };
-}
-
-var API={dj:djSpec,bv:bvSpec,simon:simonSpec,qft:qftSpec,qpe:qpeSpec,grover:groverJobsSpec,shor:shorSpec,aa:aaSpec,DJ:DJ,simonF:simonF,SIM:{P:SIM_P,K1:SIM_K1,K2:SIM_K2}};
-if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.QDS=API;
-})(typeof window!=='undefined'?window:this);
-
-(function(){try{
-QD.mount(document.getElementById('qd-qft'),QDS.qft,[{id:'period',label:'Period in x:',value:4,num:true,options:[[2,"2"],[4,"4"],[8,"8"]]},{id:'shift',label:'Starts at x =',value:0,num:true,options:[[0,"0"],[1,"1"],[3,"3"]]}]);
-}catch(e){console.error(e)}})();
-</script><!--dd:rt:end-->
-</div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part E · Concept 22 of 30</span></div><div><a href="../20-bernstein-vazirani-and-simon/">← Bernstein–Vazirani and Simon: finding a hidden string</a> · <a href="../24-phase-estimation/">Phase estimation →</a></div></nav>
-</body></html>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../23-phase-estimation/"><b>23 · 23-phase-estimation</b><br>Phase estimation: the inverse QFT reads an eigenvalue's phase.</a><a href="../24-shors-algorithm/"><b>24 · 24-shors-algorithm</b><br>Shor: period finding with the QFT.</a><a href="../21-bernstein-vazirani-and-simon/"><b>21 · Bernstein–Vazirani and Simon: hidden strings</b><br>The bit-string version: H⊗n is the Fourier transform over XOR.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><a href="../21-bernstein-vazirani-and-simon/"><small>Previous</small>21 Bernstein–Vazirani and Simon: hidden strings</a><a href="../23-phase-estimation/" style="text-align:right"><small>Next</small>23 phase estimation</a></nav>
+</main>
+<script type="application/json" id="cards">[["F₂ = ?", "H"], ["F₄|1⟩ = ?", "½(|0⟩ + i|1⟩ − |2⟩ − i|3⟩)"], ["F_N of the uniform superposition?", "|0⟩"], ["A state with period r goes to?", "Peaks at multiples of N/r"], ["Does shifting the input change output probabilities?", "No, only phases."], ["F⁴ = ?", "I"], ["Gate count of the QFT on n qubits?", "About n²/2 (n H's and n(n−1)/2 controlled phases), plus swaps"], ["Why do we need swaps at the end?", "The circuit outputs the qubits in reversed order."], ["0.101 in binary = ?", "1/2 + 1/8 = 5/8"], ["Can you read out all N amplitudes of a QFT?", "No: one measurement gives one k."]]</script>
+</body>
+</html>

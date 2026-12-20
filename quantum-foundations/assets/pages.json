@@ -926,18 +926,96 @@
 "slug": "bernstein-vazirani-and-simon",
 "part": "F",
 "folder": "21-bernstein-vazirani-and-simon",
-"title": "bernstein vazirani and simon",
-"lede": "",
-"cards": []
+"title": "Bernstein–Vazirani and Simon: hidden strings",
+"lede": "Two more black-box puzzles that the Deutsch–Jozsa circuit cracks. Bernstein–Vazirani finds a hidden n-bit string in one query instead of n. Simon finds a hidden 'repeat pattern' with about n queries instead of about 2^{n/2}, the first exponential speed-up that survives randomised classical competition, and the direct ancestor of Shor's algorithm.",
+"cards": [
+[
+"101·111 (bitwise, mod 2)?",
+"1⊕0⊕1 = 0"
+],
+[
+"BV hides what?",
+"A string s with f(x) = s·x"
+],
+[
+"BV queries: classical vs quantum?",
+"n vs 1"
+],
+[
+"Simon's promise?",
+"f(x) = f(y) exactly when y = x or y = x ⊕ s"
+],
+[
+"Each Simon run gives?",
+"A random y with y·s = 0"
+],
+[
+"Classical cost of Simon?",
+"About 2^{n/2} queries (birthday)"
+],
+[
+"Quantum runs for Simon?",
+"About n (then linear algebra)"
+],
+[
+"What are 'characters' χ_z?",
+"χ_z(x) = (−1)^{z·x}, the waves on bit strings"
+],
+[
+"What does measuring the second register do in Simon?",
+"Leaves (|x₀⟩ + |x₀ ⊕ s⟩)/√2"
+]
+]
 },
 {
 "n": "22",
 "slug": "quantum-fourier-transform",
 "part": "F",
 "folder": "22-quantum-fourier-transform",
-"title": "quantum fourier transform",
-"lede": "",
-"cards": []
+"title": "The quantum Fourier transform",
+"lede": "A Fourier transform rewrites a signal as a mix of pure waves: from 'what happens when' to 'which rhythms are present'. The QFT does this to the 2ⁿ amplitudes of n qubits with only about n²/2 gates. It cannot hand you the whole spectrum, but it can make a hidden period show up in a single measurement, which is the engine of phase estimation and Shor's algorithm.",
+"cards": [
+[
+"F₂ = ?",
+"H"
+],
+[
+"F₄|1⟩ = ?",
+"½(|0⟩ + i|1⟩ − |2⟩ − i|3⟩)"
+],
+[
+"F_N of the uniform superposition?",
+"|0⟩"
+],
+[
+"A state with period r goes to?",
+"Peaks at multiples of N/r"
+],
+[
+"Does shifting the input change output probabilities?",
+"No, only phases."
+],
+[
+"F⁴ = ?",
+"I"
+],
+[
+"Gate count of the QFT on n qubits?",
+"About n²/2 (n H's and n(n−1)/2 controlled phases), plus swaps"
+],
+[
+"Why do we need swaps at the end?",
+"The circuit outputs the qubits in reversed order."
+],
+[
+"0.101 in binary = ?",
+"1/2 + 1/8 = 5/8"
+],
+[
+"Can you read out all N amplitudes of a QFT?",
+"No: one measurement gives one k."
+]
+]
 },
 {
 "n": "23",

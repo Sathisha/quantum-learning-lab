@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>21 Bernstein–Vazirani and Simon: hidden strings · Quantum Learning Lab</title>
+<meta name="description" content="Two more black-box puzzles that the Deutsch–Jozsa circuit cracks. Bernstein–Vazirani finds a hidden n-bit string in one query instead of n. Simon finds a hidden &#x27;repeat pattern&#x27; with about n queries instead of about 2^{n/2}, the first exponential speed-up that survives randomised classical competition, and the direct ancestor of Shor&#x27;s algorithm.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22none%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3Cpath d=%22M8 8L12 3%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/ql.css">
+<script src="../../assets/ql.js"></script>
+</head>
+<body data-page="21">
+<div class="bar">
+<a class="home" href="../../../">QLL</a>
+<span class="where">21 · Bernstein–Vazirani and Simon: hidden strings</span>
+<a class="iconbtn" href="../../../search.html" aria-label="Search" style="display:grid;place-items:center;text-decoration:none">⌕</a>
+<div class="mode" role="group" aria-label="Reading mode"><button data-mode="learn">Learn</button><button data-mode="revise">Revise</button></div>
+<button class="iconbtn" data-theme-toggle aria-label="Colour theme"></button>
+</div>
+<main>
+<header class="page">
+<span class="part">Part F: Algorithms · page 21 of 30</span>
+<h1>Bernstein–Vazirani and Simon: hidden strings</h1>
+<p class="lede">Two more black-box puzzles that the Deutsch–Jozsa circuit cracks. Bernstein–Vazirani finds a hidden n-bit string in one query instead of n. Simon finds a hidden 'repeat pattern' with about n queries instead of about 2^{n/2}, the first exponential speed-up that survives randomised classical competition, and the direct ancestor of Shor's algorithm.</p>
+</header>
+<aside class="revise" aria-label="Revise in five minutes">
+<h2>Revise in 5 minutes</h2>
+<div class="rv-body"><ul><li>Bitwise dot product: s·x = s₁x₁ ⊕ s₂x₂ ⊕ … (mod 2). Waves (−1)^{z·x} turn XOR into multiplication.</li><li>BV: f(x) = s·x. Same circuit as Deutsch–Jozsa; the output IS s. 1 query vs n classical.</li><li>Simon: f is 2-to-1 with f(x) = f(x ⊕ s). Find s.</li><li>Simon circuit: H⊗n, oracle into a second register, H⊗n, measure the first register: a random y with y·s = 0.</li><li>Collect about n − 1 independent y's and solve y·s = 0 mod 2 (Gaussian elimination). Expected about n + O(1) runs.</li><li>Classically finding s needs a collision: about 2^{n/2} queries even with randomness (birthday bound).</li><li>Pattern (hidden subgroup): spread, compute f, measure f (leaves a shifted superposition), Fourier sample. Shor = the same with addition mod N and the QFT.</li></ul>
+<div class="fx"><div>H<sup>⊗n</sup> (Σ<sub>x</sub> (−1)<sup>s·x</sup>|x⟩)/√2ⁿ = |s⟩<small>BV: the signs are exactly the pattern of s</small></div><div>Simon output y satisfies y·s = 0 (mod 2)<small>each run gives one linear equation for s</small></div><div>χ<sub>z</sub>(x ⊕ a) = (−1)<sup>z·a</sup> χ<sub>z</sub>(x)<small>the shift rule: a shift only adds signs</small></div></div></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
+<div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
+</aside>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#dot">Two tools: XOR and the bitwise dot product</a></li><li><a href="#bv">Bernstein–Vazirani: one query reads the whole secret</a></li><li><a href="#simon">Simon's problem: a string hidden in a collision</a></li><li><a href="#cipher">In real life: breaking a toy block cipher</a></li><li><a href="#pattern">The pattern behind all three: hidden symmetries</a></li><li><a href="#worked">Worked example: Simon with n = 3, s = 011</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Run it in Qiskit</a></li></ol></nav>
+<section class="hook">
+<p>A control panel has 6 switches and one lamp. Behind the panel, a secret subset of the switches is wired so that the lamp lights when an <b>odd number</b> of the secret switches are on. Which switches are wired?</p>
+<p>Classically you test one switch at a time: 6 tests. A quantum computer sets every switch "on and off at once" and reads the whole secret in <b>one</b> test. Try both:</p>
+<div class="w wide" data-w="panel"><div class="wt">The hidden switch panel</div></div>
+</section>
+
+<section>
+<h2 id="dot"><span class="step-h"><span class="n">1</span><span>Two tools: XOR and the bitwise dot product</span></span></h2>
+<p class="learn">⊕ is XOR (add without carrying): 0 ⊕ 0 = 1 ⊕ 1 = 0, 0 ⊕ 1 = 1 ⊕ 0 = 1. Bit strings are XORed position by position: 1011 ⊕ 0110 = 1101. The <b>bitwise dot product</b> counts the positions where both strings have a 1, and keeps only whether that count is odd:</p>
+<div class="key"><div class="formula">s·x = s₁x₁ ⊕ s₂x₂ ⊕ … ⊕ s<sub>n</sub>x<sub>n</sub></div><p class="say">s dot x, mod 2: is the overlap odd?</p></div>
+<p class="learn">Example: 1101·0111: overlaps at positions 2 and 4 → count 2 → 0. These are exactly the signs in page 14's formula H<sup>⊗n</sup><span class="ket">|x⟩</span> = 2<sup>−n/2</sup>Σ<sub>z</sub>(−1)<sup>x·z</sup><span class="ket">|z⟩</span>.</p>
+</section>
+
+<section>
+<h2 id="bv"><span class="step-h"><span class="n">2</span><span>Bernstein–Vazirani: one query reads the whole secret</span></span></h2>
+<p class="learn"><b>Problem:</b> f(x) = s·x for an unknown n-bit s. Find s. Classically, querying x = 100…0 reveals s₁, x = 010…0 reveals s₂, and so on: n queries, and no randomised trick does better, since each answer carries one bit.</p>
+<p class="learn"><b>Quantum:</b> exactly the Deutsch–Jozsa circuit. After spread and mark the input register holds 2<sup>−n/2</sup>Σ<sub>x</sub>(−1)<sup>s·x</sup><span class="ket">|x⟩</span>, and that is precisely H<sup>⊗n</sup><span class="ket">|s⟩</span>. The final H<sup>⊗n</sup> undoes it:</p>
+<div class="key"><div class="formula">H<sup>⊗n</sup> · 2<sup>−n/2</sup>Σ<sub>x</sub>(−1)<sup>s·x</sup><span class="ket">|x⟩</span> = <span class="ket">|s⟩</span></div><p class="say">the pattern of signs is the secret, and H reads it out</p></div>
+<p class="learn">Why it is so clean: with the helper at <span class="ket">|−⟩</span>, the oracle factorises. f(x) = s·x is a sum of separate bits, so it is just a CNOT from each qubit i with s<sub>i</sub> = 1 onto the helper, and each CNOT kicks a Z back onto its own qubit: <span class="ket">|+⟩</span> becomes <span class="ket">|−⟩</span> exactly where s has a 1. H then turns each <span class="ket">|−⟩</span> into <span class="ket">|1⟩</span>.</p>
+<div class="w wide" data-w="bv"><div class="wt">Bernstein–Vazirani with a 4-bit secret</div></div>
+</section>
+
+<section>
+<h2 id="simon"><span class="step-h"><span class="n">3</span><span>Simon's problem: a string hidden in a collision</span></span></h2>
+<p class="learn"><b>Promise:</b> f maps n bits to n bits and is two-to-one with a hidden pattern s ≠ 0: f(x) = f(y) exactly when y = x or y = x ⊕ s. Every output appears for exactly two inputs, which differ by s. Find s.</p>
+<p class="learn"><b>Classically</b> you must find two inputs with the same output (a collision); then s = x ⊕ y. With random queries, by the birthday effect, that takes about 2<sup>n/2</sup> queries, and no classical method does better. For n = 100: about 10¹⁵.</p>
+<h3 class="learn">The quantum circuit: one equation per run</h3>
+<div class="reveal">
+<div class="s"><span class="lab">Spread</span>H<sup>⊗n</sup> on the first register: 2<sup>−n/2</sup>Σ<sub>x</sub><span class="ket">|x⟩</span><span class="ket">|0⟩</span>.</div>
+<div class="s"><span class="lab">Compute f</span>The oracle writes f(x) into a second n-qubit register: 2<sup>−n/2</sup>Σ<sub>x</sub><span class="ket">|x⟩</span><span class="ket">|f(x)⟩</span>.</div>
+<div class="s"><span class="lab">Measure f (or just ignore it)</span>Seeing some value f(x₀) leaves the first register in (<span class="ket">|x₀⟩</span> + |x₀ ⊕ s⟩)/√2: the two inputs that share that output.</div>
+<div class="s"><span class="lab">Fourier sample</span>H<sup>⊗n</sup> gives amplitude ∝ (−1)<sup>y·x₀</sup>(1 + (−1)<sup>y·s</sup>) for each y. It is 0 unless y·s = 0. So the output is a uniformly random y with <b>y·s = 0</b>.</div>
+<div class="s"><span class="lab">Repeat and solve</span>Each run gives one linear equation for s (mod 2). About n − 1 independent equations pin s down. On average this takes about n + 1 runs; then ordinary Gaussian elimination finishes.</div>
+</div>
+<div class="w wide" data-w="simon"><div class="wt">Run Simon's algorithm and solve for s</div></div>
+</section>
+
+<section>
+<h2 id="cipher"><span class="step-h"><span class="n">4</span><span>In real life: breaking a toy block cipher</span></span></h2>
+<p class="learn">The Even–Mansour cipher hides a public scrambling permutation P behind a secret key k: E(x) = P(x ⊕ k) ⊕ k. Define f(x) = E(x) ⊕ P(x). Then f(x ⊕ k) = P(x) ⊕ k ⊕ P(x ⊕ k) = f(x): f has period k. If an attacker could query E in superposition, Simon's algorithm would find the key in about n queries instead of 2<sup>n/2</sup>. This 2012 observation (Kuwakado and Morii) started "quantum cryptanalysis of symmetric ciphers".</p>
+<div class="w wide" data-w="cipher"><div class="wt">Find an Even–Mansour key with Simon</div></div>
+<p class="note learn">Honest limit: the attack needs superposition access to the encryption device, which real attackers do not normally have. Standard ciphers like AES are not broken this way.</p>
+</section>
+
+<section>
+<h2 id="pattern"><span class="step-h"><span class="n">5</span><span>The pattern behind all three: hidden symmetries</span></span></h2>
+<ul class="learn">
+<li><b>Characters.</b> The waves χ<sub>z</sub>(x) = (−1)<sup>z·x</sup> turn XOR into multiplication: χ<sub>z</sub>(x ⊕ y) = χ<sub>z</sub>(x)χ<sub>z</sub>(y).</li>
+<li><b>Fourier sampling.</b> H<sup>⊗n</sup> is the change of basis from bit strings to these waves. Measuring after it samples wave z with probability |amplitude|².</li>
+<li><b>Shift rule.</b> Shifting amplitudes x → x ⊕ a multiplies wave z by the sign (−1)<sup>z·a</sup>: probabilities do not change. That is why the random x₀ in Simon never matters.</li>
+<li><b>Symmetry becomes a constraint.</b> A state unchanged by the shift by s can only contain waves with z·s = 0.</li>
+</ul>
+<div class="tablewrap"><table><tr><th>Algorithm</th><th>Hidden thing</th><th>Group and "shift"</th><th>Transform</th><th>Speed-up</th></tr>
+<tr><td>Deutsch–Jozsa</td><td>constant or balanced</td><td>bit strings, XOR</td><td>H<sup>⊗n</sup></td><td>exact vs deterministic</td></tr>
+<tr><td>Bernstein–Vazirani</td><td>s in s·x</td><td>bit strings, XOR</td><td>H<sup>⊗n</sup></td><td>1 vs n</td></tr>
+<tr><td>Simon</td><td>period s under XOR</td><td>bit strings, XOR</td><td>H<sup>⊗n</sup></td><td>n vs 2<sup>n/2</sup></td></tr>
+<tr><td>Shor (page 24)</td><td>period r of a<sup>x</sup> mod N</td><td>integers, addition</td><td>QFT</td><td>polynomial vs sub-exponential</td></tr></table></div>
+<p class="learn">The general recipe is called the <b>hidden subgroup problem</b>; every exponential speed-up in this course is an instance of it.</p>
+</section>
+
+<section>
+<h2 id="worked">Worked example: Simon with n = 3, s = 011</h2>
+<div class="reveal">
+<div class="s"><span class="lab">Which y can appear?</span>y·011 = y₂ ⊕ y₃ = 0: y ∈ {000, 011, 100, 111}, each with probability ¼.</div>
+<div class="s"><span class="lab">Suppose two runs give 100 and 111</span>Equations: s₁ = 0 and s₁ ⊕ s₂ ⊕ s₃ = 0.</div>
+<div class="s"><span class="lab">Solve mod 2</span>s₁ = 0, so s₂ ⊕ s₃ = 0: s₂ = s₃. Non-zero solution: s = 011 ✓.</div>
+<div class="s"><span class="lab">Unlucky runs</span>000 gives no information, and a repeat gives nothing new. That is why the expected count is a little above n − 1.</div>
+<div class="s"><span class="lab">Check against the oracle</span>Query f(000) and f(011): they must be equal. One classical query confirms the answer.</div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Expecting Simon to output s directly. It outputs vectors orthogonal to s; s comes from solving equations.</span></div>
+<div class="trap"><span class="x">✗</span><span>Using ordinary arithmetic in the equations. Everything is mod 2.</span></div>
+<div class="trap"><span class="x">✗</span><span>Forgetting that s = 0 (f one-to-one) is a possible answer to check.</span></div>
+<div class="trap"><span class="x">✗</span><span>Claiming BV is an exponential speed-up. It is n vs 1.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"1101·1011 (bitwise, mod 2) = ?","opts":["0","1"],"a":0,"why":"Overlaps at positions 1 and 4: count 2, even → 0.","hint":"Count positions where both are 1."},
+{"lvl":"Warm-up","q":"BV with n = 20: classical queries vs quantum?","opts":["20 vs 1","2²⁰ vs 1","10 vs 1","20 vs 20"],"a":0,"why":"Each classical query gives one bit of s.","hint":"One bit per classical query."},
+{"lvl":"Core","q":"Simon, n = 4, s = 1010. Which y can NOT be an output?","opts":["0101","1010","1000","1111"],"a":2,"why":"1000·1010 = 1 ≠ 0. The others give 0: 0101·1010 = 0, 1010·1010 = 1⊕1 = 0, 1111·1010 = 0.","hint":"Check y·s."},
+{"lvl":"Core","q":"Roughly how many classical queries does Simon need for n = 40 (birthday bound)?","opts":["40","about 1 million","about 10¹²","about 10²⁴"],"a":1,"why":"2^{n/2} = 2²⁰ ≈ 10⁶.","hint":"2^{n/2}."},
+{"lvl":"Core","q":"Runs of Simon (n = 3) gave 110 and 011. What is s?","opts":["111","101","001","110"],"a":0,"why":"s₁ ⊕ s₂ = 0 and s₂ ⊕ s₃ = 0, so s₁ = s₂ = s₃: s = 111.","hint":"Write the two equations mod 2."},
+{"lvl":"Stretch","q":"In Simon's circuit, why does the random x₀ (from measuring f) not affect which y appear?","opts":["Because x₀ is always 0","Because shifting by x₀ only multiplies each wave by a sign (−1)^{y·x₀}","Because H cancels x₀","It does affect them"],"a":1,"why":"The shift rule: a shift changes phases, not probabilities.","hint":"The shift rule."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Run it in Qiskit</h2>
+<pre>from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+s = "1101"; n = len(s)
+qc = QuantumCircuit(n + 1, n)
+qc.x(n); qc.h(range(n + 1))
+for i, b in enumerate(reversed(s)):        # Qiskit: qubit 0 is the rightmost bit
+    if b == "1": qc.cx(i, n)
+qc.h(range(n)); qc.measure(range(n), range(n))
+print(AerSimulator().run(qc, shots=100).result().get_counts())   # {'1101': 100}</pre>
+</section>
+
+<script>
+(() => {
+const {el, num} = QL;
+const dot = (a, b) => { let x = a & b, c = 0; while (x) { c ^= x & 1; x >>= 1; } return c; };
+QL.def("panel", (h) => {
+  const n = 6; let secret = 0b101101, tests = 0, known = Array(n).fill(null);
+  const sw = el("div", {class: "row"}), out = el("div", {class: "readout"}), q = el("div", {class: "readout"});
+  const draw = () => { sw.innerHTML = ""; for (let i = 0; i < n; i++) sw.append(el("button", {class: "btn" + (known[i] === 1 ? " on" : ""), title: "Test switch " + (i + 1) + " alone", onclick: () => { const x = 1 << (n - 1 - i); known[i] = dot(secret, x); tests++; draw(); }}, known[i] === null ? `switch ${i + 1}: ?` : `switch ${i + 1}: ${known[i] ? "wired" : "not"}`)); out.innerHTML = `Classical: ${tests} test${tests === 1 ? "" : "s"} so far; you have found ${known.filter((k) => k !== null).length} of ${n} switches.`; };
+  const newSecret = () => { secret = 1 + Math.floor(Math.random() * 63); tests = 0; known = Array(n).fill(null); q.innerHTML = ""; draw(); };
+  const quantum = () => { const s = new QL.Sim(n + 1); s.op({g: "X", q: n}); for (let i = 0; i <= n; i++) s.op({g: "H", q: i}); for (let i = 0; i < n; i++) if ((secret >> (n - 1 - i)) & 1) s.op({g: "CX", c: i, t: n}); for (let i = 0; i < n; i++) s.op({g: "H", q: i}); const m = s.marg([...Array(n).keys()]); const best = Object.entries(m).sort((a, b) => b[1] - a[1])[0];
+    q.innerHTML = `Quantum: one query with every switch in |+⟩. Reading the inputs gives <b>${best[0]}</b> with probability ${num(best[1], 3)}: switches ${[...best[0]].map((b, i) => (b === "1" ? i + 1 : null)).filter((x) => x).join(", ")} are wired.`; };
+  h.append(el("p", {class: "muted"}, "Tap a switch to test it alone (that costs one query):"), sw, out, el("div", {class: "row"}, el("button", {class: "btn primary", onclick: quantum}, "One quantum query"), el("button", {class: "btn", onclick: newSecret}, "New secret")), q);
+  draw();
+});
+QL.def("bv", (h) => {
+  let s = "1011"; const host = el("div");
+  const build = () => { host.innerHTML = ""; const n = 4; const cols = [{g: "X", q: n}, [...Array(n + 1).keys()].map((q) => ({g: "H", q}))]; const orc = []; [...s].forEach((b, i) => { if (b === "1") cols.push({g: "CX", c: i, t: n}); }); const nO = [...s].filter((b) => b === "1").length; cols.push([...Array(n).keys()].map((q) => ({g: "H", q})));
+    const caps = ["Four inputs and a helper.", "X on the helper.", "H on everything: inputs |++++⟩, helper |−⟩."]; let k = 0; [...s].forEach((b, i) => { if (b === "1") { k++; caps.push(`Oracle part ${k}: CNOT from x${i + 1} to the helper. It kicks a Z back: x${i + 1} becomes |−⟩.`); } }); caps.push(`H on the inputs: each |+⟩ → |0⟩, each |−⟩ → |1⟩. The register reads <b>${s}</b> with certainty.`);
+    QL.circuitStepper(host, {n: n + 1, cols, caps, labels: ["x₁", "x₂", "x₃", "x₄", "helper"], measure: [0, 1, 2, 3], small: true}); };
+  const sel = el("select", {class: "btn"}); for (let i = 1; i < 16; i++) { const v = QL.bits(i, 4); sel.append(el("option", {value: v, selected: v === s || null}, "secret s = " + v)); }
+  sel.onchange = () => { s = sel.value; build(); }; h.append(sel, host); build();
+});
+const gauss = (rows, n) => { // returns non-zero s with rows·s = 0 if rank n-1, else null
+  const basis = []; for (let r of rows) { for (const b of basis) if ((r ^ b) < r) r ^= b; if (r) { basis.push(r); basis.sort((a, b) => b - a); } }
+  if (basis.length < n - 1) return {rank: basis.length, s: null};
+  for (let s = 1; s < 1 << n; s++) if (rows.every((y) => dot(y, s) === 0)) return {rank: basis.length, s}; return {rank: basis.length, s: null}; };
+const simonRun = (f, n, rng) => { // returns y sampled from the real circuit distribution
+  const N = 1 << n; const groups = {}; for (let x = 0; x < N; x++) (groups[f(x)] = groups[f(x)] || []).push(x);
+  const keys = Object.keys(groups); const g = groups[keys[Math.floor(rng() * keys.length)]];
+  const amp = Array(N).fill(0); for (let y = 0; y < N; y++) for (const x of g) amp[y] += (dot(x, y) ? -1 : 1);
+  const p = amp.map((a) => (a * a) / (N * g.length)); let r = rng(), acc = 0; for (let y = 0; y < N; y++) { acc += p[y]; if (r < acc) return y; } return N - 1; };
+QL.def("simon", (h) => {
+  const n = 3; let s = 0b110, rows = [], rng = QL.rng(7); const out = el("div", {class: "readout"}), dist = el("div"), circ = el("div", {class: "circ"});
+  const f = (x) => Math.min(x, x ^ s);
+  QL.drawCircuit(circ, 6, [[0, 1, 2].map((q) => ({g: "H", q})), {fn: true, q: [0, 1, 2, 3, 4, 5], label: "U_f"}, {g: "M", q: [3, 4, 5]}, [0, 1, 2].map((q) => ({g: "H", q})), {g: "M", q: [0, 1, 2]}], {labels: ["x₁", "x₂", "x₃", "f₁", "f₂", "f₃"], dy: 34});
+  const showDist = () => { const p = [...Array(8).keys()].map((y) => (dot(y, s) ? 0 : 0.25)); QL.probBars(dist, p, [...Array(8).keys()].map((y) => QL.bits(y, 3)), {h: 90, max: 0.3, values: true}); };
+  const upd = () => { const g = gauss(rows, n); out.innerHTML = (rows.length ? `runs: ${rows.map((y) => QL.bits(y, 3)).join(", ")}<br>equations: ${rows.map((y) => [...QL.bits(y, 3)].map((b, i) => (b === "1" ? "s" + "₁₂₃"[i] : null)).filter((x) => x).join(" ⊕ ") || "0").map((e) => e + " = 0").join("; ")}<br>independent equations: ${g.rank} of ${n - 1} needed` : "No runs yet.") + (g.s ? `<br><b class="probc">Solved: s = ${QL.bits(g.s, 3)}</b> after ${rows.length} runs.` : ""); };
+  const sel = el("select", {class: "btn"}); for (let v = 1; v < 8; v++) sel.append(el("option", {value: v, selected: v === s || null}, "hidden s = " + QL.bits(v, 3)));
+  sel.onchange = () => { s = +sel.value; rows = []; showDist(); upd(); };
+  h.append(sel, circ, el("p", {class: "muted"}, "Possible outputs of one run (each allowed y has probability ¼):"), dist, el("div", {class: "row"}, el("button", {class: "btn primary", onclick: () => { rows.push(simonRun(f, n, rng)); upd(); }}, "Run the circuit once"), el("button", {class: "btn", onclick: () => { rows = []; rng = QL.rng(Math.floor(Math.random() * 1e6)); upd(); }}, "Clear")), out);
+  showDist(); upd();
+});
+QL.def("cipher", (h) => {
+  const n = 4, N = 16; const P = [7, 12, 0, 9, 14, 3, 5, 10, 1, 15, 8, 2, 13, 6, 11, 4];
+  let k = 0b1011, rows = [], rng = QL.rng(3); const out = el("div", {class: "readout"});
+  const E = (x) => P[x ^ k] ^ k, f = (x) => E(x) ^ P[x];
+  const upd = () => { const g = gauss(rows, n); out.innerHTML = `public permutation P on 4 bits; secret key k = ${"????"}<br>` + (rows.length ? `Simon outputs y (with y·k = 0): ${rows.map((y) => QL.bits(y, 4)).join(", ")}<br>independent: ${g.rank} of 3` : "") + (g.s ? `<br><b class="probc">Key recovered: ${QL.bits(g.s, 4)}</b> (the real key is ${QL.bits(k, 4)}). Check: E(0000) = ${QL.bits(E(0), 4)}, and P(0000 ⊕ key) ⊕ key = ${QL.bits(P[g.s] ^ g.s, 4)} ✓` : ""); };
+  const sel = el("select", {class: "btn"}); for (let v = 1; v < 16; v++) sel.append(el("option", {value: v, selected: v === k || null}, "set secret key " + QL.bits(v, 4)));
+  sel.onchange = () => { k = +sel.value; rows = []; upd(); };
+  h.append(sel, el("div", {class: "row"}, el("button", {class: "btn primary", onclick: () => { rows.push(simonRun(f, n, rng)); upd(); }}, "One Simon run"), el("button", {class: "btn", onclick: () => { rows = []; upd(); }}, "Clear")), out,
+    el("p", {class: "cap"}, "A classical attacker needs a collision of f: about 2^{n/2} = 4 queries here, but 2⁶⁴ for a 128-bit key. Simon needs about n runs: 4 here, about 128 for a 128-bit key."));
+  upd();
+});
+})();
+</script>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../22-quantum-fourier-transform/"><b>22 · 22-quantum-fourier-transform</b><br>Replace bit strings and XOR by numbers mod N: the quantum Fourier transform.</a><a href="../24-shors-algorithm/"><b>24 · 24-shors-algorithm</b><br>Shor = Simon's pattern on a^x mod N.</a><a href="../20-deutsch-jozsa/"><b>20 · Deutsch–Jozsa: one question instead of many</b><br>Back to the circuit these algorithms share.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><a href="../20-deutsch-jozsa/"><small>Previous</small>20 Deutsch–Jozsa: one question instead of many</a><a href="../22-quantum-fourier-transform/" style="text-align:right"><small>Next</small>22 quantum fourier transform</a></nav>
+</main>
+<script type="application/json" id="cards">[["101·111 (bitwise, mod 2)?", "1⊕0⊕1 = 0"], ["BV hides what?", "A string s with f(x) = s·x"], ["BV queries: classical vs quantum?", "n vs 1"], ["Simon's promise?", "f(x) = f(y) exactly when y = x or y = x ⊕ s"], ["Each Simon run gives?", "A random y with y·s = 0"], ["Classical cost of Simon?", "About 2^{n/2} queries (birthday)"], ["Quantum runs for Simon?", "About n (then linear algebra)"], ["What are 'characters' χ_z?", "χ_z(x) = (−1)^{z·x}, the waves on bit strings"], ["What does measuring the second register do in Simon?", "Leaves (|x₀⟩ + |x₀ ⊕ s⟩)/√2"]]</script>
+</body>
+</html>
