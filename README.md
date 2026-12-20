@@ -6,7 +6,7 @@ My workspace for learning quantum computing: study notes, notebooks and experime
 
 **Revision hub:** [flashcards with spaced repetition, mixed quizzes, formula sheet](https://sathisha.github.io/quantum-learning-lab/quantum-foundations/revise.html)  
 **Question bank:** [all 180 questions, page by page](https://sathisha.github.io/quantum-learning-lab/quantum-foundations/exercises.html)  
-**Topic map:** [what each page builds on](https://sathisha.github.io/quantum-learning-lab/quantum-foundations/course-map.html)  
+**Mind map:** [every page and idea as an interactive tree](https://sathisha.github.io/quantum-learning-lab/quantum-foundations/course-map.html)  
 **Python practice:** [every gate and algorithm, built in NumPy](https://sathisha.github.io/quantum-learning-lab/quantum-foundations/practice/gates-and-algorithms.html) ([.ipynb](quantum-foundations/practice/gates-and-algorithms.ipynb))
 
 ## Projects

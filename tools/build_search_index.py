@@ -72,7 +72,7 @@ def label_for(path, title):
     if path.endswith("glossary.html"): return ("Glossary", "glossary")
     if path.endswith("exercises.html"): return ("Question bank", "exercises")
     if path.endswith("revise.html"): return ("Revision hub", "reference")
-    if path.endswith("course-map.html"): return ("Topic map", "reference")
+    if path.endswith("course-map.html"): return ("Mind map", "reference")
     if "/practice/" in path: return ("Practice notebook · " + re.sub(r"^Practice:\s*|:\s*tutorial$", "", title), "practice")
     if "/reference/" in path: return (f"Reference · {title}", "reference")
     if path == "index.html": return ("Home", "home")

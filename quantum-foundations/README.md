@@ -11,7 +11,7 @@ Every page has two modes, switched at the top:
 - **Learn**: a hook question with something to drag or play, numbered steps with interactive figures and animations, a worked example with fresh numbers, real-world uses, common traps, a six-question quiz and code to run.
 - **Revise**: the same page folded down to key ideas, formulas, flashcards and the quiz.
 
-The [revision hub](revise.html) schedules all flashcards with spaced repetition, builds mixed quizzes (including "only the ones I missed") and collects every formula on one sheet. The [question bank](exercises.html) lists every question; the [topic map](course-map.html) shows what each page builds on.
+The [revision hub](revise.html) schedules all flashcards with spaced repetition, builds mixed quizzes (including "only the ones I missed") and collects every formula on one sheet. The [question bank](exercises.html) lists every question; the [mind map](course-map.html) shows every page and idea as a tree you can unfold.
 
 ## Pages
 

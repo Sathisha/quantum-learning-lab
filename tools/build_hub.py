@@ -165,7 +165,7 @@ def build_home(pages):
 <div class="tools">
 <a href="quantum-foundations/revise.html"><b>Revision hub</b><span>Flashcards that come back when you are about to forget, mixed quizzes, formula sheet.</span></a>
 <a href="quantum-foundations/exercises.html"><b>Question bank</b><span>All {nq} questions, page by page.</span></a>
-<a href="quantum-foundations/course-map.html"><b>Topic map</b><span>What each page builds on and what it unlocks.</span></a>
+<a href="quantum-foundations/course-map.html"><b>Mind map</b><span>Every page and idea as a tree you can unfold, with threads that join ideas across parts.</span></a>
 <a href="search.html"><b>Search</b><span>Find any idea across every page.</span></a>
 <a href="quantum-foundations/reference/glossary.html"><b>Glossary</b><span>Every term in plain words.</span></a>
 <a href="quantum-foundations/reference/reading-maths-symbols.html"><b>Reading maths symbols</b><span>How to say and read each symbol.</span></a>
@@ -325,7 +325,6 @@ def main():
     build_home(pages)
     build_revise(pages)
     build_exercises(pages)
-    build_map(pages)
     print(f"hub: {len(pages)} pages, {sum(len(p['quiz']) for p in pages)} questions, {sum(len(p['cards']) for p in pages)} cards")
 
 
