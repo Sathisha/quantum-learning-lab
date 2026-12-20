@@ -1,0 +1,620 @@
+{
+"parts": {
+"A": "Maths toolkit",
+"B": "Linear algebra",
+"C": "One qubit",
+"D": "Many qubits",
+"E": "Building circuits",
+"F": "Algorithms",
+"G": "Real hardware and applications"
+},
+"pages": [
+{
+"n": "01",
+"slug": "trigonometry",
+"part": "A",
+"folder": "01-trigonometry",
+"title": "Trigonometry: angles, circles and waves",
+"lede": "Every amplitude, rotation and phase in quantum computing is built from cos and sin. This page rebuilds them from a wheel, so you can see each formula instead of memorising it.",
+"cards": [
+[
+"What are the coordinates of the point at angle θ on the unit circle?",
+"(cos θ, sin θ)"
+],
+[
+"Convert 270° to radians.",
+"3π/2"
+],
+[
+"sin 30°, cos 30°?",
+"1/2 and √3/2"
+],
+[
+"Is sin(a+b) equal to sin a + sin b?",
+"No. sin(a+b) = sin a cos b + cos a sin b."
+],
+[
+"cos(−θ) = ?",
+"cos θ (cos is even). sin(−θ) = −sin θ."
+],
+[
+"Half-angle formula for sin²(θ/2)?",
+"(1 − cos θ)/2"
+],
+[
+"Which matrix turns a point by angle b?",
+"[[cos b, −sin b], [sin b, cos b]]"
+],
+[
+"What does sin²θ mean?",
+"(sin θ)², not sin(θ²)."
+],
+[
+"np.cos(90) gives −0.448. Why?",
+"NumPy uses radians: that is the cosine of 90 radians."
+]
+]
+},
+{
+"n": "02",
+"slug": "complex-numbers",
+"part": "A",
+"folder": "02-complex-numbers",
+"title": "Complex numbers: arrows you can multiply",
+"lede": "A complex number is a point on a plane, or an arrow from the centre. Adding slides arrows; multiplying turns and stretches them. Quantum amplitudes are complex numbers, and their turning is what makes interference possible.",
+"cards": [
+[
+"i³ = ?",
+"−i (three quarter turns)"
+],
+[
+"Conjugate of −2 + 7i?",
+"−2 − 7i"
+],
+[
+"|6 − 8i| = ?",
+"10"
+],
+[
+"What does multiplying by e^{iφ} do to an arrow?",
+"Turns it by φ. Its length stays the same."
+],
+[
+"(r₁e^{iα})(r₂e^{iβ}) = ?",
+"r₁r₂ e^{i(α+β)}"
+],
+[
+"z·z̄ equals?",
+"|z|², a real number"
+],
+[
+"Sum of the 6th roots of unity?",
+"0"
+],
+[
+"|1 + e^{iπ}|² = ?",
+"0: the arrows cancel"
+],
+[
+"Why does arctan(b/a) sometimes give the wrong angle?",
+"It cannot tell (a, b) from (−a, −b). Check the quadrant, or use atan2(b, a)."
+]
+]
+},
+{
+"n": "03",
+"slug": "euler-and-phase",
+"part": "A",
+"folder": "03-euler-and-phase",
+"title": "eiθ and phase: a direction you can multiply",
+"lede": "e^{iθ} is the arrow of length 1 at angle θ. Multiplying by it turns things without changing their size. That one property explains phase gates, why global phase is invisible and why relative phase decides everything.",
+"cards": [
+[
+"e^{iπ/2} = ?",
+"i"
+],
+[
+"e^{iπ/4} = ?",
+"(1 + i)/√2"
+],
+[
+"|e^{iθ}| = ?",
+"1, for every θ"
+],
+[
+"What does a global phase change?",
+"Nothing measurable."
+],
+[
+"S² = ?",
+"Z (π/2 + π/2 = π)"
+],
+[
+"T⁸ = ?",
+"I (8 × π/4 = 2π)"
+],
+[
+"cos θ in terms of e^{iθ}?",
+"(e^{iθ} + e^{−iθ})/2"
+],
+[
+"Why must a unitary's eigenvalues have size 1?",
+"A unitary keeps lengths, so ‖λv‖ = ‖v‖ forces |λ| = 1."
+],
+[
+"Minus sign as a phase?",
+"−1 = e^{iπ}, a phase of π"
+]
+]
+},
+{
+"n": "04",
+"slug": "real-to-complex",
+"part": "A",
+"folder": "04-real-to-complex",
+"title": "From real to complex: the habits that change",
+"lede": "Most of linear algebra carries over from real numbers to complex ones unchanged. The exceptions all come from one rule: wherever you multiply something by itself to get a size, conjugate one copy. This page is the translation table, and the bugs it prevents.",
+"cards": [
+[
+"Size squared of a complex number?",
+"|z|² = z̄z = a² + b²"
+],
+[
+"Complex version of 'symmetric'?",
+"Hermitian: A = A†"
+],
+[
+"Complex version of 'orthogonal matrix'?",
+"Unitary: U†U = I"
+],
+[
+"Which slot of ⟨u, v⟩ is conjugated here?",
+"The first (u)."
+],
+[
+"⟨v, u⟩ in terms of ⟨u, v⟩?",
+"Its conjugate."
+],
+[
+"Which NumPy function is the inner product?",
+"np.vdot(u, v)"
+],
+[
+"Qiskit prints '01' for two qubits. What is qubit 0?",
+"1 (it is the rightmost character)"
+],
+[
+"Bra of (1, −i)/√2?",
+"(1, +i)/√2 as a row"
+],
+[
+"Is [[0, i], [i, 0]] Hermitian?",
+"No: its dagger is [[0, −i], [−i, 0]]."
+]
+]
+},
+{
+"n": "05",
+"slug": "probability",
+"part": "A",
+"folder": "05-probability",
+"title": "Probability: what measurement gives you",
+"lede": "A quantum computer never hands you its amplitudes. It hands you random outcomes, one per run. Probability is how you get from amplitudes to the odds of each outcome, and from a pile of outcomes back to a trustworthy answer.",
+"cards": [
+[
+"P(not A)?",
+"1 − P(A)"
+],
+[
+"P(A and B) for independent A, B?",
+"P(A)·P(B)"
+],
+[
+"Born rule?",
+"P(outcome k) = |amplitude of k|²"
+],
+[
+"Probability from amplitude 2i/3?",
+"|2i/3|² = 4/9"
+],
+[
+"E[X] for values +1 (prob 0.7) and −1 (prob 0.3)?",
+"0.7 − 0.3 = 0.4"
+],
+[
+"How many more shots to halve the error?",
+"4 times as many"
+],
+[
+"At least one success in k tries?",
+"1 − (1 − p)^k"
+],
+[
+"Bayes' rule?",
+"P(B|A) = P(A|B)P(B)/P(A)"
+],
+[
+"Can a single shot show the expected value?",
+"No, each shot gives one outcome; E[X] is the long-run average."
+]
+]
+},
+{
+"n": "06",
+"slug": "vector-spaces",
+"part": "B",
+"folder": "06-vector-spaces",
+"title": "Vector spaces: mixing ingredients",
+"lede": "A vector space is any collection you can add and scale: arrows, colours, sounds, quantum states. Span, independence, basis and dimension are four words for one question: which ingredients do you need, and how much of each?",
+"cards": [
+[
+"What is a linear combination?",
+"α₁v₁ + … + α_k v_k with numbers α"
+],
+[
+"Quick test that rules out a subspace?",
+"It does not contain the zero vector."
+],
+[
+"Define linearly independent.",
+"The only combination giving 0 has every coefficient 0."
+],
+[
+"What makes a set a basis?",
+"Independent and spanning."
+],
+[
+"Dimension of ℂ² over ℝ?",
+"4"
+],
+[
+"Dimension of the state space of 5 qubits?",
+"2⁵ = 32 (over ℂ)"
+],
+[
+"Must a basis be perpendicular?",
+"No. Orthonormal bases are just the most convenient."
+],
+[
+"Are qubit states (unit vectors) a subspace?",
+"No: 0 is not a unit vector, and sums of unit vectors are not unit."
+]
+]
+},
+{
+"n": "07",
+"slug": "inner-products-and-bases",
+"part": "B",
+"folder": "07-inner-products-and-bases",
+"title": "Inner products and orthonormal bases",
+"lede": "The inner product measures how much two vectors point the same way. It gives lengths, angles and shadows, and in an orthonormal basis it hands you every coordinate in one step. In quantum computing, its size squared is a measurement probability.",
+"cards": [
+[
+"Length of (1, i, 1)?",
+"√3"
+],
+[
+"What does ⟨e_i, e_j⟩ = δ_ij mean?",
+"1 if i = j, 0 otherwise: orthonormal."
+],
+[
+"Coordinate of v along unit e_j in an orthonormal basis?",
+"⟨e_j, v⟩"
+],
+[
+"Parseval?",
+"‖v‖² = Σ |⟨e_j, v⟩|²"
+],
+[
+"Matrix test for orthonormal columns?",
+"U†U = I"
+],
+[
+"Projection of v onto unit e?",
+"⟨e, v⟩ e"
+],
+[
+"Hadamard-basis coordinates of (a, b)?",
+"(a + b)/√2 and (a − b)/√2"
+],
+[
+"What does 'mutually unbiased' mean?",
+"Every overlap between the two bases has size squared 1/n."
+],
+[
+"Is H a 45° rotation?",
+"No, a reflection (det −1), which is why H² = I."
+]
+]
+},
+{
+"n": "08",
+"slug": "matrices-and-linear-maps",
+"part": "B",
+"folder": "08-matrices-and-linear-maps",
+"title": "Matrices: machines that move vectors",
+"lede": "A matrix is a recipe for moving every vector at once: stretch, turn, mirror, squash. Quantum gates are matrices of a special kind (unitary), and measurements use another kind (Hermitian and projectors). This page builds all of them from one rule: column j is where the j-th basis vector goes.",
+"cards": [
+[
+"Column j of A is?",
+"A e_j, the image of the j-th basis vector"
+],
+[
+"In ABCv, which acts first?",
+"C"
+],
+[
+"XZ = ?",
+"−ZX (they anticommute)"
+],
+[
+"Is v ↦ v̄ (conjugate) linear over ℂ?",
+"No: it fails scaling by i."
+],
+[
+"Projector onto unit e?",
+"P = e e†, with P² = P"
+],
+[
+"(AB)† = ?",
+"B†A†"
+],
+[
+"Hermitian means?",
+"A = A†"
+],
+[
+"Unitary means?",
+"U†U = I"
+],
+[
+"Why can't measurement be a gate?",
+"A projector squashes vectors: not invertible."
+],
+[
+"A†A is always?",
+"Hermitian with ⟨v, A†Av⟩ = ‖Av‖² ≥ 0"
+]
+]
+},
+{
+"n": "09",
+"slug": "eigenvalues",
+"part": "B",
+"folder": "09-eigenvalues",
+"title": "Eigenvalues: the directions a matrix leaves alone",
+"lede": "Most arrows turn when a matrix acts on them. A few special ones only stretch, shrink or flip: the eigenvectors, and the stretch factor is the eigenvalue. They are a matrix's natural axes, and in quantum computing they are the measurement outcomes and the axes gates turn about.",
+"cards": [
+[
+"Define eigenvector.",
+"A non-zero v with Av = λv"
+],
+[
+"Eigenvalues of [[a, b], [c, d]]?",
+"Roots of λ² − (a+d)λ + (ad − bc)"
+],
+[
+"Eigenvalues of Z, and eigenvectors?",
+"+1 on |0⟩, −1 on |1⟩"
+],
+[
+"Eigenvalues of X?",
+"+1 on |+⟩, −1 on |−⟩"
+],
+[
+"If M² = I, eigenvalues?",
+"±1"
+],
+[
+"Hermitian matrix: eigenvalues are?",
+"Real, with orthogonal eigenvectors"
+],
+[
+"Unitary matrix: eigenvalues are?",
+"Phases e^{iα}, size 1"
+],
+[
+"Eigenvalues of a turn by θ?",
+"e^{±iθ}"
+],
+[
+"Can a matrix with eigenvalue 0 be inverted?",
+"No"
+],
+[
+"Which direction does H leave alone?",
+"The line at 22.5° (π/8)"
+]
+]
+},
+{
+"n": "10",
+"slug": "qubits-and-measurement",
+"part": "C",
+"folder": "10-qubits-and-measurement",
+"title": "qubits and measurement",
+"lede": "",
+"cards": []
+},
+{
+"n": "11",
+"slug": "bloch-sphere",
+"part": "C",
+"folder": "11-bloch-sphere",
+"title": "bloch sphere",
+"lede": "",
+"cards": []
+},
+{
+"n": "12",
+"slug": "gates",
+"part": "C",
+"folder": "12-gates",
+"title": "gates",
+"lede": "",
+"cards": []
+},
+{
+"n": "13",
+"slug": "one-qubit-big-picture",
+"part": "C",
+"folder": "13-one-qubit-big-picture",
+"title": "one qubit big picture",
+"lede": "",
+"cards": []
+},
+{
+"n": "14",
+"slug": "tensor-products",
+"part": "D",
+"folder": "14-tensor-products",
+"title": "tensor products",
+"lede": "",
+"cards": []
+},
+{
+"n": "15",
+"slug": "entanglement",
+"part": "D",
+"folder": "15-entanglement",
+"title": "entanglement",
+"lede": "",
+"cards": []
+},
+{
+"n": "16",
+"slug": "multi-qubit-gates",
+"part": "D",
+"folder": "16-multi-qubit-gates",
+"title": "multi qubit gates",
+"lede": "",
+"cards": []
+},
+{
+"n": "17",
+"slug": "teleportation-and-superdense-coding",
+"part": "D",
+"folder": "17-teleportation-and-superdense-coding",
+"title": "teleportation and superdense coding",
+"lede": "",
+"cards": []
+},
+{
+"n": "18",
+"slug": "reversible-logic-and-oracles",
+"part": "E",
+"folder": "18-reversible-logic-and-oracles",
+"title": "reversible logic and oracles",
+"lede": "",
+"cards": []
+},
+{
+"n": "19",
+"slug": "universal-gates-and-costs",
+"part": "E",
+"folder": "19-universal-gates-and-costs",
+"title": "universal gates and costs",
+"lede": "",
+"cards": []
+},
+{
+"n": "20",
+"slug": "deutsch-jozsa",
+"part": "F",
+"folder": "20-deutsch-jozsa",
+"title": "deutsch jozsa",
+"lede": "",
+"cards": []
+},
+{
+"n": "21",
+"slug": "bernstein-vazirani-and-simon",
+"part": "F",
+"folder": "21-bernstein-vazirani-and-simon",
+"title": "bernstein vazirani and simon",
+"lede": "",
+"cards": []
+},
+{
+"n": "22",
+"slug": "quantum-fourier-transform",
+"part": "F",
+"folder": "22-quantum-fourier-transform",
+"title": "quantum fourier transform",
+"lede": "",
+"cards": []
+},
+{
+"n": "23",
+"slug": "phase-estimation",
+"part": "F",
+"folder": "23-phase-estimation",
+"title": "phase estimation",
+"lede": "",
+"cards": []
+},
+{
+"n": "24",
+"slug": "shors-algorithm",
+"part": "F",
+"folder": "24-shors-algorithm",
+"title": "shors algorithm",
+"lede": "",
+"cards": []
+},
+{
+"n": "25",
+"slug": "grover-search",
+"part": "F",
+"folder": "25-grover-search",
+"title": "grover search",
+"lede": "",
+"cards": []
+},
+{
+"n": "26",
+"slug": "amplitude-amplification",
+"part": "F",
+"folder": "26-amplitude-amplification",
+"title": "amplitude amplification",
+"lede": "",
+"cards": []
+},
+{
+"n": "27",
+"slug": "compiling-for-real-chips",
+"part": "G",
+"folder": "27-compiling-for-real-chips",
+"title": "compiling for real chips",
+"lede": "",
+"cards": []
+},
+{
+"n": "28",
+"slug": "noise-and-errors",
+"part": "G",
+"folder": "28-noise-and-errors",
+"title": "noise and errors",
+"lede": "",
+"cards": []
+},
+{
+"n": "29",
+"slug": "simulating-a-quantum-magnet",
+"part": "G",
+"folder": "29-simulating-a-quantum-magnet",
+"title": "simulating a quantum magnet",
+"lede": "",
+"cards": []
+},
+{
+"n": "30",
+"slug": "ml-maths-bridge",
+"part": "G",
+"folder": "30-ml-maths-bridge",
+"title": "ml maths bridge",
+"lede": "",
+"cards": []
+}
+]
+}

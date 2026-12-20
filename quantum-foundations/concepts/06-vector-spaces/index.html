@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>06 Vector spaces: mixing ingredients · Quantum Learning Lab</title>
+<meta name="description" content="A vector space is any collection you can add and scale: arrows, colours, sounds, quantum states. Span, independence, basis and dimension are four words for one question: which ingredients do you need, and how much of each?">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22none%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3Cpath d=%22M8 8L12 3%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/ql.css">
+<script src="../../assets/ql.js"></script>
+</head>
+<body data-page="06">
+<div class="bar">
+<a class="home" href="../../../">QLL</a>
+<span class="where">06 · Vector spaces: mixing ingredients</span>
+<a class="iconbtn" href="../../../search.html" aria-label="Search" style="display:grid;place-items:center;text-decoration:none">⌕</a>
+<div class="mode" role="group" aria-label="Reading mode"><button data-mode="learn">Learn</button><button data-mode="revise">Revise</button></div>
+<button class="iconbtn" data-theme-toggle aria-label="Colour theme"></button>
+</div>
+<main>
+<header class="page">
+<span class="part">Part B: Linear algebra · page 06 of 30</span>
+<h1>Vector spaces: mixing ingredients</h1>
+<p class="lede">A vector space is any collection you can add and scale: arrows, colours, sounds, quantum states. Span, independence, basis and dimension are four words for one question: which ingredients do you need, and how much of each?</p>
+</header>
+<aside class="revise" aria-label="Revise in five minutes">
+<h2>Revise in 5 minutes</h2>
+<div class="rv-body"><ul><li>A linear combination is α₁v₁ + … + α<sub>k</sub>v<sub>k</sub>. A quantum superposition α|0⟩ + β|1⟩ is exactly this.</li><li>The span is every combination you can make. A subspace is closed under adding and scaling, and always contains 0.</li><li>Independent: the only way to combine to 0 is with all coefficients 0. Each vector adds a new direction.</li><li>A basis is independent and spans; every vector then has unique coordinates. The number of basis vectors is the dimension.</li><li>Over ℂ you may scale by complex numbers, so (i, −2) = i·(1, 2i) counts as 'the same direction'. Global phase is this idea.</li><li>ℂⁿ has dimension n over ℂ and 2n over ℝ. n qubits live in ℂ^(2ⁿ).</li></ul>
+<div class="fx"><div>v = α₁b₁ + α₂b₂<small>v in coordinates alpha one, alpha two</small></div><div>α₁v₁ + … + α<sub>k</sub>v<sub>k</sub> = 0 only if all α = 0<small>the definition of linearly independent</small></div></div></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (8)</button><a href="../../revise.html">All topics</a></div>
+<div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
+</aside>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#combine">Adding and scaling columns</a></li><li><a href="#span">Span and subspaces</a></li><li><a href="#independent">Independence, and the complex twist</a></li><li><a href="#basis">Basis, coordinates and dimension</a></li><li><a href="#worked">Worked example: coordinates in a new basis</a></li><li><a href="#uses">Where vector spaces show up</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Check it in code</a></li></ol></nav>
+<section class="hook">
+<p>Every colour on your screen is a mix of three ingredients: red, green and blue light. "Orange" is roughly 1.0 red + 0.55 green + 0 blue.</p>
+<p>Those three numbers are the colour's <b>coordinates</b>. Red, green and blue are a <b>basis</b>: you can make every colour, and no ingredient is a mix of the others. Printers use a different basis (cyan, magenta, yellow) for the same colours, so the same colour gets different coordinates.</p>
+<div class="w" data-w="rgb"><div class="wt">A colour as a combination</div></div>
+<p>Quantum states work the same way. |0⟩ and |1⟩ are the ingredients, and a state α|0⟩ + β|1⟩ says how much of each, except that the amounts are complex numbers.</p>
+</section>
+
+<section>
+<h2 id="combine"><span class="step-h"><span class="n">1</span><span>Adding and scaling columns</span></span></h2>
+<p class="learn">ℂⁿ is the set of columns of n complex numbers. You add two columns entry by entry and scale a column by multiplying every entry:</p>
+<div class="key"><div class="formula"><span class="mat c1"><span>1 + i</span><span>2</span></span> + <span class="mat c1"><span>3</span><span>−i</span></span> = <span class="mat c1"><span>4 + i</span><span>2 − i</span></span> &nbsp;&nbsp; i·<span class="mat c1"><span>1 + i</span><span>2</span></span> = <span class="mat c1"><span>−1 + i</span><span>2i</span></span></div></div>
+<p class="learn">A <b>linear combination</b> of vectors v₁, …, v<sub>k</sub> is α₁v₁ + … + α<sub>k</sub>v<sub>k</sub>, with any numbers α. All the pictures on this page are drawn in ordinary 2D, because ℂ² needs four real dimensions and cannot be drawn. The algebra is what carries over.</p>
+<div class="w wide" data-w="combo"><div class="wt">Mix two ingredients to hit a target</div></div>
+</section>
+
+<section>
+<h2 id="span"><span class="step-h"><span class="n">2</span><span>Span and subspaces</span></span></h2>
+<p class="learn">The <b>span</b> of some vectors is every combination you can make from them. One non-zero vector spans a line through the origin; two non-parallel vectors in the plane span the whole plane.</p>
+<p class="learn">A <b>subspace</b> is a set you cannot leave by adding or scaling. Every span is a subspace, and every subspace contains 0 (scale anything by 0). So the quickest test is: <b>does it contain the zero vector?</b> If not, it is not a subspace. If it does, you still have to check adding and scaling.</p>
+<div class="w" data-w="subspace"><div class="wt">Is this set closed?</div></div>
+<div class="reveal learn">
+<div class="s"><span class="lab">Example 1</span>Is S = {(z₁, z₂) : z₂ = 3z₁ − 2} a subspace of ℂ²?</div>
+<div class="s"><span class="lab">Zero test</span>z₁ = 0 forces z₂ = −2, so (0, 0) is not in S. <b>Not a subspace</b>: a line that misses the origin.</div>
+<div class="s"><span class="lab">Example 2</span>T = {(z₁, z₂) : z₂ = −i z₁}. (0, 0) is in it, and if z₂ = −iz₁ and w₂ = −iw₁ then z₂ + w₂ = −i(z₁ + w₁), and scaling keeps the rule. <b>A subspace</b>: T = span{(1, −i)}.</div>
+<div class="s"><span class="lab">Example 3</span>U = {(z₁, z₂) : z₁ = 0 or z₂ = 0} (the two axes). It contains 0, but (1, 0) + (0, 1) = (1, 1) is on neither axis. <b>Not a subspace</b>: passing the zero test is not enough.</div>
+</div>
+</section>
+
+<section>
+<h2 id="independent"><span class="step-h"><span class="n">3</span><span>Independence, and the complex twist</span></span></h2>
+<p class="learn">Vectors are <b>linearly independent</b> if the only way to combine them to 0 is with every coefficient 0. Otherwise one of them is a combination of the others and adds nothing new to the span. In the mixing widget above, make the two arrows parallel: the span collapses to a line, and they are dependent.</p>
+<div class="key"><div class="formula">α₁v₁ + … + α<sub>k</sub>v<sub>k</sub> = 0 &nbsp;⇒&nbsp; α₁ = … = α<sub>k</sub> = 0</div><p class="say">the only way to make zero is to use none of each</p></div>
+<p class="learn"><b>The twist:</b> the answer depends on which numbers you may scale by. In ℂⁿ, "parallel" means "a complex multiple", so vectors that look different can point the same way.</p>
+<div class="reveal">
+<div class="s"><span class="lab">Question</span>Are u = (2, 1 + i) and w = (1 − i, 1) dependent?</div>
+<div class="s"><span class="lab">Find the multiple from the first entries</span>w = c·u needs 1 − i = 2c, so c = (1 − i)/2.</div>
+<div class="s"><span class="lab">Check the second entries</span>c(1 + i) = (1 − i)(1 + i)/2 = (1 − i²)/2 = 2/2 = 1 ✓ It matches w.</div>
+<div class="s"><span class="lab">Conclusion</span>Over ℂ, w = ((1 − i)/2)·u: <b>dependent</b>. Over ℝ (real c only) no multiple works, so they would count as independent there.</div>
+</div>
+<p class="note learn"><b>Quantum link.</b> ψ and e<sup>iφ</sup>ψ are complex multiples of each other, "the same direction". That is why a global phase gives the same physical state (page 03).</p>
+</section>
+
+<section>
+<h2 id="basis"><span class="step-h"><span class="n">4</span><span>Basis, coordinates and dimension</span></span></h2>
+<p class="learn">A <b>basis</b> is an independent set that spans the space. Every vector then has exactly one set of coordinates in it, and every basis of the same space has the same size: the <b>dimension</b>.</p>
+<div class="w wide" data-w="coords"><div class="wt">The same vector in two bases</div></div>
+<p class="learn">A basis does not have to be perpendicular: (1, 0) and (1, 1) are a fine basis of the plane. Perpendicular unit-length bases (orthonormal, page 07) are just far more convenient, because coordinates come from one inner product each instead of solving equations.</p>
+<p class="learn"><b>Always ask "over which numbers?"</b> Over ℂ, ℂ² has the basis {e₁, e₂}, dimension 2. Over ℝ the coefficients must be real, so you need {e₁, i·e₁, e₂, i·e₂}, dimension 4. In general dim<sub>ℂ</sub> ℂⁿ = n and dim<sub>ℝ</sub> ℂⁿ = 2n.</p>
+<div class="tablewrap learn"><table><tr><th>qubits</th><th>dimension of the state space</th></tr><tr><td>1</td><td>2</td></tr><tr><td>2</td><td>4</td></tr><tr><td>10</td><td>1,024</td></tr><tr><td>50</td><td>about 10¹⁵</td></tr></table></div>
+<p class="learn">Shortcut: if you know the dimension is n and you have n vectors, checking <i>either</i> independence <i>or</i> spanning is enough.</p>
+</section>
+
+<section>
+<h2 id="worked">Worked example: coordinates in a new basis</h2>
+<p>Find the coordinates of v = (2 + i, 1) in the basis b₁ = (1, 1), b₂ = (1, −1).</p>
+<div class="reveal">
+<div class="s"><span class="lab">Set up</span>We want α(1, 1) + β(1, −1) = (2 + i, 1).</div>
+<div class="s"><span class="lab">Top and bottom entries</span>α + β = 2 + i and α − β = 1.</div>
+<div class="s"><span class="lab">Add, then subtract</span>2α = 3 + i, so α = (3 + i)/2. 2β = 1 + i, so β = (1 + i)/2.</div>
+<div class="s"><span class="lab">Check</span>(3 + i)/2·(1, 1) + (1 + i)/2·(1, −1) = ((3 + i + 1 + i)/2, (3 + i − 1 − i)/2) = (2 + i, 1) ✓</div>
+<div class="s"><span class="lab">Read it</span>Same vector, two descriptions: (2 + i, 1) in the standard basis, ((3 + i)/2, (1 + i)/2) in this one. Divided by √2, b₁ and b₂ are |+⟩ and |−⟩: these are the amounts you would see in the ± measurement (page 10).</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where vector spaces show up</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🎨</span><h3>Colour</h3><p>Screens use the RGB basis, printers CMY(K), video files YCbCr (brightness plus two colour differences). Converting between them is a change of basis, a 3 × 3 matrix.</p></div>
+<div class="card app"><span class="ico">🧠</span><h3>Embeddings in AI</h3><p>A language model turns each word or document into a vector with hundreds of coordinates. "king − man + woman ≈ queen" is a linear combination. Search and RAG find vectors near your question's vector.</p></div>
+<div class="card app"><span class="ico">🎵</span><h3>Sound</h3><p>A recorded sound is a long vector of samples. An equaliser rewrites it in a basis of pure tones (frequencies), scales some coordinates, and converts back.</p></div>
+<div class="card app"><span class="ico">⚛️</span><h3>Quantum states</h3><p>Every state of n qubits is a combination of the 2ⁿ basis states |00…0⟩ to |11…1⟩. A quantum computer works on all 2ⁿ coordinates at once, which is why classical simulation gets hard.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Calling a shifted line a subspace. Every subspace contains 0.</span></div>
+<div class="trap"><span class="x">✗</span><span>Stopping at the zero test. The two axes contain 0 but are not closed under adding.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking qubit states form a subspace. Unit vectors do not: 0 is not one, and adding two unit vectors usually changes the length. States live <i>in</i> ℂ².</span></div>
+<div class="trap"><span class="x">✗</span><span>Checking independence with real multiples only. Over ℂ, complex multiples count.</span></div>
+<div class="trap"><span class="x">✗</span><span>Assuming a basis must be perpendicular.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"Which set is a subspace of ℂ²?","opts":["{(z₁, z₂) : z₁ + z₂ = 1}","{(z₁, z₂) : z₁ = 4z₂}","{(z₁, z₂) : |z₁| = 1}","{(z₁, z₂) : z₁z₂ = 0}"],"a":1,"why":"z₁ = 4z₂ contains 0 and survives adding and scaling: it is span{(4, 1)}. The first misses 0, the third misses 0, the fourth fails adding.","hint":"Zero test first, then adding."},
+{"lvl":"Warm-up","q":"How many real numbers does it take to write down a general vector in ℂ³?","num":6,"tol":0,"why":"Each complex entry needs two real numbers (real and imaginary part): 3 × 2 = 6.","hint":"dim over ℝ is twice dim over ℂ."},
+{"lvl":"Core","q":"Is (3i, −6) a complex multiple of (1, 2i)?","opts":["Yes, it is 3i·(1, 2i)","No, the second entries do not match","Yes, it is −3·(1, 2i)","Only over ℝ"],"a":0,"why":"3i·(1, 2i) = (3i, 6i²) = (3i, −6). ✓","hint":"Get c from the first entry, then check the second."},
+{"lvl":"Core","q":"The coordinates of v in the basis b₁ = (1, 0), b₂ = (1, 1) are (2, 3). What is v?","opts":["(2, 3)","(5, 3)","(3, 5)","(2, 5)"],"a":1,"why":"2·(1, 0) + 3·(1, 1) = (2 + 3, 0 + 3) = (5, 3).","hint":"Coordinates are the amounts of each basis vector."},
+{"lvl":"Core","q":"You have 4 vectors in ℂ⁴ and you check they are independent. Do they form a basis?","opts":["Yes","Only if they are also orthogonal","Only if they also have length 1","Not enough information"],"a":0,"why":"In a space of dimension n, n independent vectors automatically span, so they form a basis.","hint":"The dimension shortcut."},
+{"lvl":"Stretch","q":"For which complex c are (1, c) and (c, 4) dependent? Give the positive real answer.","num":2,"tol":0.001,"why":"Dependent means (c, 4) = k(1, c): k = c and kc = 4, so c² = 4, c = ±2. (The determinant test 1·4 − c·c = 0 gives the same.)","hint":"Set (c, 4) = k(1, c)."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in code</h2>
+<pre>import numpy as np
+B = np.array([[1, 1], [1, -1]])        # basis vectors as columns
+v = np.array([2+1j, 1])
+print(np.linalg.solve(B, v))           # [1.5+0.5j 0.5+0.5j]
+u, w = np.array([2, 1+1j]), np.array([1-1j, 1])
+print(np.linalg.matrix_rank(np.column_stack([u, w])))   # 1: dependent over C</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, tween} = QL;
+QL.def("rgb", (h) => {
+  const sw = el("div", {style: "height:90px;border-radius:12px;border:1px solid var(--rule)"});
+  const vals = [1, 0.55, 0]; const out = el("div", {class: "readout"});
+  const sl = ["red", "green", "blue"].map((c, i) => { const s = el("input", {type: "range", min: 0, max: 100, value: vals[i] * 100, "aria-label": c}); s.oninput = () => { vals[i] = +s.value / 100; upd(); }; return el("label", {}, el("span", {style: `width:3.2em;color:${["#d33", "#2a2", "#36f"][i]};font-weight:700`}, c), s); });
+  const upd = () => { const [r, g, b] = vals; sw.style.background = `rgb(${r * 255},${g * 255},${b * 255})`;
+    out.innerHTML = `colour = <b>${num(r, 2)}</b>·Red + <b>${num(g, 2)}</b>·Green + <b>${num(b, 2)}</b>·Blue &nbsp; (RGB coordinates)<br>same colour = <b>${num(1 - r, 2)}</b>·Cyan + <b>${num(1 - g, 2)}</b>·Magenta + <b>${num(1 - b, 2)}</b>·Yellow, subtracted from white (CMY coordinates)`; };
+  h.append(sw, ...sl, out); upd();
+});
+QL.def("combo", (h) => {
+  const f = QL.fig(h, {xmin: -4.2, xmax: 4.2, ymin: -3.2, ymax: 3.2, maxH: 400});
+  let v1 = [2, 0.5], v2 = [0.5, 1.5], a = 1, b = 1, target = [2.5, 2.5], show = false;
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => { f.grid(1); f.axes();
+    const cross = v1[0] * v2[1] - v1[1] * v2[0];
+    if (show) { if (Math.abs(cross) < 0.15) { const L = 6 / Math.hypot(...v1); f.line(-v1[0] * L, -v1[1] * L, v1[0] * L, v1[1] * L, "--prob", 10); } else f.poly([[-5, -5], [5, -5], [5, 5], [-5, 5]], null, QL.isDark() ? "rgba(95,211,154,.10)" : "rgba(31,138,91,.10)"); }
+    f.dot(target[0], target[1], "--warn", 7); f.text("target", target[0], target[1] + 0.35, "--warn", {size: 12});
+    const p = [a * v1[0], a * v1[1]], s = [p[0] + b * v2[0], p[1] + b * v2[1]];
+    f.arrow(0, 0, p[0], p[1], "--plus", 2, 8); f.arrow(p[0], p[1], s[0], s[1], "--im", 2, 8); f.arrow(0, 0, s[0], s[1], "--touch", 3.2);
+    f.arrow(0, 0, v1[0], v1[1], "--plus", 1.4, 7); f.arrow(0, 0, v2[0], v2[1], "--im", 1.4, 7); f.dot(v1[0], v1[1], "--plus", 7, true); f.dot(v2[0], v2[1], "--im", 7, true);
+    f.text("v₁", v1[0] + 0.25, v1[1] - 0.25, "--plus", {bold: true}); f.text("v₂", v2[0] - 0.25, v2[1] + 0.25, "--im", {bold: true});
+    const d = Math.hypot(s[0] - target[0], s[1] - target[1]);
+    out.innerHTML = `${num(a, 2)}·v₁ + ${num(b, 2)}·v₂ = (${num(s[0], 2)}, ${num(s[1], 2)})` + (d < 0.12 ? " &nbsp;<b class='probc'>hit!</b>" : ` &nbsp;distance to target ${num(d, 2)}`) + (Math.abs(cross) < 0.15 ? "<br><b class='minus'>v₁ and v₂ are parallel: dependent. Their span is only a line.</b>" : "");
+  };
+  f.handle(() => v1, (p) => { v1 = p; }); f.handle(() => v2, (p) => { v2 = p; }); f.handle(() => target, (p) => { target = p; });
+  const sa = el("input", {type: "range", min: -300, max: 300, value: 100}), sb = el("input", {type: "range", min: -300, max: 300, value: 100});
+  sa.oninput = () => { a = +sa.value / 100; f.redraw(); }; sb.oninput = () => { b = +sb.value / 100; f.redraw(); };
+  const solve = () => { const det = v1[0] * v2[1] - v1[1] * v2[0]; if (Math.abs(det) < 1e-6) return; const na = (target[0] * v2[1] - target[1] * v2[0]) / det, nb = (v1[0] * target[1] - v1[1] * target[0]) / det; const a0 = a, b0 = b;
+    tween(900, (e) => { a = a0 + (na - a0) * e; b = b0 + (nb - b0) * e; f.redraw(); }).then(() => { sa.value = a * 100; sb.value = b * 100; }); };
+  h.append(el("label", {}, "α (amount of v₁)", sa), el("label", {}, "β (amount of v₂)", sb), el("div", {class: "row"}, el("button", {class: "btn primary", onclick: solve}, "Solve for the target"), el("button", {class: "btn", onclick: (e) => { show = !show; e.target.classList.toggle("on"); f.redraw(); }}, "Show the span")), out,
+    el("p", {class: "cap"}, "Drag v₁, v₂ and the red target. With v₁ and v₂ pointing different ways, every target is reachable: they span the plane. Line them up and most targets become unreachable."));
+  f.redraw();
+});
+QL.def("subspace", (h) => {
+  const f = QL.fig(h, {xmin: -3, xmax: 3, ymin: -3, ymax: 3, maxH: 320});
+  let off = 1, p = [-1, null], q = [1.2, null]; const slope = 0.6;
+  const y = (x) => slope * x + off; const out = el("div", {class: "readout"});
+  f.onDraw = () => { f.grid(1); f.axes(); f.line(-3, y(-3), 3, y(3), off === 0 ? "--prob" : "--warn", 3);
+    const P = [p[0], y(p[0])], Q = [q[0], y(q[0])], S = [P[0] + Q[0], P[1] + Q[1]];
+    f.arrow(0, 0, P[0], P[1], "--plus", 2); f.arrow(0, 0, Q[0], Q[1], "--im", 2); f.arrow(0, 0, S[0], S[1], "--touch", 2.6); f.dot(S[0], S[1], "--touch", 7, true);
+    const on = Math.abs(S[1] - y(S[0])) < 1e-6; out.innerHTML = (off === 0 ? "Line through the origin: " : "Line shifted off the origin: ") + `the sum of two points on it is ${on ? "<b class='probc'>still on the line</b>" : "<b class='minus'>off the line</b>"}.`; };
+  f.handle(() => [p[0], y(p[0])], (r) => { p[0] = r[0]; }); f.handle(() => [q[0], y(q[0])], (r) => { q[0] = r[0]; });
+  const b1 = el("button", {class: "btn", onclick: () => { off = 0; b1.classList.add("on"); b2.classList.remove("on"); f.redraw(); }}, "Line through 0");
+  const b2 = el("button", {class: "btn on", onclick: () => { off = 1; b2.classList.add("on"); b1.classList.remove("on"); f.redraw(); }}, "Shifted line");
+  h.append(el("div", {class: "row"}, b1, b2), out, el("p", {class: "cap"}, "Drag the blue and magenta points along the line. Their sum (dark blue) stays on the line only when the line passes through 0."));
+  f.redraw();
+});
+QL.def("coords", (h) => {
+  const f = QL.fig(h, {xmin: -4.2, xmax: 4.2, ymin: -3.2, ymax: 3.2, maxH: 400});
+  let b1 = [1.2, 0.4], b2 = [0.3, 1], v = [2.4, 1.9], mode = "new";
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => {
+    if (mode === "new") { for (let k = -8; k <= 8; k++) { f.line(k * b1[0] - 8 * b2[0], k * b1[1] - 8 * b2[1], k * b1[0] + 8 * b2[0], k * b1[1] + 8 * b2[1], "--touch-soft", 1.5); f.line(k * b2[0] - 8 * b1[0], k * b2[1] - 8 * b1[1], k * b2[0] + 8 * b1[0], k * b2[1] + 8 * b1[1], "--touch-soft", 1.5); } }
+    else f.grid(1);
+    f.axes();
+    const det = b1[0] * b2[1] - b1[1] * b2[0]; const a = (v[0] * b2[1] - v[1] * b2[0]) / det, b = (b1[0] * v[1] - b1[1] * v[0]) / det;
+    if (mode === "new") { f.arrow(0, 0, a * b1[0], a * b1[1], "--plus", 2, 8); f.arrow(a * b1[0], a * b1[1], v[0], v[1], "--im", 2, 8); }
+    else { f.line(0, 0, v[0], 0, "--plus", 2, [4, 3]); f.line(v[0], 0, v[0], v[1], "--im", 2, [4, 3]); }
+    f.arrow(0, 0, b1[0], b1[1], "--plus", 3); f.arrow(0, 0, b2[0], b2[1], "--im", 3); f.arrow(0, 0, v[0], v[1], "--ink", 2.6);
+    f.dot(b1[0], b1[1], "--plus", 7, true); f.dot(b2[0], b2[1], "--im", 7, true); f.dot(v[0], v[1], "--ink", 7, true);
+    f.text("b₁", b1[0] + 0.2, b1[1] - 0.25, "--plus", {bold: true}); f.text("b₂", b2[0] - 0.25, b2[1] + 0.2, "--im", {bold: true}); f.text("v", v[0] + 0.2, v[1] + 0.2, "--ink", {bold: true});
+    out.innerHTML = Math.abs(det) < 0.05 ? "<b class='minus'>b₁ and b₂ are parallel: not a basis, so v has no unique coordinates.</b>" : `standard coordinates: (${num(v[0], 2)}, ${num(v[1], 2)})<br>coordinates in (b₁, b₂): (<b class="plus">${num(a, 2)}</b>, <b class="imc">${num(b, 2)}</b>), that is v = ${num(a, 2)}·b₁ + ${num(b, 2)}·b₂`; };
+  f.handle(() => b1, (p) => { b1 = p; }); f.handle(() => b2, (p) => { b2 = p; }); f.handle(() => v, (p) => { v = p; });
+  const t1 = el("button", {class: "btn on", onclick: () => { mode = "new"; t1.classList.add("on"); t2.classList.remove("on"); f.redraw(); }}, "Grid of b₁, b₂");
+  const t2 = el("button", {class: "btn", onclick: () => { mode = "std"; t2.classList.add("on"); t1.classList.remove("on"); f.redraw(); }}, "Standard grid");
+  h.append(el("div", {class: "row"}, t1, t2), out, el("p", {class: "cap"}, "Drag b₁, b₂ and v. The slanted grid is the one b₁ and b₂ draw; v's coordinates count how many steps of each you take. Move b₂ on top of b₁ and the grid collapses."));
+  f.redraw();
+});
+})();
+</script>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../07-inner-products-and-bases/"><b>07 · Inner products and orthonormal bases</b><br>Inner products add lengths and angles, and make coordinates easy.</a><a href="../08-matrices-and-linear-maps/"><b>08 · Matrices: machines that move vectors</b><br>Matrices are what linear maps look like in a basis.</a><a href="../14-tensor-products/"><b>14 · 14-tensor-products</b><br>Tensor products build the space for many qubits.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><a href="../05-probability/"><small>Previous</small>05 Probability: what measurement gives you</a><a href="../07-inner-products-and-bases/" style="text-align:right"><small>Next</small>07 Inner products and orthonormal bases</a></nav>
+</main>
+<script type="application/json" id="cards">[["What is a linear combination?", "α₁v₁ + … + α_k v_k with numbers α"], ["Quick test that rules out a subspace?", "It does not contain the zero vector."], ["Define linearly independent.", "The only combination giving 0 has every coefficient 0."], ["What makes a set a basis?", "Independent and spanning."], ["Dimension of ℂ² over ℝ?", "4"], ["Dimension of the state space of 5 qubits?", "2⁵ = 32 (over ℂ)"], ["Must a basis be perpendicular?", "No. Orthonormal bases are just the most convenient."], ["Are qubit states (unit vectors) a subspace?", "No: 0 is not a unit vector, and sums of unit vectors are not unit."]]</script>
+</body>
+</html>

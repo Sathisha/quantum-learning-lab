@@ -1,0 +1,253 @@
+<!--meta
+{"title":"e<sup>iθ</sup> and phase: a direction you can multiply",
+"lede":"e^{iθ} is the arrow of length 1 at angle θ. Multiplying by it turns things without changing their size. That one property explains phase gates, why global phase is invisible and why relative phase decides everything.",
+"revise":{"points":[
+"e^{iθ} = cos θ + i sin θ: the point at angle θ on the unit circle. |e^{iθ}| = 1 always.",
+"e^{ia}·e^{ib} = e^{i(a+b)}: multiplying phases adds angles. Expand both sides and the addition formulas of trigonometry fall out.",
+"Conjugate and inverse are the same for a phase: conj(e^{iθ}) = 1/e^{iθ} = e^{−iθ}.",
+"(e^{iθ})ⁿ = e^{inθ}, and angles repeat every 2π. So S² = Z, T² = S, T⁸ = I.",
+"cos θ = (e^{iθ} + e^{−iθ})/2 and sin θ = (e^{iθ} − e^{−iθ})/(2i).",
+"Global phase (all amplitudes turned together) is invisible. Relative phase (one amplitude turned) changes measurements in other bases.",
+"Every eigenvalue of a unitary is a phase e^{iα}."],
+"formulas":[["e<sup>iθ</sup> = cos θ + i sin θ","e to the i theta is cos theta plus i sine theta"],["e<sup>iπ</sup> = −1","half a turn points the opposite way"],["P(φ) = [[1, 0], [0, e<sup>iφ</sup>]]","the phase gate leaves zero alone and turns the one amplitude by phi"]]},
+"cards":[["e^{iπ/2} = ?","i"],["e^{iπ/4} = ?","(1 + i)/√2"],["|e^{iθ}| = ?","1, for every θ"],["What does a global phase change?","Nothing measurable."],["S² = ?","Z (π/2 + π/2 = π)"],["T⁸ = ?","I (8 × π/4 = 2π)"],["cos θ in terms of e^{iθ}?","(e^{iθ} + e^{−iθ})/2"],["Why must a unitary's eigenvalues have size 1?","A unitary keeps lengths, so ‖λv‖ = ‖v‖ forces |λ| = 1."],["Minus sign as a phase?","−1 = e^{iπ}, a phase of π"]],
+"next":[["04","The full list of real-to-complex habits, with the conjugate rule behind them."],["11","Relative phase becomes longitude on the Bloch sphere."],["12","Phase gates S, T and P(φ) as turns about the z-axis."]]}
+-->
+<section class="hook">
+<p>When your phone sends data over 4G or Wi-Fi, it does not switch a wave on and off. It turns it.</p>
+<p>Each little burst of radio wave is given one of several angles, and each angle stands for a few bits. With 8 allowed angles (8-PSK), every burst carries 3 bits. The receiver reads the angle back. An angle like this, written as a complex number of length 1, is <b>e<sup>iθ</sup></b>. Type some bits:</p>
+<div class="w" data-w="psk"><div class="wt">Bits to angles (8-PSK)</div></div>
+</section>
+
+<section>
+<h2 id="idea"><span class="step-h"><span class="n">1</span>The idea: length × direction</span></h2>
+<div class="key"><div class="formula">e<sup>iθ</sup> = cos θ + i sin θ</div><p class="say">e to the i theta is cos theta plus i sine theta</p></div>
+<p class="learn">The real part is cos θ and the imaginary part is sin θ: exactly the point at angle θ on the unit circle (page 01), read as a complex number (page 02). So any complex number can be split into a size and a direction:</p>
+<div class="key learn"><div class="formula">z = r · e<sup>iθ</sup> &nbsp;&nbsp; (r = |z| is the size, θ = arg z is the direction)</div></div>
+<p class="learn">The exponent rules you know for ordinary numbers still hold with imaginary exponents. That is what makes this notation worth having:</p>
+<div class="tablewrap learn"><table><tr><th>Rule</th><th>In words</th></tr>
+<tr><td>e<sup>a</sup>·e<sup>b</sup> = e<sup>a+b</sup></td><td>multiplying adds the exponents</td></tr>
+<tr><td>(e<sup>a</sup>)<sup>n</sup> = e<sup>na</sup></td><td>a whole-number power multiplies the exponent</td></tr>
+<tr><td>e<sup>0</sup> = 1, &nbsp;1/e<sup>a</sup> = e<sup>−a</sup></td><td>no turn is 1; undoing a turn is turning back</td></tr></table></div>
+</section>
+
+<section>
+<h2 id="special"><span class="step-h"><span class="n">2</span>The phases you will meet</span></h2>
+<div class="tablewrap"><table><tr><th>θ</th><th>e<sup>iθ</sup></th><th>Where it appears</th></tr>
+<tr><td>0</td><td>1</td><td>no phase</td></tr>
+<tr><td>π/4</td><td>(1 + i)/√2</td><td>the T gate</td></tr>
+<tr><td>π/2</td><td>i</td><td>the S gate; |+i⟩ = (|0⟩ + i|1⟩)/√2</td></tr>
+<tr><td>π</td><td>−1</td><td>the Z gate; |−⟩; every (−1)<sup>f(x)</sup> in the algorithms</td></tr>
+<tr><td>3π/2 = −π/2</td><td>−i</td><td>|−i⟩ = (|0⟩ − i|1⟩)/√2</td></tr>
+<tr><td>2π</td><td>1</td><td>a full turn: back to the start</td></tr>
+<tr><td>−θ</td><td>e<sup>−iθ</sup></td><td>the conjugate and the inverse of e<sup>iθ</sup>: bras, daggers, undoing a phase</td></tr></table></div>
+<p class="learn">Read the famous line e<sup>iπ</sup> = −1 as "half a turn points the opposite way". <b>A minus sign is a phase of π.</b></p>
+</section>
+
+<section>
+<h2 id="multiply"><span class="step-h"><span class="n">3</span>Multiplying phases adds angles, and trigonometry comes free</span></h2>
+<div class="w" data-w="dial"><div class="wt">Multiply two phases</div></div>
+<p class="learn">Expand e<sup>ia</sup>·e<sup>ib</sup> = e<sup>i(a+b)</sup> both ways and compare:</p>
+<div class="reveal learn">
+<div class="s"><span class="lab">Left side</span>(cos a + i sin a)(cos b + i sin b) = cos a cos b + i cos a sin b + i sin a cos b + i² sin a sin b</div>
+<div class="s"><span class="lab">Use i² = −1 and group</span>= (cos a cos b − sin a sin b) + i(sin a cos b + cos a sin b)</div>
+<div class="s"><span class="lab">Right side</span>cos(a + b) + i sin(a + b)</div>
+<div class="s"><span class="lab">Match real parts, then imaginary parts</span>cos(a + b) = cos a cos b − sin a sin b, and sin(a + b) = sin a cos b + cos a sin b. You never need to memorise the addition formulas again.</div>
+</div>
+</section>
+
+<section>
+<h2 id="rules"><span class="step-h"><span class="n">4</span>Four rules that cover almost everything</span></h2>
+<div class="tablewrap"><table><tr><th>Rule</th><th>Why</th><th>Quantum use</th></tr>
+<tr><td>|e<sup>iθ</sup>| = 1</td><td>cos²θ + sin²θ = 1</td><td>Multiplying an amplitude by a phase never changes its probability.</td></tr>
+<tr><td>conj(e<sup>iθ</sup>) = e<sup>−iθ</sup></td><td>cos is even, sin is odd</td><td>Taking a bra or a dagger flips every phase.</td></tr>
+<tr><td>(e<sup>iθ</sup>)<sup>n</sup> = e<sup>inθ</sup></td><td>n turns by θ = one turn by nθ</td><td>S² = Z, T² = S, T⁸ = I.</td></tr>
+<tr><td>e<sup>i(θ+2π)</sup> = e<sup>iθ</sup></td><td>a full turn changes nothing</td><td>Phases are angles "modulo 2π".</td></tr></table></div>
+<p class="warn learn"><b>Careful with fractional powers.</b> Because angles repeat every 2π, "the square root of e<sup>iθ</sup>" has two answers, e<sup>iθ/2</sup> and −e<sup>iθ/2</sup>. Whole-number powers are always safe.</p>
+</section>
+
+<section>
+<h2 id="cossin"><span class="step-h"><span class="n">5</span>Getting cos and sin back out</span></h2>
+<p class="learn">Take e<sup>iθ</sup> and its mirror image e<sup>−iθ</sup>. As θ grows they turn in opposite directions. Their sum never leaves the real axis; their difference never leaves the imaginary axis.</p>
+<div class="w" data-w="counter"><div class="wt">Two arrows turning opposite ways</div></div>
+<div class="key"><div class="formula">cos θ = <span class="frac"><span>e<sup>iθ</sup> + e<sup>−iθ</sup></span><span>2</span></span> &nbsp;&nbsp; sin θ = <span class="frac"><span>e<sup>iθ</sup> − e<sup>−iθ</sup></span><span>2i</span></span></div></div>
+<p class="learn">This is interference in miniature. In Deutsch's algorithm (page 20) the final amplitude of |0⟩ is ½((−1)<sup>f(0)</sup> + (−1)<sup>f(1)</sup>): two arrows that either agree (total ±1) or cancel (total 0).</p>
+</section>
+
+<section>
+<h2 id="qubit"><span class="step-h"><span class="n">6</span>Phase on a qubit: global versus relative</span></h2>
+<p class="learn">A qubit (page 10) is α|0⟩ + β|1⟩, with two complex amplitudes α and β. Write each one as size × phase. Only two things can then happen to the phases:</p>
+<div class="grid2 learn">
+<div class="card"><h3>Global phase: invisible</h3><p>e<sup>iγ</sup>(α|0⟩ + β|1⟩). Both arrows turn by the same γ. Every probability, in every kind of measurement, is unchanged. −|ψ⟩ and |ψ⟩ are the same physical state.</p></div>
+<div class="card"><h3>Relative phase: real</h3><p>α|0⟩ + e<sup>iφ</sup>β|1⟩. Only one arrow turns. The 0/1 probabilities stay the same, but measurements that compare the two amplitudes change. |+⟩ and |−⟩ differ only by φ = π.</p></div>
+</div>
+<div class="w wide" data-w="phase-qubit"><div class="wt">Turn both arrows, or just one</div></div>
+<p class="learn">On the Bloch sphere (page 11) the relative phase is the longitude. A global phase has no place on the sphere at all, which is why one qubit needs only two angles.</p>
+</section>
+
+<section>
+<h2 id="gates"><span class="step-h"><span class="n">7</span>Phase gates: turning the |1⟩ arrow</span></h2>
+<p class="learn">A phase gate leaves the |0⟩ amplitude alone and multiplies the |1⟩ amplitude by e<sup>iφ</sup>:</p>
+<div class="key"><div class="formula">P(φ) = <span class="mat c2"><span>1</span><span>0</span><span>0</span><span>e<sup>iφ</sup></span></span></div></div>
+<div class="tablewrap"><table><tr><th>Gate</th><th>φ</th><th>Matrix</th><th>Turn about the z-axis</th></tr>
+<tr><td>Z</td><td>π</td><td>diag(1, −1)</td><td>half turn</td></tr>
+<tr><td>S</td><td>π/2</td><td>diag(1, i)</td><td>quarter turn</td></tr>
+<tr><td>T</td><td>π/4</td><td>diag(1, e<sup>iπ/4</sup>)</td><td>eighth turn</td></tr>
+<tr><td>S† = S⁻¹</td><td>−π/2</td><td>diag(1, −i)</td><td>quarter turn back</td></tr></table></div>
+<div class="w" data-w="t-ladder"><div class="wt">Apply T again and again to (|0⟩ + |1⟩)/√2</div></div>
+<p class="learn">Phases add when you repeat a gate: S·S = diag(1, i·i) = Z, T·T = S, and T⁸ = diag(1, e<sup>2πi</sup>) = I.</p>
+</section>
+
+<section>
+<h2 id="eigen"><span class="step-h"><span class="n">8</span>e<sup>iθ</sup> as an eigenvalue</span></h2>
+<p class="learn">The rotation matrix R<sub>θ</sub> (page 01) turns every real arrow, so no real arrow stays on its own line. Over the complex numbers it has two eigenvectors, with eigenvalues e<sup>+iθ</sup> and e<sup>−iθ</sup> (page 09). That is a general rule:</p>
+<div class="key"><p><b>Every eigenvalue of a unitary matrix is a pure phase e<sup>iα</sup>.</b> A unitary never changes lengths, so if Uv = λv then ‖v‖ = ‖λv‖ = |λ|·‖v‖, which forces |λ| = 1.</p></div>
+<p class="learn">X, Z and H have eigenvalues ±1 (phases 0 and π); S has 1 and i; T has 1 and e<sup>iπ/4</sup>. The difference between a gate's two eigenvalue angles is how far it turns the Bloch sphere (page 13). Phase estimation (page 23) is a machine for reading such an angle.</p>
+</section>
+
+<section>
+<h2 id="worked">Worked example</h2>
+<p>Compute e<sup>i3π/4</sup> · e<sup>−iπ/2</sup> two ways, then find T⁵ applied to |1⟩.</p>
+<div class="reveal">
+<div class="s"><span class="lab">Angles</span>3π/4 − π/2 = 3π/4 − 2π/4 = π/4, so the product is e<sup>iπ/4</sup> = (1 + i)/√2.</div>
+<div class="s"><span class="lab">Long way</span>e<sup>i3π/4</sup> = (−1 + i)/√2 and e<sup>−iπ/2</sup> = −i. Product: (−1 + i)(−i)/√2 = (i − i²)/√2 = (1 + i)/√2 ✓</div>
+<div class="s"><span class="lab">T⁵|1⟩</span>Each T multiplies the |1⟩ amplitude by e<sup>iπ/4</sup>, so five of them give e<sup>i5π/4</sup>|1⟩ = −(1 + i)/√2 · |1⟩.</div>
+<div class="s"><span class="lab">Does that matter?</span>Alone, no: e<sup>i5π/4</sup>|1⟩ is |1⟩ with a global phase. Inside a superposition, yes: T⁵ sends |+⟩ to (|0⟩ + e<sup>i5π/4</sup>|1⟩)/√2, five eighths of the way round the equator.</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where phases do real work</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">📶</span><h3>Phone and Wi-Fi signals</h3><p>QPSK and 8-PSK encode bits in phase. QAM (used by Wi-Fi 6 with 1024 points) uses size and phase together: each point r·e<sup>iθ</sup> carries 10 bits.</p></div>
+<div class="card app"><span class="ico">⏱️</span><h3>Anything that spins</h3><p>A wheel, a motor shaft or a planet in a circular orbit is at position r·e<sup>iωt</sup> at time t. Engineers write it this way because a second rotation is then just another multiplication.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3>MRI phase maps</h3><p>The scanner deliberately adds a phase e<sup>iky</sup> that depends on position y, then reads it back to know where the signal came from. Phase is literally a ruler.</p></div>
+<div class="card app"><span class="ico">⚛️</span><h3>Quantum gates</h3><p>S, T and the controlled phase gates that build the quantum Fourier transform (page 22) do nothing but multiply chosen amplitudes by e<sup>iφ</sup>.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Thinking a phase changes a probability. |e<sup>iθ</sup>α|² = |α|².</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking it can never matter. Relative phases change interference, and so change measurements in other bases.</span></div>
+<div class="trap"><span class="x">✗</span><span>Forgetting to flip the phase when you take a conjugate or a bra: conj(e<sup>iθ</sup>) = e<sup>−iθ</sup>.</span></div>
+<div class="trap"><span class="x">✗</span><span>Mixing up e<sup>iπ/4</sup> (the T phase, 45°) with π/8 (the old name "π/8 gate" comes from writing T as e<sup>iπ/8</sup>·diag(e<sup>−iπ/8</sup>, e<sup>iπ/8</sup>)).</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"What is e<sup>i3π/2</sup>?","opts":["i","−1","−i","1"],"a":2,"why":"Three quarter turns from 1 land straight down, at −i.","hint":"Picture 270° on the circle."},
+{"lvl":"Warm-up","q":"(e<sup>iπ/6</sup>)⁹ = ?","opts":["e^{iπ/54}","−i","i","−1"],"a":1,"why":"Powers multiply the angle: 9 × π/6 = 3π/2, which is 270°, straight down: −i.","hint":"Multiply the angle by 9."},
+{"lvl":"Core","q":"Which state is the same physical state as (|0⟩ − i|1⟩)/√2?","opts":["(i|0⟩ + |1⟩)/√2","(|0⟩ + i|1⟩)/√2","(−|0⟩ − i|1⟩)/√2","(|1⟩ − i|0⟩)/√2"],"a":0,"why":"Multiply the original by the global phase i: (i|0⟩ − i²|1⟩)/√2 = (i|0⟩ + |1⟩)/√2. The other options change the relative phase or swap amplitudes.","hint":"Look for a global factor."},
+{"lvl":"Core","q":"The state (|0⟩ + e<sup>iφ</sup>|1⟩)/√2 is measured in the ± basis. P(+) = (1 + cos φ)/2. What is P(+) when φ = 2π/3?","num":0.25,"tol":0.001,"why":"cos 120° = −½, so P(+) = (1 − ½)/2 = ¼.","hint":"cos 120° = −½."},
+{"lvl":"Core","q":"How many T gates in a row act like a single Z?","num":4,"tol":0,"why":"Each T adds π/4 to the |1⟩ phase; four give π, which is Z.","hint":"Z is a phase of π."},
+{"lvl":"Stretch","q":"A unitary has eigenvalues 1 and e<sup>iα</sup>. Its trace (sum of the eigenvalues) is 1 + i. What is α (in degrees)?","num":90,"tol":0.001,"why":"1 + e^{iα} = 1 + i means e^{iα} = i, so α = 90°. That unitary is S (up to a change of basis).","hint":"Subtract the 1."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in code</h2>
+<pre>import numpy as np
+P = lambda phi: np.diag([1, np.exp(1j*phi)])
+S, T, Z = P(np.pi/2), P(np.pi/4), P(np.pi)
+print(np.allclose(S @ S, Z), np.allclose(np.linalg.matrix_power(T, 8), np.eye(2)))
+th = 0.9
+print(np.cos(th), ((np.exp(1j*th) + np.exp(-1j*th))/2).real)
+plus = np.array([1, 1])/np.sqrt(2)
+for phi in [0, np.pi/2, 2*np.pi/3, np.pi]:
+    psi = np.array([1, np.exp(1j*phi)])/np.sqrt(2)
+    print(round(abs(np.vdot(plus, psi))**2, 3))   # 1.0 0.5 0.25 0.0</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, rad, deg, C, tween} = QL;
+
+QL.def("psk", (h) => {
+  const f = QL.fig(h, {xmin: -1.5, xmax: 1.5, ymin: -1.35, ymax: 1.35, maxH: 300});
+  const inp = el("input", {type: "text", value: "101 011 110", "aria-label": "bits", style: "font:inherit;padding:6px 10px;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);flex:1"});
+  let noise = 0.08, sent = [];
+  const out = el("div", {class: "readout"});
+  const gray = ["000", "001", "011", "010", "110", "111", "101", "100"];
+  f.onDraw = () => { f.axes("real", "imaginary"); f.circle(0, 0, 1, "--rule");
+    gray.forEach((g, k) => { const p = C.exp((k * Math.PI) / 4); f.dot(p[0], p[1], "--muted", 4); f.text(g, p[0] * 1.22, p[1] * 1.15, "--muted", {size: 11, mono: true}); });
+    sent.forEach((s, j) => { f.arrow(0, 0, s.p[0], s.p[1], j === sent.length - 1 ? "--touch" : "--rule", 2); s.rx.forEach((r) => f.dot(r[0], r[1], "--im", 2.5)); }); };
+  const go = async () => {
+    const bits = inp.value.replace(/[^01]/g, ""); sent = []; let txt = [];
+    for (let i = 0; i + 3 <= bits.length && i < 24; i += 3) {
+      const g = bits.slice(i, i + 3), k = gray.indexOf(g), p = C.exp((k * Math.PI) / 4);
+      const rng = QL.rng(i + 7); const rx = [...Array(12)].map(() => [p[0] + (rng() - 0.5) * noise * 2, p[1] + (rng() - 0.5) * noise * 2]);
+      sent.push({p, rx}); txt.push(`${g} → ${k * 45}° = e<sup>i${QL.piStr((k * Math.PI) / 4)}</sup>`); out.innerHTML = txt.join("<br>"); f.redraw(); await QL.sleep(450);
+    }
+  };
+  const sn = el("input", {type: "range", min: 0, max: 40, value: 8}); sn.oninput = () => { noise = +sn.value / 100; go(); };
+  h.append(el("div", {class: "row"}, inp, el("button", {class: "btn primary", onclick: go}, "Send")), el("label", {}, "noise", sn), out,
+    el("p", {class: "cap"}, "Each group of 3 bits picks one of 8 angles, 45° apart. The magenta dots are what the receiver sees after noise. Raise the noise until dots wander past 22.5°: then the receiver reads the wrong angle. Neighbouring angles differ in only one bit (Gray code), so a small slip costs one bit, not three."));
+  go();
+});
+
+QL.def("dial", (h) => {
+  const f = QL.fig(h, {xmin: -1.4, xmax: 1.4, ymin: -1.3, ymax: 1.3, maxH: 300});
+  let a = rad(40), b = rad(75);
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => { f.axes(); f.circle(0, 0, 1, "--muted");
+    const pa = C.exp(a), pb = C.exp(b), pr = C.mul(pa, pb);
+    f.arc(0, 0, 0.25, 0, a, "--plus", 2); f.arc(0, 0, 0.35, a, a + b, "--im", 2);
+    f.arrow(0, 0, pa[0], pa[1], "--plus", 2.4); f.arrow(0, 0, pb[0], pb[1], "--im", 2.4); f.arrow(0, 0, pr[0], pr[1], "--minus", 3.2);
+    f.dot(pa[0], pa[1], "--plus", 7, true); f.dot(pb[0], pb[1], "--im", 7, true);
+    out.innerHTML = `e<sup>ia</sup> = ${QL.cnice(pa, 3)} (a = ${Math.round(deg(a))}°)<br>e<sup>ib</sup> = ${QL.cnice(pb, 3)} (b = ${Math.round(deg(b))}°)<br>product = ${QL.cnice(pr, 3)} = e<sup>i·${Math.round(deg(a + b))}°</sup>, length ${num(C.abs(pr), 3)}`; };
+  f.handle(() => C.exp(a), (p) => { a = Math.atan2(p[1], p[0]); }); f.handle(() => C.exp(b), (p) => { b = Math.atan2(p[1], p[0]); });
+  h.append(out, el("p", {class: "cap"}, "Drag the blue and magenta dots. The amber product always stays on the circle, at the sum of the two angles."));
+  f.redraw();
+});
+
+QL.def("counter", (h) => {
+  const f = QL.fig(h, {xmin: -2.2, xmax: 2.2, ymin: -2.2, ymax: 2.2, maxH: 300});
+  let th = rad(50), mode = "sum";
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => { f.grid(1); f.axes("real", "imaginary"); f.circle(0, 0, 1, "--rule");
+    const p = C.exp(th), m = C.exp(-th), q = mode === "sum" ? m : C.scale(m, -1), s = C.add(p, q);
+    f.arrow(0, 0, p[0], p[1], "--plus", 2.2); f.arrow(p[0], p[1], s[0], s[1], "--im", 2.2); f.arrow(0, 0, s[0], s[1], "--prob", 3.4);
+    out.innerHTML = mode === "sum" ? `e<sup>iθ</sup> + e<sup>−iθ</sup> = ${QL.cnice(s, 3)} = 2cos θ (θ = ${Math.round(deg(th))}°)` : `e<sup>iθ</sup> − e<sup>−iθ</sup> = ${QL.cnice(s, 3)} = 2i·sin θ`; };
+  const sl = el("input", {type: "range", min: 0, max: 360, value: 50}); sl.oninput = () => { th = rad(+sl.value); f.redraw(); };
+  const bs = el("button", {class: "btn on", onclick: () => { mode = "sum"; bs.classList.add("on"); bd.classList.remove("on"); f.redraw(); }}, "Add");
+  const bd = el("button", {class: "btn", onclick: () => { mode = "diff"; bd.classList.add("on"); bs.classList.remove("on"); f.redraw(); }}, "Subtract");
+  h.append(el("label", {}, "θ", sl), el("div", {class: "row"}, bs, bd, el("button", {class: "btn primary", onclick: () => tween(4000, (e) => { th = e * 2 * Math.PI; sl.value = deg(th); f.redraw(); })}, "Sweep θ")), out);
+  f.redraw();
+});
+
+QL.def("phase-qubit", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap);
+  const L = el("div"), R = el("div"); wrap.append(L, R);
+  const f = QL.fig(L, {xmin: -1.1, xmax: 1.1, ymin: -1.05, ymax: 1.05, maxH: 260});
+  let gam = 0, phi = 0;
+  const out = el("div", {class: "readout"}); const bars = el("div");
+  R.append(el("p", {class: "muted", style: "font-size:.9rem"}, "Probabilities in two kinds of measurement"), bars);
+  f.onDraw = () => { f.axes(); f.circle(0, 0, Math.SQRT1_2, "--rule", 1, [3, 3]);
+    const a = C.scale(C.exp(gam), Math.SQRT1_2), b = C.scale(C.exp(gam + phi), Math.SQRT1_2);
+    f.arrow(0, 0, a[0], a[1], "--plus", 3); f.arrow(0, 0, b[0], b[1], "--im", 3);
+    f.text("α (|0⟩)", a[0] * 1.35, a[1] * 1.35 + 0.05, "--plus", {bold: true, size: 13}); f.text("β (|1⟩)", b[0] * 1.35, b[1] * 1.35 - 0.05, "--im", {bold: true, size: 13}); };
+  const upd = () => { f.redraw(); const pp = (1 + Math.cos(phi)) / 2;
+    QL.probBars(bars, [0.5, 0.5, pp, 1 - pp], ["0", "1", "+", "−"], {h: 110, max: 1, values: true, color: (i) => (i < 2 ? "var(--prob)" : "var(--touch)")});
+    out.innerHTML = `global γ = ${Math.round(deg(gam))}°, relative φ = ${Math.round(deg(phi))}°<br>0/1 measurement: always ½, ½. &nbsp; ± measurement: P(+) = (1 + cos φ)/2 = <b>${num(pp, 3)}</b>`; };
+  const sg = el("input", {type: "range", min: 0, max: 360, value: 0}), sp = el("input", {type: "range", min: 0, max: 360, value: 0});
+  sg.oninput = () => { gam = rad(+sg.value); upd(); }; sp.oninput = () => { phi = rad(+sp.value); upd(); };
+  h.append(el("label", {}, "turn both (global γ)", sg), el("label", {}, "turn β only (relative φ)", sp), out,
+    el("p", {class: "cap"}, "The state is (α|0⟩ + β|1⟩) with |α| = |β| = 1/√2. Moving the global slider spins both arrows: no bar moves. Moving the relative slider changes the angle between them: the ± bars swing from certain to impossible."));
+  upd();
+});
+
+QL.def("t-ladder", (h) => {
+  const f = QL.fig(h, {xmin: -1.2, xmax: 1.2, ymin: -1.1, ymax: 1.1, maxH: 260});
+  let k = 0, ang = 0;
+  const out = el("div", {class: "readout"});
+  const names = ["I", "T", "S", "ST (= T³)", "Z", "ZT (= T⁵)", "S† (= T⁶)", "T† (= T⁷)", "I (= T⁸)"];
+  f.onDraw = () => { f.axes(); f.circle(0, 0, 1, "--rule"); for (let j = 0; j < 8; j++) { const p = C.exp((j * Math.PI) / 4); f.dot(p[0], p[1], "--rule", 4); }
+    f.arrow(0, 0, 1, 0, "--plus", 2); const p = C.exp(ang); f.arrow(0, 0, p[0], p[1], "--im", 3); f.dot(p[0], p[1], "--im", 7, true); f.text("|1⟩ amplitude ×√2", p[0] * 0.55, p[1] * 0.55 + 0.13, "--im", {size: 11}); };
+  const show = () => { out.innerHTML = `T applied ${k} times = ${names[k % 8 === 0 && k ? 8 : k % 8]}: the |1⟩ amplitude has phase ${QL.piStr((k * Math.PI) / 4)}`; f.redraw(); };
+  h.append(el("div", {class: "row"}, el("button", {class: "btn primary", onclick: () => { const a0 = ang; k++; tween(600, (e) => { ang = a0 + (Math.PI / 4) * e; f.redraw(); }).then(show); }}, "Apply T"), el("button", {class: "btn", onclick: () => { k = 0; ang = 0; show(); }}, "Reset")), out);
+  show();
+});
+})();
+</script>

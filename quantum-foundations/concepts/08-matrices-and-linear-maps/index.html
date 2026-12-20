@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>08 Matrices: machines that move vectors · Quantum Learning Lab</title>
+<meta name="description" content="A matrix is a recipe for moving every vector at once: stretch, turn, mirror, squash. Quantum gates are matrices of a special kind (unitary), and measurements use another kind (Hermitian and projectors). This page builds all of them from one rule: column j is where the j-th basis vector goes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22none%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3Cpath d=%22M8 8L12 3%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/ql.css">
+<script src="../../assets/ql.js"></script>
+</head>
+<body data-page="08">
+<div class="bar">
+<a class="home" href="../../../">QLL</a>
+<span class="where">08 · Matrices: machines that move vectors</span>
+<a class="iconbtn" href="../../../search.html" aria-label="Search" style="display:grid;place-items:center;text-decoration:none">⌕</a>
+<div class="mode" role="group" aria-label="Reading mode"><button data-mode="learn">Learn</button><button data-mode="revise">Revise</button></div>
+<button class="iconbtn" data-theme-toggle aria-label="Colour theme"></button>
+</div>
+<main>
+<header class="page">
+<span class="part">Part B: Linear algebra · page 08 of 30</span>
+<h1>Matrices: machines that move vectors</h1>
+<p class="lede">A matrix is a recipe for moving every vector at once: stretch, turn, mirror, squash. Quantum gates are matrices of a special kind (unitary), and measurements use another kind (Hermitian and projectors). This page builds all of them from one rule: column j is where the j-th basis vector goes.</p>
+</header>
+<aside class="revise" aria-label="Revise in five minutes">
+<h2>Revise in 5 minutes</h2>
+<div class="rv-body"><ul><li>(Av)<sub>i</sub> = row i of A times v. Column j of A is A e<sub>j</sub>: where the j-th basis vector lands.</li><li>A map is linear when it respects adding and scaling; then its matrix tells you everything. Shifting, taking lengths and conjugating are NOT linear.</li><li>Order: in BAv, A acts first. Circuits read left to right, products right to left. Usually AB ≠ BA (XZ = −ZX).</li><li>Outer product u v† is a matrix; A<sub>ij</sub> = ⟨e<sub>i</sub>, Ae<sub>j</sub>⟩ and A = Σ A<sub>ij</sub>e<sub>i</sub>e<sub>j</sub>†. Projector P = e e†, P² = P.</li><li>Adjoint A†: ⟨u, Av⟩ = ⟨A†u, v⟩; (AB)† = B†A†. Hermitian: A = A†. Unitary: U†U = I, it keeps lengths and inner products.</li><li>Invertible means det ≠ 0; gates are invertible (U⁻¹ = U†), measurement is not.</li><li>Change of basis: in the basis given by U's columns, A becomes U†AU.</li></ul>
+<div class="fx"><div>(Av)<sub>i</sub> = Σ<sub>j</sub> A<sub>ij</sub> v<sub>j</sub><small>entry i of A v is row i times v</small></div><div>U†U = I<small>U dagger U is the identity: unitary</small></div><div>(AB)† = B†A†, &nbsp;(AB)⁻¹ = B⁻¹A⁻¹<small>socks and shoes: reverse the order</small></div><div>[A]<sub>new</sub> = U†AU<small>the same map, written in the basis of U's columns</small></div></div></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (10)</button><a href="../../revise.html">All topics</a></div>
+<div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
+</aside>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#multiply">Matrix times vector: row times column</a></li><li><a href="#linear">Linear maps: why a matrix is enough</a></li><li><a href="#order">The order rule</a></li><li><a href="#worked">Worked example: AB, then BA</a></li><li><a href="#outer">Entries as inner products, and outer products</a></li><li><a href="#adjoint">The adjoint, and Hermitian matrices</a></li><li><a href="#unitary">Undoing a map: invertible and unitary</a></li><li><a href="#basischange">Same map, different basis</a></li><li><a href="#uses">Where matrices do the work</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Check it in code</a></li></ol></nav>
+<section class="hook">
+<p>When your photo app straightens a tilted photo, it moves every pixel with the same small recipe: two numbers in, two numbers out, using four fixed numbers.</p>
+<p>That recipe is a 2 × 2 matrix. Turn, mirror, shear, squash: each is one matrix. Tap a preset and watch the whole grid move, letter F and all.</p>
+<div class="w wide" data-w="photo"><div class="wt">One matrix moves every point</div></div>
+<p>A quantum gate is the same kind of object, acting on complex vectors instead of pixel positions.</p>
+</section>
+
+<section>
+<h2 id="multiply"><span class="step-h"><span class="n">1</span><span>Matrix times vector: row times column</span></span></h2>
+<p class="learn">Entry i of A·v is row i of A times the column v: multiply in pairs and add. You can only do this when A has as many columns as v has entries; an m × n matrix (m rows, n columns) turns an n-vector into an m-vector.</p>
+<div class="key"><div class="formula"><span class="mat c2"><span>a</span><span>b</span><span>c</span><span>d</span></span><span class="mat c1"><span>x</span><span>y</span></span> = <span class="mat c1"><span>ax + by</span><span>cx + dy</span></span></div><p class="say">first row times the column, then second row times the column</p></div>
+<p class="learn">The same rule read the other way is more useful: A·v = x·(first column) + y·(second column). So <b>column j of A is where the j-th basis vector goes</b>: Ae₁ is the first column, Ae₂ the second. That is the fastest way to write down any gate (page 12): ask where |0⟩ and |1⟩ go, and write the answers as columns.</p>
+<p class="learn">Three special moves: the <b>identity</b> I (1s on the diagonal) changes nothing; the <b>transpose</b> Aᵀ turns rows into columns; the <b>dagger</b> A† is the transpose with every entry conjugated (page 04).</p>
+</section>
+
+<section>
+<h2 id="linear"><span class="step-h"><span class="n">2</span><span>Linear maps: why a matrix is enough</span></span></h2>
+<p class="learn">A map T is <b>linear</b> if T(u + v) = T(u) + T(v) and T(αv) = αT(v): adding and scaling commute with the map. Then T is completely fixed by what it does to the basis vectors, because every v is a combination of them. Write those images as columns, and you have T's matrix.</p>
+<p class="learn"><b>Quantum link:</b> linearity is why a gate applied to a superposition acts on each term separately. H(α|0⟩ + β|1⟩) = αH|0⟩ + βH|1⟩.</p>
+<div class="grid2 learn">
+<div class="card"><h3>Not linear: shifting</h3><p>T(v) = v + (1, 0). T(0) = (1, 0) ≠ 0, and every linear map sends 0 to 0.</p></div>
+<div class="card"><h3>Not linear: length</h3><p>T(v) = ‖v‖. ‖v + (−v)‖ = 0, but ‖v‖ + ‖−v‖ = 2‖v‖.</p></div>
+<div class="card"><h3>Not linear over ℂ: conjugating</h3><p>T(v) = v̄. T(i·v) = −i·v̄, not i·v̄. Fine over ℝ, fails over ℂ.</p></div>
+</div>
+<p class="learn">A gallery of maps of the plane, each fixed by its two columns: stretch [[2, 0], [0, ½]]; shear [[1, 1], [0, 1]]; turn by θ [[cos θ, −sin θ], [sin θ, cos θ]]; mirror in the x-axis Z = [[1, 0], [0, −1]]; swap the axes X = [[0, 1], [1, 0]]; mirror at 22.5° H; flip through the centre −I; flatten onto the x-axis [[1, 0], [0, 0]]. Try each one with the grid above.</p>
+</section>
+
+<section>
+<h2 id="order"><span class="step-h"><span class="n">3</span><span>The order rule</span></span></h2>
+<p class="learn">Do A first, then B: v ↦ B(Av) = (BA)v. <b>The first step sits on the right.</b> A quantum circuit is read left to right in time, but its matrix is written right to left: the circuit "H, then X, then H" is the matrix HXH.</p>
+<p class="learn">Order usually matters. Mirror then swap is not swap then mirror:</p>
+<div class="w" data-w="order"><div class="wt">Z then X, or X then Z?</div></div>
+<p class="learn">For X and Z the two orders differ only by a sign, XZ = −ZX: they <b>anticommute</b>. (XZ = [[0, −1], [1, 0]], ZX = [[0, 1], [−1, 0]].) This little sign is behind most of the circuit identities on page 16.</p>
+</section>
+
+<section>
+<h2 id="worked"><span class="step-h"><span class="n">4</span><span>Worked example: AB, then BA</span></span></h2>
+<p>A = [[2, −1], [1, 3]] and B = X = [[0, 1], [1, 0]]. Compute both products.</p>
+<div class="reveal">
+<div class="s"><span class="lab">AB, entry by entry</span>row 1 of A · columns of B: (2·0 + (−1)·1, 2·1 + (−1)·0) = (−1, 2). Row 2: (1·0 + 3·1, 1·1 + 3·0) = (3, 1). So AB = [[−1, 2], [3, 1]].</div>
+<div class="s"><span class="lab">Read it</span>AB is A with its two <i>columns</i> swapped. Makes sense: B = X acts first and swaps e₁ and e₂ before A sees them.</div>
+<div class="s"><span class="lab">BA</span>rows of X times A: row 1 of X picks row 2 of A, row 2 picks row 1. BA = [[1, 3], [2, −1]]: A with its <i>rows</i> swapped.</div>
+<div class="s"><span class="lab">Conclusion</span>AB ≠ BA. Multiplying by X on the right swaps columns; on the left it swaps rows.</div>
+</div>
+</section>
+
+<section>
+<h2 id="outer"><span class="step-h"><span class="n">5</span><span>Entries as inner products, and outer products</span></span></h2>
+<p class="learn">Entry (i, j) of A is "row i, column j", which is the i-th coordinate of Ae<sub>j</sub>:</p>
+<div class="key"><div class="formula">A<sub>ij</sub> = ⟨e<sub>i</sub>, A e<sub>j</sub>⟩ &nbsp;&nbsp; (Dirac: ⟨i|A|j⟩)</div></div>
+<p class="learn">A column times a row is a whole matrix, the <b>outer product</b> u v†. For example (1, 0)ᵀ(0, 1) = [[0, 1], [0, 0]]. Its action is easy to read: (u v†)w = ⟨v, w⟩u, "measure how much w points along v, then output that much u". Every matrix is a sum of these:</p>
+<div class="key"><div class="formula">A = Σ<sub>i,j</sub> A<sub>ij</sub> e<sub>i</sub>e<sub>j</sub>† &nbsp;&nbsp; X = e₁e₂† + e₂e₁† = |0⟩⟨1| + |1⟩⟨0|</div><p class="say">X is "zero ket one bra plus one ket zero bra": send one to zero and zero to one</p></div>
+<p class="learn">A <b>projector</b> onto a unit vector e is P = e e†. It flattens every vector onto e's line: Pv = ⟨e, v⟩e. Projecting twice changes nothing, so P² = P. Projectors are the matrices of measurement (page 10).</p>
+</section>
+
+<section>
+<h2 id="adjoint"><span class="step-h"><span class="n">6</span><span>The adjoint, and Hermitian matrices</span></span></h2>
+<p class="learn">A† is the matrix that can jump across an inner product:</p>
+<div class="key"><div class="formula">⟨u, Av⟩ = ⟨A†u, v⟩</div></div>
+<p class="learn">Rules: (A†)† = A; (A + B)† = A† + B†; (αA)† = ᾱA†; (AB)† = B†A† ("socks and shoes": undress in the reverse order). Worked: for A = [[1 − i, 2], [3i, 4]], transpose to [[1 − i, 3i], [2, 4]], then conjugate: A† = [[1 + i, −3i], [2, 4]].</p>
+<p class="learn">A matrix equal to its own adjoint is <b>Hermitian</b>: A = A†. Its diagonal is real and opposite entries are conjugates, like [[5, 2 − i], [2 + i, −1]]. X, Y, Z and H are Hermitian; S = diag(1, i) is not. For a Hermitian A, ⟨v, Av⟩ is always real: Hermitian matrices are the ones that describe quantities you can measure (page 09 shows their eigenvalues are real).</p>
+<p class="learn">Two useful facts: <b>A†A is always Hermitian</b> and ⟨v, A†Av⟩ = ‖Av‖² ≥ 0 (but A†A and AA† can differ). And for Hermitian A, B, the product AB is Hermitian only when AB = BA; i(AB − BA) always is. For example i(XZ − ZX) = 2Y.</p>
+</section>
+
+<section>
+<h2 id="unitary"><span class="step-h"><span class="n">7</span><span>Undoing a map: invertible and unitary</span></span></h2>
+<p class="learn">A map can be undone when it never sends two different vectors to the same place. For a square matrix that is exactly det A ≠ 0 (the area of the image of the unit square is not 0). A shear can be undone; a projection cannot: it has thrown information away. Undoing a product reverses the order: (AB)⁻¹ = B⁻¹A⁻¹.</p>
+<p class="learn">A <b>unitary</b> matrix is one whose adjoint undoes it:</p>
+<div class="key"><div class="formula">U†U = I &nbsp;⟺&nbsp; U⁻¹ = U† &nbsp;⟺&nbsp; columns orthonormal</div><p class="say">U dagger U is the identity</p></div>
+<p class="learn">Unitaries keep inner products, ⟨Uu, Uv⟩ = ⟨u, U†Uv⟩ = ⟨u, v⟩, so they keep every length and every angle. That is why <b>every quantum gate is unitary</b>: probabilities must still add to 1 after the gate, and every gate can be reversed. Measurement is a projector, not unitary, which is why it cannot be undone.</p>
+<p class="learn">Permutation matrices (one 1 in each row and column) only shuffle an orthonormal basis, so they are unitary. The cyclic shift on three entries, S(a, b, c) = (c, a, b), satisfies S³ = I and S† = S² = S⁻¹.</p>
+<div class="w" data-w="unitary-test"><div class="wt">Is it unitary? Test it on the unit circle</div></div>
+</section>
+
+<section>
+<h2 id="basischange"><span class="step-h"><span class="n">8</span><span>Same map, different basis</span></span></h2>
+<p class="learn">A matrix is a map written in a particular basis. Put a new orthonormal basis in as the columns of U. Then U† converts standard coordinates into new ones, U converts back, and the same map in the new basis is</p>
+<div class="key"><div class="formula">[A]<sub>new</sub> = U† A U</div><p class="say">convert in, apply A, convert out</p></div>
+<p class="learn">Example: X written in the Hadamard basis (U = H) is H X H = Z. In the ± basis, X just puts a minus sign on |−⟩: it is a phase flip there. Finding the basis in which a matrix becomes diagonal is the subject of page 09.</p>
+<p class="learn">Which matrices commute with X? Writing M = [[a, b], [c, d]]: MX swaps M's columns, XM swaps its rows; they are equal exactly when M = aI + bX. Commuting with X means "diagonal in X's own basis".</p>
+</section>
+
+<section>
+<h2 id="uses">Where matrices do the work</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🎮</span><h3>3D graphics</h3><p>Every frame of a game multiplies millions of corner points by 4 × 4 matrices: model, camera, projection. Your graphics card is a matrix-multiplying machine, which is also why it trains neural networks well.</p></div>
+<div class="card app"><span class="ico">🧠</span><h3>Neural networks</h3><p>A layer is y = σ(Wx + b): a matrix W, a shift b and a squashing function σ. The shift and σ are what make the network non-linear; without them, any stack of layers collapses into one matrix.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3>Medical imaging</h3><p>Registering a CT scan to an MR scan of the same patient finds the rotation and shift matrix that lines them up, so a surgeon sees both in one picture.</p></div>
+<div class="card app"><span class="ico">⚛️</span><h3>Quantum simulators</h3><p>A simulator stores a 2ⁿ-entry vector and applies each gate as a small matrix to the right pairs of entries. A full 20-qubit gate matrix would have about 10¹² entries, so nobody builds it.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Reading a circuit's matrix left to right. The first gate is on the right.</span></div>
+<div class="trap"><span class="x">✗</span><span>Assuming AB = BA.</span></div>
+<div class="trap"><span class="x">✗</span><span>Transposing without conjugating when you need A†.</span></div>
+<div class="trap"><span class="x">✗</span><span>Writing (AB)† = A†B†. It is B†A†.</span></div>
+<div class="trap"><span class="x">✗</span><span>Calling a symmetric complex matrix Hermitian.</span></div>
+<div class="trap"><span class="x">✗</span><span>Multiplying incompatible sizes: (2 × 3)(2 × 3) is undefined; the inner sizes must match.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"A gate sends |0⟩ to (|0⟩ + i|1⟩)/√2 and |1⟩ to (i|0⟩ + |1⟩)/√2. What is its matrix?","opts":["(1/√2)[[1, i], [i, 1]]","(1/√2)[[1, i], [−i, 1]]","(1/√2)[[1, 1], [i, i]]","(1/√2)[[i, 1], [1, i]]"],"a":0,"why":"Column 1 is the image of |0⟩, (1, i)/√2; column 2 is the image of |1⟩, (i, 1)/√2. (This is Rx(−π/2).)","hint":"Images become columns."},
+{"lvl":"Warm-up","q":"[[1, 2], [3, 4]] · (1, −1) = ?","opts":["(−1, −1)","(3, 7)","(−2, −2)","(−1, 1)"],"a":0,"why":"Row 1: 1 − 2 = −1. Row 2: 3 − 4 = −1.","hint":"Row times column."},
+{"lvl":"Core","q":"A circuit applies S, then H, then Z to one qubit. Which matrix product is it?","opts":["SHZ","ZHS","HSZ","ZSH"],"a":1,"why":"The first gate sits on the right: Z·H·S.","hint":"First step on the right."},
+{"lvl":"Core","q":"What is the projector onto (1, i)/√2?","opts":["½[[1, i], [i, −1]]","½[[1, −i], [i, 1]]","½[[1, i], [−i, 1]]","[[1, 0], [0, i]]"],"a":1,"why":"e e† = ½ (1, i)ᵀ(1, −i) = ½[[1, −i], [i, −i·i]] = ½[[1, −i], [i, 1]].","hint":"Column e times row e† (conjugated)."},
+{"lvl":"Core","q":"Which matrix is unitary?","opts":["[[1, 1], [0, 1]]","(1/√2)[[1, i], [i, 1]]","[[1, 0], [0, 0]]","[[2, 0], [0, ½]]"],"a":1,"why":"Its columns (1, i)/√2 and (i, 1)/√2 have length 1 and ⟨(1, i), (i, 1)⟩ = i − i = 0. The shear and stretch change lengths; the projector is not invertible.","hint":"Check the columns are orthonormal."},
+{"lvl":"Stretch","q":"For A = [[0, 2], [0, 0]], compute A†A. What is its bottom-right entry?","num":4,"tol":0,"why":"A† = [[0, 0], [2, 0]]. A†A = [[0, 0], [0, 4]]. (And AA† = [[4, 0], [0, 0]]: different.)","hint":"A† is the transpose here (real entries)."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in code</h2>
+<pre>import numpy as np
+A = np.array([[2, -1], [1, 3]]); X = np.array([[0, 1], [1, 0]])
+print(A @ X, X @ A, sep="\n")           # columns swapped, rows swapped
+Z = np.diag([1, -1]); H = np.array([[1, 1], [1, -1]])/np.sqrt(2)
+print(np.allclose(X @ Z, -(Z @ X)), np.allclose(H @ X @ H, Z))   # True True
+B = np.array([[1-1j, 2], [3j, 4]])
+print(B.conj().T)                       # [[1+1j, -3j], [2, 4]]
+U = np.array([[1, 1j], [1j, 1]])/np.sqrt(2)
+print(np.allclose(U.conj().T @ U, np.eye(2)))   # True: unitary</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, rad, tween} = QL;
+const c = Math.cos(rad(-12)), s = Math.sin(rad(-12)), r2 = Math.SQRT1_2;
+QL.def("photo", (h) => {
+  const F = [[0.3, 0.2], [0.55, 0.2], [0.55, 1], [1.1, 1], [1.1, 1.22], [0.55, 1.22], [0.55, 1.6], [1.25, 1.6], [1.25, 1.85], [0.3, 1.85]];
+  QL.matrixGrid(h, {m: [c, -s, s, c], range: 3.2, presets: {"straighten 12°": [c, -s, s, c], "stretch": [2, 0, 0, 0.5], "shear": [1, 1, 0, 1], "turn 90°": [0, -1, 1, 0], "mirror (Z)": [1, 0, 0, -1], "swap axes (X)": [0, 1, 1, 0], "H": [r2, r2, r2, -r2], "flip (−I)": [-1, 0, 0, -1], "flatten": [1, 0, 0, 0]},
+    onDraw: (f, A) => { f.poly(F.map((p) => [A[0] * p[0] + A[1] * p[1], A[2] * p[0] + A[3] * p[1]]), "--warn", QL.isDark() ? "rgba(255,154,110,.35)" : "rgba(180,70,30,.25)", 2); },
+    cap: "Blue arrow: where e₁ = (1, 0) lands (the first column). Magenta: where e₂ lands (the second column). Type your own four numbers too. A mirror flips the F; flatten squashes it into a line."});
+});
+QL.def("order", (h) => {
+  const f = QL.fig(h, {xmin: -2, xmax: 2, ymin: -1.6, ymax: 1.6, maxH: 300});
+  let v = [1.4, 0.6], which = "XZ", t = 0;
+  const X = (p) => [p[1], p[0]], Z = (p) => [p[0], -p[1]];
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => { f.grid(0.5); f.axes(); f.line(-2, -2, 2, 2, "--rule", 1, [3, 4]);
+    const first = which === "XZ" ? Z : X, second = which === "XZ" ? X : Z;
+    const m = first(v), e = second(m);
+    f.arrow(0, 0, v[0], v[1], "--ink", 2.4); f.dot(v[0], v[1], "--ink", 7, true);
+    if (t >= 1) f.arrow(0, 0, m[0], m[1], "--muted", 2); if (t >= 2) f.arrow(0, 0, e[0], e[1], "--touch", 3);
+    const o = which === "XZ" ? Z(X(v)) : X(Z(v)); if (t >= 2) f.arrow(0, 0, o[0], o[1], "--rule", 1.5);
+    out.innerHTML = which === "XZ" ? `XZ v: first Z (mirror in the x-axis), then X (swap the axes).` : `ZX v: first X (swap), then Z (mirror).`;
+    if (t >= 2) out.innerHTML += `<br>result (${num(e[0], 2)}, ${num(e[1], 2)}); the other order gives (${num(o[0], 2)}, ${num(o[1], 2)}) (grey): exactly minus it.`; };
+  f.handle(() => v, (p) => { v = p; });
+  const go = (w) => async () => { which = w; t = 0; f.redraw(); await QL.sleep(400); t = 1; f.redraw(); await QL.sleep(700); t = 2; f.redraw(); };
+  h.append(el("div", {class: "row"}, el("button", {class: "btn primary", onclick: go("XZ")}, "Apply XZ"), el("button", {class: "btn primary", onclick: go("ZX")}, "Apply ZX")), out);
+  go("XZ")();
+});
+QL.def("unitary-test", (h) => {
+  const presets = {"turn 30°": [Math.cos(rad(30)), -Math.sin(rad(30)), Math.sin(rad(30)), Math.cos(rad(30))], "H": [r2, r2, r2, -r2], "Z": [1, 0, 0, -1], "shear": [1, 0.8, 0, 1], "stretch": [1.4, 0, 0, 0.7], "projector": [1, 0, 0, 0]};
+  QL.matrixGrid(h, {m: presets["turn 30°"], range: 2.2, presets, edit: false,
+    onDraw: (f, A, M) => { f.circle(0, 0, 1, "--prob", 2, [4, 4]); const pts = []; for (let k = 0; k <= 72; k++) { const a = (k / 72) * Math.PI * 2; pts.push([A[0] * Math.cos(a) + A[1] * Math.sin(a), A[2] * Math.cos(a) + A[3] * Math.sin(a)]); } f.poly(pts, "--minus", null, 2.4, true);
+      const cols = [M[0] * M[0] + M[2] * M[2], M[1] * M[1] + M[3] * M[3], M[0] * M[1] + M[2] * M[3]]; const ok = Math.abs(cols[0] - 1) < 1e-6 && Math.abs(cols[1] - 1) < 1e-6 && Math.abs(cols[2]) < 1e-6;
+      f.text(ok ? "unitary: the circle maps to itself" : "not unitary: the circle is distorted", 0, -1.6, ok ? "--prob" : "--warn", {bold: true}); },
+    cap: "Green dashed: the unit circle (all length-1 vectors). Amber: where the matrix sends it. A unitary keeps every length, so the amber curve lands exactly on the green one."});
+});
+})();
+</script>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../09-eigenvalues/"><b>09 · Eigenvalues: the directions a matrix leaves alone</b><br>Eigenvectors: the directions a matrix only stretches.</a><a href="../12-gates/"><b>12 · 12-gates</b><br>Quantum gates as 2 × 2 unitary matrices.</a><a href="../14-tensor-products/"><b>14 · 14-tensor-products</b><br>Matrices on many qubits with the tensor product.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><a href="../07-inner-products-and-bases/"><small>Previous</small>07 Inner products and orthonormal bases</a><a href="../09-eigenvalues/" style="text-align:right"><small>Next</small>09 Eigenvalues: the directions a matrix leaves alone</a></nav>
+</main>
+<script type="application/json" id="cards">[["Column j of A is?", "A e_j, the image of the j-th basis vector"], ["In ABCv, which acts first?", "C"], ["XZ = ?", "−ZX (they anticommute)"], ["Is v ↦ v̄ (conjugate) linear over ℂ?", "No: it fails scaling by i."], ["Projector onto unit e?", "P = e e†, with P² = P"], ["(AB)† = ?", "B†A†"], ["Hermitian means?", "A = A†"], ["Unitary means?", "U†U = I"], ["Why can't measurement be a gate?", "A projector squashes vectors: not invertible."], ["A†A is always?", "Hermitian with ⟨v, A†Av⟩ = ‖Av‖² ≥ 0"]]</script>
+</body>
+</html>

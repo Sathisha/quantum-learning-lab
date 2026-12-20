@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>07 Inner products and orthonormal bases · Quantum Learning Lab</title>
+<meta name="description" content="The inner product measures how much two vectors point the same way. It gives lengths, angles and shadows, and in an orthonormal basis it hands you every coordinate in one step. In quantum computing, its size squared is a measurement probability.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22none%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3Cpath d=%22M8 8L12 3%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/ql.css">
+<script src="../../assets/ql.js"></script>
+</head>
+<body data-page="07">
+<div class="bar">
+<a class="home" href="../../../">QLL</a>
+<span class="where">07 · Inner products and orthonormal bases</span>
+<a class="iconbtn" href="../../../search.html" aria-label="Search" style="display:grid;place-items:center;text-decoration:none">⌕</a>
+<div class="mode" role="group" aria-label="Reading mode"><button data-mode="learn">Learn</button><button data-mode="revise">Revise</button></div>
+<button class="iconbtn" data-theme-toggle aria-label="Colour theme"></button>
+</div>
+<main>
+<header class="page">
+<span class="part">Part B: Linear algebra · page 07 of 30</span>
+<h1>Inner products and orthonormal bases</h1>
+<p class="lede">The inner product measures how much two vectors point the same way. It gives lengths, angles and shadows, and in an orthonormal basis it hands you every coordinate in one step. In quantum computing, its size squared is a measurement probability.</p>
+</header>
+<aside class="revise" aria-label="Revise in five minutes">
+<h2>Revise in 5 minutes</h2>
+<div class="rv-body"><ul><li>⟨u, v⟩ = Σ ū<sub>k</sub>v<sub>k</sub> (conjugate the first). ‖v‖ = √⟨v, v⟩. Normalise by dividing by the length.</li><li>Rules: ⟨v, u⟩ = conj⟨u, v⟩; linear in the second slot; ⟨v, v⟩ ≥ 0 with equality only for 0.</li><li>Cauchy–Schwarz: |⟨u, v⟩| ≤ ‖u‖‖v‖. Triangle: ‖u + v‖ ≤ ‖u‖ + ‖v‖.</li><li>Orthonormal: ⟨e<sub>i</sub>, e<sub>j</sub>⟩ = δ<sub>ij</sub>. Columns of U are orthonormal exactly when U†U = I.</li><li>In an orthonormal basis, coordinate α<sub>j</sub> = ⟨e<sub>j</sub>, v⟩ and Parseval: ‖v‖² = Σ|α<sub>j</sub>|². This is why measurement probabilities add to 1.</li><li>Projection onto unit e: ⟨e, v⟩e = (e e†)v. All projections of a basis add to I (completeness).</li><li>Hadamard basis (1, ±1)/√2: coordinates are (a ± b)/√2. Z, X and Y bases are mutually unbiased: every cross-overlap squared is ½.</li></ul>
+<div class="fx"><div>⟨u, v⟩ = Σ ū<sub>k</sub> v<sub>k</sub><small>the inner product of u and v</small></div><div>α<sub>j</sub> = ⟨e<sub>j</sub>, v⟩, &nbsp; ‖v‖² = Σ |α<sub>j</sub>|²<small>coordinates are inner products; Parseval</small></div><div>Σ<sub>i</sub> e<sub>i</sub>e<sub>i</sub>† = I<small>the projections of a whole basis add to the identity</small></div></div></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
+<div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
+</aside>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#define">The inner product</a></li><li><a href="#angle">Angles, Cauchy–Schwarz and the triangle</a></li><li><a href="#orthonormal">Orthonormal bases</a></li><li><a href="#coords">Coordinates are inner products, and Parseval</a></li><li><a href="#projection">Projections: the shadow on an axis</a></li><li><a href="#gram">Gram–Schmidt: straighten any basis</a></li><li><a href="#hadamard">The Hadamard basis</a></li><li><a href="#worked">Worked example: one state, two bases</a></li><li><a href="#uses">Where inner products do real work</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Check it in code</a></li></ol></nav>
+<section class="hook">
+<p>When you ask a chatbot with document search (RAG) a question, it turns your question into a long list of numbers, a vector, and looks for the documents whose vectors point in nearly the same direction.</p>
+<p>"Nearly the same direction" is measured with an inner product, divided by the two lengths: the cosine of the angle between them. Drag the question vector and see which document wins:</p>
+<div class="w" data-w="search"><div class="wt">Which document is closest in direction?</div></div>
+<p>The same number, built with complex numbers, tells you how likely a quantum state is to pass a test.</p>
+</section>
+
+<section>
+<h2 id="define"><span class="step-h"><span class="n">1</span><span>The inner product</span></span></h2>
+<p class="learn">For real vectors you know the dot product: multiply entry by entry and add. For complex vectors one change is needed (page 04): conjugate the first vector, so that a vector with itself gives a length squared that is real and never negative.</p>
+<div class="key"><div class="formula">⟨u, v⟩ = ū₁v₁ + ū₂v₂ + … + ū<sub>n</sub>v<sub>n</sub> &nbsp;&nbsp; ‖v‖ = √⟨v, v⟩</div><p class="say">the inner product of u and v is the sum of u-bar times v; the length is its square root with itself</p></div>
+<p class="learn">Three rules hold, and almost everything else follows from them:</p>
+<div class="grid2 learn">
+<div class="card"><h3>Swap = conjugate</h3><p>⟨v, u⟩ = conj⟨u, v⟩</p></div>
+<div class="card"><h3>Linear in the second slot</h3><p>⟨u, αv + βw⟩ = α⟨u, v⟩ + β⟨u, w⟩. (In the first slot numbers come out conjugated.)</p></div>
+<div class="card"><h3>Positive</h3><p>⟨v, v⟩ ≥ 0, and = 0 only for v = 0.</p></div>
+</div>
+<p class="learn"><b>Normalise</b> a vector by dividing it by its length: (1, i, 1) has length √(1 + 1 + 1) = √3, so (1, i, 1)/√3 has length 1. Quantum states are always normalised.</p>
+</section>
+
+<section>
+<h2 id="angle"><span class="step-h"><span class="n">2</span><span>Angles, Cauchy–Schwarz and the triangle</span></span></h2>
+<p class="learn">For real vectors, ⟨u, v⟩ = ‖u‖‖v‖cos∠. Since a cosine is never bigger than 1, the overlap can never beat the product of the lengths. That stays true for complex vectors:</p>
+<div class="key"><div class="formula">|⟨u, v⟩| ≤ ‖u‖ ‖v‖ &nbsp;&nbsp; ‖u + v‖ ≤ ‖u‖ + ‖v‖</div><p class="say">Cauchy–Schwarz, and the triangle inequality</p></div>
+<div class="w" data-w="angle"><div class="wt">Overlap, angle and the two inequalities</div></div>
+<p class="learn">Equality in Cauchy–Schwarz happens exactly when one vector is a multiple of the other. For unit vectors, |⟨u, v⟩|² runs from 0 (perpendicular) to 1 (the same state up to a phase). Page 10 shows it is a probability.</p>
+</section>
+
+<section>
+<h2 id="orthonormal"><span class="step-h"><span class="n">3</span><span>Orthonormal bases</span></span></h2>
+<p class="learn"><b>Ortho</b> (perpendicular): ⟨e<sub>i</sub>, e<sub>j</sub>⟩ = 0 when i ≠ j. <b>Normal</b> (length 1): ⟨e<sub>i</sub>, e<sub>i</sub>⟩ = 1. One symbol packs both:</p>
+<div class="key"><div class="formula">⟨e<sub>i</sub>, e<sub>j</sub>⟩ = δ<sub>ij</sub></div><p class="say">delta i j: one when i equals j, zero otherwise</p></div>
+<p class="learn"><b>Perpendicular gives "basis" for free.</b> Suppose α₁e₁ + … + α<sub>n</sub>e<sub>n</sub> = 0. Take the inner product with e₁: every term dies except α₁·1, so α₁ = 0; same for every α. So orthonormal vectors are independent, and n of them in ℂⁿ are a basis (page 06). You never need to check "spanning".</p>
+<p class="learn"><b>One matrix test does every check.</b> Put the vectors in as columns of U. Entry (i, j) of U†U is ⟨e<sub>i</sub>, e<sub>j</sub>⟩, so</p>
+<div class="key"><div class="formula">columns orthonormal &nbsp;⟺&nbsp; U†U = I</div></div>
+<p class="learn">A square matrix with U†U = I is called <b>unitary</b>, and every quantum gate is one (page 12). "A gate" and "an orthonormal basis written as columns" are the same object.</p>
+</section>
+
+<section>
+<h2 id="coords"><span class="step-h"><span class="n">4</span><span>Coordinates are inner products, and Parseval</span></span></h2>
+<p class="learn">In an orthonormal basis, finding coordinates takes no equation-solving. Take the inner product of v = α₁e₁ + … + α<sub>n</sub>e<sub>n</sub> with e<sub>j</sub>: every other term is killed by a 0, leaving α<sub>j</sub>.</p>
+<div class="key"><div class="formula">α<sub>j</sub> = ⟨e<sub>j</sub>, v⟩ &nbsp;&nbsp; ‖v‖² = |α₁|² + … + |α<sub>n</sub>|²</div><p class="say">each coordinate is one inner product, and the squares add up to the length squared (Parseval)</p></div>
+<div class="w wide" data-w="spin"><div class="wt">Spin the basis: coordinates change, the length does not</div></div>
+<p class="learn">Parseval is Pythagoras in disguise. In quantum terms it says: <b>whichever orthonormal basis you measure in, the probabilities add up to 1</b>.</p>
+<p class="warn learn"><b>This shortcut needs orthonormal.</b> With the slanted basis b₁ = (1, 0), b₂ = (1, 1) and v = (4, 2): the true coordinates are (2, 2), since 2(1, 0) + 2(1, 1) = (4, 2). The "inner product" shortcut gives ⟨b₁, v⟩ = 4 and ⟨b₂, v⟩ = 6, and 4(1, 0) + 6(1, 1) = (10, 6), wrong. Slanted axes leak into each other.</p>
+</section>
+
+<section>
+<h2 id="projection"><span class="step-h"><span class="n">5</span><span>Projections: the shadow on an axis</span></span></h2>
+<div class="key"><div class="formula">projection of v onto unit e = ⟨e, v⟩ e = (e e†) v</div><p class="say">how far v reaches along e, as a vector along e</p></div>
+<p class="learn">What is left over, v − ⟨e, v⟩e, is perpendicular to e. So the projection is also the <b>closest point</b> on the line to v, and the leftover's length is the distance. The matrix P = e e† (column times row, an "outer product") does the projecting; P² = P, because projecting twice changes nothing.</p>
+<p class="learn">Add the projectors of a whole orthonormal basis and you rebuild every vector:</p>
+<div class="key"><div class="formula">e₁e₁† + e₂e₂† + … + e<sub>n</sub>e<sub>n</sub>† = I</div><p class="say">completeness: in Dirac notation, the sum of ket-i bra-i is the identity</p></div>
+<p class="learn">Each e<sub>i</sub>e<sub>i</sub>† is the projector a measurement uses to ask "is the answer i?" (page 10).</p>
+</section>
+
+<section>
+<h2 id="gram"><span class="step-h"><span class="n">6</span><span>Gram–Schmidt: straighten any basis</span></span></h2>
+<p class="learn">Given any basis a₁, a₂, …, build an orthonormal one spanning the same space: normalise the first; from each next vector subtract its shadows on the ones you already have; normalise what is left.</p>
+<div class="w" data-w="gram"><div class="wt">Straighten two vectors, step by step</div></div>
+<div class="reveal learn">
+<div class="s"><span class="lab">Complex example</span>a₁ = (1, i), a₂ = (0, 1).</div>
+<div class="s"><span class="lab">Step 1</span>‖a₁‖² = 1 + |i|² = 2, so e₁ = (1, i)/√2.</div>
+<div class="s"><span class="lab">Step 2: shadow, with the conjugate</span>⟨e₁, a₂⟩ = conj(i/√2)·1 = −i/√2. Shadow = (−i/√2)(1, i)/√2 = (−i, 1)/2.</div>
+<div class="s"><span class="lab">Step 3: subtract and normalise</span>w = (0, 1) − (−i/2, ½) = (i/2, ½), ‖w‖ = 1/√2, e₂ = (i, 1)/√2 = i·(1, −i)/√2. That is |−i⟩ times a phase: same basis vector.</div>
+<div class="s"><span class="lab">What the missing conjugate would do</span>Using (i/√2) instead gives shadow (i, −1)/2 and w = (−i/2, 3/2), which is not perpendicular to e₁. The conjugate is not optional.</div>
+</div>
+</section>
+
+<section>
+<h2 id="hadamard"><span class="step-h"><span class="n">7</span><span>The Hadamard basis</span></span></h2>
+<p class="learn">After the standard basis, the one you will meet most (named after Jacques Hadamard, "HAD-a-mar"):</p>
+<div class="key"><div class="formula">h₊ = (1, 1)/√2 = |+⟩ &nbsp;&nbsp; h₋ = (1, −1)/√2 = |−⟩</div></div>
+<p class="learn">Its coordinates are a sum and a difference: for v = (a, b), ⟨h₊, v⟩ = (a + b)/√2 and ⟨h₋, v⟩ = (a − b)/√2. It measures how much the two entries agree and how much they differ. Put h₊ and h₋ in as columns and you get the Hadamard matrix</p>
+<div class="key"><div class="formula">H = <span class="frac"><span>1</span><span>√2</span></span><span class="mat c2"><span>1</span><span>1</span><span>1</span><span>−1</span></span></div></div>
+<p class="learn">H builds the basis (He₁ = h₊, He₂ = h₋) and converts coordinates (H†v = Hv, since H is real and symmetric). It is a <b>reflection</b> in the line at 22.5°, not a 45° rotation: det H = −1, which is why H·H = I.</p>
+<p class="learn"><b>Hadamard twice is interference.</b> H e₁ = (e₁ + e₂)/√2. Apply H again: (h₊ + h₋)/√2 = ½(e₁ + e₂ + e₁ − e₂) = e₁. The two e₂ pieces arrive with +½ and −½ and cancel. A coin that has been flipped cannot be un-flipped; |+⟩ can.</p>
+<h3 class="learn">Three bases of ℂ², all mutually unbiased</h3>
+<div class="tablewrap"><table><tr><th>Basis</th><th>Vectors</th><th>Bloch-sphere axis</th></tr>
+<tr><td>standard (Z)</td><td>|0⟩ = (1, 0), |1⟩ = (0, 1)</td><td>z: north and south poles</td></tr>
+<tr><td>Hadamard (X)</td><td>|±⟩ = (1, ±1)/√2</td><td>x</td></tr>
+<tr><td>circular (Y)</td><td>|±i⟩ = (1, ±i)/√2</td><td>y</td></tr></table></div>
+<p class="learn">Every overlap between vectors of two different bases has size squared ½: for example |⟨+|+i⟩|² = |(1 + i)/2|² = ½. Knowing a state is |0⟩ tells you nothing about a ± measurement. Bases like this are <b>mutually unbiased</b>, which is the security idea behind the BB84 key-exchange protocol.</p>
+</section>
+
+<section>
+<h2 id="worked">Worked example: one state, two bases</h2>
+<p>ψ = (2, 1 + i)/√6. Check it is normalised, find its coordinates in the Hadamard basis, and check Parseval.</p>
+<div class="reveal">
+<div class="s"><span class="lab">Length</span>|2|² + |1 + i|² = 4 + 2 = 6, divided by 6: 1 ✓</div>
+<div class="s"><span class="lab">Plus coordinate</span>⟨h₊, ψ⟩ = (2 + 1 + i)/(√2·√6) = (3 + i)/√12</div>
+<div class="s"><span class="lab">Minus coordinate</span>⟨h₋, ψ⟩ = (2 − 1 − i)/√12 = (1 − i)/√12</div>
+<div class="s"><span class="lab">Sizes squared</span>|3 + i|²/12 = 10/12 = ⅚ and |1 − i|²/12 = 2/12 = ⅙</div>
+<div class="s"><span class="lab">Parseval</span>⅚ + ⅙ = 1 ✓. Measured in the ± basis, ψ gives + five times out of six.</div>
+<div class="s"><span class="lab">Rebuild</span>(3 + i)/√12·(1, 1)/√2 + (1 − i)/√12·(1, −1)/√2 = (4, 2 + 2i)/√24 = (2, 1 + i)/√6 ✓</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where inner products do real work</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🔎</span><h3>Search and recommendations</h3><p>Vector databases rank results by cosine similarity, ⟨q, d⟩/(‖q‖‖d‖). Normalising every vector first turns it into a plain inner product, which hardware does fast.</p></div>
+<div class="card app"><span class="ico">🖼️</span><h3>JPEG and MP3</h3><p>An 8 × 8 image block is written in an orthonormal basis of cosine patterns. Each coefficient is one inner product. Small coefficients are thrown away; Parseval says how much error that causes.</p></div>
+<div class="card app"><span class="ico">📈</span><h3>Fitting a trend line</h3><p>Least squares finds the closest point to your data inside the space of straight lines: a projection. Every spreadsheet "add trendline" button does this.</p></div>
+<div class="card app"><span class="ico">🔐</span><h3>Quantum key distribution</h3><p>BB84 sends bits in randomly chosen Z or X bases. Because they are mutually unbiased, an eavesdropper who guesses the wrong basis gets coin flips and leaves detectable errors.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Forgetting the conjugate. It hides while every entry is real.</span></div>
+<div class="trap"><span class="x">✗</span><span>Using "coordinate = inner product" in a basis that is not orthonormal.</span></div>
+<div class="trap"><span class="x">✗</span><span>Calling a basis orthonormal when it is only orthogonal: (1, 1)/√2 and (1, −1)/2 are perpendicular, but the second has length 1/√2.</span></div>
+<div class="trap"><span class="x">✗</span><span>Dropping the 1/√2 from H. Then H·H = 2I and lengths double each time.</span></div>
+<div class="trap"><span class="x">✗</span><span>Writing h₋ as (−1, 1)/√2 in one line and (1, −1)/√2 in the next. Both are valid; mixing them is not.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"What is ⟨u, v⟩ for u = (1, −i) and v = (i, 1)?","opts":["2i","0","2","i − i"],"a":0,"why":"conj(1)·i + conj(−i)·1 = i + i = 2i.","hint":"conj(−i) = i."},
+{"lvl":"Warm-up","q":"Normalise (3, 4i). What is the first entry?","num":0.6,"tol":0.001,"why":"Length √(9 + 16) = 5, so the vector is (3/5, 4i/5).","hint":"|4i|² = 16."},
+{"lvl":"Core","q":"ψ = (1, 2)/√5 is measured in the Hadamard basis. What is P(−)?","num":0.1,"tol":0.001,"why":"⟨h₋, ψ⟩ = (1 − 2)/√10 = −1/√10, so P(−) = 1/10. P(+) = 9/10.","hint":"Use (a − b)/√2."},
+{"lvl":"Core","q":"Which pair is an orthonormal basis of ℂ²?","opts":["(1, i)/√2 and (i, 1)/√2","(1, i)/√2 and (1, i)/√2","(1, 1)/√2 and (1, −1)","(1, i)/√2 and (i, −1)/√2"],"a":0,"why":"⟨(1, i), (i, 1)⟩/2 = (i + (−i)·1)/2 = 0, and both have length 1. In the last option, (i, −1) = i·(1, i), so it is the same direction as the first.","hint":"Remember to conjugate the first vector."},
+{"lvl":"Core","q":"Projection of v = (2, 5) onto the unit vector e = (0.6, 0.8). Give the length of the projection.","num":5.2,"tol":0.001,"why":"⟨e, v⟩ = 1.2 + 4 = 5.2, and e has length 1, so the projection has length 5.2.","hint":"⟨e, v⟩ is the length along e."},
+{"lvl":"Stretch","q":"A state has coordinates (0.6, 0.48 + 0.64i) in some orthonormal basis. Is it normalised?","opts":["Yes","No, its length squared is 1.08","No, its length squared is 0.6","Cannot tell without the basis"],"a":0,"why":"0.6² + |0.48 + 0.64i|² = 0.36 + (0.2304 + 0.4096) = 0.36 + 0.64 = 1. Parseval works in any orthonormal basis.","hint":"Parseval: add the sizes squared."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in code</h2>
+<pre>import numpy as np
+psi = np.array([2, 1+1j])/np.sqrt(6)
+plus, minus = np.array([1, 1])/np.sqrt(2), np.array([1, -1])/np.sqrt(2)
+p = [abs(np.vdot(plus, psi))**2, abs(np.vdot(minus, psi))**2]
+print(p, sum(p))                       # [0.833, 0.167] 1.0
+U = np.column_stack([plus, minus])
+print(np.allclose(U.conj().T @ U, np.eye(2)))   # True: orthonormal
+Q, R = np.linalg.qr(np.array([[1, 0], [1j, 1]]))   # Gram-Schmidt in one call
+print(np.round(Q, 3))</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, rad, deg, tween} = QL;
+QL.def("search", (h) => {
+  const f = QL.fig(h, {xmin: -0.3, xmax: 3.3, ymin: -0.3, ymax: 3.3, maxH: 330});
+  const docs = [["chocolate shops in Paris", [3, 1.1]], ["guitar string repair", [0.7, 3]], ["acrylic painting tips", [2.2, 2.4]], ["Paris metro map", [2.6, 0.2]]];
+  let q = [2.5, 1.5]; const out = el("div", {class: "readout"});
+  f.onDraw = () => { f.grid(1); f.axes("topic: travel", "topic: hands-on");
+    const nq = Math.hypot(...q); let best = -2, bi = 0; const sims = docs.map(([n, d], i) => { const s = (q[0] * d[0] + q[1] * d[1]) / (nq * Math.hypot(...d)); if (s > best) { best = s; bi = i; } return s; });
+    docs.forEach(([n, d], i) => { f.arrow(0, 0, d[0], d[1], i === bi ? "--prob" : "--muted", i === bi ? 3 : 1.6); f.text(n, d[0], d[1] + 0.18, i === bi ? "--prob" : "--muted", {size: 11.5, bold: i === bi}); });
+    f.arrow(0, 0, q[0], q[1], "--touch", 3); f.dot(q[0], q[1], "--touch", 8, true); f.text("your question", q[0] + 0.05, q[1] - 0.22, "--touch", {size: 12, bold: true});
+    out.innerHTML = docs.map(([n], i) => `${i === bi ? "<b class='probc'>" : ""}${n}: cos = ${num(sims[i], 3)}${i === bi ? "</b>" : ""}`).join("<br>"); };
+  f.handle(() => q, (p) => { q = [Math.max(0.05, p[0]), Math.max(0.05, p[1])]; });
+  h.append(out, el("p", {class: "cap"}, "Real embeddings have hundreds of coordinates; two are enough to see the idea. Only direction matters: make the question arrow longer or shorter and the winner stays the same."));
+  f.redraw();
+});
+QL.def("angle", (h) => {
+  const f = QL.fig(h, {xmin: -3, xmax: 3, ymin: -1.4, ymax: 3, maxH: 330});
+  let u = [2, 0.5], v = [0.8, 2]; const out = el("div", {class: "readout"});
+  f.onDraw = () => { f.grid(1); f.axes(); const s = [u[0] + v[0], u[1] + v[1]];
+    f.arrow(0, 0, u[0], u[1], "--plus", 3); f.arrow(0, 0, v[0], v[1], "--im", 3); f.arrow(u[0], u[1], s[0], s[1], "--im", 1.3); f.arrow(0, 0, s[0], s[1], "--muted", 1.6);
+    const nu = Math.hypot(...u), nv = Math.hypot(...v), dot = u[0] * v[0] + u[1] * v[1], ue = [u[0] / nu, u[1] / nu], pr = [ue[0] * dot / nu, ue[1] * dot / nu];
+    f.line(v[0], v[1], pr[0], pr[1], "--prob", 1.5, [4, 3]); f.dot(pr[0], pr[1], "--prob", 5);
+    f.dot(u[0], u[1], "--plus", 7, true); f.dot(v[0], v[1], "--im", 7, true);
+    out.innerHTML = `⟨u, v⟩ = ${num(dot, 3)} &nbsp; ‖u‖‖v‖ = ${num(nu * nv, 3)} &nbsp; cos∠ = ${num(dot / (nu * nv), 3)} (${num(deg(Math.acos(Math.max(-1, Math.min(1, dot / (nu * nv))))), 1)}°)<br>Cauchy–Schwarz: |${num(dot, 2)}| ≤ ${num(nu * nv, 2)} ✓ &nbsp; Triangle: ‖u + v‖ = ${num(Math.hypot(...s), 2)} ≤ ${num(nu + nv, 2)} ✓`; };
+  f.handle(() => u, (p) => { u = p; }); f.handle(() => v, (p) => { v = p; });
+  h.append(out, el("p", {class: "cap"}, "Drag u and v. The green dot is v's shadow on u's line; its signed length is ⟨u, v⟩/‖u‖. Line the arrows up to make Cauchy–Schwarz an equality."));
+  f.redraw();
+});
+QL.def("spin", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap); const L = el("div"), R = el("div"); wrap.append(L, R);
+  const f = QL.fig(L, {xmin: -3.6, xmax: 3.6, ymin: -3.6, ymax: 3.6, maxH: 320});
+  let a = rad(25), v = [3, 1.5]; const out = el("div", {class: "readout"}), bars = el("div"); R.append(bars, out);
+  f.onDraw = () => { f.grid(1); f.axes();
+    const e1 = [Math.cos(a), Math.sin(a)], e2 = [-Math.sin(a), Math.cos(a)], c1 = e1[0] * v[0] + e1[1] * v[1], c2 = e2[0] * v[0] + e2[1] * v[1];
+    f.line(-4 * e1[0], -4 * e1[1], 4 * e1[0], 4 * e1[1], "--plus", 1, [3, 4]); f.line(-4 * e2[0], -4 * e2[1], 4 * e2[0], 4 * e2[1], "--im", 1, [3, 4]);
+    f.arrow(0, 0, c1 * e1[0], c1 * e1[1], "--plus", 5, 0.1); f.arrow(0, 0, c2 * e2[0], c2 * e2[1], "--im", 5, 0.1);
+    f.line(v[0], v[1], c1 * e1[0], c1 * e1[1], "--muted", 1, [2, 3]); f.line(v[0], v[1], c2 * e2[0], c2 * e2[1], "--muted", 1, [2, 3]);
+    f.arrow(0, 0, e1[0], e1[1], "--plus", 2.4); f.arrow(0, 0, e2[0], e2[1], "--im", 2.4); f.arrow(0, 0, v[0], v[1], "--ink", 2.6); f.dot(v[0], v[1], "--ink", 7, true);
+    QL.probBars(bars, [c1 * c1, c2 * c2], ["α₁²", "α₂²"], {h: 120, max: v[0] ** 2 + v[1] ** 2, values: true, color: (i) => (i ? "var(--im)" : "var(--plus)")});
+    out.innerHTML = `basis turned by ${Math.round(deg(a))}°: α₁ = ${num(c1, 3)}, α₂ = ${num(c2, 3)}<br>α₁² + α₂² = ${num(c1 * c1 + c2 * c2, 3)} = ‖v‖² = ${num(v[0] ** 2 + v[1] ** 2, 3)} ✓`; };
+  f.handle(() => v, (p) => { v = p; });
+  const sl = el("input", {type: "range", min: 0, max: 180, value: 25}); sl.oninput = () => { a = rad(+sl.value); f.redraw(); };
+  h.append(el("label", {}, "turn the basis", sl), el("button", {class: "btn primary", onclick: () => tween(3000, (e) => { a = e * Math.PI; sl.value = deg(a); f.redraw(); })}, "Spin it"), el("p", {class: "cap"}, "The two bars always fill the same total: that is Parseval. In quantum terms, the bars are the measurement probabilities in the turned basis (after normalising v)."));
+  f.redraw();
+});
+QL.def("gram", (h) => {
+  const f = QL.fig(h, {xmin: -1.6, xmax: 3, ymin: -1.4, ymax: 2.6, maxH: 340});
+  let a1 = [2, 0.6], a2 = [1.2, 1.9], step = 0; const out = el("div", {class: "readout"});
+  const caps = ["Start with any two independent vectors a₁ and a₂.", "Step 1: normalise a₁. e₁ = a₁/‖a₁‖ has length 1 (on the dotted circle).", "Step 2: find a₂'s shadow on e₁: ⟨e₁, a₂⟩e₁ (green).", "Step 3: subtract the shadow. w = a₂ − shadow is perpendicular to e₁.", "Step 4: normalise w. e₁ and e₂ are an orthonormal basis of the same plane."];
+  f.onDraw = () => { f.grid(1); f.axes(); f.circle(0, 0, 1, "--rule", 1, [3, 3]);
+    const n1 = Math.hypot(...a1), e1 = [a1[0] / n1, a1[1] / n1], d = e1[0] * a2[0] + e1[1] * a2[1], sh = [d * e1[0], d * e1[1]], w = [a2[0] - sh[0], a2[1] - sh[1]], nw = Math.hypot(...w), e2 = [w[0] / nw, w[1] / nw];
+    f.arrow(0, 0, a1[0], a1[1], step >= 1 ? "--rule" : "--plus", 2.4); f.arrow(0, 0, a2[0], a2[1], step >= 4 ? "--rule" : "--im", 2.4);
+    f.dot(a1[0], a1[1], "--plus", 6, true); f.dot(a2[0], a2[1], "--im", 6, true);
+    if (step >= 1) f.arrow(0, 0, e1[0], e1[1], "--plus", 3.4);
+    if (step >= 2) { f.arrow(0, 0, sh[0], sh[1], "--prob", 2.4); f.line(a2[0], a2[1], sh[0], sh[1], "--prob", 1, [3, 3]); }
+    if (step >= 3) f.arrow(0, 0, w[0], w[1], "--minus", 2.4);
+    if (step >= 4) f.arrow(0, 0, e2[0], e2[1], "--im", 3.4);
+    out.innerHTML = caps[step] + (step >= 4 ? `<br>⟨e₁, e₂⟩ = ${num(e1[0] * e2[0] + e1[1] * e2[1], 6)}, ‖e₁‖ = ‖e₂‖ = 1` : ""); };
+  f.handle(() => a1, (p) => { a1 = p; }); f.handle(() => a2, (p) => { a2 = p; });
+  h.append(out, el("div", {class: "row"}, el("button", {class: "btn", onclick: () => { step = Math.max(0, step - 1); f.redraw(); }}, "Back"), el("button", {class: "btn primary", onclick: () => { step = Math.min(4, step + 1); f.redraw(); }}, "Next step")), el("p", {class: "cap"}, "Drag a₁ and a₂ at any step."));
+  f.redraw();
+});
+})();
+</script>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../08-matrices-and-linear-maps/"><b>08 · Matrices: machines that move vectors</b><br>Matrices: unitaries are the length-keeping maps between orthonormal bases.</a><a href="../10-qubits-and-measurement/"><b>10 · 10-qubits-and-measurement</b><br>Measuring a qubit in any basis: probability = |⟨e, ψ⟩|².</a><a href="../13-one-qubit-big-picture/"><b>13 · 13-one-qubit-big-picture</b><br>Bases are diameters of the Bloch sphere.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><a href="../06-vector-spaces/"><small>Previous</small>06 Vector spaces: mixing ingredients</a><a href="../08-matrices-and-linear-maps/" style="text-align:right"><small>Next</small>08 Matrices: machines that move vectors</a></nav>
+</main>
+<script type="application/json" id="cards">[["Length of (1, i, 1)?", "√3"], ["What does ⟨e_i, e_j⟩ = δ_ij mean?", "1 if i = j, 0 otherwise: orthonormal."], ["Coordinate of v along unit e_j in an orthonormal basis?", "⟨e_j, v⟩"], ["Parseval?", "‖v‖² = Σ |⟨e_j, v⟩|²"], ["Matrix test for orthonormal columns?", "U†U = I"], ["Projection of v onto unit e?", "⟨e, v⟩ e"], ["Hadamard-basis coordinates of (a, b)?", "(a + b)/√2 and (a − b)/√2"], ["What does 'mutually unbiased' mean?", "Every overlap between the two bases has size squared 1/n."], ["Is H a 45° rotation?", "No, a reflection (det −1), which is why H² = I."]]</script>
+</body>
+</html>

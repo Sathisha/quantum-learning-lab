@@ -1,0 +1,303 @@
+<!--meta
+{"title":"Complex numbers: arrows you can multiply",
+"lede":"A complex number is a point on a plane, or an arrow from the centre. Adding slides arrows; multiplying turns and stretches them. Quantum amplitudes are complex numbers, and their turning is what makes interference possible.",
+"revise":{"points":[
+"i is defined by i² = −1. Multiplying by i turns any arrow 90° anticlockwise, so i, −1, −i, 1 repeat.",
+"z = a + bi is the point (a, b). The same point is r·e^{iθ}: length r = |z| = √(a² + b²), angle θ.",
+"The conjugate z̄ = a − bi mirrors z in the real axis, and z·z̄ = |z|² is always a real number ≥ 0.",
+"Multiply: lengths multiply, angles add. Divide: lengths divide, angles subtract. 1/z = z̄/|z|².",
+"Multiplying by e^{iφ} (length 1) is a pure turn: it never changes a size.",
+"Adding two equal arrows gives anything from 0 to double: |1 + e^{iφ}|² = 2 + 2cos φ. That is interference.",
+"The n-th roots of unity e^{2πik/n} sit evenly round the circle and add to 0 (n ≥ 2)."],
+"formulas":[["|a + bi| = √(a² + b²)","the size of a plus b i is root a squared plus b squared"],["z = r e<sup>iθ</sup> = r(cos θ + i sin θ)","zed is r e to the i theta"],["r₁e<sup>iθ₁</sup> · r₂e<sup>iθ₂</sup> = r₁r₂ e<sup>i(θ₁+θ₂)</sup>","multiply the lengths, add the angles"],["1/z = z̄ / |z|²","one over zed is zed bar over mod zed squared"]]},
+"cards":[["i³ = ?","−i (three quarter turns)"],["Conjugate of −2 + 7i?","−2 − 7i"],["|6 − 8i| = ?","10"],["What does multiplying by e^{iφ} do to an arrow?","Turns it by φ. Its length stays the same."],["(r₁e^{iα})(r₂e^{iβ}) = ?","r₁r₂ e^{i(α+β)}"],["z·z̄ equals?","|z|², a real number"],["Sum of the 6th roots of unity?","0"],["|1 + e^{iπ}|² = ?","0: the arrows cancel"],["Why does arctan(b/a) sometimes give the wrong angle?","It cannot tell (a, b) from (−a, −b). Check the quadrant, or use atan2(b, a)."]],
+"next":[["03","e^{iθ} gets its own page: phases, phase gates and the four rules of exponents."],["04","How every real-number habit changes once numbers are complex (the conjugate rule)."],["07","The inner product of complex vectors uses the conjugate from this page."]]}
+-->
+<section class="hook">
+<p>Your noise-cancelling headphones listen to the engine hum outside and play the same hum back, turned upside down. The two sounds add to almost nothing.</p>
+<p>Each sound is a wave, and a wave can be drawn as a spinning arrow. Adding sounds means adding arrows. Same length, opposite direction: silence. Same direction: twice as loud. Drag the second arrow round and listen with your eyes.</p>
+<div class="w" data-w="cancel"><div class="wt">Two waves, two arrows, one sum</div></div>
+<p>The rules for adding and turning arrows like these are the rules of complex numbers. A qubit's amplitudes are arrows of exactly this kind, and quantum algorithms win by making the arrows for wrong answers cancel.</p>
+</section>
+
+<section>
+<h2 id="i"><span class="step-h"><span class="n">1</span>A number that turns: i</span></h2>
+<p class="learn">No ordinary number squares to −1: a positive times itself is positive, and so is a negative times itself. So mathematicians added one new number, called <b>i</b>, with a single rule:</p>
+<div class="key"><div class="formula">i² = −1</div><p class="say">i squared equals minus one</p></div>
+<p class="learn">The picture makes it natural. Multiplying by −1 turns an arrow half way round (180°). So i should be "half of that": a quarter turn, 90° anticlockwise. Do it twice and you have turned 180°, which is multiplying by −1. That is i² = −1.</p>
+<div class="w" data-w="powers-i"><div class="wt">Keep multiplying by i</div></div>
+<p class="learn">The powers cycle every four steps: i⁰ = 1, i¹ = i, i² = −1, i³ = −i, i⁴ = 1. So i<sup>n</sup> depends only on the remainder of n divided by 4: i<sup>27</sup> = i<sup>3</sup> = −i.</p>
+</section>
+
+<section>
+<h2 id="plane"><span class="step-h"><span class="n">2</span>One point, two descriptions</span></h2>
+<p class="learn">A complex number <b>z = a + bi</b> is just the point (a, b) on a flat plane. The horizontal axis holds the ordinary ("real") numbers, the vertical axis holds the multiples of i ("imaginary"). a is the <b>real part</b>, b the <b>imaginary part</b>.</p>
+<p class="learn">You can describe the same point a second way: by its length r and its angle θ from the positive real axis. This is the <b>polar form</b>. Trigonometry (page 01) converts between them.</p>
+<div class="key">
+<div class="formula">r = |z| = √(a² + b²) &nbsp;&nbsp; a = r cos θ, &nbsp; b = r sin θ</div>
+<div class="formula">z = r(cos θ + i sin θ) = r e<sup>iθ</sup></div>
+<p class="say">zed equals r e to the i theta, where r, the mod of zed, is root a squared plus b squared</p>
+</div>
+<div class="w wide" data-w="plane"><div class="wt">Drag z and switch on its relatives</div></div>
+<p class="learn">The short form e<sup>iθ</sup> is <b>Euler's formula</b>: e<sup>iθ</sup> = cos θ + i sin θ, the point at angle θ on the circle of radius 1. Section 7 shows why it is true; page 03 is all about it.</p>
+<p class="warn learn"><b>The angle trap.</b> θ = arctan(b/a) only works when a &gt; 0. For −3 + 3i, arctan(3/−3) = arctan(−1) = −45°, but the point is up and to the left, at 135°. Add 180° when a &lt; 0, or use the two-argument <code>atan2(b, a)</code> (in NumPy, <code>np.angle(z)</code>).</p>
+</section>
+
+<section>
+<h2 id="addconj"><span class="step-h"><span class="n">3</span>Adding, conjugating and measuring size</span></h2>
+<p class="learn"><b>Adding</b> works part by part, like moving one arrow to the tip of the other: (2 + 3i) + (4 − i) = 6 + 2i.</p>
+<p class="learn">The <b>conjugate</b> z̄ ("zed bar", also written z*) keeps the real part and flips the sign of the imaginary part. On the plane it is a mirror in the real axis: same length, angle θ becomes −θ.</p>
+<p class="learn">Multiply a number by its own conjugate and the i's cancel, leaving the length squared:</p>
+<div class="key"><div class="formula">z · z̄ = (a + bi)(a − bi) = a² − (bi)² = a² + b² = |z|²</div><p class="say">zed times zed bar is mod zed squared, always real and never negative</p></div>
+<p class="learn">This one identity is everywhere in quantum computing: the probability of an outcome is |amplitude|² = amplitude × its conjugate.</p>
+</section>
+
+<section>
+<h2 id="multiply"><span class="step-h"><span class="n">4</span>Multiplying: lengths multiply, angles add</span></h2>
+<p class="learn">In a + bi form you multiply out the brackets and replace i² by −1. That works, but it hides what is happening. Polar form shows it, because the exponent rule e<sup>x</sup>e<sup>y</sup> = e<sup>x+y</sup> holds for complex exponents too:</p>
+<div class="key"><div class="formula">r₁e<sup>iθ₁</sup> · r₂e<sup>iθ₂</sup> = r₁r₂ · e<sup>i(θ₁ + θ₂)</sup></div><p class="say">multiply the lengths, add the angles</p></div>
+<div class="w" data-w="multiply"><div class="wt">Multiply two arrows</div></div>
+<p class="learn">Three consequences you will use constantly:</p>
+<ul class="learn">
+<li><b>Multiplying by e<sup>iφ</sup> is a pure turn.</b> Its length is 1, so sizes never change; the angle just grows by φ. Multiplying by i turns 90°, by −1 turns 180°, by −i turns 90° clockwise.</li>
+<li><b>Powers:</b> zⁿ = rⁿe<sup>inθ</sup> (De Moivre). For example (1 + i)⁸: length (√2)⁸ = 16, angle 8 × 45° = 360°, so (1 + i)⁸ = 16.</li>
+<li><b>Negative angles turn clockwise.</b> e<sup>−iπ/3</sup> is 60° below the real axis: ½ − i√3/2.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="divide"><span class="step-h"><span class="n">5</span>Dividing, and the reciprocal 1/z</span></h2>
+<p class="learn">In polar form, dividing undoes multiplying: lengths divide, angles subtract. In a + bi form there is one trick: <b>multiply top and bottom by the conjugate of the bottom</b>, which makes the bottom real.</p>
+<div class="reveal">
+<div class="s"><span class="lab">Problem</span>Work out (4 + 7i) / (2 + i).</div>
+<div class="s"><span class="lab">Multiply top and bottom by 2 − i</span>top: (4 + 7i)(2 − i) = 8 − 4i + 14i − 7i² = 8 + 10i + 7 = 15 + 10i<br>bottom: (2 + i)(2 − i) = 4 − i² = 5</div>
+<div class="s"><span class="lab">Divide</span>(15 + 10i)/5 = <b>3 + 2i</b></div>
+<div class="s"><span class="lab">Check by multiplying back</span>(3 + 2i)(2 + i) = 6 + 3i + 4i + 2i² = 4 + 7i ✓</div>
+</div>
+<div class="key"><div class="formula">1/z = z̄ / |z|²</div><p class="say">one over zed is zed bar over mod zed squared</p></div>
+<p class="learn">On the unit circle |z| = 1, so <b>1/z is simply z̄</b>: 1/e<sup>iθ</sup> = e<sup>−iθ</sup>. Then z + 1/z = 2cos θ (real) and z − 1/z = 2i sin θ (straight up), because z and 1/z are mirror images.</p>
+</section>
+
+<section>
+<h2 id="euler"><span class="step-h"><span class="n">6</span>Why e<sup>iθ</sup> = cos θ + i sin θ</span></h2>
+<p class="learn">You can use Euler's formula without the proof. If you want to see why, the reason is the endless sum for e<sup>x</sup>:</p>
+<div class="key learn"><div class="formula">e<sup>x</sup> = 1 + x + x²/2! + x³/3! + x⁴/4! + …</div><p class="muted">n! ("n factorial") is 1 × 2 × … × n, so 3! = 6 and 4! = 24.</p></div>
+<p class="learn">Put x = iθ. Each new term is the previous one multiplied by iθ/k: turned 90° and shrunk. The terms walk round a square-ish spiral and land exactly on the point at angle θ of the unit circle. Watch it:</p>
+<div class="w" data-w="euler-spiral"><div class="wt">Add up 1 + iθ + (iθ)²/2! + … one term at a time</div></div>
+<p class="learn">Collect the terms without i: 1 − θ²/2! + θ⁴/4! − … is the series for cos θ. The terms with i: θ − θ³/3! + θ⁵/5! − … is sin θ. So e<sup>iθ</sup> = cos θ + i sin θ. With θ = π you get the famous e<sup>iπ</sup> = −1.</p>
+</section>
+
+<section>
+<h2 id="roots"><span class="step-h"><span class="n">7</span>Roots of unity: equal steps round the circle</span></h2>
+<p class="learn">"Unity" means 1. The n-th roots of unity are the n numbers with zⁿ = 1. Their length must be 1, and n times the angle must be a whole number of full turns, so:</p>
+<div class="key"><div class="formula">z<sub>k</sub> = e<sup>2πik/n</sup>, &nbsp; k = 0, 1, …, n − 1</div><p class="say">e to the two pi i k over n</p></div>
+<div class="w" data-w="roots"><div class="wt">The n-th roots of unity, and their sum</div></div>
+<p class="learn">Write ω = e<sup>2πi/n</sup> ("omega"); the roots are 1, ω, ω², …, ω<sup>n−1</sup>. <b>For n ≥ 2 they add up to zero</b>: placed tip to tail they walk round a regular polygon and come home. (Algebra: the geometric series gives (ωⁿ − 1)/(ω − 1), and ωⁿ = 1.)</p>
+<p class="learn"><b>Solving zⁿ = c</b>: find one answer, then multiply it by each n-th root of unity. For z³ = 8 the answers are 2, 2ω and 2ω², that is 2, −1 + i√3 and −1 − i√3.</p>
+<p class="note learn">This cancelling sum is the engine of the quantum Fourier transform (page 22), and so of Shor's factoring algorithm.</p>
+</section>
+
+<section>
+<h2 id="interference"><span class="step-h"><span class="n">8</span>Phase and interference</span></h2>
+<p class="learn">A <b>phase</b> is a complex number of length 1, e<sup>iφ</sup>. Multiplying by a phase only turns. Adding is different: two arrows of length 1 can add up to anything from 0 to 2, depending only on the angle between them:</p>
+<div class="key"><div class="formula">|1 + e<sup>iφ</sup>|² = (1 + cos φ)² + sin²φ = 2 + 2cos φ</div><p class="say">the size squared of one plus e to the i phi is two plus two cos phi</p></div>
+<div class="tablewrap learn"><table><tr><th>φ</th><th>2 + 2cos φ</th><th>What happens</th></tr>
+<tr><td>0</td><td>4</td><td>Aligned: they reinforce (constructive interference)</td></tr>
+<tr><td>π/2</td><td>2</td><td>At right angles: length √2</td></tr>
+<tr><td>2π/3</td><td>1</td><td>Two unit arrows 120° apart add to length 1</td></tr>
+<tr><td>π</td><td>0</td><td>Opposite: they cancel (destructive interference)</td></tr></table></div>
+<p class="learn">Why the size <i>squared</i>? Because a probability in quantum computing is an amplitude's size squared. Same sizes, different angle, and the probability runs from 0 to 4 (before normalising).</p>
+<h3 class="learn">Global phase versus relative phase</h3>
+<p class="learn">A <b>global</b> phase multiplies every amplitude of a state by the same e<sup>iθ</sup>. All arrows turn together, so every angle between them, every sum and every size is unchanged. (1, 1)/√2 and (i, i)/√2 are the same physical state.</p>
+<p class="learn">A <b>relative</b> phase sits on one amplitude only: compare (1, 1)/√2 with (1, e<sup>iφ</sup>)/√2. Squared one at a time both give ½ and ½. But a measurement that adds the two amplitudes first (the ± measurement, page 10) sees ¼|1 + e<sup>iφ</sup>|² = (1 + cos φ)/2: from certain (φ = 0) to impossible (φ = π). Every quantum algorithm works by arranging relative phases so the arrows leading to wrong answers cancel.</p>
+</section>
+
+<section>
+<h2 id="worked">Worked example: z = −5 + 12i, every step</h2>
+<div class="reveal">
+<div class="s"><span class="lab">1. Parts</span>Real part a = −5, imaginary part b = 12. The point is left of centre and high up: second quadrant.</div>
+<div class="s"><span class="lab">2. Conjugate</span>z̄ = −5 − 12i (mirror in the real axis).</div>
+<div class="s"><span class="lab">3. Length</span>|z| = √((−5)² + 12²) = √(25 + 144) = √169 = 13.</div>
+<div class="s"><span class="lab">4. Angle, avoiding the trap</span>arctan(12/−5) = arctan(−2.4) ≈ −67.38°. That points down-right, but z is up-left, so add 180°: θ ≈ 112.62° ≈ 1.966 rad.</div>
+<div class="s"><span class="lab">5. Polar form</span>z = 13 e<sup>i·1.966</sup>. Check: 13 cos 112.62° = 13 × (−0.3846) = −5 ✓, 13 sin 112.62° = 13 × 0.9231 = 12 ✓.</div>
+<div class="s"><span class="lab">6. z z̄</span>(−5 + 12i)(−5 − 12i) = 25 + 60i − 60i − 144i² = 25 + 144 = 169 = 13² ✓</div>
+<div class="s"><span class="lab">7. 1/z</span>1/z = z̄/|z|² = (−5 − 12i)/169 ≈ −0.0296 − 0.0710i. Its length is 1/13 and its angle −112.62°: lengths divide, angles flip sign.</div>
+<div class="s"><span class="lab">8. Multiply by i</span>i·z = −5i + 12i² = −12 − 5i. Length still 13, angle 112.62° + 90° = 202.62°: a pure quarter turn ✓.</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where complex numbers earn their keep</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">⚡</span><h3>Electrical engineering</h3><p>Engineers write an AC voltage as a spinning arrow ("phasor") and a capacitor or coil as a complex resistance (impedance). A coil adds +90° of phase, a capacitor −90°. Circuit maths that would need calculus becomes multiplication of complex numbers.</p></div>
+<div class="card app"><span class="ico">🎧</span><h3>Noise cancelling and beamforming</h3><p>Headphones add a copy of the noise with phase π (destructive interference). Your Wi-Fi router does the reverse: several antennas send the same signal with chosen phases so the arrows add up (constructive interference) only in your direction.</p></div>
+<div class="card app"><span class="ico">🎮</span><h3>2D graphics and games</h3><p>To turn a sprite by θ, multiply each corner (as x + iy) by e<sup>iθ</sup>. One multiplication does the rotation; multiplying by r e<sup>iθ</sup> also scales it.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3>MRI scanners</h3><p>An MRI receiver records a complex signal: the length says how much tissue is responding, the angle (phase) says where it is along the scanned direction. The image is rebuilt from these complex numbers with a Fourier transform.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Forgetting i² = −1. In (2 + 5i)(2 − 5i) the last term is −25i² = +25, so the answer is 29, not −21.</span></div>
+<div class="trap"><span class="x">✗</span><span>Taking arctan(b/a) when a &lt; 0. Always picture the point first.</span></div>
+<div class="trap"><span class="x">✗</span><span>Writing |a + bi| = a + b. The size is √(a² + b²): |1 + i| = √2, not 2.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking a global phase matters. Multiplying a whole state by i changes nothing you can ever measure.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking a relative phase does not matter because the 0/1 probabilities are equal. It decides every interference effect.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"What is i<sup>42</sup>?","opts":["1","i","−1","−i"],"a":2,"why":"42 = 4 × 10 + 2, so i⁴² = i² = −1.","hint":"Only the remainder after dividing by 4 matters."},
+{"lvl":"Warm-up","q":"What is |8 − 6i|?","num":10,"tol":0.001,"why":"√(8² + (−6)²) = √(64 + 36) = √100 = 10.","hint":"Square both parts, add, take the square root."},
+{"lvl":"Core","q":"Work out (1 + 2i)(3 − i).","opts":["3 − 2i","5 + 5i","1 + 5i","5 + 7i"],"a":1,"why":"3 − i + 6i − 2i² = 3 + 5i + 2 = 5 + 5i.","hint":"Four products, then replace i² with −1."},
+{"lvl":"Core","q":"z = 2e<sup>iπ/6</sup> and w = 3e<sup>iπ/3</sup>. What is the angle of zw, in degrees?","num":90,"tol":0.001,"why":"Angles add: 30° + 60° = 90°. The product is 6e^{iπ/2} = 6i.","hint":"Lengths multiply, angles add."},
+{"lvl":"Core","q":"Two unit arrows 1 and e<sup>iφ</sup> add to an arrow of length exactly 1. What is φ (in degrees, between 0 and 180)?","num":120,"tol":0.001,"why":"|1 + e^{iφ}|² = 2 + 2cos φ = 1 gives cos φ = −½, so φ = 120°. The three arrows 1, e^{i120°} and the sum form an equilateral triangle.","hint":"Set 2 + 2cos φ equal to 1."},
+{"lvl":"Stretch","q":"What is the sum of the 8th roots of unity except the root 1 itself?","num":-1,"tol":0.001,"why":"All eight add to 0, so the seven others add to 0 − 1 = −1.","hint":"All n of them add to zero."},
+{"lvl":"Stretch","q":"Find all z with z⁴ = −16. Which list is right?","opts":["2, 2i, −2, −2i","√2(±1 ± i), all four sign choices","±4, ±4i","2e^{iπ/4} only"],"a":1,"why":"−16 = 16e^{iπ}. One answer: 16^{1/4} e^{iπ/4} = 2e^{iπ/4} = √2(1 + i). Multiply by the 4th roots of unity 1, i, −1, −i to get √2(1 + i), √2(−1 + i), √2(−1 − i), √2(1 − i).","hint":"Write −16 in polar form, take one 4th root, then rotate by quarter turns."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in code</h2>
+<pre>import numpy as np
+z = -5 + 12j                  # Python writes i as j
+print(abs(z), np.angle(z, deg=True))     # 13.0 112.62
+print(z * np.conj(z))                     # (169+0j)
+print((4+7j)/(2+1j))                      # (3+2j)
+w = np.exp(2j*np.pi*np.arange(8)/8)       # 8th roots of unity
+print(np.round(w.sum(), 12))              # 0j
+phi = np.linspace(0, np.pi, 5)
+print(np.abs(1 + np.exp(1j*phi))**2)      # 4, 3.41, 2, 0.59, 0</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, rad, deg, C, tween, nice} = QL;
+
+QL.def("cancel", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap);
+  const L = el("div"), R = el("div"); wrap.append(L, R);
+  const f = QL.fig(L, {xmin: -2.2, xmax: 2.2, ymin: -2.2, ymax: 2.2, maxH: 260});
+  const g = QL.fig(R, {xmin: 0, xmax: 4 * Math.PI, ymin: -2.3, ymax: 2.3, aspect: 0.62});
+  let phi = rad(150), t = 0, run = true;
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => {
+    f.axes(); f.circle(0, 0, 1, "--rule"); f.circle(0, 0, 2, "--rule", 1, [3, 4]);
+    const a = [Math.cos(t), Math.sin(t)], b = [Math.cos(t + phi), Math.sin(t + phi)];
+    f.arrow(0, 0, a[0], a[1], "--plus", 2.6); f.arrow(a[0], a[1], a[0] + b[0], a[1] + b[1], "--im", 2.6);
+    f.arrow(0, 0, a[0] + b[0], a[1] + b[1], "--prob", 3.5);
+    f.dot(Math.cos(t + phi), Math.sin(t + phi), "--im", 7, true);
+  };
+  g.onDraw = () => {
+    g.line(0, 0, 4 * Math.PI, 0, "--muted", 1);
+    g.fn((x) => Math.sin(x - t), 0, 4 * Math.PI, "--plus", 1.6); g.fn((x) => Math.sin(x - t + phi), 0, 4 * Math.PI, "--im", 1.6);
+    g.fn((x) => Math.sin(x - t) + Math.sin(x - t + phi), 0, 4 * Math.PI, "--prob", 3);
+  };
+  f.handle(() => [Math.cos(t + phi), Math.sin(t + phi)], (p) => { phi = Math.atan2(p[1], p[0]) - t; upd(); });
+  const upd = () => { const amp = C.abs([1 + Math.cos(phi), Math.sin(phi)]); let d = ((deg(phi) % 360) + 360) % 360; out.innerHTML = `phase difference φ = ${Math.round(d)}° &nbsp; loudness of the sum = <b class="probc">${num(amp, 2)}</b> × one wave` + (amp < 0.15 ? " &nbsp;(near silence)" : amp > 1.9 ? " &nbsp;(twice as loud)" : ""); f.redraw(); g.redraw(); };
+  const loop = (now) => { if (run && !QL.reduced()) { t = now / 900; f.redraw(); g.redraw(); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  const sl = el("input", {type: "range", min: 0, max: 360, value: 150, "aria-label": "phase difference in degrees"}); sl.oninput = () => { phi = rad(+sl.value); upd(); };
+  h.append(el("label", {}, "φ", sl), out, el("div", {class: "row"}, el("button", {class: "btn", onclick: (e) => { run = !run; e.target.textContent = run ? "Freeze" : "Spin"; }}, "Freeze"), el("button", {class: "btn", onclick: () => { sl.value = 180; phi = Math.PI; upd(); }}, "Cancel it (180°)"), el("button", {class: "btn", onclick: () => { sl.value = 0; phi = 0; upd(); }}, "Reinforce (0°)")),
+    el("p", {class: "cap"}, "Blue: the noise. Magenta: the headphone's sound. Green: what reaches your ear. The arrow picture (left) and the wave picture (right) are the same thing."));
+  upd();
+});
+
+QL.def("powers-i", (h) => {
+  const f = QL.fig(h, {xmin: -1.6, xmax: 1.6, ymin: -1.4, ymax: 1.4, maxH: 300});
+  let z = [0.8, 0.45], k = 0, ang = 0;
+  const out = el("div", {class: "readout"});
+  const show = () => { const w = C.mul(z, C.exp(ang)); out.innerHTML = `z × i<sup>${k}</sup> = ${QL.cnice(w, 2)}` + ["", " &nbsp;(turned 90°)", " &nbsp;(turned 180°: that is −z)", " &nbsp;(turned 270°)"][k % 4]; f.redraw(); };
+  f.onDraw = () => { f.grid(0.5); f.axes("real", "imaginary"); f.circle(0, 0, C.abs(z), "--rule", 1, [3, 3]);
+    for (let j = 0; j < 4; j++) { const w = C.mul(z, C.exp((j * Math.PI) / 2)); f.dot(w[0], w[1], "--rule", 4); }
+    const w = C.mul(z, C.exp(ang)); f.arrow(0, 0, z[0], z[1], "--muted", 1.5); f.arrow(0, 0, w[0], w[1], "--touch", 3); f.dot(w[0], w[1], "--touch", 7, true); };
+  f.handle(() => z, (p) => { z = p; ang = 0; k = 0; show(); });
+  h.append(el("div", {class: "row"}, el("button", {class: "btn primary", onclick: () => { const a0 = ang; k++; tween(700, (e) => { ang = a0 + (Math.PI / 2) * e; f.redraw(); }).then(show); }}, "Multiply by i"), el("button", {class: "btn", onclick: () => { k = 0; ang = 0; show(); }}, "Reset")), out,
+    el("p", {class: "cap"}, "Drag the grey starting arrow anywhere. Each press turns it a quarter turn; four presses bring it home."));
+  show();
+});
+
+QL.def("plane", (h) => {
+  const f = QL.fig(h, {xmin: -4.2, xmax: 4.2, ymin: -3.3, ymax: 3.3, maxH: 420});
+  let z = [-2, 1.5]; const on = {conj: true, iz: false, inv: false, neg: false};
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => {
+    f.grid(1); f.axes("real", "imaginary"); f.circle(0, 0, 1, "--rule", 1, [3, 3]);
+    const r = C.abs(z), th = C.arg(z);
+    f.arc(0, 0, 0.6, 0, th < 0 ? th + 2 * Math.PI : th, "--touch", 2);
+    f.line(z[0], 0, z[0], z[1], "--im", 1.5, [4, 4]); f.line(0, 0, z[0], 0, "--plus", 1.5, [4, 4]);
+    if (on.conj) { f.arrow(0, 0, z[0], -z[1], "--minus", 2); f.text("z̄", z[0] + 0.25, -z[1], "--minus", {bold: true}); }
+    if (on.iz) { const w = C.mul([0, 1], z); f.arrow(0, 0, w[0], w[1], "--prob", 2); f.text("iz", w[0] + 0.25, w[1], "--prob", {bold: true}); }
+    if (on.neg) { f.arrow(0, 0, -z[0], -z[1], "--muted", 2); f.text("−z", -z[0] + 0.25, -z[1], "--muted", {bold: true}); }
+    if (on.inv) { const w = C.div([1, 0], z); f.arrow(0, 0, w[0], w[1], "--im", 2.4); f.text("1/z", w[0] + 0.3, w[1] + 0.2, "--im", {bold: true}); }
+    f.arrow(0, 0, z[0], z[1], "--touch", 3); f.dot(z[0], z[1], "--touch", 8, true); f.text("z", z[0] + 0.25, z[1] + 0.25, "--touch", {bold: true});
+    let d = deg(th);
+    out.innerHTML = `z = <b>${QL.cnice(z, 2)}</b> &nbsp; r = |z| = ${num(r, 3)} &nbsp; θ = ${num(d, 1)}° = ${num(th, 3)} rad<br>z = ${num(r, 2)}·e<sup>i·${num(th, 2)}</sup> &nbsp; z̄ = ${QL.cnice(C.conj(z), 2)} &nbsp; z·z̄ = ${num(r * r, 3)}` + (on.inv ? `<br>1/z = ${QL.cnice(C.div([1, 0], z), 3)} (length ${num(1 / r, 3)}, angle ${num(-d, 1)}°)` : "");
+  };
+  f.handle(() => z, (p) => { z = [Math.round(p[0] * 4) / 4, Math.round(p[1] * 4) / 4]; if (!z[0] && !z[1]) z = [0.25, 0]; });
+  const row = el("div", {class: "row"});
+  [["conj", "conjugate z̄"], ["neg", "−z"], ["iz", "i·z"], ["inv", "1/z"]].forEach(([k, l]) => { const b = el("button", {class: "btn" + (on[k] ? " on" : ""), onclick: () => { on[k] = !on[k]; b.classList.toggle("on"); f.redraw(); }}, l); row.append(b); });
+  h.append(row, out, el("p", {class: "cap"}, "Drag z (it snaps to quarters). The dotted circle has radius 1: arrows inside it have 1/z outside, and the other way round."));
+  f.redraw();
+});
+
+QL.def("multiply", (h) => {
+  const f = QL.fig(h, {xmin: -3.4, xmax: 3.4, ymin: -3, ymax: 3.4, maxH: 380});
+  let a = [1.2, 0.5], b = [0.5, 1.1], tt = 1;
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => {
+    f.grid(1); f.axes(); f.circle(0, 0, 1, "--rule", 1, [3, 3]);
+    const ra = C.abs(a), rb = C.abs(b), ta = C.arg(a), tb = C.arg(b);
+    const r = ra * Math.pow(rb, tt), th = ta + tb * tt;
+    f.arrow(0, 0, a[0], a[1], "--plus", 2.4); f.arrow(0, 0, b[0], b[1], "--im", 2.4);
+    f.arc(0, 0, 0.45, 0, ta, "--plus", 2); f.arc(0, 0, 0.6, ta, ta + tb * tt, "--im", 2);
+    const p = [r * Math.cos(th), r * Math.sin(th)];
+    f.arrow(0, 0, p[0], p[1], "--prob", 3.2); f.dot(a[0], a[1], "--plus", 7, true); f.dot(b[0], b[1], "--im", 7, true);
+    f.text("z₁", a[0] + 0.25, a[1] + 0.2, "--plus", {bold: true}); f.text("z₂", b[0] + 0.25, b[1] + 0.2, "--im", {bold: true}); f.text("z₁z₂", p[0] + 0.3, p[1] + 0.25, "--prob", {bold: true});
+    const pr = C.mul(a, b);
+    out.innerHTML = `|z₁| = ${num(ra, 2)}, angle ${num(deg(ta), 1)}° &nbsp;·&nbsp; |z₂| = ${num(rb, 2)}, angle ${num(deg(tb), 1)}°<br>product: length ${num(ra, 2)} × ${num(rb, 2)} = <b>${num(ra * rb, 2)}</b>, angle ${num(deg(ta), 1)}° + ${num(deg(tb), 1)}° = <b>${num(deg(ta + tb), 1)}°</b><br>long way: (${QL.cnice(a, 2)})(${QL.cnice(b, 2)}) = ${QL.cnice(pr, 3)}`;
+  };
+  f.handle(() => a, (p) => { a = p; tt = 1; }); f.handle(() => b, (p) => { b = p; tt = 1; });
+  h.append(el("button", {class: "btn primary", onclick: () => tween(1400, (e) => { tt = e; f.redraw(); })}, "Animate: stretch, then turn"), out, el("p", {class: "cap"}, "Drag either arrow. Put z₂ on the dotted circle (length 1) and the product just turns z₁."));
+  f.redraw();
+});
+
+QL.def("euler-spiral", (h) => {
+  const f = QL.fig(h, {xmin: -1.6, xmax: 2.2, ymin: -1.3, ymax: 2.1, maxH: 360});
+  let th = 2, n = 1;
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => {
+    f.grid(0.5); f.axes("real", "imaginary"); f.circle(0, 0, 1, "--muted");
+    let s = [0, 0], term = [1, 0];
+    for (let k = 0; k < n; k++) { const nx = C.add(s, term); f.arrow(s[0], s[1], nx[0], nx[1], k % 2 ? "--im" : "--plus", 2.2, 8); s = nx; term = C.scale(C.mul(term, [0, th]), 1 / (k + 1)); }
+    f.dot(Math.cos(th), Math.sin(th), "--touch", 8, true); f.dot(s[0], s[1], "--prob", 5);
+    out.innerHTML = `θ = ${num(th, 2)} rad, terms added: ${n}<br>partial sum = ${QL.cnice(s, 4)} &nbsp; target e<sup>iθ</sup> = cos θ + i sin θ = ${QL.cnice(C.exp(th), 4)}`;
+  };
+  const st = el("input", {type: "range", min: 0, max: 314, value: 200}), sn = el("input", {type: "range", min: 1, max: 14, value: 1});
+  st.oninput = () => { th = +st.value / 100; f.redraw(); }; sn.oninput = () => { n = +sn.value; f.redraw(); };
+  h.append(el("label", {}, "θ", st), el("label", {}, "terms", sn), el("button", {class: "btn primary", onclick: async () => { for (let k = 1; k <= 14; k++) { n = k; sn.value = k; f.redraw(); await QL.sleep(500); } }}, "Add the terms one by one"), out,
+    el("p", {class: "cap"}, "Each term is the last one turned 90° (times i) and shrunk (divided by k). The walk spirals in on the blue dot, the point at angle θ on the unit circle. Set θ = 3.14 to watch it land on −1."));
+  f.redraw();
+});
+
+QL.def("roots", (h) => {
+  const f = QL.fig(h, {xmin: -1.5, xmax: 1.5, ymin: -1.4, ymax: 1.4, maxH: 330});
+  let n = 6, walk = 0;
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => {
+    f.axes(); f.circle(0, 0, 1, "--rule");
+    const pts = [...Array(n).keys()].map((k) => C.exp((2 * Math.PI * k) / n));
+    f.poly(pts, "--rule", null, 1);
+    pts.forEach((p, k) => { f.arrow(0, 0, p[0], p[1], "--plus", 1.6, 7); f.text(k === 0 ? "1" : k === 1 ? "ω" : "ω" + String(k).split("").map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]).join(""), p[0] * 1.17, p[1] * 1.17, "--ink", {size: 13}); });
+    let s = [0, 0];
+    for (let k = 0; k < Math.min(walk, n); k++) { const nx = C.add(s, C.scale(pts[k], 0.5)); f.arrow(s[0], s[1], nx[0], nx[1], "--im", 2.6, 8); s = nx; }
+    if (walk >= n) f.dot(0, 0, "--prob", 7, true);
+    out.innerHTML = `n = ${n}: ω = e<sup>2πi/${n}</sup>, one step of ${num(360 / n, 2)}°. ` + (walk ? `Half-size arrows placed tip to tail: ${Math.min(walk, n)} of ${n}. ` : "") + (walk >= n ? "<b>Back at 0: the roots add to zero.</b>" : "");
+  };
+  const sl = el("input", {type: "range", min: 2, max: 12, value: 6}); sl.oninput = () => { n = +sl.value; walk = 0; f.redraw(); };
+  h.append(el("label", {}, "n", sl), el("button", {class: "btn primary", onclick: async () => { for (walk = 1; walk <= n; walk++) { f.redraw(); await QL.sleep(450); } walk = n; f.redraw(); }}, "Walk them tip to tail"), out);
+  f.redraw();
+});
+})();
+</script>

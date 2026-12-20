@@ -1,0 +1,210 @@
+<!--meta
+{"title":"Probability: what measurement gives you",
+"lede":"A quantum computer never hands you its amplitudes. It hands you random outcomes, one per run. Probability is how you get from amplitudes to the odds of each outcome, and from a pile of outcomes back to a trustworthy answer.",
+"revise":{"points":[
+"A distribution lists every outcome with its probability; the probabilities add up to exactly 1.",
+"NOT: P(not A) = 1 − P(A). OR: P(A or B) = P(A) + P(B) − P(A and B). AND, if independent: P(A)·P(B).",
+"Conditional: P(A | B) = P(A and B)/P(B). Bayes flips it: P(B | A) = P(A | B)·P(B)/P(A).",
+"Quantum: outcome k has probability |amplitude<sub>k</sub>|² (the Born rule). Square the size, never the amplitude itself.",
+"Expected value E[X] = Σ x<sub>k</sub>p<sub>k</sub> is the long-run average, the balance point of the bar chart. Var = E[X²] − E[X]².",
+"With N runs, an estimated probability wobbles by about √(p(1−p)/N): four times the runs halves the error.",
+"Chance of at least one success in k independent tries: 1 − (1 − p)<sup>k</sup>."],
+"formulas":[["P(k) = |α<sub>k</sub>|², &nbsp; Σ P(k) = 1","the probability of outcome k is the size squared of its amplitude, and they add to one"],["E[X] = Σ x<sub>k</sub> p<sub>k</sub>","expected value is the sum of value times chance"],["error ≈ √(p(1 − p)/N)","the error shrinks like one over root N"]]},
+"cards":[["P(not A)?","1 − P(A)"],["P(A and B) for independent A, B?","P(A)·P(B)"],["Born rule?","P(outcome k) = |amplitude of k|²"],["Probability from amplitude 2i/3?","|2i/3|² = 4/9"],["E[X] for values +1 (prob 0.7) and −1 (prob 0.3)?","0.7 − 0.3 = 0.4"],["How many more shots to halve the error?","4 times as many"],["At least one success in k tries?","1 − (1 − p)^k"],["Bayes' rule?","P(B|A) = P(A|B)P(B)/P(A)"],["Can a single shot show the expected value?","No, each shot gives one outcome; E[X] is the long-run average."]],
+"next":[["10","The Born rule in full: measuring a qubit."],["21","Simon's algorithm repeats runs and uses 1 − (1 − p)^k."],["28","Shot noise and fidelity on real, noisy hardware."]]}
+-->
+<section class="hook">
+<p>A hospital test for a rare condition is 99% accurate. You test positive. How worried should you be?</p>
+<p>Most people say "99%". If 1 person in 1,000 has the condition, the right answer is about 9%. Drag the sliders and watch the crowd:</p>
+<div class="w wide" data-w="crowd"><div class="wt">1,000 people take the test</div></div>
+<p>Probability is full of traps like this one, and quantum computing leans on it all the time: every result is a random sample, and you have to know how far to trust it.</p>
+</section>
+
+<section>
+<h2 id="rules"><span class="step-h"><span class="n">1</span>The three rules</span></h2>
+<p class="learn">If all outcomes are equally likely, the probability of an event is (number of ways it can happen) ÷ (number of outcomes). A fair die gives each face ⅙. Three rules then combine events:</p>
+<div class="grid2">
+<div class="card"><h3>NOT</h3><p>P(not A) = 1 − P(A)</p><p class="muted">P(not a 6) = 1 − ⅙ = ⅚</p></div>
+<div class="card"><h3>OR</h3><p>P(A or B) = P(A) + P(B) − P(A and B)</p><p class="muted">Subtract the overlap so it is not counted twice. P(even or > 4) = 3/6 + 2/6 − 1/6 = 4/6 (the 6 is in both).</p></div>
+<div class="card"><h3>AND, when independent</h3><p>P(A and B) = P(A) · P(B)</p><p class="muted">P(heads and a 6) = ½ · ⅙ = 1/12</p></div>
+</div>
+<p class="learn">A <b>distribution</b> lists every possible outcome with its probability. The probabilities must add up to exactly 1, because something always happens.</p>
+</section>
+
+<section>
+<h2 id="conditional"><span class="step-h"><span class="n">2</span>Conditional probability and Bayes</span></h2>
+<p class="learn">"The probability of A <i>given</i> B" means: keep only the cases where B happened, and ask how many of those also have A.</p>
+<div class="key"><div class="formula">P(A | B) = <span class="frac"><span>P(A and B)</span><span>P(B)</span></span> &nbsp;&nbsp; P(B | A) = <span class="frac"><span>P(A | B) · P(B)</span><span>P(A)</span></span></div><p class="say">probability of A given B is the probability of both, divided by the probability of B</p></div>
+<p class="learn">The test in the hook: P(positive | ill) = 0.99 is <i>not</i> P(ill | positive). With 1 ill person in 1,000, about 1 true positive appears for every 10 false ones (1% of 999 healthy people), so P(ill | positive) ≈ 1/11 ≈ 9%. Bayes' rule does the same sum in one line.</p>
+<p class="note learn"><b>Quantum link.</b> Measuring one qubit of a pair is a conditional probability: you keep only the cases matching what you saw, and renormalise (page 14).</p>
+</section>
+
+<section>
+<h2 id="born"><span class="step-h"><span class="n">3</span>From amplitudes to probabilities: the Born rule</span></h2>
+<p class="learn">A qubit carries two complex amplitudes, α for outcome 0 and β for outcome 1. Measuring it gives 0 with probability |α|² and 1 with probability |β|², and the two always add to 1. A system of n qubits has 2ⁿ amplitudes, one for each bit string, and the same rule applies to each.</p>
+<div class="key"><div class="formula">P(k) = |α<sub>k</sub>|², &nbsp;&nbsp; Σ<sub>k</sub> |α<sub>k</sub>|² = 1</div><p class="say">the probability of outcome k is the size squared of its amplitude</p></div>
+<div class="w wide" data-w="born"><div class="wt">Amplitudes in, probabilities out</div></div>
+<p class="warn learn"><b>Square the size, not the amplitude.</b> (2i/3)² = −4/9, a negative "probability". The size squared is |2i/3|² = 4/9.</p>
+</section>
+
+<section>
+<h2 id="expect"><span class="step-h"><span class="n">4</span>Expected value and variance</span></h2>
+<p class="learn">Give each outcome a value x (a score, a payout, a measured quantity). The <b>expected value</b> multiplies each value by its probability and adds: it is the long-run average, and the point where the bar chart would balance on a seesaw.</p>
+<div class="key"><div class="formula">E[X] = Σ x<sub>k</sub> p<sub>k</sub> &nbsp;&nbsp; Var(X) = E[X²] − (E[X])² &nbsp;&nbsp; σ = √Var</div><p class="say">E of X is the sum of x k times p k; the variance is the mean of the squares minus the square of the mean</p></div>
+<div class="w" data-w="seesaw"><div class="wt">Where does the seesaw balance?</div></div>
+<p class="learn">In quantum computing the most common score is +1 for outcome 0 and −1 for outcome 1. Its expected value, P(0) − P(1), is called ⟨Z⟩, the "expectation of Z". Hardware experiments, variational algorithms and noise studies all report numbers like this.</p>
+</section>
+
+<section>
+<h2 id="shots"><span class="step-h"><span class="n">5</span>Shots: estimating a probability from samples</span></h2>
+<p class="learn">You never see P(0) directly. You run the circuit N times ("shots") and count. The fraction you get wobbles around the true value, and the wobble shrinks slowly:</p>
+<div class="key"><div class="formula">typical error ≈ √(p(1 − p)/N)</div><p class="say">the error is root of p times one minus p, over N</p></div>
+<div class="w wide" data-w="shots"><div class="wt">Run the circuit again and again</div></div>
+<p class="learn">To halve the error you need four times the shots. With p = ½, 100 shots give ±0.05, 10,000 shots give ±0.005. This is why quantum results are reported with error bars, and why hardware time is spent in thousands of shots.</p>
+</section>
+
+<section>
+<h2 id="repeat"><span class="step-h"><span class="n">6</span>Repeated tries: "at least once"</span></h2>
+<p class="learn">Many quantum algorithms succeed only with some probability p per run, and you simply run them again. The chance that k independent runs all fail is (1 − p)<sup>k</sup>, so</p>
+<div class="key"><div class="formula">P(at least one success in k runs) = 1 − (1 − p)<sup>k</sup></div></div>
+<p class="learn">Even a modest p becomes near-certainty quickly: p = 0.4 gives 0.92 after 5 runs and 0.994 after 10. Shor's algorithm (page 24) and Simon's (page 21) are run this way.</p>
+<div class="w" data-w="atleast"><div class="wt">How many tries do you need?</div></div>
+</section>
+
+<section>
+<h2 id="worked">Worked example, every step</h2>
+<p>A qubit has amplitudes α = 1/√5 (outcome 0, score +1) and β = −2i/√5 (outcome 1, score −1). Find the probabilities, E[X], the variance, and how many shots give ±0.01 accuracy on P(0).</p>
+<div class="reveal">
+<div class="s"><span class="lab">P(0)</span>|1/√5|² = 1/5 = 0.2</div>
+<div class="s"><span class="lab">P(1)</span>|−2i/√5|² = |−2i|²/5 = 4/5 = 0.8. Check: 0.2 + 0.8 = 1 ✓</div>
+<div class="s"><span class="lab">E[X]</span>(+1)(0.2) + (−1)(0.8) = −0.6. Negative, because the −1 outcome is more likely ✓</div>
+<div class="s"><span class="lab">Variance</span>X² is always 1, so E[X²] = 1. Var = 1 − (−0.6)² = 1 − 0.36 = 0.64, σ = 0.8.</div>
+<div class="s"><span class="lab">Shots for ±0.01</span>√(0.2 × 0.8/N) = 0.01 → 0.16/N = 0.0001 → N = 1,600 shots.</div>
+<div class="s"><span class="lab">Notice</span>The phase −i on β changed nothing here. Phases only matter when amplitudes are combined before measuring (page 03).</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where this shows up</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🩺</span><h3>Medical screening</h3><p>Screening programmes are designed around Bayes: a positive first test is followed by a second, more specific test, because with a rare condition most first positives are false.</p></div>
+<div class="card app"><span class="ico">📊</span><h3>Polls and A/B tests</h3><p>An exit poll of 2,500 people has a margin of about ±2% because √(0.25/2500) = 0.01 and pollsters quote about two standard errors. The same rule tells a website how many visitors it needs to trust a new button.</p></div>
+<div class="card app"><span class="ico">🌦️</span><h3>Weather forecasts</h3><p>"70% chance of rain" means: on days like this, it rained on about 70% of them. Forecast services check exactly that, the same way you check a quantum device against its predicted distribution.</p></div>
+<div class="card app"><span class="ico">⚛️</span><h3>Every quantum experiment</h3><p>A result from real hardware is a histogram of counts. Turning it into an answer, with honest error bars, is applied probability.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Confusing P(A | B) with P(B | A), as in the hook.</span></div>
+<div class="trap"><span class="x">✗</span><span>Adding probabilities of events that can happen together without subtracting the overlap.</span></div>
+<div class="trap"><span class="x">✗</span><span>Multiplying probabilities of events that are not independent.</span></div>
+<div class="trap"><span class="x">✗</span><span>Squaring an amplitude instead of its size, or forgetting to check the probabilities add to 1. If amplitudes (1, 1) give 1 + 1 = 2, divide each by √2.</span></div>
+<div class="trap"><span class="x">✗</span><span>Expecting to see the expected value. E[X] = −0.6 never appears in a single shot; each shot gives +1 or −1.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"Two fair dice are rolled. What is the probability that at least one shows a 6?","num":0.305556,"tol":0.002,"why":"P(no 6 on either) = (5/6)² = 25/36, so P(at least one) = 11/36 ≈ 0.306.","hint":"Use NOT: work out 'no six at all' first."},
+{"lvl":"Warm-up","q":"A qubit has amplitudes (3 − i)/√20 and β for outcome 1. What is |β|²?","num":0.5,"tol":0.001,"why":"|3 − i|² = 10, so P(0) = 10/20 = ½ and P(1) = 1 − ½ = ½.","hint":"The two probabilities add to 1."},
+{"lvl":"Core","q":"Outcome 0 scores +1 and outcome 1 scores −1. P(0) = 0.85. What is E[X]?","num":0.7,"tol":0.001,"why":"0.85 − 0.15 = 0.7.","hint":"P(0) − P(1)."},
+{"lvl":"Core","q":"With p = 0.5, roughly how many shots give a typical error of 0.025?","opts":["40","400","4,000","40,000"],"a":1,"why":"√(0.25/N) = 0.025 → 0.25/N = 0.000625 → N = 400.","hint":"Solve √(p(1−p)/N) = 0.025."},
+{"lvl":"Core","q":"A run succeeds with probability ⅓. How many runs do you need for at least a 95% chance of one success?","num":8,"tol":0,"why":"1 − (2/3)^k ≥ 0.95 needs (2/3)^k ≤ 0.05. (2/3)^7 ≈ 0.059, (2/3)^8 ≈ 0.039, so k = 8.","hint":"Try k = 7 and k = 8."},
+{"lvl":"Stretch","q":"A machine flags faulty chips. 2% of chips are faulty. It flags 95% of faulty chips and 4% of good ones. A chip is flagged. What is the probability it is faulty?","num":0.326460,"tol":0.004,"why":"P(flag) = 0.02 × 0.95 + 0.98 × 0.04 = 0.019 + 0.0392 = 0.0582. P(faulty | flag) = 0.019/0.0582 ≈ 0.326.","hint":"Work out P(flagged) first, then Bayes."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in code</h2>
+<pre>import numpy as np
+amp = np.array([1, -2j])/np.sqrt(5)
+p = np.abs(amp)**2                    # [0.2 0.8]
+x = np.array([+1, -1])
+E = (x*p).sum(); Var = (x**2*p).sum() - E**2
+print(p, E, Var)                      # [0.2 0.8] -0.6 0.64
+rng = np.random.default_rng(1)
+shots = rng.choice([0, 1], size=1600, p=p)
+print((shots == 0).mean())            # close to 0.2, within about 0.01</pre>
+</section>
+
+<script>
+(() => {
+const {el, num} = QL;
+QL.def("crowd", (h) => {
+  const cv = el("canvas"); h.append(cv);
+  let prev = 1, acc = 99; const out = el("div", {class: "readout"});
+  const draw = () => {
+    const w = h.clientWidth - 28, cols = 40, rows = 25, s = w / cols, dpr = devicePixelRatio || 1; cv.width = w * dpr; cv.height = rows * s * dpr; cv.style.width = w + "px"; cv.style.height = rows * s + "px";
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, rows * s);
+    const N = 1000, ill = Math.round((N * prev) / 1000), tp = Math.round((ill * acc) / 100), fp = Math.round(((N - ill) * (100 - acc)) / 100);
+    const kinds = []; for (let i = 0; i < N; i++) kinds.push(i < tp ? "tp" : i < ill ? "fn" : i < ill + fp ? "fp" : "tn");
+    const rng = QL.rng(5); for (let i = N - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
+    const col = {tp: QL.css("--warn"), fn: QL.css("--minus"), fp: QL.css("--touch"), tn: QL.css("--rule")};
+    kinds.forEach((k, i) => { g.fillStyle = col[k]; g.beginPath(); g.arc((i % cols) * s + s / 2, Math.floor(i / cols) * s + s / 2, s * 0.36, 0, 7); g.fill(); });
+    out.innerHTML = `<b style="color:var(--warn)">●</b> ill and positive: ${tp} &nbsp; <b style="color:var(--touch)">●</b> healthy but positive: ${fp} &nbsp; <b style="color:var(--minus)">●</b> ill but missed: ${ill - tp}<br>Of the ${tp + fp} people who test positive, <b>${tp}</b> are ill: P(ill | positive) = ${tp}/${tp + fp} ≈ <b>${num(tp / Math.max(1, tp + fp) * 100, 1)}%</b>`;
+  };
+  const sp = el("input", {type: "range", min: 1, max: 200, value: 1}), sa = el("input", {type: "range", min: 80, max: 100, value: 99, step: 0.5});
+  const lp = el("output"), la = el("output");
+  sp.oninput = () => { prev = +sp.value; lp.textContent = prev + " in 1,000"; draw(); }; sa.oninput = () => { acc = +sa.value; la.textContent = acc + "%"; draw(); };
+  h.append(el("label", {}, "how common", sp, lp), el("label", {}, "test accuracy", sa, la), out);
+  lp.textContent = "1 in 1,000"; la.textContent = "99%"; new ResizeObserver(draw).observe(h); document.addEventListener("ql:theme", draw); draw();
+});
+
+QL.def("born", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap);
+  const L = el("div"), R = el("div"); wrap.append(L, R);
+  const f = QL.fig(L, {xmin: -1.1, xmax: 1.1, ymin: -1.1, ymax: 1.1, maxH: 260});
+  let th = Math.atan2(2, 1), phi = -Math.PI / 2;
+  const out = el("div", {class: "readout"}), bars = el("div"); R.append(bars);
+  f.onDraw = () => { f.axes("real", "imag"); f.circle(0, 0, 1, "--rule");
+    const a = Math.cos(th), b = [Math.sin(th) * Math.cos(phi), Math.sin(th) * Math.sin(phi)];
+    f.arrow(0, 0, a, 0, "--plus", 3); f.arrow(0, 0, b[0], b[1], "--im", 3); f.dot(b[0], b[1], "--im", 7, true); f.text("α", a / 2, 0.1, "--plus", {bold: true}); f.text("β", b[0] * 0.6 + 0.1, b[1] * 0.6, "--im", {bold: true}); };
+  const upd = () => { f.redraw(); const p0 = Math.cos(th) ** 2; QL.probBars(bars, [p0, 1 - p0], ["0", "1"], {h: 170, max: 1, values: true});
+    out.innerHTML = `α = ${num(Math.cos(th), 3)}, β = ${QL.cnice([Math.sin(th) * Math.cos(phi), Math.sin(th) * Math.sin(phi)], 3)}<br>P(0) = |α|² = <b class="probc">${num(p0, 3)}</b>, P(1) = |β|² = <b class="probc">${num(1 - p0, 3)}</b>, sum = 1`; };
+  f.handle(() => [Math.sin(th) * Math.cos(phi), Math.sin(th) * Math.sin(phi)], (p) => { const r = Math.min(1, Math.hypot(p[0], p[1])); th = Math.asin(r); phi = Math.atan2(p[1], p[0]); upd(); });
+  h.append(out, el("p", {class: "cap"}, "Drag β (magenta). Its length sets the split; α (blue) adjusts so the two probabilities add to 1. Spin β round at a fixed length: the bars do not move, because the phase is invisible to this measurement."));
+  upd();
+});
+
+QL.def("seesaw", (h) => {
+  const f = QL.fig(h, {xmin: -0.5, xmax: 5.5, ymin: -0.5, ymax: 1.3, aspect: 0.42});
+  let p = [0.1, 0.4, 0.2, 0.3]; const xs = [1, 2, 3, 4];
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => { const E = xs.reduce((s, x, i) => s + x * p[i], 0);
+    f.line(0.4, 0, 4.6, 0, "--ink", 3); f.poly([[E, 0], [E - 0.15, -0.3], [E + 0.15, -0.3]], null, "--touch");
+    xs.forEach((x, i) => { f.poly([[x - 0.3, 0.03], [x + 0.3, 0.03], [x + 0.3, 0.03 + p[i] * 2], [x - 0.3, 0.03 + p[i] * 2]], null, "--prob"); f.text("x = " + x, x, -0.2, "--muted", {size: 12}); f.text(num(p[i], 2), x, 0.13 + p[i] * 2, "--ink", {size: 12}); });
+    const E2 = xs.reduce((s, x, i) => s + x * x * p[i], 0);
+    out.innerHTML = `E[X] = ${xs.map((x, i) => x + "·" + num(p[i], 2)).join(" + ")} = <b>${num(E, 3)}</b> &nbsp; Var = ${num(E2, 3)} − ${num(E, 3)}² = <b>${num(E2 - E * E, 3)}</b>`; };
+  xs.forEach((x, i) => f.handle(() => [x, 0.03 + p[i] * 2], (q) => { const nv = Math.max(0, Math.min(1, (q[1] - 0.03) / 2)); const rest = p.reduce((s, v, j) => s + (j === i ? 0 : v), 0) || 1e-9; p = p.map((v, j) => (j === i ? nv : (v / rest) * (1 - nv))); }));
+  h.append(out, el("p", {class: "cap"}, "Drag the top of any bar; the others shrink or grow so the total stays 1. The blue triangle is where the plank balances: the expected value."));
+  f.redraw();
+});
+
+QL.def("shots", (h) => {
+  const f = QL.fig(h, {xmin: 0, xmax: 1, ymin: 0, ymax: 1, aspect: 0.48});
+  let p = 0.3, hist = [], rng = QL.rng(11);
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => { const N = hist.length; f.line(0, p, 1, p, "--touch", 1.5, [5, 4]); f.text("true p = " + num(p, 2), 0.86, p + 0.05, "--touch", {size: 12});
+    if (N > 1) { const pts = []; let c = 0; const se = []; hist.forEach((x, i) => { c += x; const n = i + 1; pts.push([Math.log10(n) / Math.log10(Math.max(10, N)), c / n]); });
+      const env = (s) => { const q = []; for (let i = 1; i <= 60; i++) { const n = Math.max(1, Math.round(Math.pow(Math.max(10, N), i / 60))); q.push([Math.log10(n) / Math.log10(Math.max(10, N)), p + s * Math.sqrt((p * (1 - p)) / n)]); } return q; };
+      f.poly(env(1), "--rule", null, 1, false); f.poly(env(-1), "--rule", null, 1, false); f.poly(pts, "--prob", null, 2.2, false); }
+    f.text("shots (log scale) →", 0.5, 0.04, "--muted", {size: 12}); };
+  const add = (k) => { for (let i = 0; i < k; i++) hist.push(rng() < p ? 1 : 0); const N = hist.length, est = hist.reduce((s, x) => s + x, 0) / N;
+    out.innerHTML = `${N.toLocaleString()} shots: estimate ${num(est, 4)}, off by ${num(Math.abs(est - p), 4)}; expected error ≈ √(p(1−p)/N) = ${num(Math.sqrt((p * (1 - p)) / N), 4)}`; f.redraw(); };
+  const sp = el("input", {type: "range", min: 1, max: 99, value: 30}); sp.oninput = () => { p = +sp.value / 100; hist = []; f.redraw(); out.textContent = ""; };
+  h.append(el("label", {}, "true P(1)", sp), el("div", {class: "row"}, el("button", {class: "btn", onclick: () => add(10)}, "+10 shots"), el("button", {class: "btn", onclick: () => add(100)}, "+100"), el("button", {class: "btn primary", onclick: () => add(1000)}, "+1,000"), el("button", {class: "btn", onclick: () => { hist = []; rng = QL.rng(Math.floor(Math.random() * 1e6)); f.redraw(); out.textContent = ""; }}, "Restart")), out,
+    el("p", {class: "cap"}, "Green: the running fraction of 1s. Grey: one standard error either side of the truth. The green line wanders a lot at first, then settles inside the narrowing band."));
+  add(10);
+});
+
+QL.def("atleast", (h) => {
+  const bars = el("div"); let p = 0.4;
+  const out = el("div", {class: "readout"});
+  const upd = () => { const ks = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20]; QL.probBars(bars, ks.map((k) => 1 - Math.pow(1 - p, k)), ks.map((k) => k + ""), {h: 120, max: 1, values: true, fmt: (v) => num(v, 2)}); const need = Math.ceil(Math.log(0.01) / Math.log(1 - p)); out.innerHTML = `success per run p = ${num(p, 2)}; runs needed for 99% confidence: <b>${need}</b>`; };
+  const sp = el("input", {type: "range", min: 2, max: 90, value: 40}); sp.oninput = () => { p = +sp.value / 100; upd(); };
+  h.append(el("label", {}, "p per run", sp), bars, out, el("p", {class: "cap"}, "Bar k is the chance of at least one success in k runs."));
+  upd();
+});
+})();
+</script>

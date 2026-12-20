@@ -1,376 +1,361 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Trigonometry refresher</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<style>
-.cnav{--cn-ink:#1b2430;--cn-mut:#566275;--cn-bg:#f5f7fb;--cn-rule:#d3dae4;--cn-a:#1d5bbd;
- display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
- color:var(--cn-mut);background:var(--cn-bg);border-bottom:1px solid var(--cn-rule);
- padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.cnav:not(.bottom){margin-bottom:22px}
-.cnav.bottom{border-bottom:0;border-top:1px solid var(--cn-rule);margin-top:32px}
-.cnav a{color:var(--cn-a);text-decoration:none}.cnav a:hover{text-decoration:underline}
-.cnav a:focus-visible{outline:2px solid var(--cn-a);outline-offset:2px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}}
-:root[data-theme="dark"] .cnav{--cn-ink:#e4e9f0;--cn-mut:#9aa7b9;--cn-bg:#161d27;--cn-rule:#2c3644;--cn-a:#7eb0ff}
-</style>
-
-<style>
-/* Toolkit pages: one reading column; colour carries meaning throughout: cos / real part = blue, sin / imaginary part = magenta, angle / phase = amber. */
-:root{
-  --bg:#f4f6f9; --paper:#ffffff; --ink:#1a2330; --muted:#59667a; --line:#d6dde6; --soft:#eef2f7;
-  --cos:#1d5bbd; --sin:#b02c68; --ang:#b8690f; --ok:#1e7a4a; --bad:#b3261e;
-  --cos-soft:#e3ecfb; --sin-soft:#f8e3ec; --ang-soft:#fbeedd; --ok-soft:#e1f2e8; --bad-soft:#fbe4e2;
-  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
-  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
-  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0f141b; --paper:#161d27; --ink:#e4e9f0; --muted:#9aa7b9; --line:#2c3644; --soft:#1b2330;
-  --cos:#7eb0ff; --sin:#f28ab9; --ang:#f0aa5a; --ok:#6fd39d; --bad:#ff8f86;
-  --cos-soft:#1c2b45; --sin-soft:#3a1c2b; --ang-soft:#3a2a16; --ok-soft:#163323; --bad-soft:#3b1a18; color-scheme:dark}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
-.wrap{max-width:44rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px 40px;display:flex;flex-direction:column;gap:38px}
-header{display:flex;flex-direction:column;gap:10px}
-section{display:flex;flex-direction:column;gap:12px;min-width:0}
-h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
-h1{font-size:clamp(2rem,7vw,2.7rem)}
-h2{font-size:1.45rem}
-h3{font-size:1.1rem;margin-top:6px}
-p{margin:0}
-ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:6px}
-a{color:var(--cos)}
-a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cos);outline-offset:2px;border-radius:4px}
-.eyebrow{font:500 .76rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.lede{color:var(--muted);font-size:1.07rem}
-.m{font-family:var(--mono);font-size:.92em;white-space:nowrap}
-.c{color:var(--cos);font-weight:600}.s{color:var(--sin);font-weight:600}.a{color:var(--ang);font-weight:600}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
-.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.key{background:var(--ok-soft);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:12px 14px}
-.warn{background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:12px 14px}
-.why{background:var(--ang-soft);border-left:4px solid var(--ang);border-radius:0 10px 10px 0;padding:12px 14px}
-.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
-table{border-collapse:collapse;width:100%;font-size:.94rem}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-tr:last-child td{border-bottom:0}
-th{font:500 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
-td.sym{font-family:var(--mono)}
-td.say{font-style:italic}
-.steps{font-family:var(--mono);font-size:.86rem;line-height:1.8;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--cos);border-radius:0 10px 10px 0;padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
-.steps .n{font-family:var(--body);color:var(--muted);font-size:.9rem}
-.formula{font-family:var(--mono);font-size:clamp(1.05rem,4.6vw,1.6rem);text-align:center;padding:20px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-x:auto;text-wrap:balance}
-.aloud{color:var(--muted);text-align:center;margin-top:-4px}
-.aloud b{color:var(--ink)}
-figure{margin:0;display:flex;flex-direction:column;gap:8px}
-figcaption{font-size:.92rem;color:var(--muted)}
-svg{display:block;width:100%;height:auto}
-svg text{font-family:var(--mono);fill:var(--ink)}
-svg .mut{fill:var(--muted)}
-.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.ctl label{font-family:var(--mono);font-size:.92rem}
-.ctl input[type=range]{flex:1 1 200px;min-width:0;accent-color:var(--ang)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-button{font:500 .86rem var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
-button:hover{border-color:var(--ang)}
-button[aria-pressed=true]{background:var(--ang-soft);border-color:var(--ang)}
-.readout{font-family:var(--mono);font-size:.9rem;line-height:1.7;background:var(--soft);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre}
-details{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-summary{cursor:pointer;font-weight:700}
-details[open] summary{margin-bottom:10px}
-details>div{display:flex;flex-direction:column;gap:10px}
-pre{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font:400 .86rem/1.55 var(--mono)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:12px}
-.grid2>*{min-width:0}
-.box .m,.key .m,.warn .m,.why .m{white-space:normal}
-.pill{display:inline-block;font:600 .7rem var(--mono);letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);vertical-align:2px}
-.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.95rem}
-
-.box>*+*,.key>*+*,.warn>*+*,.why>*+*{margin-top:8px}
-.key ul,.warn ul{margin-top:6px}
-
-</style><style>
-.ex{display:flex;flex-direction:column;gap:12px}
-.exq{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.exq .lvl{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 8px;align-self:flex-start}
-.lvl.w{background:var(--ok-soft);color:var(--ok)}.lvl.c{background:var(--cos-soft);color:var(--cos)}.lvl.s{background:var(--sin-soft);color:var(--sin)}
-.exq details{padding:8px 12px}
-.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
-.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;min-width:0}
-.bars i{display:block;width:100%;background:var(--cos);border-radius:3px 3px 0 0}
-.bars i.hl{background:var(--ang)}
-.bars i.neg{background:var(--sin)}
-.bars span{font:500 .62rem var(--mono);color:var(--muted)}
-</style>
-</head><body>
-<nav class="cnav" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part A · Concept 01 of 30</span></div><div><a href="../02-complex-numbers/">Complex numbers →</a></div></nav>
-<div class="wrap">
-<header>
-  <div class="eyebrow">Concept 01 · Part A · Toolkit</div>
-  <h1 id="trigonometry-refresher">Trigonometry refresher</h1>
-  <p class="lede">Sines and cosines show up in every part of quantum computing: the amplitudes cos(θ/2) and sin(θ/2) on the Bloch sphere, the rotation matrices, the probabilities cos², and Euler's e<sup>iθ</sup> = cos θ + i sin θ. This page rebuilds the trigonometry you need: the unit circle, radians, the special values, and the four identities that keep coming back.</p>
-  <div class="toc"><a href="#circle">Unit circle</a><a href="#radians">Radians</a><a href="#values">Special values</a><a href="#symmetry">Symmetries</a><a href="#addition">Addition formulas</a><a href="#half">Half-angle</a><a href="#rotation">Rotation matrix</a><a href="#where">Where it shows up</a><a href="#exercises">Exercises</a></div>
+<title>01 Trigonometry: angles, circles and waves · Quantum Learning Lab</title>
+<meta name="description" content="Every amplitude, rotation and phase in quantum computing is built from cos and sin. This page rebuilds them from a wheel, so you can see each formula instead of memorising it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22none%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3Cpath d=%22M8 8L12 3%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/ql.css">
+<script src="../../assets/ql.js"></script>
+</head>
+<body data-page="01">
+<div class="bar">
+<a class="home" href="../../../">QLL</a>
+<span class="where">01 · Trigonometry: angles, circles and waves</span>
+<a class="iconbtn" href="../../../search.html" aria-label="Search" style="display:grid;place-items:center;text-decoration:none">⌕</a>
+<div class="mode" role="group" aria-label="Reading mode"><button data-mode="learn">Learn</button><button data-mode="revise">Revise</button></div>
+<button class="iconbtn" data-theme-toggle aria-label="Colour theme"></button>
+</div>
+<main>
+<header class="page">
+<span class="part">Part A: Maths toolkit · page 01 of 30</span>
+<h1>Trigonometry: angles, circles and waves</h1>
+<p class="lede">Every amplitude, rotation and phase in quantum computing is built from cos and sin. This page rebuilds them from a wheel, so you can see each formula instead of memorising it.</p>
 </header>
-
-<section id="symbols">
-  <h2 id="symbols-on-this-page">Symbols on this page</h2>
-  <div class="scroll"><table>
-    <tr><th>Symbol</th><th>Say it</th><th>Meaning</th></tr>
-    <tr><td class="sym">θ, φ</td><td class="say">theta, phi</td><td>Names for angles. On the Bloch sphere θ is the angle down from the north pole and φ the angle around the equator.</td></tr>
-    <tr><td class="sym">π</td><td class="say">pi</td><td>≈ 3.14159. Half a turn is π radians, which is 180°.</td></tr>
-    <tr><td class="sym">rad, °</td><td class="say">radians, degrees</td><td>Two units for angles. A full turn is 2π rad = 360°.</td></tr>
-    <tr><td class="sym">cos θ, sin θ</td><td class="say">cos theta, sine theta</td><td>The x and y coordinates of the point at angle θ on the unit circle.</td></tr>
-    <tr><td class="sym">tan θ</td><td class="say">tan theta</td><td>sin θ / cos θ: the slope of the line at angle θ.</td></tr>
-    <tr><td class="sym">sin²θ</td><td class="say">sine squared theta</td><td>(sin θ)². <b>Not</b> sin(θ²).</td></tr>
-    <tr><td class="sym">sin⁻¹, arcsin</td><td class="say">arc sine</td><td>The inverse function: the angle whose sine is a given number. <b>Not</b> 1/sin.</td></tr>
-  </table></div>
+<aside class="revise" aria-label="Revise in five minutes">
+<h2>Revise in 5 minutes</h2>
+<div class="rv-body"><ul><li>A point at angle θ on the unit circle is (cos θ, sin θ): cos is how far right, sin is how far up.</li><li>cos²θ + sin²θ = 1 for every angle, because the point is always 1 from the centre.</li><li>Radians measure angle by arc length: a full turn is 2π, half a turn is π, so multiply degrees by π/180.</li><li>sin(a + b) = sin a cos b + cos a sin b and cos(a + b) = cos a cos b − sin a sin b. Never split sin(a + b) into sin a + sin b.</li><li>Half-angle: cos²(θ/2) = (1 + cos θ)/2. On the Bloch sphere this is P(0) = (1 + z)/2.</li><li>Rotating a point by b is multiplying by the matrix [[cos b, −sin b], [sin b, cos b]].</li></ul>
+<div class="fx"><div>cos²θ + sin²θ = 1<small>cos squared theta plus sine squared theta equals one</small></div><div>θ<sub>rad</sub> = θ<sub>deg</sub> × π/180<small>radians are degrees times pi over one-eighty</small></div><div>cos²(θ/2) = (1 + cos θ)/2<small>cos squared of half theta is one plus cos theta, over two</small></div></div></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
+<div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
+</aside>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#triangle">Start from a right triangle</a></li><li><a href="#circle">The unit circle: every angle at once</a></li><li><a href="#radians">Radians: measure an angle by the length of its arc</a></li><li><a href="#special">The special values worth knowing by heart</a></li><li><a href="#symmetry">Symmetries: any angle from a small one</a></li><li><a href="#addition">The addition formulas</a></li><li><a href="#half">The half-angle formulas, and why the Bloch sphere loves them</a></li><li><a href="#rotation">Turning a point is multiplying by a matrix</a></li><li><a href="#worked">Worked example, every step shown</a></li><li><a href="#uses">Where you meet this in real life</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Check it in code</a></li></ol></nav>
+<section class="hook">
+<p>You are on a giant wheel of radius 1 metre (a toy one). It turns at a steady speed. How high are you, and how far to the side, at any moment?</p>
+<p>Your height traces a smooth wave. That wave is <b>sin</b>. Your sideways position traces another wave, shifted by a quarter turn. That one is <b>cos</b>. Press Play and watch the wheel draw them.</p>
+<div class="w wide" data-w="wheel-wave"><div class="wt">The wheel draws the waves</div></div>
 </section>
 
-<section id="basics">
-  <h2 id="back-to-basics-the-right-triangle">Back to basics: the right triangle</h2>
-  <p>School trigonometry starts with a right-angled triangle. For an angle θ in it:</p>
-  <div class="grid2">
-    <figure>
-      <svg viewBox="0 0 330 190" role="img" aria-label="A right triangle with hypotenuse 1, adjacent side cos theta and opposite side sin theta">
-        <polygon points="30,160 250,160 250,40" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/>
-        <polyline points="236,160 236,146 250,146" fill="none" stroke="var(--muted)"/>
-        <line x1="30" y1="160" x2="250" y2="160" stroke="var(--cos)" stroke-width="4"/>
-        <line x1="250" y1="160" x2="250" y2="40" stroke="var(--sin)" stroke-width="4"/>
-        <path d="M70,160 A40,40 0 0 0 65.2,141" fill="none" stroke="var(--ang)" stroke-width="2.5"/>
-        <text x="78" y="152" style="fill:var(--ang)">θ</text>
-        <text x="100" y="90" transform="rotate(-28 100 90)" font-size="13">hypotenuse = 1</text>
-        <text x="80" y="182" font-size="13" style="fill:var(--cos)">adjacent = cos θ</text>
-        <text x="258" y="98" font-size="13" style="fill:var(--sin)">opposite</text>
-        <text x="258" y="116" font-size="13" style="fill:var(--sin)">= sin θ</text>
-      </svg>
-      <figcaption>With hypotenuse 1, the two short sides <i>are</i> cos θ and sin θ.</figcaption>
-    </figure>
-    <div class="box">
-      <p><b>SOH-CAH-TOA</b></p>
-      <p class="m"><span class="s">sin θ</span> = opposite / hypotenuse</p>
-      <p class="m"><span class="c">cos θ</span> = adjacent / hypotenuse</p>
-      <p class="m">tan θ = opposite / adjacent = sin θ / cos θ</p>
-      <p>Make the hypotenuse length 1 and the fractions disappear: the sides are simply cos θ and sin θ. Pythagoras (a² + b² = c²) then gives the most used identity of all:</p>
-      <p class="m" style="font-size:1.1rem"><span class="c">cos²θ</span> + <span class="s">sin²θ</span> = 1</p>
-    </div>
-  </div>
+<section class="learn">
+<h2 id="triangle"><span class="step-h"><span class="n">1</span><span>Start from a right triangle</span></span></h2>
+<p>School trigonometry starts with a right-angled triangle. Pick one of the sharp angles and call it θ ("theta"). Three ratios of its sides get names:</p>
+<div class="key">
+<div class="formula">sin θ = <span class="frac"><span>opposite</span><span>hypotenuse</span></span> &nbsp; cos θ = <span class="frac"><span>adjacent</span><span>hypotenuse</span></span> &nbsp; tan θ = <span class="frac"><span>sin θ</span><span>cos θ</span></span></div>
+<p class="say">sine is opposite over hypotenuse, cos is adjacent over hypotenuse (SOH-CAH-TOA)</p>
+</div>
+<p>Make the hypotenuse exactly 1 and the fractions disappear: the two short sides <i>are</i> cos θ and sin θ. Pythagoras (a² + b² = c²) then gives the identity you will use more than any other:</p>
+<div class="key"><div class="formula">cos²θ + sin²θ = 1</div><p class="say">cos squared theta plus sine squared theta equals one</p></div>
+<p>The little ² sits on the function: <b>sin²θ means (sin θ)²</b>, not sin(θ²).</p>
 </section>
 
-<section id="circle">
-  <h2 id="the-unit-circle-trigonometry-for-every-angle">The unit circle: trigonometry for every angle</h2>
-  <p>A triangle only allows angles between 0° and 90°. The <b>unit circle</b> (radius 1, centre at the origin) removes that limit: walk anticlockwise from the point (1, 0) through an angle θ. The point you land on <i>defines</i> cos θ and sin θ:</p>
-  <div class="formula">point at angle θ = (<span class="c">cos θ</span>, <span class="s">sin θ</span>)</div>
-  <p class="aloud">Say: <b>"cos theta is how far right, sin theta is how far up."</b></p>
-  <figure>
-    <svg id="uc" viewBox="0 0 320 320" style="max-width:380px;margin:0 auto" role="img" aria-label="Interactive unit circle showing the point at the chosen angle with its cosine and sine">
-      <line x1="20" y1="160" x2="300" y2="160" stroke="var(--muted)"/>
-      <line x1="160" y1="20" x2="160" y2="300" stroke="var(--muted)"/>
-      <circle cx="160" cy="160" r="120" fill="none" stroke="var(--line)" stroke-width="2"/>
-      <text x="284" y="152" class="mut">1</text><text x="24" y="152" class="mut">−1</text>
-      <text x="166" y="34" class="mut">1</text><text x="166" y="296" class="mut">−1</text>
-      <text x="236" y="60" class="mut">I: + +</text><text x="34" y="60" class="mut">II: − +</text>
-      <text x="30" y="270" class="mut">III: − −</text><text x="232" y="270" class="mut">IV: + −</text>
-      <path id="ucArc" fill="none" stroke="var(--ang)" stroke-width="3"/>
-      <line id="ucCos" x1="160" y1="160" stroke="var(--cos)" stroke-width="5" stroke-linecap="round"/>
-      <line id="ucSin" stroke="var(--sin)" stroke-width="5" stroke-linecap="round"/>
-      <line id="ucRad" x1="160" y1="160" stroke="var(--ink)" stroke-width="2"/>
-      <circle id="ucDot" r="7" fill="var(--ang)"/>
-    </svg>
-    <div class="ctl"><label for="ucR">θ = <span id="ucDeg">60</span>°</label><input id="ucR" type="range" min="0" max="360" step="1" value="60" aria-label="angle in degrees"></div>
-    <div class="chips" id="ucChips"></div>
-    <div class="readout" id="ucOut" aria-live="polite"></div>
-    <figcaption>Drag the angle. The blue bar is cos θ (horizontal), the magenta bar is sin θ (vertical). The quadrant labels show the signs of (cos, sin).</figcaption>
-  </figure>
-  <div class="key"><b>Three facts to read straight off the circle</b>
-    <ul>
-      <li>cos θ and sin θ are always between −1 and 1.</li>
-      <li>cos²θ + sin²θ = 1 for every θ: the point is always at distance 1 from the centre.</li>
-      <li>Going once round (θ → θ + 2π) brings you back: cos and sin repeat every 2π.</li>
-    </ul>
-  </div>
+<section>
+<h2 id="circle"><span class="step-h"><span class="n">2</span><span>The unit circle: every angle at once</span></span></h2>
+<p class="learn">A triangle only allows angles between 0° and 90°. The unit circle (radius 1, centre at the origin) removes that limit. Start at the point (1, 0), walk anticlockwise through an angle θ, and read off where you land:</p>
+<div class="key"><div class="formula">point at angle θ = (cos θ, sin θ)</div><p class="say">cos theta is how far right, sin theta is how far up</p></div>
+<div class="w" data-w="unit-circle"><div class="wt">Drag the point round the circle</div></div>
+<p class="learn">Three facts you can read straight off this picture:</p>
+<ul class="learn">
+<li>cos θ and sin θ always lie between −1 and 1.</li>
+<li>cos²θ + sin²θ = 1 for every θ, because the point is always at distance 1 from the centre.</li>
+<li>One full turn brings you back, so both repeat every 360°. Going clockwise means a negative angle.</li>
+</ul>
+<p class="learn">The signs follow the quarter (quadrant) you are in: right and up is (+, +), left and up is (−, +), left and down is (−, −), right and down is (+, −).</p>
 </section>
 
-<section id="radians">
-  <h2 id="radians-the-unit-the-maths-uses">Radians: the unit the maths uses</h2>
-  <p>A radian measures an angle by the <b>arc length</b> it cuts out of the unit circle. The whole circumference is 2π, so a full turn is 2π radians.</p>
-  <div class="formula">360° = 2π rad   ·   180° = π rad</div>
-  <div class="steps">degrees → radians:  multiply by π/180      90° × π/180 = π/2
-radians → degrees:  multiply by 180/π      π/4 × 180/π = 45°
-<span class="n">Handy anchors: π/2 = quarter turn, π = half turn, 2π = full turn.</span></div>
-  <div class="warn"><b>Calculators and NumPy use radians.</b> <span class="m">np.cos(90)</span> is the cosine of 90 <i>radians</i> (≈ −0.448), not of 90°. Write <span class="m">np.cos(np.pi/2)</span> or <span class="m">np.cos(np.deg2rad(90))</span>.</div>
+<section>
+<h2 id="radians"><span class="step-h"><span class="n">3</span><span>Radians: measure an angle by the length of its arc</span></span></h2>
+<p class="learn">Degrees split a turn into 360 pieces for historical reasons. Mathematics uses a natural unit instead: lay a string of length 1 along the edge of the unit circle. The angle it covers is <b>1 radian</b> (about 57.3°). The whole edge has length 2π, so a full turn is 2π radians.</p>
+<div class="w" data-w="radian-string"><div class="wt">Wrap strings of length 1 round the circle</div></div>
+<div class="key">
+<div class="formula">360° = 2π rad &nbsp;&nbsp; 180° = π rad</div>
+<p>degrees → radians: multiply by π/180, so 90° → π/2. radians → degrees: multiply by 180/π, so π/6 → 30°.</p>
+</div>
+<p class="warn"><b>Calculators and code use radians.</b> <code>np.cos(90)</code> is the cosine of 90 radians (≈ −0.448), not of 90°. Write <code>np.cos(np.pi/2)</code> or <code>np.cos(np.deg2rad(90))</code>.</p>
 </section>
 
-<section id="values">
-  <h2 id="the-special-values-worth-knowing-by-heart">The special values worth knowing by heart</h2>
-  <div class="scroll"><table>
-    <tr><th>θ (rad)</th><th>θ (°)</th><th>cos θ</th><th>sin θ</th><th>Where you meet it</th></tr>
-    <tr><td class="sym">0</td><td>0°</td><td class="sym c">1</td><td class="sym s">0</td><td>|0⟩, the north pole</td></tr>
-    <tr><td class="sym">π/8</td><td>22.5°</td><td class="sym c">≈ 0.924</td><td class="sym s">≈ 0.383</td><td>The mirror line of the Hadamard gate</td></tr>
-    <tr><td class="sym">π/6</td><td>30°</td><td class="sym c">√3/2 ≈ 0.866</td><td class="sym s">1/2</td><td>A 3/4 vs 1/4 measurement split</td></tr>
-    <tr><td class="sym">π/4</td><td>45°</td><td class="sym c">√2/2 = 1/√2 ≈ 0.707</td><td class="sym s">1/√2</td><td>The 1/√2 in |+⟩ and in H</td></tr>
-    <tr><td class="sym">π/3</td><td>60°</td><td class="sym c">1/2</td><td class="sym s">√3/2</td><td>Cube roots of unity</td></tr>
-    <tr><td class="sym">π/2</td><td>90°</td><td class="sym c">0</td><td class="sym s">1</td><td>e<sup>iπ/2</sup> = i, the equator</td></tr>
-    <tr><td class="sym">π</td><td>180°</td><td class="sym c">−1</td><td class="sym s">0</td><td>e<sup>iπ</sup> = −1, |1⟩, the Z gate</td></tr>
-    <tr><td class="sym">3π/2</td><td>270°</td><td class="sym c">0</td><td class="sym s">−1</td><td>e<sup>i3π/2</sup> = −i</td></tr>
-  </table></div>
-  <div class="why"><b>Memory trick for 0°, 30°, 45°, 60°, 90°.</b> The sines are √0/2, √1/2, √2/2, √3/2, √4/2, which is 0, 1/2, 0.707, 0.866, 1. The cosines are the same list read backwards.</div>
-  <p>Also note <span class="m">√2/2 = 1/√2</span>: multiply top and bottom of 1/√2 by √2. Both spellings are common.</p>
+<section>
+<h2 id="special"><span class="step-h"><span class="n">4</span><span>The special values worth knowing by heart</span></span></h2>
+<p class="learn">A handful of angles appear again and again. There is a trick for the first five: the sines are √0/2, √1/2, √2/2, √3/2, √4/2, which is 0, ½, 0.707, 0.866, 1. The cosines are the same list read backwards.</p>
+<div class="tablewrap"><table>
+<tr><th>θ</th><th>degrees</th><th>cos θ</th><th>sin θ</th><th>Where you meet it later</th></tr>
+<tr><td>0</td><td>0°</td><td>1</td><td>0</td><td>|0⟩, the north pole of the Bloch sphere</td></tr>
+<tr><td>π/8</td><td>22.5°</td><td>≈ 0.924</td><td>≈ 0.383</td><td>The mirror line of the Hadamard gate</td></tr>
+<tr><td>π/6</td><td>30°</td><td>√3/2 ≈ 0.866</td><td>½</td><td>Cube roots of unity, 120° steps</td></tr>
+<tr><td>π/4</td><td>45°</td><td>1/√2 ≈ 0.707</td><td>1/√2</td><td>The 1/√2 in |+⟩ and in H</td></tr>
+<tr><td>π/3</td><td>60°</td><td>½</td><td>√3/2</td><td>Hexagons, sixth roots of unity</td></tr>
+<tr><td>π/2</td><td>90°</td><td>0</td><td>1</td><td>e<sup>iπ/2</sup> = i; the equator of the sphere</td></tr>
+<tr><td>π</td><td>180°</td><td>−1</td><td>0</td><td>e<sup>iπ</sup> = −1; |1⟩; the Z gate</td></tr>
+<tr><td>3π/2</td><td>270°</td><td>0</td><td>−1</td><td>e<sup>i3π/2</sup> = −i</td></tr>
+</table></div>
+<p class="learn">√2/2 and 1/√2 are the same number: multiply top and bottom of 1/√2 by √2. Both spellings are common.</p>
+<div class="w" data-w="special-quiz"><div class="wt">Quick drill: where is this angle?</div></div>
 </section>
 
-<section id="symmetry">
-  <h2 id="symmetries-get-any-angle-from-a-small-one">Symmetries: get any angle from a small one</h2>
-  <p>Each rule is a reflection or a turn of the unit circle, so you can always check it by picturing the point.</p>
-  <div class="scroll"><table>
-    <tr><th>Rule</th><th>Picture</th></tr>
-    <tr><td class="sym">cos(−θ) = cos θ,  sin(−θ) = −sin θ</td><td>Mirror in the x-axis. Cos is <i>even</i>, sin is <i>odd</i>. This is why the complex conjugate of e<sup>iθ</sup> is e<sup>−iθ</sup>.</td></tr>
-    <tr><td class="sym">cos(θ + π) = −cos θ,  sin(θ + π) = −sin θ</td><td>A half turn flips both signs. Hence e<sup>i(θ+π)</sup> = −e<sup>iθ</sup>.</td></tr>
-    <tr><td class="sym">cos(π − θ) = −cos θ,  sin(π − θ) = sin θ</td><td>Mirror in the y-axis.</td></tr>
-    <tr><td class="sym">cos(π/2 − θ) = sin θ,  sin(π/2 − θ) = cos θ</td><td>Mirror in the 45° line swaps the coordinates.</td></tr>
-    <tr><td class="sym">cos(θ + 2π) = cos θ,  sin(θ + 2π) = sin θ</td><td>One full turn changes nothing (period 2π).</td></tr>
-  </table></div>
+<section>
+<h2 id="symmetry"><span class="step-h"><span class="n">5</span><span>Symmetries: any angle from a small one</span></span></h2>
+<p class="learn">Each rule below is a mirror or a turn of the circle. Pick one and watch the point move, so you can rebuild the rule when you forget it.</p>
+<div class="w" data-w="symmetry"><div class="wt">Mirror or turn the point</div></div>
+<div class="tablewrap"><table>
+<tr><th>Rule</th><th>Picture</th></tr>
+<tr><td>cos(−θ) = cos θ, sin(−θ) = −sin θ</td><td>Mirror in the x-axis. cos is "even", sin is "odd". This is why the conjugate of e<sup>iθ</sup> is e<sup>−iθ</sup>.</td></tr>
+<tr><td>cos(θ + π) = −cos θ, sin(θ + π) = −sin θ</td><td>Half turn: both signs flip. Hence e<sup>i(θ+π)</sup> = −e<sup>iθ</sup>.</td></tr>
+<tr><td>cos(π − θ) = −cos θ, sin(π − θ) = sin θ</td><td>Mirror in the y-axis.</td></tr>
+<tr><td>cos(π/2 − θ) = sin θ, sin(π/2 − θ) = cos θ</td><td>Mirror in the 45° line: the coordinates swap.</td></tr>
+<tr><td>cos(θ + 2π) = cos θ</td><td>A full turn changes nothing (period 2π).</td></tr>
+</table></div>
 </section>
 
-<section id="addition">
-  <h2 id="the-addition-formulas">The addition formulas</h2>
-  <p>These two formulas are the engine behind the double-angle and half-angle rules and the rotation matrix. On the <a href="../03-euler-and-phase/#add">e<sup>iθ</sup> page</a> you will see them fall out of e<sup>ia</sup>·e<sup>ib</sup> = e<sup>i(a+b)</sup> in two lines, so if you only remember that, you can rebuild them.</p>
-  <div class="formula">cos(a + b) = cos a cos b − sin a sin b</div>
-  <div class="formula">sin(a + b) = sin a cos b + cos a sin b</div>
-  <div class="warn"><b>The classic mistake.</b> sin(a + b) is <b>not</b> sin a + sin b. Check with a = b = 45°: sin 90° = 1, but sin 45° + sin 45° ≈ 1.414.</div>
-  <h3 id="set-b-a-the-double-angle-formulas">Set b = a: the double-angle formulas</h3>
-  <div class="steps">cos 2a = cos²a − sin²a
-       = 2cos²a − 1          <span class="n">(use sin²a = 1 − cos²a)</span>
-       = 1 − 2sin²a          <span class="n">(use cos²a = 1 − sin²a)</span>
-sin 2a = 2 sin a cos a</div>
+<section>
+<h2 id="addition"><span class="step-h"><span class="n">6</span><span>The addition formulas</span></span></h2>
+<p class="learn">What happens when you turn by a, then by another b? You end at angle a + b. The coordinates of that point are given by two formulas that drive everything else on this page: the double-angle and half-angle rules and the rotation matrix.</p>
+<div class="key">
+<div class="formula">cos(a + b) = cos a cos b − sin a sin b</div>
+<div class="formula">sin(a + b) = sin a cos b + cos a sin b</div>
+<p class="say">cos of a plus b is cos-cos minus sine-sine; sine of a plus b is sine-cos plus cos-sine</p>
+</div>
+<div class="w" data-w="addition"><div class="wt">Turn by a, then by b</div></div>
+<p class="warn learn"><b>The classic mistake.</b> sin(a + b) is <i>not</i> sin a + sin b. With a = b = 45°: sin 90° = 1, but sin 45° + sin 45° ≈ 1.414, which is not even a possible sine.</p>
+<p class="learn">Set b = a to get the <b>double-angle</b> formulas:</p>
+<div class="key learn"><div class="formula">cos 2a = cos²a − sin²a = 2cos²a − 1 = 1 − 2sin²a</div><div class="formula">sin 2a = 2 sin a cos a</div></div>
+<p class="learn">You will see on page 03 that both addition formulas drop out of e<sup>ia</sup>·e<sup>ib</sup> = e<sup>i(a+b)</sup> in two lines. If you remember that one fact, you can always rebuild them.</p>
 </section>
 
-<section id="half">
-  <h2 id="the-half-angle-formulas-the-bloch-sphere-s-favourite">The half-angle formulas: the Bloch sphere's favourite</h2>
-  <p>Solve the two versions of cos 2a for cos²a and sin²a, then write θ for 2a:</p>
-  <div class="formula">cos²(θ/2) = (1 + cos θ)/2  ·  sin²(θ/2) = (1 − cos θ)/2</div>
-  <p class="aloud">Say: <b>"cos squared of half theta is one plus cos theta, over two."</b></p>
-  <p>Here is why it matters. A qubit at Bloch angle θ is <span class="m">cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩</span>, so</p>
-  <div class="steps">P(0) = cos²(θ/2) = (1 + cos θ)/2 = (1 + z)/2
-P(1) = sin²(θ/2) = (1 − cos θ)/2 = (1 − z)/2
-<span class="n">z = cos θ is the height of the point on the sphere. The probability is a straight-line function of height.</span></div>
-  <h3 id="worked-example-every-step-shown">Worked example, every step shown</h3>
-  <p>A qubit sits at θ = 60° (π/3) from the north pole. What is P(0)?</p>
-  <div class="steps">Route 1, directly:  θ/2 = 30°,  cos 30° = √3/2,  P(0) = (√3/2)² = 3/4
-Route 2, half-angle: cos 60° = 1/2,  P(0) = (1 + 1/2)/2 = (3/2)/2 = 3/4  ✓
-P(1) = 1 − 3/4 = 1/4
-<span class="n">The state is (√3/2)|0⟩ + (1/2)|1⟩. Squaring the amplitudes gives 3/4 and 1/4.</span></div>
+<section>
+<h2 id="half"><span class="step-h"><span class="n">7</span><span>The half-angle formulas, and why the Bloch sphere loves them</span></span></h2>
+<p class="learn">Solve the two forms of cos 2a for cos²a and sin²a, then rename 2a as θ:</p>
+<div class="key"><div class="formula">cos²(θ/2) = <span class="frac"><span>1 + cos θ</span><span>2</span></span> &nbsp;&nbsp; sin²(θ/2) = <span class="frac"><span>1 − cos θ</span><span>2</span></span></div><p class="say">cos squared of half theta is one plus cos theta, over two</p></div>
+<p class="learn">Here is why that matters. A qubit tilted by θ from the north pole is cos(θ/2)|0⟩ + e<sup>iφ</sup>sin(θ/2)|1⟩ (page 11). The chance of reading 0 is the square of the first amplitude, and the half-angle formula turns it into something you can read off the height z = cos θ of the point:</p>
+<div class="key"><div class="formula">P(0) = cos²(θ/2) = (1 + z)/2 &nbsp;&nbsp; P(1) = (1 − z)/2</div></div>
+<div class="w" data-w="half-angle"><div class="wt">Tilt the arrow: height in, probability out</div></div>
 </section>
 
-<section id="rotation">
-  <h2 id="the-rotation-matrix-derived-from-the-addition-formulas">The rotation matrix, derived from the addition formulas</h2>
-  <p>Take the point at angle a, <span class="m">(cos a, sin a)</span>, and turn it by an extra angle b. It lands at angle a + b:</p>
-  <div class="steps">new x = cos(a+b) = cos b·cos a − sin b·sin a
-new y = sin(a+b) = sin b·cos a + cos b·sin a
-<span class="n">Each new coordinate is a fixed mix of the old ones (cos a, sin a), with weights:</span>
-┌ new x ┐   ┌ cos b  −sin b ┐ ┌ cos a ┐
-└ new y ┘ = └ sin b   cos b ┘ └ sin a ┘</div>
-  <p>So "rotate by b" is multiplication by the matrix <span class="m">R<sub>b</sub> = [[cos b, −sin b], [sin b, cos b]]</span>. This matrix appears on the <a href="../07-matrices-and-linear-maps/#linear-test">linear maps page</a>. Its eigenvalues are e<sup>±ib</sup> (<a href="../08-eigenvalues/#rotation">eigenvalues page</a>), which is where trigonometry, complex numbers and eigenvalues meet.</p>
-  <div class="key">Rotating twice by b is rotating once by 2b: <span class="m">R<sub>b</sub>R<sub>b</sub> = R<sub>2b</sub></span>. Multiply it out and you get the double-angle formulas again.</div>
+<section>
+<h2 id="rotation"><span class="step-h"><span class="n">8</span><span>Turning a point is multiplying by a matrix</span></span></h2>
+<p class="learn">Take the point (cos a, sin a) and turn it by b. By the addition formulas the new coordinates are</p>
+<div class="key learn"><p>new x = cos b · (cos a) − sin b · (sin a)<br>new y = sin b · (cos a) + cos b · (sin a)</p></div>
+<p class="learn">Each new coordinate is a fixed mix of the old two. That is exactly what a matrix does (page 08):</p>
+<div class="key"><div class="formula"><span class="mat c1"><span>x′</span><span>y′</span></span> = <span class="mat c2"><span>cos b</span><span>−sin b</span><span>sin b</span><span>cos b</span></span> <span class="mat c1"><span>x</span><span>y</span></span></div><p class="say">rotate by b means multiply by R of b</p></div>
+<p class="learn">Turning twice by b is turning once by 2b, so R<sub>b</sub>R<sub>b</sub> = R<sub>2b</sub>; multiply it out and the double-angle formulas appear again. Later you will meet this matrix's eigenvalues e<sup>±ib</sup> (page 09): that is where trigonometry, complex numbers and eigenvalues meet, and every one-qubit gate is a turn like this, in 3D.</p>
 </section>
 
-<section id="where">
-  <h2 id="where-this-shows-up-later">Where this shows up later</h2>
-  <div class="scroll"><table>
-    <tr><th>Trig fact</th><th>Quantum use</th><th>Page</th></tr>
-    <tr><td>cos θ + i sin θ</td><td>e<sup>iθ</sup>: every phase, every phase gate</td><td><a href="../03-euler-and-phase/">03</a></td></tr>
-    <tr><td>cos²θ + sin²θ = 1</td><td>Why cos(θ/2)|0⟩ + sin(θ/2)|1⟩ is normalised</td><td><a href="../11-bloch-sphere/">11</a></td></tr>
-    <tr><td>Half-angle</td><td>P(0) = (1 + z)/2; 180° on the sphere is 90° between vectors</td><td><a href="../13-one-qubit-big-picture/#why-half">13</a></td></tr>
-    <tr><td>cos² (Malus's law)</td><td>The three-polariser puzzle: cos²45° · cos²45° = 1/4</td><td><a href="../10-qubits-and-dirac-notation/#filters">10</a></td></tr>
-    <tr><td>Rotation matrix</td><td>Gates as rotations; complex eigenvalues e<sup>±iθ</sup></td><td><a href="../08-eigenvalues/#rotation">08</a></td></tr>
-    <tr><td>π/8 = 22.5°</td><td>H is a mirror across the line at 22.5°; its +1 eigenvector points that way</td><td><a href="../13-one-qubit-big-picture/#eigen-axis">13</a></td></tr>
-  </table></div>
+<section>
+<h2 id="worked">Worked example, every step shown</h2>
+<p>A qubit is tilted 120° from the north pole (θ = 2π/3). What are P(0) and P(1)? Then find cos 105° exactly.</p>
+<div class="reveal">
+<div class="s"><span class="lab">Route 1: directly</span>θ/2 = 60°, and cos 60° = ½. So P(0) = (½)² = ¼.</div>
+<div class="s"><span class="lab">Route 2: half-angle</span>cos 120° = cos(180° − 60°) = −cos 60° = −½ (mirror in the y-axis). P(0) = (1 + (−½))/2 = (½)/2 = ¼. ✓ Both routes agree.</div>
+<div class="s"><span class="lab">P(1)</span>P(1) = 1 − ¼ = ¾. The arrow points below the equator, so 1 is more likely. That matches the picture.</div>
+<div class="s"><span class="lab">cos 105°: split the angle</span>105° = 60° + 45°, two angles from the table.</div>
+<div class="s"><span class="lab">Apply cos(a + b)</span>cos 105° = cos 60° cos 45° − sin 60° sin 45° = (½)(√2/2) − (√3/2)(√2/2) = √2(1 − √3)/4.</div>
+<div class="s"><span class="lab">Sanity check</span>√2(1 − √3)/4 ≈ 1.414 × (−0.732)/4 ≈ −0.259. 105° is just past straight up, so cos should be small and negative. ✓</div>
+</div>
 </section>
 
-<section id="mistakes">
-  <h2 id="common-mistakes">Common mistakes</h2>
-  <ul>
-    <li><b>Degrees in a radians function.</b> NumPy, Python's <span class="m">math</span> and most of the maths assume radians.</li>
-    <li><b>sin²θ vs sin(θ²).</b> sin²θ means (sin θ)².</li>
-    <li><b>sin⁻¹ x vs 1/sin x.</b> sin⁻¹ is the inverse function (arcsin). 1/sin x is written csc x, or just 1/sin x.</li>
-    <li><b>Splitting sums.</b> sin(a + b) ≠ sin a + sin b, and cos(2a) ≠ 2 cos a.</li>
-    <li><b>Forgetting the half on the Bloch sphere.</b> The amplitude uses θ/2, not θ. |1⟩ is at θ = π (south pole), and cos(π/2) = 0 ✓.</li>
-  </ul>
+<section>
+<h2 id="uses">Where you meet this in real life</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">📱</span><h3>Your phone's screen rotation</h3><p>The accelerometer measures gravity's pull along the phone's two edges: g cos θ and g sin θ, where θ is the tilt. The phone recovers θ with the two-argument arctangent (atan2) and flips the screen when θ passes 45°.</p></div>
+<div class="card app"><span class="ico">🔌</span><h3>The socket in your wall</h3><p>Indian mains is 230 V at 50 Hz. The voltage is v(t) = 325 sin(2π · 50 · t) volts: a point going round a circle 50 times a second. The "230" is the peak 325 divided by √2, an average that comes from sin² averaging to ½.</p></div>
+<div class="card app"><span class="ico">🎸</span><h3>A pure musical note</h3><p>The A string's fifth fret (A4) vibrates at 440 Hz: air pressure follows sin(2π · 440 · t). Two notes played together add their sines; when the frequencies are close, the sum swells and fades ("beats"), which is how you tune by ear. The sum formula sin a + sin b = 2 sin((a+b)/2) cos((a−b)/2) explains the beat.</p></div>
+<div class="card app"><span class="ico">🛰️</span><h3>Navigation and robots</h3><p>A delivery robot heading at angle θ who moves d metres changes its position by (d cos θ, d sin θ). Every map app and robot arm does this thousands of times a second.</p></div>
+</div>
 </section>
 
-<section id="practice">
-  <h2 id="practice-2">Practice</h2>
-  <ol>
-    <li>Convert 135° to radians, and 5π/6 to degrees.</li>
-    <li>Use the addition formula to find sin 75° exactly (75 = 45 + 30).</li>
-    <li>A qubit sits on the equator (θ = 90°). Use the half-angle formula to find P(0).</li>
-    <li>Use cos(π − θ) = −cos θ to find cos 150°.</li>
-  </ol>
-  <details><summary>Show worked solutions</summary><div>
-    <div class="steps">1.  135 × π/180 = 3π/4.        5π/6 × 180/π = 150°.
-2.  sin 75° = sin 45° cos 30° + cos 45° sin 30°
-          = (√2/2)(√3/2) + (√2/2)(1/2)
-          = √2(√3 + 1)/4 = (√6 + √2)/4 ≈ 0.9659
-3.  P(0) = (1 + cos 90°)/2 = (1 + 0)/2 = 1/2   <span class="n">(every equator state is 50/50)</span>
-4.  cos 150° = cos(180° − 30°) = −cos 30° = −√3/2 ≈ −0.866</div>
-  </div></details>
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Feeding degrees into a radians function. NumPy, Python's <code>math</code> and almost all maths use radians.</span></div>
+<div class="trap"><span class="x">✗</span><span>Reading sin²θ as sin(θ²). It means (sin θ)².</span></div>
+<div class="trap"><span class="x">✗</span><span>Reading sin⁻¹x as 1/sin x. sin⁻¹ is the inverse function (arcsin: "which angle has this sine?"). 1/sin x is a different thing.</span></div>
+<div class="trap"><span class="x">✗</span><span>Splitting sums: sin(a + b) ≠ sin a + sin b, and cos 2a ≠ 2 cos a.</span></div>
+<div class="trap"><span class="x">✗</span><span>Dropping the half on the Bloch sphere. The amplitude uses θ/2. Check: |1⟩ is at θ = π and cos(π/2) = 0. ✓</span></div>
 </section>
 
-<section id="exercises">
-  <h2 id="exercises-2">Exercises</h2>
-  <p>Six more questions, from warm-up to stretch. Work each one on paper before opening the answer. All numeric answers are verified by <span class="m">reference/checks/exercises-check.py</span>; every exercise on the site is listed on the <a href="../../exercises.html">exercises page</a>.</p>
-  <div class="ex"><div class="exq"><span class="lvl w">1. Warm-up</span><p>Give sin 30°, cos 60° and tan 45°.</p><details><summary>Show worked answer</summary><div><div class="steps">sin 30° = ½
-cos 60° = ½
-tan 45° = sin 45°/cos 45° = 1</div></div></details></div><div class="exq"><span class="lvl w">2. Warm-up</span><p>Convert 135° to radians and 3π/2 to degrees.</p><details><summary>Show worked answer</summary><div><div class="steps">135° × π/180° = 3π/4
-3π/2 × 180°/π = 270°</div></div></details></div><div class="exq"><span class="lvl c">3. Core</span><p>Which point of the unit circle sits at 150°?</p><details><summary>Show worked answer</summary><div><div class="steps">(cos 150°, sin 150°)
-= (−cos 30°, sin 30°)
-= (−√3/2, ½) ≈ (−0.866, 0.5)</div></div></details></div><div class="exq"><span class="lvl c">4. Core</span><p>cos θ = 0.8 and θ is between 0° and 90°. Find sin θ and tan θ.</p><details><summary>Show worked answer</summary><div><div class="steps">sin²θ = 1 − cos²θ = 1 − 0.64 = 0.36
-sin θ = 0.6 (positive in the first quadrant)
-tan θ = 0.6/0.8 = 0.75</div></div></details></div><div class="exq"><span class="lvl c">5. Core</span><p>With cos θ = 0.8, use the double-angle formula to find cos 2θ.</p><details><summary>Show worked answer</summary><div><div class="steps">cos 2θ = 2cos²θ − 1
-= 2(0.64) − 1 = 0.28</div></div></details></div><div class="exq"><span class="lvl s">6. Stretch</span><p>A qubit is cos(θ/2)|0⟩ + sin(θ/2)|1⟩ with θ = 120°. Find P(0) two ways.</p><details><summary>Show worked answer</summary><div><div class="steps">Directly: cos²(60°) = (½)² = 0.25
-Half-angle formula: cos²(θ/2) = (1 + cos θ)/2
-= (1 + cos 120°)/2 = (1 − 0.5)/2 = 0.25 ✓</div></div></details></div></div>
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"Convert 225° to radians.","opts":["3π/4","5π/4","5π/8","9π/4"],"a":1,"why":"225 × π/180 = 225π/180 = 5π/4. It is a half turn (π) plus an eighth turn (π/4).","hint":"Multiply by π/180 and simplify the fraction 225/180."},
+{"lvl":"Warm-up","q":"What is sin(−60°)?","opts":["√3/2","−√3/2","½","−½"],"a":1,"why":"sin is odd: sin(−θ) = −sin θ, and sin 60° = √3/2. A clockwise turn of 60° lands below the x-axis.","hint":"Mirror the 60° point in the x-axis."},
+{"lvl":"Core","q":"Find sin 15° using 15° = 45° − 30°. Give the decimal.","num":0.258819,"tol":0.002,"hint":"sin(a − b) = sin a cos b − cos a sin b.","why":"sin 15° = sin 45° cos 30° − cos 45° sin 30° = (√2/2)(√3/2) − (√2/2)(½) = √2(√3 − 1)/4 ≈ 0.2588."},
+{"lvl":"Core","q":"A qubit is tilted θ = 90° from the north pole (it sits on the equator). What is P(0)?","num":0.5,"tol":0.001,"hint":"P(0) = (1 + cos θ)/2.","why":"cos 90° = 0, so P(0) = (1 + 0)/2 = ½. Every point on the equator is a 50/50 state."},
+{"lvl":"Core","q":"Which matrix turns every point by 90° anticlockwise?","opts":["[[0, −1], [1, 0]]","[[0, 1], [−1, 0]]","[[1, 0], [0, −1]]","[[−1, 0], [0, −1]]"],"a":0,"why":"cos 90° = 0 and sin 90° = 1 in [[cos b, −sin b], [sin b, cos b]]. Check: (1, 0) goes to (0, 1), straight up.","hint":"Where must (1, 0) end up?"},
+{"lvl":"Stretch","q":"Use sin 2a = 2 sin a cos a to show that the area of a triangle with two sides 1 and the angle θ between them is ½ sin θ, then give the area for θ = 30°.","num":0.25,"tol":0.001,"hint":"Base 1, height sin θ.","why":"With base 1, the height is sin θ, so the area is ½ · 1 · sin θ. For 30°, ½ × ½ = ¼. (Split the triangle down the middle and each half has legs sin(θ/2) and cos(θ/2): two halves give sin(θ/2)cos(θ/2) = ½ sin θ, the double-angle formula.)"}
+]</script></div>
 </section>
 
-
-<section id="numpy">
-  <h2 id="check-it-in-numpy">Check it in NumPy</h2>
+<section class="learn">
+<h2 id="code">Check it in code</h2>
 <pre>import numpy as np
-print(np.cos(np.pi/3), np.sin(np.pi/6))        # 0.5 0.5
-print(np.sin(np.deg2rad(75)), (np.sqrt(6)+np.sqrt(2))/4)   # 0.9659 twice
-th = np.pi/3                                     # Bloch angle 60°
-print(np.cos(th/2)**2, (1 + np.cos(th))/2)       # 0.75 0.75
-R = lambda b: np.array([[np.cos(b), -np.sin(b)], [np.sin(b), np.cos(b)]])
-print(np.allclose(R(0.3) @ R(0.3), R(0.6)))      # True: two turns = one double turn</pre>
+theta = np.deg2rad(120)
+print(np.cos(theta/2)**2, (1 + np.cos(theta))/2)   # both 0.25
+a, b = np.deg2rad(60), np.deg2rad(45)
+print(np.cos(a + b), np.cos(a)*np.cos(b) - np.sin(a)*np.sin(b))   # both -0.2588
+R = lambda t: np.array([[np.cos(t), -np.sin(t)], [np.sin(t), np.cos(t)]])
+print(np.allclose(R(b) @ R(b), R(2*b)))   # True</pre>
 </section>
 
 <script>
-(function(){
-  const r=document.getElementById('ucR'),deg=document.getElementById('ucDeg'),out=document.getElementById('ucOut');
-  const cosL=document.getElementById('ucCos'),sinL=document.getElementById('ucSin'),rad=document.getElementById('ucRad'),dot=document.getElementById('ucDot'),arc=document.getElementById('ucArc');
-  const names={0:'0',30:'π/6',45:'π/4',60:'π/3',90:'π/2',120:'2π/3',135:'3π/4',150:'5π/6',180:'π',210:'7π/6',225:'5π/4',240:'4π/3',270:'3π/2',300:'5π/3',315:'7π/4',330:'11π/6',360:'2π'};
-  const chips=document.getElementById('ucChips');
-  [0,30,45,60,90,135,180,270].forEach(d=>{const b=document.createElement('button');b.type='button';b.textContent=d+'°';b.onclick=()=>{r.value=d;draw()};chips.appendChild(b)});
-  function f(x){x=Math.abs(x)<5e-4?0:x;return (x<0?'−':' ')+Math.abs(x).toFixed(3)}
-  function draw(){
-    const d=+r.value,t=d*Math.PI/180,c=Math.cos(t),s=Math.sin(t),X=160+120*c,Y=160-120*s;
-    deg.textContent=d;
-    cosL.setAttribute('x2',X);cosL.setAttribute('y2',160);
-    sinL.setAttribute('x1',X);sinL.setAttribute('y1',160);sinL.setAttribute('x2',X);sinL.setAttribute('y2',Y);
-    rad.setAttribute('x2',X);rad.setAttribute('y2',Y);dot.setAttribute('cx',X);dot.setAttribute('cy',Y);
-    const ax=160+40*c,ay=160-40*s,large=d>180?1:0;
-    arc.setAttribute('d',d===0?'':(d>=360?'M200,160 A40,40 0 1 0 120,160 A40,40 0 1 0 200,160':`M200,160 A40,40 0 ${large} 0 ${ax.toFixed(1)},${ay.toFixed(1)}`));
-    out.textContent=`θ = ${d}° = ${names[d]||(t.toFixed(3)+' rad')}${names[d]?' rad':''}\ncos θ = ${f(c)}   sin θ = ${f(s)}\ncos²θ + sin²θ = ${(c*c+s*s).toFixed(3)}`;
-    chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===d+'°'));
-  }
-  r.addEventListener('input',draw);draw();
+(() => {
+const {Fig, el, css, num, rad, deg, Stepper, tween} = QL;
+
+QL.def("wheel-wave", (h) => {
+  const f = QL.fig(h, {xmin: -1.15, xmax: 4.45, ymin: -1.25, ymax: 1.4});
+  const K = 0.42; // the wave is drawn horizontally squeezed so the wheel stays big on a phone
+  let th = 0.7, which = "sin", playing = false;
+  const X0 = 1.45;
+  f.onDraw = () => {
+    f.axes(); f.circle(0, 0, 1, "--muted", 1.5);
+    const c = Math.cos(th), s = Math.sin(th);
+    f.line(X0, 0, X0 + 2 * Math.PI * K, 0, "--muted", 1.3);
+    for (const [t, l] of [[Math.PI / 2, "π/2"], [Math.PI, "π"], [1.5 * Math.PI, "3π/2"], [2 * Math.PI, "2π"]]) f.text(l, X0 + t * K, -0.18, "--muted", {size: 12});
+    const col = which === "sin" ? "--im" : "--plus";
+    const F = which === "sin" ? Math.sin : Math.cos;
+    f.fn((x) => F((x - X0) / K), X0, X0 + 2 * Math.PI * K, "--rule", 1.5);
+    f.fn((x) => F((x - X0) / K), X0, X0 + th * K, col, 3);
+    if (which === "sin") { f.line(c, s, X0 + th * K, s, "--muted", 1, [4, 4]); f.line(c, 0, c, s, "--im", 3.5); }
+    else { f.line(0, c, X0 + th * K, c, "--muted", 1, [4, 4]); f.line(0, 0, c, 0, "--plus", 3.5); f.line(c, s, 0, c, "--muted", 1, [2, 3]); }
+    f.arrow(0, 0, c, s, "--ink", 2);
+    f.dot(c, s, "--touch", 7, true); f.dot(X0 + th * K, F(th), col, 6, true);
+    f.text((which === "sin" ? "sin θ = " : "cos θ = ") + num(F(th), 2), X0 + 1.4, 1.27, col, {bold: true});
+  };
+  f.handle(() => [Math.cos(th), Math.sin(th)], (p) => { th = (Math.atan2(p[1], p[0]) + 2 * Math.PI) % (2 * Math.PI); upd(); });
+  const out = el("output");
+  const sl = el("input", {type: "range", min: 0, max: 359, value: 40, "aria-label": "angle in degrees"});
+  const upd = () => { sl.value = Math.round(deg(th)); out.textContent = Math.round(deg(th)) + "° = " + num(th, 2) + " rad"; f.redraw(); };
+  sl.oninput = () => { th = rad(+sl.value); upd(); };
+  const play = el("button", {class: "btn primary", onclick: async () => {
+    if (playing) { playing = false; play.textContent = "Play"; return; }
+    playing = true; play.textContent = "Pause";
+    let last = performance.now();
+    const step = (t) => { if (!playing) return; th = (th + (t - last) / 1000 * 1.1) % (2 * Math.PI); last = t; upd(); requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }}, "Play");
+  const bs = el("button", {class: "btn on", onclick: () => { which = "sin"; bs.classList.add("on"); bc.classList.remove("on"); upd(); }}, "Height (sin)");
+  const bc = el("button", {class: "btn", onclick: () => { which = "cos"; bc.classList.add("on"); bs.classList.remove("on"); upd(); }}, "Sideways (cos)");
+  h.append(el("div", {class: "row"}, play, bs, bc), el("label", {}, "θ", sl, out),
+    el("p", {class: "cap"}, "The wave is the wheel unrolled: the horizontal axis is the angle turned so far, from 0 to 2π. Switch to cos: it is the same wave started a quarter turn (π/2) earlier."));
+  upd();
+});
+
+QL.def("unit-circle", (h) => {
+  const f = QL.fig(h, {xmin: -1.45, xmax: 1.45, ymin: -1.35, ymax: 1.35, maxH: 380});
+  let th = rad(140);
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => {
+    f.grid(0.5); f.axes("x", "y"); f.circle(0, 0, 1, "--muted", 1.5);
+    const c = Math.cos(th), s = Math.sin(th);
+    f.text("(+, +)", 1.05, 1.15, "--muted", {size: 12}); f.text("(−, +)", -1.05, 1.15, "--muted", {size: 12});
+    f.text("(−, −)", -1.05, -1.15, "--muted", {size: 12}); f.text("(+, −)", 1.05, -1.15, "--muted", {size: 12});
+    f.arc(0, 0, 0.25, 0, th, "--touch", 2);
+    f.line(0, 0, c, 0, "--plus", 4); f.line(c, 0, c, s, "--im", 4);
+    f.arrow(0, 0, c, s, "--ink", 2); f.dot(c, s, "--touch", 8, true);
+    f.text("cos θ", c / 2, s >= 0 ? -0.12 : 0.12, "--plus", {bold: true, size: 13});
+    f.text("sin θ", c + (c >= 0 ? 0.2 : -0.2), s / 2, "--im", {bold: true, size: 13});
+    const d = Math.round(deg(th));
+    out.innerHTML = `θ = ${d}° = ${QL.piStr(rad(d))} rad &nbsp; cos θ = <b class="plus">${num(c, 3)}</b> &nbsp; sin θ = <b class="imc">${num(s, 3)}</b> &nbsp; cos² + sin² = ${num(c * c + s * s, 3)}`;
+  };
+  f.handle(() => [Math.cos(th), Math.sin(th)], (p) => { let a = (Math.atan2(p[1], p[0]) + 2 * Math.PI) % (2 * Math.PI); const d = deg(a); const snap = Math.round(d / 15) * 15; if (Math.abs(d - snap) < 3) a = rad(snap); th = a; });
+  h.append(out, el("p", {class: "cap"}, "The blue bar is cos θ (sideways), the magenta bar is sin θ (up). It snaps to multiples of 15° so you can find the special angles."));
+  f.redraw();
+});
+
+QL.def("radian-string", (h) => {
+  const f = QL.fig(h, {xmin: -1.5, xmax: 1.5, ymin: -1.3, ymax: 1.3, maxH: 330});
+  let k = 1;
+  const cols = ["--plus", "--im", "--prob", "--minus", "--touch", "--warn", "--plus"];
+  f.onDraw = () => {
+    f.axes(); f.circle(0, 0, 1, "--rule", 1.2);
+    let a = 0;
+    for (let i = 0; i < Math.ceil(k); i++) { const len = Math.min(1, k - i); f.arc(0, 0, 1, a, a + len, cols[i % 7], 6); f.line(0, 0, Math.cos(a + len), Math.sin(a + len), "--muted", 1, [3, 3]); if (len === 1) f.text(String(i + 1), 1.17 * Math.cos(a + 0.5), 1.17 * Math.sin(a + 0.5), cols[i % 7], {bold: true}); a += len; }
+    f.text(`${num(k, 2)} rad = ${num(deg(k), 1)}°`, 0, -0.25, "--ink", {bold: true, size: 15});
+  };
+  const sl = el("input", {type: "range", min: 0, max: 628, value: 100, "aria-label": "radians times 100"});
+  sl.oninput = () => { k = +sl.value / 100; f.redraw(); };
+  const go = (v) => () => tween(900, (e) => { k = (+sl.value / 100) * (1 - e) + v * e; f.redraw(); }).then(() => { sl.value = Math.round(v * 100); });
+  h.append(el("label", {}, "string length", sl), el("div", {class: "row"},
+    el("button", {class: "btn", onclick: go(1)}, "1 rad"), el("button", {class: "btn", onclick: go(Math.PI / 2)}, "π/2"),
+    el("button", {class: "btn", onclick: go(Math.PI)}, "π"), el("button", {class: "btn", onclick: go(2 * Math.PI)}, "2π (full turn)")),
+    el("p", {class: "cap"}, "Six whole strings and a little bit (0.283) cover the circle: that is 2π ≈ 6.283. One string covers about 57.3°."));
+  f.redraw();
+});
+
+QL.def("special-quiz", (h) => {
+  const angles = [[30, "√3/2", "½"], [45, "1/√2", "1/√2"], [60, "½", "√3/2"], [90, "0", "1"], [120, "−½", "√3/2"], [135, "−1/√2", "1/√2"], [150, "−√3/2", "½"], [180, "−1", "0"], [210, "−√3/2", "−½"], [240, "−½", "−√3/2"], [270, "0", "−1"], [300, "½", "−√3/2"], [330, "√3/2", "−½"]];
+  const f = QL.fig(h, {xmin: -1.4, xmax: 1.4, ymin: -1.3, ymax: 1.3, maxH: 280});
+  let cur = angles[4], reveal = false;
+  const q = el("p", {class: "cap"}); const opts = el("div", {class: "row"});
+  f.onDraw = () => { f.axes(); f.circle(0, 0, 1, "--muted"); const a = rad(cur[0]); f.arrow(0, 0, Math.cos(a), Math.sin(a), "--touch", 2.5); f.dot(Math.cos(a), Math.sin(a), "--touch", 7, true); if (reveal) f.text(`(${cur[1]}, ${cur[2]})`, Math.cos(a) * 0.55, Math.sin(a) * 0.55 + 0.15, "--ink", {bold: true, size: 15}); };
+  const ask = () => {
+    cur = angles[Math.floor(Math.random() * angles.length)]; reveal = false;
+    q.innerHTML = `θ = ${cur[0]}° = ${QL.piStr(rad(cur[0]))}. What are (cos θ, sin θ)?`;
+    const pool = new Set([`(${cur[1]}, ${cur[2]})`]); while (pool.size < 4) { const o = angles[Math.floor(Math.random() * angles.length)]; pool.add(`(${o[1]}, ${o[2]})`); }
+    opts.innerHTML = ""; [...pool].sort(() => Math.random() - 0.5).forEach((t) => opts.append(el("button", {class: "btn", onclick: (e) => { const ok = t === `(${cur[1]}, ${cur[2]})`; e.target.classList.add(ok ? "on" : "x"); if (ok) { reveal = true; f.redraw(); } else e.target.style.borderColor = css("--warn"); }}, t)));
+    f.redraw();
+  };
+  h.append(q, opts, el("button", {class: "btn primary", onclick: ask}, "Another angle"));
+  ask();
+});
+
+QL.def("symmetry", (h) => {
+  const f = QL.fig(h, {xmin: -1.45, xmax: 1.45, ymin: -1.35, ymax: 1.35, maxH: 340});
+  let th = rad(35), shown = 0, mid = null;
+  const rules = [["Mirror in x-axis: −θ", (t) => -t, [[-1.4, 0], [1.4, 0]], "cos(−θ) = cos θ,  sin(−θ) = −sin θ"], ["Half turn: θ + π", (t) => t + Math.PI, null, "cos(θ+π) = −cos θ,  sin(θ+π) = −sin θ"], ["Mirror in y-axis: π − θ", (t) => Math.PI - t, [[0, -1.3], [0, 1.3]], "cos(π−θ) = −cos θ,  sin(π−θ) = sin θ"], ["Mirror in 45° line: π/2 − θ", (t) => Math.PI / 2 - t, [[-1.2, -1.2], [1.2, 1.2]], "cos(π/2−θ) = sin θ,  sin(π/2−θ) = cos θ"]];
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => {
+    f.axes(); f.circle(0, 0, 1, "--muted");
+    const r = rules[shown]; if (r[2]) f.line(r[2][0][0], r[2][0][1], r[2][1][0], r[2][1][1], "--minus", 2, [6, 5]);
+    f.arrow(0, 0, Math.cos(th), Math.sin(th), "--plus", 2.5); f.text("θ", 1.15 * Math.cos(th), 1.15 * Math.sin(th), "--plus", {bold: true});
+    const t2 = mid === null ? r[1](th) : mid;
+    f.arrow(0, 0, Math.cos(t2), Math.sin(t2), "--im", 2.5); f.dot(Math.cos(t2), Math.sin(t2), "--im", 6, true);
+    out.innerHTML = r[3] + `<br>θ = ${Math.round(deg(th))}°: cos θ = ${num(Math.cos(th), 3)}, sin θ = ${num(Math.sin(th), 3)} → new point (${num(Math.cos(r[1](th)), 3)}, ${num(Math.sin(r[1](th)), 3)})`;
+  };
+  const row = el("div", {class: "row"});
+  rules.forEach((r, i) => row.append(el("button", {class: "btn" + (i ? "" : " on"), onclick: (e) => { row.querySelectorAll("button").forEach((b) => b.classList.remove("on")); e.target.classList.add("on"); shown = i; const from = th; const to = r[1](th);
+    tween(800, (k) => { mid = from + (to - from) * k; f.redraw(); }).then(() => { mid = null; f.redraw(); }); }}, r[0])));
+  f.handle(() => [Math.cos(th), Math.sin(th)], (p) => { th = Math.atan2(p[1], p[0]); });
+  h.append(row, out, el("p", {class: "cap"}, "Drag the blue arrow (θ). The magenta arrow is the transformed angle."));
+  f.redraw();
+});
+
+QL.def("addition", (h) => {
+  const f = QL.fig(h, {xmin: -1.3, xmax: 1.3, ymin: -1.3, ymax: 1.3, maxH: 330});
+  let a = rad(30), b = rad(50), bt = 1;
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => {
+    f.grid(0.5); f.axes(); f.circle(0, 0, 1, "--muted");
+    f.arc(0, 0, 0.3, 0, a, "--plus", 3); f.arc(0, 0, 0.42, a, a + b * bt, "--im", 3);
+    f.arrow(0, 0, Math.cos(a), Math.sin(a), "--plus", 2);
+    const t = a + b * bt; f.arrow(0, 0, Math.cos(t), Math.sin(t), "--touch", 3); f.dot(Math.cos(t), Math.sin(t), "--touch", 7, true);
+    f.line(Math.cos(t), 0, Math.cos(t), Math.sin(t), "--muted", 1, [3, 3]);
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    out.innerHTML = `a = ${Math.round(deg(a))}°, b = ${Math.round(deg(b))}°<br>cos a cos b − sin a sin b = ${num(ca * cb, 3)} − ${num(sa * sb, 3)} = <b>${num(ca * cb - sa * sb, 3)}</b> = cos(a+b) ✓<br>sin a cos b + cos a sin b = ${num(sa * cb, 3)} + ${num(ca * sb, 3)} = <b>${num(sa * cb + ca * sb, 3)}</b> = sin(a+b) ✓<br><span class="muted">but sin a + sin b = ${num(sa + sb, 3)}</span>`;
+  };
+  const sa = el("input", {type: "range", min: 0, max: 180, value: 30}), sb = el("input", {type: "range", min: 0, max: 180, value: 50});
+  sa.oninput = () => { a = rad(+sa.value); f.redraw(); }; sb.oninput = () => { b = rad(+sb.value); f.redraw(); };
+  h.append(el("label", {}, "a", sa), el("label", {}, "b", sb), el("button", {class: "btn primary", onclick: () => tween(1100, (e) => { bt = e; f.redraw(); })}, "Animate the second turn"), out);
+  f.redraw();
+});
+
+QL.def("half-angle", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap);
+  const left = el("div"), right = el("div"); wrap.append(left, right);
+  const f = QL.fig(left, {xmin: -1.4, xmax: 1.4, ymin: -1.35, ymax: 1.35, maxH: 280});
+  const g = QL.fig(right, {xmin: -0.3, xmax: 3.5, ymin: -0.2, ymax: 1.2, aspect: 0.72});
+  let th = rad(120);
+  const out = el("div", {class: "readout"});
+  const upd = () => { f.redraw(); g.redraw(); const z = Math.cos(th); out.innerHTML = `θ = ${Math.round(deg(th))}°, height z = cos θ = ${num(z, 3)}<br>P(0) = cos²(θ/2) = ${num(Math.cos(th / 2) ** 2, 3)} = (1 + z)/2 = <b class="probc">${num((1 + z) / 2, 3)}</b>, P(1) = ${num((1 - z) / 2, 3)}`; };
+  f.onDraw = () => { f.circle(0, 0, 1, "--muted"); f.line(0, -1.2, 0, 1.2, "--muted", 1); f.text("|0⟩", 0.18, 1.18, "--ink"); f.text("|1⟩", 0.18, -1.18, "--ink");
+    const x = Math.sin(th), z = Math.cos(th); f.arc(0, 0, 0.3, Math.PI / 2, Math.PI / 2 - th, "--touch", 2.5); f.line(x, z, 0, z, "--prob", 2, [4, 3]); f.dot(0, z, "--prob", 6); f.arrow(0, 0, x, z, "--touch", 3); f.dot(x, z, "--touch", 7, true); };
+  f.handle(() => [Math.sin(th), Math.cos(th)], (p) => { th = Math.max(0, Math.min(Math.PI, Math.atan2(Math.abs(p[0]) + 1e-9, p[1]))); upd(); });
+  g.onDraw = () => { g.axes("θ", "P(0)"); g.fn((t) => Math.cos(t / 2) ** 2, 0, Math.PI, "--prob", 2.5); g.dot(th, Math.cos(th / 2) ** 2, "--prob", 6, true); g.text("π", Math.PI, -0.1, "--muted", {size: 12}); g.text("1", -0.15, 1, "--muted", {size: 12}); g.text("½", -0.15, 0.5, "--muted", {size: 12}); };
+  h.append(out, el("p", {class: "cap"}, "Drag the arrow. Its height z decides the probability, and the graph on the right is cos²(θ/2): a smooth S from 1 at the top to 0 at the bottom, ½ exactly on the equator."));
+  upd();
+});
 })();
 </script>
-
-</div>
-<nav class="cnav bottom" aria-label="Concept navigation"><div><a href="../../../">Home</a> · <a href="../../../search.html">Search</a> · <span>Part A · Concept 01 of 30</span></div><div><a href="../02-complex-numbers/">Complex numbers →</a></div></nav>
-</body></html>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../02-complex-numbers/"><b>02 · Complex numbers: arrows you can multiply</b><br>Complex numbers use (cos θ, sin θ) as the direction of every arrow.</a><a href="../03-euler-and-phase/"><b>03 · e<sup>iθ</sup> and phase: a direction you can multiply</b><br>e^{iθ} = cos θ + i sin θ packs the whole circle into one symbol.</a><a href="../11-bloch-sphere/"><b>11 · 11-bloch-sphere</b><br>The Bloch sphere uses θ/2 and the half-angle formula for probabilities.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><span></span><a href="../02-complex-numbers/" style="text-align:right"><small>Next</small>02 Complex numbers: arrows you can multiply</a></nav>
+</main>
+<script type="application/json" id="cards">[["What are the coordinates of the point at angle θ on the unit circle?", "(cos θ, sin θ)"], ["Convert 270° to radians.", "3π/2"], ["sin 30°, cos 30°?", "1/2 and √3/2"], ["Is sin(a+b) equal to sin a + sin b?", "No. sin(a+b) = sin a cos b + cos a sin b."], ["cos(−θ) = ?", "cos θ (cos is even). sin(−θ) = −sin θ."], ["Half-angle formula for sin²(θ/2)?", "(1 − cos θ)/2"], ["Which matrix turns a point by angle b?", "[[cos b, −sin b], [sin b, cos b]]"], ["What does sin²θ mean?", "(sin θ)², not sin(θ²)."], ["np.cos(90) gives −0.448. Why?", "NumPy uses radians: that is the cosine of 90 radians."]]</script>
+</body>
+</html>

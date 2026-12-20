@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>09 Eigenvalues: the directions a matrix leaves alone · Quantum Learning Lab</title>
+<meta name="description" content="Most arrows turn when a matrix acts on them. A few special ones only stretch, shrink or flip: the eigenvectors, and the stretch factor is the eigenvalue. They are a matrix&#x27;s natural axes, and in quantum computing they are the measurement outcomes and the axes gates turn about.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22none%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3Cpath d=%22M8 8L12 3%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/ql.css">
+<script src="../../assets/ql.js"></script>
+</head>
+<body data-page="09">
+<div class="bar">
+<a class="home" href="../../../">QLL</a>
+<span class="where">09 · Eigenvalues: the directions a matrix leaves alone</span>
+<a class="iconbtn" href="../../../search.html" aria-label="Search" style="display:grid;place-items:center;text-decoration:none">⌕</a>
+<div class="mode" role="group" aria-label="Reading mode"><button data-mode="learn">Learn</button><button data-mode="revise">Revise</button></div>
+<button class="iconbtn" data-theme-toggle aria-label="Colour theme"></button>
+</div>
+<main>
+<header class="page">
+<span class="part">Part B: Linear algebra · page 09 of 30</span>
+<h1>Eigenvalues: the directions a matrix leaves alone</h1>
+<p class="lede">Most arrows turn when a matrix acts on them. A few special ones only stretch, shrink or flip: the eigenvectors, and the stretch factor is the eigenvalue. They are a matrix's natural axes, and in quantum computing they are the measurement outcomes and the axes gates turn about.</p>
+</header>
+<aside class="revise" aria-label="Revise in five minutes">
+<h2>Revise in 5 minutes</h2>
+<div class="rv-body"><ul><li>Av = λv with v ≠ 0: v is an eigenvector, λ its eigenvalue. λ = 0 is allowed; v = 0 is not.</li><li>Recipe: solve det(A − λI) = 0 for λ, then solve (A − λI)v = 0. For 2 × 2: λ² − (trace)λ + det = 0.</li><li>Eigenvectors are only fixed up to a multiple (a phase, for unit vectors). All eigenvectors with one λ form an eigenspace.</li><li>Diagonalise: A = VDV⁻¹ (eigenvectors as columns of V). With orthonormal eigenvectors V is unitary and A = Σ λ<sub>k</sub> v<sub>k</sub>v<sub>k</sub>†.</li><li>Aᵏv = λᵏv and p(A)v = p(λ)v. If M² = I then λ = ±1. Invertible ⇔ no eigenvalue 0.</li><li>Hermitian: real eigenvalues, orthogonal eigenvectors (spectral theorem). Unitary: eigenvalues are phases e^{iα}.</li><li>Real matrices can have complex eigenvalues: a turn by θ has e^{±iθ}.</li></ul>
+<div class="fx"><div>A v = λ v<small>A times v equals lambda times v</small></div><div>det(A − λI) = 0<small>the characteristic equation</small></div><div>λ² − (a + d)λ + (ad − bc) = 0<small>two by two shortcut: trace and determinant</small></div><div>A = Σ λ<sub>k</sub> v<sub>k</sub>v<sub>k</sub>†<small>spectral form: eigenvalues times projectors</small></div></div></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (10)</button><a href="../../revise.html">All topics</a></div>
+<div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
+</aside>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#see">See it first</a></li><li><a href="#define">The definition</a></li><li><a href="#recipe">The recipe</a></li><li><a href="#power">Powers: why repeated multiplying finds the biggest eigenvalue</a></li><li><a href="#complex">When every arrow turns: complex eigenvalues</a></li><li><a href="#diag">Diagonalisation: every matrix is simple in its own eigenbasis</a></li><li><a href="#hermitian">Hermitian and unitary matrices: the well-behaved ones</a></li><li><a href="#uses">Where eigenvalues do real work</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Check it with NumPy</a></li></ol></nav>
+<section class="hook">
+<p>How did early Google decide which web page matters most? Imagine a surfer clicking random links forever. The share of time spent on each page settles down to fixed numbers, and those numbers are the ranking.</p>
+<p>Each click multiplies a list of probabilities by the same matrix. Keep multiplying and the list stops changing: it has become a vector the matrix leaves alone. That is an <b>eigenvector</b> (with eigenvalue 1). Press "Click" and watch it settle.</p>
+<div class="w wide" data-w="pagerank"><div class="wt">A tiny web of five pages</div></div>
+</section>
+
+<section>
+<h2 id="see"><span class="step-h"><span class="n">1</span><span>See it first</span></span></h2>
+<p class="learn">Drag the grey arrow round the circle. The amber arrow is where the matrix sends it. Almost everywhere the two point different ways. At a few angles they line up: those are the eigenvector directions, and the length ratio there is the eigenvalue.</p>
+<div class="w wide" data-w="probe"><div class="wt">Hunt for the directions that do not turn</div></div>
+<p class="learn">"Eigen" is German for "own": an eigenvector keeps its own direction. In quantum computing, the eigenvalues of a measurement's matrix are the results you can read out, and the eigenvectors are the states that give those results with certainty.</p>
+</section>
+
+<section>
+<h2 id="define"><span class="step-h"><span class="n">2</span><span>The definition</span></span></h2>
+<div class="key"><div class="formula">A v = λ v, &nbsp; v ≠ 0</div><p class="say">A times v equals lambda times v: the matrix acts like a plain number on v</p></div>
+<ul class="learn">
+<li><b>v ≠ 0 is required.</b> A·0 = λ·0 for every λ, so the zero vector would make every number an eigenvalue.</li>
+<li><b>λ = 0 is allowed.</b> It means Av = 0: A squashes that direction flat, so A cannot be undone.</li>
+<li><b>λ can be complex</b>, even when A is all real numbers (section 5).</li>
+<li><b>Eigenvectors are not unique.</b> If v works, so does 2v, −v or e<sup>iφ</sup>v. All eigenvectors with the same λ (plus 0) form the <b>eigenspace</b> of λ. For states, "the" eigenvector is fixed only up to a phase.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="recipe"><span class="step-h"><span class="n">3</span><span>The recipe</span></span></h2>
+<p class="learn">Av = λv is the same as (A − λI)v = 0. For that to have a non-zero solution, A − λI must squash some direction flat, so its determinant must be zero:</p>
+<div class="key"><div class="formula">det(A − λI) = 0</div><p class="say">the characteristic equation: solve it for lambda, then go back for each v</p></div>
+<p class="learn">For a 2 × 2 matrix [[a, b], [c, d]] this is a quadratic built from the <b>trace</b> (a + d, the diagonal sum) and the <b>determinant</b> (ad − bc):</p>
+<div class="key"><div class="formula">λ² − (a + d)λ + (ad − bc) = 0</div></div>
+<p class="learn">Two handy checks: the eigenvalues add up to the trace and multiply to the determinant. And many eigenvectors can be found <b>by inspection</b>: a diagonal matrix has the basis vectors as eigenvectors; X swaps entries, so (1, 1) stays put (λ = 1) and (1, −1) flips (λ = −1).</p>
+<div class="reveal">
+<div class="s"><span class="lab">Worked: A = [[4, 1], [2, 3]]</span>trace = 7, det = 12 − 2 = 10. λ² − 7λ + 10 = 0, so (λ − 5)(λ − 2) = 0: λ = 5 or λ = 2. Check: 5 + 2 = 7 ✓, 5 × 2 = 10 ✓.</div>
+<div class="s"><span class="lab">λ = 5</span>A − 5I = [[−1, 1], [2, −2]]. First row: −v₁ + v₂ = 0, so v = (1, 1). Check: A(1, 1) = (5, 5) = 5(1, 1) ✓</div>
+<div class="s"><span class="lab">λ = 2</span>A − 2I = [[2, 1], [2, 1]]. 2v₁ + v₂ = 0, so v = (1, −2). Check: A(1, −2) = (4 − 2, 2 − 6) = (2, −4) = 2(1, −2) ✓</div>
+<div class="s"><span class="lab">Notice</span>The two eigenvectors are not perpendicular: (1, 1)·(1, −2) = −1. A is not symmetric, so nothing forces them to be. Try A in the explorer above with "Show eigen-directions".</div>
+</div>
+</section>
+
+<section>
+<h2 id="power"><span class="step-h"><span class="n">4</span><span>Powers: why repeated multiplying finds the biggest eigenvalue</span></span></h2>
+<p class="learn">If Av = λv, applying A again just multiplies by λ again:</p>
+<div class="key"><div class="formula">Aᵏv = λᵏv &nbsp;&nbsp; A⁻¹v = λ⁻¹v &nbsp;&nbsp; p(A)v = p(λ)v</div><p class="say">powers, inverses and any polynomial act on an eigenvector as plain numbers</p></div>
+<p class="learn">Write any starting vector as a mix of eigenvectors. After k multiplications each part is scaled by λᵏ, and the part with the largest |λ| soon dominates. That is the hook's surfer, and it is how PageRank was computed ("power iteration"):</p>
+<div class="w" data-w="power"><div class="wt">Multiply again and again</div></div>
+<p class="learn">Three quick consequences: <b>M² = I forces λ = ±1</b> (v = M²v = λ²v), so X, Y, Z and H all have eigenvalues ±1. <b>An invertible matrix never has eigenvalue 0.</b> And functions of a matrix, like e<sup>iθZ</sup>, are defined by applying the function to each eigenvalue.</p>
+</section>
+
+<section>
+<h2 id="complex"><span class="step-h"><span class="n">5</span><span>When every arrow turns: complex eigenvalues</span></span></h2>
+<p class="learn">A rotation by θ turns every real arrow, so it has no real eigenvector. Over ℂ it has two, with eigenvalues e<sup>±iθ</sup>:</p>
+<div class="reveal">
+<div class="s"><span class="lab">Worked: A = [[1, −1], [1, 1]]</span>trace 2, det 1 + 1 = 2. λ² − 2λ + 2 = 0, so λ = (2 ± √(4 − 8))/2 = 1 ± i.</div>
+<div class="s"><span class="lab">Read the eigenvalue</span>1 + i = √2·e<sup>iπ/4</sup>. The matrix is "stretch by √2 and turn by 45°", and the eigenvalue says exactly that.</div>
+<div class="s"><span class="lab">Eigenvector for 1 + i</span>A − (1 + i)I = [[−i, −1], [1, −i]]. First row: −iv₁ − v₂ = 0, so v = (1, −i). Check: A(1, −i) = (1 + i, 1 − i) = (1 + i)(1, −i) ✓ (since (1 + i)(−i) = 1 − i).</div>
+<div class="s"><span class="lab">The other one</span>Complex eigenvalues of a real matrix come in conjugate pairs: 1 − i with eigenvector (1, i).</div>
+</div>
+<p class="learn">So a rotation's eigenvectors are the circular states (1, ∓i)/√2, and its eigenvalues are phases. Page 03 showed this is general: <b>every eigenvalue of a unitary is a phase e<sup>iα</sup></b>.</p>
+</section>
+
+<section>
+<h2 id="diag"><span class="step-h"><span class="n">6</span><span>Diagonalisation: every matrix is simple in its own eigenbasis</span></span></h2>
+<p class="learn">Put n independent eigenvectors as the columns of V and the eigenvalues on the diagonal of D. Then AV = VD, so</p>
+<div class="key"><div class="formula">A = V D V⁻¹</div><p class="say">read right to left: go into eigen-coordinates, stretch each one, come back</p></div>
+<div class="w" data-w="diag"><div class="wt">A symmetric matrix in three moves</div></div>
+<p class="learn"><b>The quantum upgrade.</b> When the eigenvectors are orthonormal, as they are for every Hermitian matrix and every gate, V is unitary and V⁻¹ = V†. Writing it column by column gives the <b>spectral form</b>, eigenvalues times projectors:</p>
+<div class="key"><div class="formula">A = λ₁v₁v₁† + λ₂v₂v₂† + … &nbsp;&nbsp; (Dirac: A = Σ λ<sub>k</sub>|v<sub>k</sub>⟩⟨v<sub>k</sub>|)</div></div>
+<p class="learn">Not every matrix can be diagonalised: the shear [[1, 1], [0, 1]] has only one eigen-direction, too few to fill V. Gates never have this problem.</p>
+</section>
+
+<section>
+<h2 id="hermitian"><span class="step-h"><span class="n">7</span><span>Hermitian and unitary matrices: the well-behaved ones</span></span></h2>
+<div class="grid2">
+<div class="card"><h3>Hermitian (A = A†)</h3><p><b>Real eigenvalues, orthogonal eigenvectors.</b> Proof of the first: if Av = λv with ‖v‖ = 1, then λ = ⟨v, Av⟩ = ⟨Av, v⟩ = λ̄. This is the <b>spectral theorem</b>, and it is why measurable quantities are Hermitian: their readings are real numbers, and their eigenvectors form a measurement basis.</p></div>
+<div class="card"><h3>Unitary (U†U = I)</h3><p><b>Eigenvalues are phases, eigenvectors orthogonal.</b> A gate leaves its eigenvectors in place up to a phase. The difference between the two phases is how far it turns the Bloch sphere (page 13).</p></div>
+</div>
+<div class="tablewrap"><table><tr><th>Gate</th><th>Eigenvalues</th><th>Eigenvectors</th></tr>
+<tr><td>Z</td><td>+1, −1</td><td>|0⟩, |1⟩</td></tr>
+<tr><td>X</td><td>+1, −1</td><td>|+⟩, |−⟩</td></tr>
+<tr><td>Y</td><td>+1, −1</td><td>|+i⟩, |−i⟩</td></tr>
+<tr><td>S</td><td>1, i</td><td>|0⟩, |1⟩</td></tr>
+<tr><td>T</td><td>1, e<sup>iπ/4</sup></td><td>|0⟩, |1⟩</td></tr>
+<tr><td>H</td><td>+1, −1</td><td>(cos π/8, sin π/8), (−sin π/8, cos π/8)</td></tr></table></div>
+<p class="learn"><b>Hadamard's eigenvector points at 22.5°.</b> Solving (H − I)v = 0 gives v₂ = (√2 − 1)v₁, and √2 − 1 ≈ 0.414 = tan 22.5°. So in the real plane H is a mirror across the line at 22.5°: that line stays (λ = +1), the perpendicular line flips (λ = −1). On the Bloch sphere angles double, so H's axis is at 45°, half-way between x and z.</p>
+</section>
+
+<section>
+<h2 id="uses">Where eigenvalues do real work</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🎸</span><h3>Vibrating strings and bridges</h3><p>A guitar string's natural notes (the fundamental and its harmonics) are the eigenvectors of the equations that describe it; the eigenvalues give the frequencies. Engineers check a bridge's eigen-frequencies so that marching feet or wind never push it at one of them.</p></div>
+<div class="card app"><span class="ico">🌐</span><h3>PageRank</h3><p>The ranking of web pages is the eigenvector with eigenvalue 1 of the "random surfer" matrix, found by power iteration over billions of pages.</p></div>
+<div class="card app"><span class="ico">📉</span><h3>Data compression (PCA)</h3><p>The eigenvectors of a dataset's covariance matrix are the directions it varies most. Keeping the top few compresses images, cleans signals and is a standard first step in machine learning.</p></div>
+<div class="card app"><span class="ico">🧪</span><h3>Chemistry</h3><p>The allowed energies of a molecule are the eigenvalues of its Hamiltonian, a Hermitian matrix. Estimating them is one of the most promising uses of quantum computers (page 23).</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Calling 0 an eigenvector. The vector must be non-zero; the value may be 0.</span></div>
+<div class="trap"><span class="x">✗</span><span>Expecting eigenvectors to be perpendicular for every matrix. Only for Hermitian (and other "normal") matrices.</span></div>
+<div class="trap"><span class="x">✗</span><span>Expecting real eigenvalues from a real matrix. Rotations have complex ones.</span></div>
+<div class="trap"><span class="x">✗</span><span>Treating your eigenvector as "the wrong answer" because a book has 3v or −v. Any non-zero multiple is the same eigenvector.</span></div>
+<div class="trap"><span class="x">✗</span><span>Forgetting to check: multiply A by your v and see if you get λv.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"What are the eigenvalues of [[3, 0], [0, −2]]?","opts":["3 and −2","3 and 2","1 and 6","0 and 1"],"a":0,"why":"A diagonal matrix has its diagonal entries as eigenvalues, with the basis vectors as eigenvectors.","hint":"Diagonal matrices are the easy case."},
+{"lvl":"Warm-up","q":"Is (1, 1) an eigenvector of [[2, 5], [5, 2]]? If so, what is λ?","num":7,"tol":0,"why":"[[2, 5], [5, 2]](1, 1) = (7, 7) = 7(1, 1).","hint":"Multiply and compare."},
+{"lvl":"Core","q":"Find the larger eigenvalue of [[1, 2], [3, 2]].","num":4,"tol":0.001,"why":"trace 3, det 2 − 6 = −4. λ² − 3λ − 4 = 0 → (λ − 4)(λ + 1) = 0: λ = 4 or −1.","hint":"Use trace and determinant."},
+{"lvl":"Core","q":"A Hermitian matrix has eigenvalues 2 and 5 on orthonormal eigenvectors |a⟩, |b⟩. Which is it?","opts":["2|a⟩⟨a| + 5|b⟩⟨b|","2|a⟩⟨b| + 5|b⟩⟨a|","7(|a⟩⟨a| + |b⟩⟨b|)","10|a⟩⟨b|"],"a":0,"why":"Spectral form: eigenvalue times the projector onto its eigenvector, summed.","hint":"Σ λ |v⟩⟨v|."},
+{"lvl":"Core","q":"A matrix M satisfies M³ = I. Which could be an eigenvalue?","opts":["2","e^{2πi/3}","−1","i"],"a":1,"why":"Mv = λv gives v = M³v = λ³v, so λ³ = 1: λ is a cube root of unity, 1, e^{2πi/3} or e^{4πi/3}.","hint":"Apply M three times to an eigenvector."},
+{"lvl":"Stretch","q":"[[0, 1], [−6, 5]]: what are the eigenvalues, and what is the trace of its 3rd power?","num":35,"tol":0,"why":"trace 5, det 6: λ² − 5λ + 6 = 0, λ = 2 and 3. M³ has eigenvalues 8 and 27, so its trace is 35.","hint":"Aᵏ has eigenvalues λᵏ; the trace is their sum."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it with NumPy</h2>
+<pre>import numpy as np
+A = np.array([[4, 1], [2, 3]])
+vals, vecs = np.linalg.eig(A)
+print(vals)                    # [5. 2.]
+print(np.linalg.eigvals([[1, -1], [1, 1]]))   # [1+1j 1-1j]
+H = np.array([[1, 1], [1, -1]])/np.sqrt(2)
+w, V = np.linalg.eigh(H)       # eigh: for Hermitian matrices, sorted, orthonormal
+print(w, np.degrees(np.arctan2(V[1, 1], V[0, 1])))   # [-1. 1.] 22.5</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, rad, deg, tween} = QL;
+QL.def("pagerank", (h) => {
+  const names = ["Home", "Blog", "Shop", "About", "News"];
+  const links = [[1, 2, 4], [0, 2], [0], [0, 1], [2, 3]];
+  const pos = [[0, 1], [-1.2, 0.2], [1.2, 0.3], [-0.6, -1], [0.7, -1]];
+  const f = QL.fig(h, {xmin: -1.8, xmax: 1.8, ymin: -1.45, ymax: 1.45, maxH: 270});
+  const N = 5, d = 0.85; let p = [1, 0, 0, 0, 0], k = 0;
+  const step = () => { const q = Array(N).fill((1 - d) / N); links.forEach((L, i) => L.forEach((j) => (q[j] += (d * p[i]) / L.length))); p = q; k++; };
+  const bars = el("div"), out = el("div", {class: "readout"});
+  f.onDraw = () => { links.forEach((L, i) => L.forEach((j) => { const a = pos[i], b = pos[j], dx = b[0] - a[0], dy = b[1] - a[1], L2 = Math.hypot(dx, dy); f.arrow(a[0] + (dx / L2) * 0.22, a[1] + (dy / L2) * 0.22, b[0] - (dx / L2) * 0.25, b[1] - (dy / L2) * 0.25, "--rule", 1.4, 8); }));
+    pos.forEach((q, i) => { f.circle(q[0], q[1], 0.12 + p[i] * 0.45, "--prob", 2, null, QL.isDark() ? "rgba(95,211,154,.25)" : "rgba(31,138,91,.18)"); f.text(names[i], q[0], q[1], "--ink", {size: 12, bold: true}); }); };
+  const upd = () => { f.redraw(); QL.probBars(bars, p, names, {h: 100, max: 0.5, values: true, fmt: (v) => num(v, 3)}); out.innerHTML = `after ${k} clicks; the surfer follows a random link 85% of the time and jumps to a random page 15% of the time`; };
+  h.append(bars, out, el("div", {class: "row"}, el("button", {class: "btn primary", onclick: () => { step(); upd(); }}, "Click once"), el("button", {class: "btn", onclick: async () => { for (let i = 0; i < 25; i++) { step(); upd(); await QL.sleep(120); } }}, "Click 25 times"), el("button", {class: "btn", onclick: () => { p = [0, 0, 0, 1, 0]; k = 0; upd(); }}, "Restart from About")),
+    el("p", {class: "cap"}, "Wherever you start, the bars settle on the same numbers: Home first (about 0.36), then Shop. That final list is the eigenvector. One more click leaves it unchanged."));
+  upd();
+});
+QL.def("probe", (h) => QL.matrixGrid(h, {m: [4, 1, 2, 3], range: 6, probeAngle: rad(70), eigenToggle: true, presets: {"[[4,1],[2,3]]": [4, 1, 2, 3], "Z": [1, 0, 0, -1], "X": [0, 1, 1, 0], "H": [Math.SQRT1_2, Math.SQRT1_2, Math.SQRT1_2, -Math.SQRT1_2], "shear": [1, 1, 0, 1], "turn 45°": [Math.SQRT1_2, -Math.SQRT1_2, Math.SQRT1_2, Math.SQRT1_2], "squash": [1, 2, 0.5, 1]}, cap: "Grey: a unit arrow v (drag it). Amber: Av. When they lie on one line, v is an eigenvector. The shear has only one such line; the 45° turn has none (its eigenvalues are complex)."}));
+QL.def("power", (h) => {
+  const f = QL.fig(h, {xmin: -1.3, xmax: 1.3, ymin: -1.3, ymax: 1.3, maxH: 300});
+  const A = [1.5, 0.5, 0.5, 1.5]; let v = [Math.cos(rad(160)), Math.sin(rad(160))], hist = [v], k = 0;
+  const out = el("div", {class: "readout"});
+  f.onDraw = () => { f.axes(); f.circle(0, 0, 1, "--rule"); f.line(-1.4, -1.4, 1.4, 1.4, "--prob", 1.6, [6, 5]); f.line(-1.4, 1.4, 1.4, -1.4, "--rule", 1.2, [6, 5]);
+    hist.forEach((u, i) => f.arrow(0, 0, u[0], u[1], i === hist.length - 1 ? "--touch" : "--rule", i === hist.length - 1 ? 3 : 1.2, 8)); f.dot(v[0], v[1], "--touch", 7, true);
+    out.innerHTML = `A = [[1.5, 0.5], [0.5, 1.5]]: eigenvalue 2 along (1, 1), eigenvalue 1 along (1, −1).<br>After ${k} multiplications (rescaled to length 1), the arrow is at ${num(deg(Math.atan2(v[1], v[0])), 1)}°. It is being pulled onto the λ = 2 line (green).`; };
+  f.handle(() => v, (p) => { const n = Math.hypot(...p); v = [p[0] / n, p[1] / n]; hist = [v]; k = 0; });
+  h.append(out, el("div", {class: "row"}, el("button", {class: "btn primary", onclick: () => { const w = [A[0] * v[0] + A[1] * v[1], A[2] * v[0] + A[3] * v[1]], n = Math.hypot(...w); v = [w[0] / n, w[1] / n]; hist.push(v); k++; f.redraw(); }}, "Multiply by A"), el("button", {class: "btn", onclick: () => { hist = [v]; k = 0; f.redraw(); }}, "Clear trail")),
+    el("p", {class: "cap"}, "Drag the start anywhere except exactly on the grey line (the other eigenvector). Each multiplication doubles the (1, 1) part and keeps the (1, −1) part, so the ratio halves every time."));
+  f.redraw();
+});
+QL.def("diag", (h) => {
+  const th = rad(30), l1 = 2, l2 = 0.6, c = Math.cos(th), s = Math.sin(th);
+  const V = [c, -s, s, c], D = [l1, 0, 0, l2], Vt = [c, s, -s, c];
+  const mul = (P, Q) => [P[0] * Q[0] + P[1] * Q[2], P[0] * Q[1] + P[1] * Q[3], P[2] * Q[0] + P[3] * Q[2], P[2] * Q[1] + P[3] * Q[3]];
+  const stages = [[1, 0, 0, 1], Vt, mul(D, Vt), mul(V, mul(D, Vt))];
+  const f = QL.fig(h, {xmin: -2.6, xmax: 2.6, ymin: -2, ymax: 2, maxH: 320});
+  let M = stages[0];
+  f.onDraw = () => { for (let k = -6; k <= 6; k++) { const ap = (v) => [M[0] * v[0] + M[1] * v[1], M[2] * v[0] + M[3] * v[1]]; let p = ap([k, -6]), q = ap([k, 6]); f.line(p[0], p[1], q[0], q[1], "--touch-soft", 1.2); p = ap([-6, k]); q = ap([6, k]); f.line(p[0], p[1], q[0], q[1], "--touch-soft", 1.2); }
+    f.axes(); const pts = []; for (let i = 0; i <= 60; i++) { const a = (i / 60) * 2 * Math.PI; pts.push([M[0] * Math.cos(a) + M[1] * Math.sin(a), M[2] * Math.cos(a) + M[3] * Math.sin(a)]); } f.poly(pts, "--minus", null, 2.4);
+    f.line(-3 * c, -3 * s, 3 * c, 3 * s, "--prob", 1.4, [6, 5]); f.line(3 * s, -3 * c, -3 * s, 3 * c, "--prob", 1.4, [6, 5]); };
+  const go = (a, b) => (tok) => QL.tween(1100, (e) => { M = a.map((x, i) => x + (b[i] - x) * e); f.redraw(); }, tok);
+  new QL.Stepper(h, [
+    {cap: "A = [[1.65, 0.61], [0.61, 0.95]] is symmetric. Its eigenvectors (green dashed) are perpendicular, at 30° and 120°, with eigenvalues 2 and 0.6. Watch it act on the unit circle (amber).", show: () => { M = stages[0]; f.redraw(); }},
+    {cap: "Move 1, V†: turn the plane so the eigen-directions lie along the axes (here, turn back by 30°).", show: (tok, an) => (an ? go(stages[0], stages[1])(tok) : ((M = stages[1]), f.redraw()))},
+    {cap: "Move 2, D: stretch along each axis by its eigenvalue: ×2 sideways, ×0.6 up. A diagonal matrix does only this.", show: (tok, an) => (an ? go(stages[1], stages[2])(tok) : ((M = stages[2]), f.redraw()))},
+    {cap: "Move 3, V: turn back by +30°. The circle has become an ellipse whose long axis is the λ = 2 eigenvector. All three moves together are A = V D V†.", show: (tok, an) => (an ? go(stages[2], stages[3])(tok) : ((M = stages[3]), f.redraw()))},
+  ], {dur: 2600});
+});
+})();
+</script>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../10-qubits-and-measurement/"><b>10 · 10-qubits-and-measurement</b><br>Measurement: the outcomes are eigenvalues, the states left behind are eigenvectors.</a><a href="../13-one-qubit-big-picture/"><b>13 · 13-one-qubit-big-picture</b><br>A gate's eigenvectors are its axis on the Bloch sphere; its eigenvalues give the angle.</a><a href="../23-phase-estimation/"><b>23 · 23-phase-estimation</b><br>Phase estimation reads off an unknown eigenvalue e^{2πiφ}.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><a href="../08-matrices-and-linear-maps/"><small>Previous</small>08 Matrices: machines that move vectors</a><a href="../10-qubits-and-measurement/" style="text-align:right"><small>Next</small>10 qubits and measurement</a></nav>
+</main>
+<script type="application/json" id="cards">[["Define eigenvector.", "A non-zero v with Av = λv"], ["Eigenvalues of [[a, b], [c, d]]?", "Roots of λ² − (a+d)λ + (ad − bc)"], ["Eigenvalues of Z, and eigenvectors?", "+1 on |0⟩, −1 on |1⟩"], ["Eigenvalues of X?", "+1 on |+⟩, −1 on |−⟩"], ["If M² = I, eigenvalues?", "±1"], ["Hermitian matrix: eigenvalues are?", "Real, with orthogonal eigenvectors"], ["Unitary matrix: eigenvalues are?", "Phases e^{iα}, size 1"], ["Eigenvalues of a turn by θ?", "e^{±iθ}"], ["Can a matrix with eigenvalue 0 be inverted?", "No"], ["Which direction does H leave alone?", "The line at 22.5° (π/8)"]]</script>
+</body>
+</html>
