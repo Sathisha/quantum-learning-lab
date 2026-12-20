@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part D: Many qubits · page 14 of 30</span>
-<h1>Tensor products: putting qubits together</h1>
+<h1 id="tensor-products-putting-qubits-together">Tensor products: putting qubits together</h1>
 <p class="lede">Two qubits are not two arrows. They are one list of four amplitudes, one for each of 00, 01, 10, 11. The tensor product builds that list, and every extra qubit doubles it. This is where quantum computers get their size, and where classical simulation runs out of memory.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>(a, b) ⊗ (c, d) = (ac, ad, bc, bd), in the order 00, 01, 10, 11. Left label = first qubit = top wire.</li><li>n qubits need 2ⁿ complex amplitudes. 30 qubits ≈ 16 GB; 50 qubits ≈ 16 PB.</li><li>A two-qubit state (a, b, c, d) is a product exactly when ad − bc = 0. Otherwise it is entangled.</li><li>Rules: ⊗ is bilinear; ⟨u⊗v | x⊗y⟩ = ⟨u|x⟩⟨v|y⟩; (A⊗B)(u⊗v) = Au⊗Bv; (A⊗B)(C⊗D) = AC⊗BD.</li><li>A gate on one wire is U⊗I (or I⊗U). Gates on different wires commute.</li><li>H⊗n|x⟩ = 2^{−n/2} Σ_z (−1)^{x·z}|z⟩. H⊗n|0…0⟩ is the uniform superposition.</li><li>Measuring one qubit: keep the amplitudes that match the outcome, renormalise.</li></ul>
 <div class="fx"><div>(a, b) ⊗ (c, d) = (ac, ad, bc, bd)<small>a b tensor c d is a c, a d, b c, b d</small></div><div>ad − bc = 0 ⟺ product state<small>the product test</small></div><div>H<sup>⊗n</sup>|x⟩ = 2<sup>−n/2</sup> Σ<sub>z</sub> (−1)<sup>x·z</sup>|z⟩<small>Hadamard on every qubit: the sign formula</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (8)</button><a href="../../revise.html">All topics</a></div>
@@ -112,9 +112,9 @@
 <section>
 <h2 id="uses">Where this matters</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">💾</span><h3>The simulation wall</h3><p>Classical state-vector simulators top out around 45–50 qubits on the largest supercomputers, because of exactly this doubling. Beyond that, people use tricks that only work when there is little entanglement.</p></div>
-<div class="card app"><span class="ico">🎲</span><h3>Independent events</h3><p>The probability table of two independent dice is the tensor product of the two single-die lists. Correlated events (rain and umbrellas) are not: the "product test" for probabilities is the same determinant idea.</p></div>
-<div class="card app"><span class="ico">🧠</span><h3>Machine learning</h3><p>"Tensor" in TensorFlow means a multi-dimensional array, and the Kronecker product (NumPy's <code>np.kron</code>) is how quantum states and gates are combined in code.</p></div>
+<div class="card app"><span class="ico">💾</span><h3 id="the-simulation-wall">The simulation wall</h3><p>Classical state-vector simulators top out around 45–50 qubits on the largest supercomputers, because of exactly this doubling. Beyond that, people use tricks that only work when there is little entanglement.</p></div>
+<div class="card app"><span class="ico">🎲</span><h3 id="independent-events">Independent events</h3><p>The probability table of two independent dice is the tensor product of the two single-die lists. Correlated events (rain and umbrellas) are not: the "product test" for probabilities is the same determinant idea.</p></div>
+<div class="card app"><span class="ico">🧠</span><h3 id="machine-learning">Machine learning</h3><p>"Tensor" in TensorFlow means a multi-dimensional array, and the Kronecker product (NumPy's <code>np.kron</code>) is how quantum states and gates are combined in code.</p></div>
 </div>
 </section>
 

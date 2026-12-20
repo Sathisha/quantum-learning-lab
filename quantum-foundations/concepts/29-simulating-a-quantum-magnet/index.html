@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part G: Real hardware and applications · page 29 of 30</span>
-<h1>Simulating a quantum magnet</h1>
+<h1 id="simulating-a-quantum-magnet">Simulating a quantum magnet</h1>
 <p class="lede">Quantum computers were first imagined as simulators of nature. This page takes the simplest interesting quantum material, a row of tiny magnets pulled sideways by a field, turns its physics into a circuit of RZZ and RX gates, and runs it forward in time, one small step at a time.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>Transverse-field Ising model: H = −J Σ Z<sub>i</sub>Z<sub>i+1</sub> − h Σ X<sub>i</sub>. ZZ wants neighbours to agree; X wants each spin sideways.</li><li>Classical cost: 2<sup>n</sup> amplitudes, doubling per spin. 50 spins already need petabytes.</li><li>Time evolution e<sup>−iHt</sup>; Trotter: alternate short ZZ steps and short X steps, repeat t/Δt times.</li><li>One step = RZZ(−2JΔt) on each neighbouring pair + RX(−2hΔt) on each spin. RZZ = CNOT · Rz · CNOT.</li><li>Trotter error shrinks like Δt² for this simple splitting: halve Δt, quarter the error, double the gates.</li><li>Measured quantity: magnetisation M = average ⟨Z<sub>i</sub>⟩, estimated from shots.</li><li>Noise sets the budget: more steps = more CNOTs = more errors (page 28).</li></ul>
 <div class="fx"><div>H = −J Σ Z<sub>i</sub>Z<sub>i+1</sub> − h Σ X<sub>i</sub><small>transverse-field Ising model</small></div><div>e<sup>−iHt</sup> ≈ (e<sup>−iH<sub>X</sub>Δt</sup> e<sup>−iH<sub>ZZ</sub>Δt</sup>)<sup>t/Δt</sup><small>Trotter steps</small></div><div>RZZ(θ) = e<sup>−iθ Z⊗Z/2</sup> = CNOT · (I ⊗ Rz(θ)) · CNOT<small>the neighbour gate</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (10)</button><a href="../../revise.html">All topics</a></div>
@@ -95,10 +95,10 @@
 <section>
 <h2 id="uses">Where this matters</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🧲</span><h3>Materials</h3><p>Magnetic materials, high-temperature superconductors and exotic "spin liquids" are all built from spins coupled to neighbours. Their properties come from exactly this kind of competition.</p></div>
-<div class="card app"><span class="ico">🌱</span><h3>Chemistry</h3><p>Fertiliser production uses about 1–2% of the world's energy. Nature's enzyme does the same job at room temperature; simulating its electrons is a long-term target for quantum chemistry, using the same split-into-pieces recipe with more complicated pieces.</p></div>
-<div class="card app"><span class="ico">🔋</span><h3>Batteries and drugs</h3><p>Reaction rates and binding energies are set by electron behaviour that grows exponentially hard to simulate as molecules grow.</p></div>
-<div class="card app"><span class="ico">🗺️</span><h3>Optimisation</h3><p>Sums of Z<sub>i</sub>Z<sub>j</sub> terms also score problems such as splitting a network into two halves (Max-Cut). There the goal is the lowest-energy state, not the motion over time.</p></div>
+<div class="card app"><span class="ico">🧲</span><h3 id="materials">Materials</h3><p>Magnetic materials, high-temperature superconductors and exotic "spin liquids" are all built from spins coupled to neighbours. Their properties come from exactly this kind of competition.</p></div>
+<div class="card app"><span class="ico">🌱</span><h3 id="chemistry">Chemistry</h3><p>Fertiliser production uses about 1–2% of the world's energy. Nature's enzyme does the same job at room temperature; simulating its electrons is a long-term target for quantum chemistry, using the same split-into-pieces recipe with more complicated pieces.</p></div>
+<div class="card app"><span class="ico">🔋</span><h3 id="batteries-and-drugs">Batteries and drugs</h3><p>Reaction rates and binding energies are set by electron behaviour that grows exponentially hard to simulate as molecules grow.</p></div>
+<div class="card app"><span class="ico">🗺️</span><h3 id="optimisation">Optimisation</h3><p>Sums of Z<sub>i</sub>Z<sub>j</sub> terms also score problems such as splitting a network into two halves (Max-Cut). There the goal is the lowest-energy state, not the motion over time.</p></div>
 </div>
 </section>
 

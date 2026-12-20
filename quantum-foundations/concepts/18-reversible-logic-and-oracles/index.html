@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part E: Building circuits · page 18 of 30</span>
-<h1>Reversible logic and oracles</h1>
+<h1 id="reversible-logic-and-oracles">Reversible logic and oracles</h1>
 <p class="lede">Every quantum algorithm needs an ordinary function inside it: 'is this a solution?', 'what is a·x mod N?'. Quantum gates must be reversible, so that function has to be computed without ever throwing information away, and then tidied up so its scratch work does not spoil the interference. This page builds those 'oracles'.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>AND, OR and erasing a bit are irreversible: you cannot tell the input from the output. Gates must be reversible.</li><li>Bennett's fix: keep the inputs. Toffoli |a, b, t⟩ → |a, b, t ⊕ ab⟩ computes AND reversibly. NOT, CNOT, Toffoli (or Fredkin) are universal for reversible logic.</li><li>Bit oracle U<sub>f</sub>|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩. Phase oracle O<sub>f</sub>|x⟩ = (−1)<sup>f(x)</sup>|x⟩: a bit oracle with the target in |−⟩.</li><li>Garbage left on scratch qubits is which-path information: it destroys interference. Compute, copy the answer, uncompute.</li><li>Clean ancillas start and end in |0⟩; dirty ones are borrowed and returned unchanged. A CⁿX with n − 2 clean ancillas costs 2n − 3 Toffolis.</li><li>Landauer: erasing one bit costs at least kT ln 2 of heat. Reversible computing avoids it in principle.</li><li>Universal is not useful: a quantum computer can run any classical program, but much more slowly than a laptop.</li></ul>
 <div class="fx"><div>U<sub>f</sub>|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩<small>the bit oracle</small></div><div>O<sub>f</sub>|x⟩ = (−1)<sup>f(x)</sup>|x⟩<small>the phase oracle</small></div><div>compute → copy → uncompute<small>the clean-oracle pattern</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (8)</button><a href="../../revise.html">All topics</a></div>
@@ -110,9 +110,9 @@
 <section>
 <h2 id="uses">Where oracles come from in practice</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🔑</span><h3>Key search</h3><p>To use Grover against a cipher, the oracle is the whole cipher run reversibly: "encrypt this known message with key x; does it match?". For AES-128 that is tens of thousands of gates per call.</p></div>
-<div class="card app"><span class="ico">➗</span><h3>Modular arithmetic</h3><p>Shor's algorithm spends almost all its gates on reversible multiplication mod N: adders like the one above, millions of times over.</p></div>
-<div class="card app"><span class="ico">🧩</span><h3>Constraint problems</h3><p>Scheduling, map colouring and SAT problems become phase oracles: one ancilla per constraint, a multi-controlled Z on "all satisfied", then uncompute.</p></div>
+<div class="card app"><span class="ico">🔑</span><h3 id="key-search">Key search</h3><p>To use Grover against a cipher, the oracle is the whole cipher run reversibly: "encrypt this known message with key x; does it match?". For AES-128 that is tens of thousands of gates per call.</p></div>
+<div class="card app"><span class="ico">➗</span><h3 id="modular-arithmetic">Modular arithmetic</h3><p>Shor's algorithm spends almost all its gates on reversible multiplication mod N: adders like the one above, millions of times over.</p></div>
+<div class="card app"><span class="ico">🧩</span><h3 id="constraint-problems">Constraint problems</h3><p>Scheduling, map colouring and SAT problems become phase oracles: one ancilla per constraint, a multi-controlled Z on "all satisfied", then uncompute.</p></div>
 </div>
 </section>
 

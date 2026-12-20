@@ -101,6 +101,8 @@
   /* ---------------- page chrome ---------------- */
   function chrome() {
     const root = document.documentElement;
+    const pg = document.body.dataset.page;
+    if (pg && /^\d+$/.test(pg)) store.set("last", { n: pg, t: (document.querySelector("h1") || {}).textContent || "", u: location.pathname });
     const th = store.get("theme", "auto");
     if (th !== "auto") root.dataset.theme = th;
     const tb = document.querySelector("[data-theme-toggle]");
@@ -143,13 +145,14 @@
   /* ---------------- quiz ---------------- */
   function quiz(box) {
     const dataEl = box.querySelector("script.quizdata");
-    if (!dataEl) return;
+    if (!dataEl || box.dataset.ready) return;
+    box.dataset.ready = "1";
     const items = JSON.parse(dataEl.textContent);
-    const pid = document.body.dataset.page || "x";
+    const pid0 = box.dataset.pid || document.body.dataset.page || "x";
     items.forEach((it, i) => {
-      const key = `q:${pid}:${i}`;
+      const key = `q:${it._p || pid0}:${it._i ?? i}`;
       const q = el("div", { class: "q" });
-      if (it.lvl) q.append(el("div", { class: "lvl" }, it.lvl));
+      if (it.lvl || it._t) q.append(el("div", { class: "lvl" }, [it._t, it.lvl].filter(Boolean).join(" · ")));
       q.append(el("div", { html: it.q }));
       const fb = el("div", { class: "fb", "aria-live": "polite" });
       const sol = el("div", { class: "sol", hidden: true, html: it.why || "" });
@@ -193,6 +196,7 @@
     });
   }
 
+  QL.quiz = quiz;
   /* ---------------- flashcards (on-page deck) ---------------- */
   QL.flashdeck = function (host, cards, opts = {}) {
     let i = 0, back = false;

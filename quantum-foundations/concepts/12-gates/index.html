@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part C: One qubit · page 12 of 30</span>
-<h1>Gates: turning the Bloch sphere</h1>
+<h1 id="gates-turning-the-bloch-sphere">Gates: turning the Bloch sphere</h1>
 <p class="lede">A one-qubit gate is a 2 × 2 unitary matrix, and every one of them turns the Bloch sphere about some axis. X, Y and Z are half turns; S and T are quarter and eighth turns; H swaps the x and z axes. Learn to see each gate as a turn and circuits become pictures.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>Gates are linear, unitary (U†U = I) and reversible. Column j is where |j⟩ goes.</li><li>X = [[0,1],[1,0]] bit flip, 180° about x. Z = diag(1, −1) phase flip, 180° about z. Y = [[0, −i],[i, 0]], 180° about y.</li><li>H = (1/√2)[[1,1],[1,−1]]: 180° about the axis half-way between x and z. H|0⟩ = |+⟩, H|1⟩ = |−⟩, H² = I.</li><li>S = diag(1, i) (90° about z), T = diag(1, e^{iπ/4}) (45°). S² = Z, T² = S. S⁻¹ = S†.</li><li>Paulis: X² = Y² = Z² = I, XY = iZ (and cyclic), different Paulis anticommute.</li><li>HZH = X and HXH = Z: conjugating by H swaps the x and z axes.</li><li>Rx, Ry, Rz(θ) = e^{−iθσ/2} turn by θ. Every one-qubit gate is e^{iα}·(a turn by some angle about some axis).</li><li>Two gates are the same if their matrices agree up to ONE global phase; agreeing on one input proves nothing.</li></ul>
 <div class="fx"><div>H = <span class='frac'><span>1</span><span>√2</span></span>[[1, 1], [1, −1]]<small>h is one over root two, one one, one minus one</small></div><div>R<sub>x</sub>(θ) = cos(θ/2) I − i sin(θ/2) X<small>R x of theta, the turn by theta about x</small></div><div>U = e<sup>iα</sup> R<sub>n</sub>(θ)<small>every one-qubit gate is a global phase times a turn</small></div><div>H Z H = X<small>Hadamard conjugation swaps Z and X</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (11)</button><a href="../../revise.html">All topics</a></div>
@@ -40,9 +40,9 @@
 <section>
 <h2 id="rules"><span class="step-h"><span class="n">1</span><span>Three rules every gate obeys</span></span></h2>
 <div class="grid2">
-<div class="card"><h3>Linear</h3><p>U(α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span>) = αU<span class="ket">|0⟩</span> + βU<span class="ket">|1⟩</span>. So a gate is a matrix, and column j is where <span class="ket">|j⟩</span> goes (page 08).</p></div>
-<div class="card"><h3>Unitary</h3><p>U†U = I: lengths stay 1, so probabilities still add to 1 after the gate.</p></div>
-<div class="card"><h3>Reversible</h3><p>U⁻¹ = U†. Every gate can be undone. Measurement cannot, which is why it is not a gate.</p></div>
+<div class="card"><h3 id="linear">Linear</h3><p>U(α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span>) = αU<span class="ket">|0⟩</span> + βU<span class="ket">|1⟩</span>. So a gate is a matrix, and column j is where <span class="ket">|j⟩</span> goes (page 08).</p></div>
+<div class="card"><h3 id="unitary">Unitary</h3><p>U†U = I: lengths stay 1, so probabilities still add to 1 after the gate.</p></div>
+<div class="card"><h3 id="reversible">Reversible</h3><p>U⁻¹ = U†. Every gate can be undone. Measurement cannot, which is why it is not a gate.</p></div>
 </div>
 </section>
 
@@ -74,7 +74,7 @@
 <h2 id="pauli"><span class="step-h"><span class="n">5</span><span>The Pauli algebra, and why order matters</span></span></h2>
 <div class="key"><div class="formula">X² = Y² = Z² = I &nbsp;&nbsp; XY = iZ, &nbsp;YZ = iX, &nbsp;ZX = iY</div><div class="formula">XY = −YX, &nbsp;YZ = −ZY, &nbsp;ZX = −XZ</div><p class="say">each Pauli squares to the identity; two different Paulis multiply to i times the third, and anticommute</p></div>
 <p class="learn">Order matters even for simple gates. H then S sends <span class="ket">|0⟩</span> to <span class="ket">|+i⟩</span> (on the equator). S then H sends <span class="ket">|0⟩</span> to <span class="ket">|+⟩</span> (S does nothing to <span class="ket">|0⟩</span>). Different states, same two gates.</p>
-<h3 class="learn">Conjugation: HZH = X</h3>
+<h3 class="learn" id="conjugation-hzh-x">Conjugation: HZH = X</h3>
 <p class="learn">H swaps the x and z axes of the sphere. So "H, then a turn about z, then H again" is a turn about x: HZH = X, and likewise HXH = Z, while HYH = −Y. Algebraically: Z = <span class="ket">|0⟩</span><span class="ket">⟨0|</span> − <span class="ket">|1⟩</span><span class="ket">⟨1|</span>, so HZH = H<span class="ket">|0⟩</span><span class="ket">⟨0|</span>H − H<span class="ket">|1⟩</span><span class="ket">⟨1|</span>H = <span class="ket">|+⟩</span><span class="ket">⟨+|</span> − <span class="ket">|−⟩</span><span class="ket">⟨−|</span> = X. Conjugating moves the axis and keeps the angle (page 13).</p>
 </section>
 
@@ -85,7 +85,7 @@
 <div class="formula">R<sub>y</sub>(θ) = [[cos θ/2, −sin θ/2], [sin θ/2, cos θ/2]] &nbsp;&nbsp; R<sub>z</sub>(φ) = diag(e<sup>−iφ/2</sup>, e<sup>iφ/2</sup>)</div></div>
 <p class="learn">The θ/2 is there because the sphere angle is twice the angle inside the ket (page 11). A useful consequence: R<sub>y</sub>(θ)<span class="ket">|0⟩</span> = cos(θ/2)<span class="ket">|0⟩</span> + sin(θ/2)<span class="ket">|1⟩</span> reaches every state with real amplitudes.</p>
 <p class="learn"><b>Every one-qubit gate is a rotation:</b> U = e<sup>iα</sup>R<sub>n</sub>(θ), a global phase times a turn by θ about some axis n. Page 19 shows how to build any of them from R<sub>z</sub>, R<sub>y</sub>, R<sub>z</sub>.</p>
-<h3 class="learn">Same gate, up to a global phase?</h3>
+<h3 class="learn" id="same-gate-up-to-a-global-phase">Same gate, up to a global phase?</h3>
 <p class="learn">R<sub>z</sub>(π/2) = e<sup>−iπ/4</sup>S: the same gate as S. R<sub>x</sub>(π) = −iX: the same as X. But R<sub>y</sub>(π/2) is <b>not</b> H, although both send <span class="ket">|0⟩</span> to <span class="ket">|+⟩</span>: on <span class="ket">|1⟩</span> they give −<span class="ket">|−⟩</span> and +<span class="ket">|−⟩</span>, a <i>relative</i> sign. <b>Agreeing on one input proves nothing</b>; compare whole matrices, allowing one overall phase (Qiskit's <code>Operator.equiv</code> does exactly this).</p>
 <div class="w" data-w="equiv"><div class="wt">Are these the same gate?</div></div>
 </section>
@@ -120,10 +120,10 @@
 <section>
 <h2 id="uses">Where gates come from</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">📡</span><h3>Microwave pulses</h3><p>On superconducting chips an X gate is a microwave pulse about 30 nanoseconds long; a half-length pulse is SX. The pulse's phase chooses the axis, which is why Rz costs nothing: software just shifts the phase of later pulses.</p></div>
-<div class="card app"><span class="ico">🔦</span><h3>Lasers on trapped ions</h3><p>For an ion qubit, a laser pulse of the right colour and length performs the rotation. Pulse length sets the angle, laser phase sets the axis.</p></div>
-<div class="card app"><span class="ico">🕶️</span><h3>Wave plates in optics</h3><p>A half-wave plate turns a photon's polarisation like an X or H gate; a quarter-wave plate acts like S. Optical quantum computers are built from these.</p></div>
-<div class="card app"><span class="ico">🩻</span><h3>MRI pulse sequences</h3><p>A 90° or 180° radio pulse in MRI is literally R<sub>x</sub>(π/2) or R<sub>x</sub>(π) applied to billions of nuclear spins at once.</p></div>
+<div class="card app"><span class="ico">📡</span><h3 id="microwave-pulses">Microwave pulses</h3><p>On superconducting chips an X gate is a microwave pulse about 30 nanoseconds long; a half-length pulse is SX. The pulse's phase chooses the axis, which is why Rz costs nothing: software just shifts the phase of later pulses.</p></div>
+<div class="card app"><span class="ico">🔦</span><h3 id="lasers-on-trapped-ions">Lasers on trapped ions</h3><p>For an ion qubit, a laser pulse of the right colour and length performs the rotation. Pulse length sets the angle, laser phase sets the axis.</p></div>
+<div class="card app"><span class="ico">🕶️</span><h3 id="wave-plates-in-optics">Wave plates in optics</h3><p>A half-wave plate turns a photon's polarisation like an X or H gate; a quarter-wave plate acts like S. Optical quantum computers are built from these.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3 id="mri-pulse-sequences">MRI pulse sequences</h3><p>A 90° or 180° radio pulse in MRI is literally R<sub>x</sub>(π/2) or R<sub>x</sub>(π) applied to billions of nuclear spins at once.</p></div>
 </div>
 </section>
 

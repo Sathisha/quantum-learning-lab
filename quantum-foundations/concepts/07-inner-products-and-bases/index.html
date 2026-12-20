@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part B: Linear algebra · page 07 of 30</span>
-<h1>Inner products and orthonormal bases</h1>
+<h1 id="inner-products-and-orthonormal-bases">Inner products and orthonormal bases</h1>
 <p class="lede">The inner product measures how much two vectors point the same way. It gives lengths, angles and shadows, and in an orthonormal basis it hands you every coordinate in one step. In quantum computing, its size squared is a measurement probability.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>⟨u, v⟩ = Σ ū<sub>k</sub>v<sub>k</sub> (conjugate the first). ‖v‖ = √⟨v, v⟩. Normalise by dividing by the length.</li><li>Rules: ⟨v, u⟩ = conj⟨u, v⟩; linear in the second slot; ⟨v, v⟩ ≥ 0 with equality only for 0.</li><li>Cauchy–Schwarz: |⟨u, v⟩| ≤ ‖u‖‖v‖. Triangle: ‖u + v‖ ≤ ‖u‖ + ‖v‖.</li><li>Orthonormal: ⟨e<sub>i</sub>, e<sub>j</sub>⟩ = δ<sub>ij</sub>. Columns of U are orthonormal exactly when U†U = I.</li><li>In an orthonormal basis, coordinate α<sub>j</sub> = ⟨e<sub>j</sub>, v⟩ and Parseval: ‖v‖² = Σ|α<sub>j</sub>|². This is why measurement probabilities add to 1.</li><li>Projection onto unit e: ⟨e, v⟩e = (e e†)v. All projections of a basis add to I (completeness).</li><li>Hadamard basis (1, ±1)/√2: coordinates are (a ± b)/√2. Z, X and Y bases are mutually unbiased: every cross-overlap squared is ½.</li></ul>
 <div class="fx"><div>⟨u, v⟩ = Σ ū<sub>k</sub> v<sub>k</sub><small>the inner product of u and v</small></div><div>α<sub>j</sub> = ⟨e<sub>j</sub>, v⟩, &nbsp; ‖v‖² = Σ |α<sub>j</sub>|²<small>coordinates are inner products; Parseval</small></div><div>Σ<sub>i</sub> e<sub>i</sub>e<sub>i</sub>† = I<small>the projections of a whole basis add to the identity</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -44,9 +44,9 @@
 <div class="key"><div class="formula">⟨u, v⟩ = ū₁v₁ + ū₂v₂ + … + ū<sub>n</sub>v<sub>n</sub> &nbsp;&nbsp; ‖v‖ = √⟨v, v⟩</div><p class="say">the inner product of u and v is the sum of u-bar times v; the length is its square root with itself</p></div>
 <p class="learn">Three rules hold, and almost everything else follows from them:</p>
 <div class="grid2 learn">
-<div class="card"><h3>Swap = conjugate</h3><p>⟨v, u⟩ = conj⟨u, v⟩</p></div>
-<div class="card"><h3>Linear in the second slot</h3><p>⟨u, αv + βw⟩ = α⟨u, v⟩ + β⟨u, w⟩. (In the first slot numbers come out conjugated.)</p></div>
-<div class="card"><h3>Positive</h3><p>⟨v, v⟩ ≥ 0, and = 0 only for v = 0.</p></div>
+<div class="card"><h3 id="swap-conjugate">Swap = conjugate</h3><p>⟨v, u⟩ = conj⟨u, v⟩</p></div>
+<div class="card"><h3 id="linear-in-the-second-slot">Linear in the second slot</h3><p>⟨u, αv + βw⟩ = α⟨u, v⟩ + β⟨u, w⟩. (In the first slot numbers come out conjugated.)</p></div>
+<div class="card"><h3 id="positive">Positive</h3><p>⟨v, v⟩ ≥ 0, and = 0 only for v = 0.</p></div>
 </div>
 <p class="learn"><b>Normalise</b> a vector by dividing it by its length: (1, i, 1) has length √(1 + 1 + 1) = √3, so (1, i, 1)/√3 has length 1. Quantum states are always normalised.</p>
 </section>
@@ -108,7 +108,7 @@
 <div class="key"><div class="formula">H = <span class="frac"><span>1</span><span>√2</span></span><span class="mat c2"><span>1</span><span>1</span><span>1</span><span>−1</span></span></div></div>
 <p class="learn">H builds the basis (He₁ = h₊, He₂ = h₋) and converts coordinates (H†v = Hv, since H is real and symmetric). It is a <b>reflection</b> in the line at 22.5°, not a 45° rotation: det H = −1, which is why H·H = I.</p>
 <p class="learn"><b>Hadamard twice is interference.</b> H e₁ = (e₁ + e₂)/√2. Apply H again: (h₊ + h₋)/√2 = ½(e₁ + e₂ + e₁ − e₂) = e₁. The two e₂ pieces arrive with +½ and −½ and cancel. A coin that has been flipped cannot be un-flipped; <span class="ket">|+⟩</span> can.</p>
-<h3 class="learn">Three bases of ℂ², all mutually unbiased</h3>
+<h3 class="learn" id="three-bases-of-all-mutually-unbiased">Three bases of ℂ², all mutually unbiased</h3>
 <div class="tablewrap"><table><tr><th>Basis</th><th>Vectors</th><th>Bloch-sphere axis</th></tr>
 <tr><td>standard (Z)</td><td><span class="ket">|0⟩</span> = (1, 0), <span class="ket">|1⟩</span> = (0, 1)</td><td>z: north and south poles</td></tr>
 <tr><td>Hadamard (X)</td><td><span class="ket">|±⟩</span> = (1, ±1)/√2</td><td>x</td></tr>
@@ -132,10 +132,10 @@
 <section>
 <h2 id="uses">Where inner products do real work</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🔎</span><h3>Search and recommendations</h3><p>Vector databases rank results by cosine similarity, ⟨q, d⟩/(‖q‖‖d‖). Normalising every vector first turns it into a plain inner product, which hardware does fast.</p></div>
-<div class="card app"><span class="ico">🖼️</span><h3>JPEG and MP3</h3><p>An 8 × 8 image block is written in an orthonormal basis of cosine patterns. Each coefficient is one inner product. Small coefficients are thrown away; Parseval says how much error that causes.</p></div>
-<div class="card app"><span class="ico">📈</span><h3>Fitting a trend line</h3><p>Least squares finds the closest point to your data inside the space of straight lines: a projection. Every spreadsheet "add trendline" button does this.</p></div>
-<div class="card app"><span class="ico">🔐</span><h3>Quantum key distribution</h3><p>BB84 sends bits in randomly chosen Z or X bases. Because they are mutually unbiased, an eavesdropper who guesses the wrong basis gets coin flips and leaves detectable errors.</p></div>
+<div class="card app"><span class="ico">🔎</span><h3 id="search-and-recommendations">Search and recommendations</h3><p>Vector databases rank results by cosine similarity, ⟨q, d⟩/(‖q‖‖d‖). Normalising every vector first turns it into a plain inner product, which hardware does fast.</p></div>
+<div class="card app"><span class="ico">🖼️</span><h3 id="jpeg-and-mp3">JPEG and MP3</h3><p>An 8 × 8 image block is written in an orthonormal basis of cosine patterns. Each coefficient is one inner product. Small coefficients are thrown away; Parseval says how much error that causes.</p></div>
+<div class="card app"><span class="ico">📈</span><h3 id="fitting-a-trend-line">Fitting a trend line</h3><p>Least squares finds the closest point to your data inside the space of straight lines: a projection. Every spreadsheet "add trendline" button does this.</p></div>
+<div class="card app"><span class="ico">🔐</span><h3 id="quantum-key-distribution">Quantum key distribution</h3><p>BB84 sends bits in randomly chosen Z or X bases. Because they are mutually unbiased, an eavesdropper who guesses the wrong basis gets coin flips and leaves detectable errors.</p></div>
 </div>
 </section>
 

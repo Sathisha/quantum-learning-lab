@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part E: Building circuits · page 19 of 30</span>
-<h1>Universal gate sets, and what gates cost</h1>
+<h1 id="universal-gate-sets-and-what-gates-cost">Universal gate sets, and what gates cost</h1>
 <p class="lede">Hardware offers a handful of gates; algorithms ask for any rotation you like. This page shows how a small set builds everything (exactly, or as closely as you want), how many two-qubit gates it takes, and why some gates are cheap and others very expensive.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>Classical: NAND builds every Boolean function exactly. Quantum: one-qubit gates + CNOT build every unitary exactly; a finite set like {H, T, CNOT} gets within any error ε.</li><li>ZYZ: every one-qubit gate is e^{iα} R<sub>z</sub>(β) R<sub>y</sub>(γ) R<sub>z</sub>(δ).</li><li>ABC trick: controlled-U = two CNOTs + one-qubit gates A, B, C with ABC = I and e^{iα}AXBXC = U.</li><li>Any two-qubit gate needs at most 3 CNOTs; SWAP needs all 3.</li><li>Clifford gates (H, S, CNOT) map Paulis to Paulis and are classically simulable (Gottesman–Knill). Adding T makes the set universal.</li><li>Solovay–Kitaev: an ε-approximation needs only about log<sup>c</sup>(1/ε) gates from a universal finite set.</li><li>Toffoli = 6 CNOT + 7 T/T† + 2 H. Two cost models: noisy chips count two-qubit gates and depth; error-corrected machines count T gates.</li></ul>
 <div class="fx"><div>U = e<sup>iα</sup> R<sub>z</sub>(β) R<sub>y</sub>(γ) R<sub>z</sub>(δ)<small>any one-qubit gate in three turns</small></div><div>ABC = I, &nbsp; e<sup>iα</sup>AXBXC = U<small>the conditions for the controlled-U circuit</small></div><div>d(U, V) = √(1 − |tr(U†V)|/2)<small>a distance between gates that ignores global phase</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -100,17 +100,17 @@
 <tr><td>depth</td><td>about 12</td><td>longer circuits give qubits more time to decay</td></tr>
 <tr><td>qubits</td><td>3</td><td>scarce: hundreds, not millions</td></tr></table></div>
 <div class="grid2">
-<div class="card"><h3>Noisy chips (today)</h3><p>Count two-qubit gates and depth. Single-qubit gates are cheap and R<sub>z</sub> is free (a software phase change).</p></div>
-<div class="card"><h3>Error-corrected machines (future)</h3><p>Clifford gates become cheap and reliable. T gates cost a "magic state" made in a factory that can occupy most of the chip: T-count and T-depth rule.</p></div>
+<div class="card"><h3 id="noisy-chips-today">Noisy chips (today)</h3><p>Count two-qubit gates and depth. Single-qubit gates are cheap and R<sub>z</sub> is free (a software phase change).</p></div>
+<div class="card"><h3 id="error-corrected-machines-future">Error-corrected machines (future)</h3><p>Clifford gates become cheap and reliable. T gates cost a "magic state" made in a factory that can occupy most of the chip: T-count and T-depth rule.</p></div>
 </div>
 </section>
 
 <section>
 <h2 id="uses">Where this matters</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🏭</span><h3>Magic-state factories</h3><p>Resource estimates for breaking RSA-2048 spend most of their qubits on factories that produce T states. Shaving T-count is worth real hardware.</p></div>
-<div class="card app"><span class="ico">🛠️</span><h3>Compilers</h3><p>Qiskit's transpiler rewrites every circuit into the chip's native gates, merging rotations with ZYZ and two-qubit blocks with KAK (page 27).</p></div>
-<div class="card app"><span class="ico">🧪</span><h3>Classical simulation</h3><p>Because of Gottesman–Knill, error-correction circuits (almost all Clifford) can be simulated for thousands of qubits, which is how error-correcting codes are designed today.</p></div>
+<div class="card app"><span class="ico">🏭</span><h3 id="magic-state-factories">Magic-state factories</h3><p>Resource estimates for breaking RSA-2048 spend most of their qubits on factories that produce T states. Shaving T-count is worth real hardware.</p></div>
+<div class="card app"><span class="ico">🛠️</span><h3 id="compilers">Compilers</h3><p>Qiskit's transpiler rewrites every circuit into the chip's native gates, merging rotations with ZYZ and two-qubit blocks with KAK (page 27).</p></div>
+<div class="card app"><span class="ico">🧪</span><h3 id="classical-simulation">Classical simulation</h3><p>Because of Gottesman–Knill, error-correction circuits (almost all Clifford) can be simulated for thousands of qubits, which is how error-correcting codes are designed today.</p></div>
 </div>
 </section>
 

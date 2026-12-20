@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part F: Algorithms · page 24 of 30</span>
-<h1>Shor's algorithm: factoring by finding a rhythm</h1>
+<h1 id="shor-s-algorithm-factoring-by-finding-a-rhythm">Shor's algorithm: factoring by finding a rhythm</h1>
 <p class="lede">Multiplying two primes is easy; splitting the product back into them seems hopeless for big numbers, and internet security rests on that. Shor's algorithm turns factoring into finding the repeat length of the sequence a, a², a³, … mod N, and finds that repeat length with phase estimation. Everything except one step is ordinary arithmetic.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>RSA's security rests on factoring N = pq being hard. A large quantum computer would break it.</li><li>Reduction: pick a with gcd(a, N) = 1, find its order r (a^r ≡ 1 mod N). If r is even and a^{r/2} ≢ −1, then gcd(a^{r/2} ± 1, N) are factors.</li><li>Only finding r is hard classically. Quantum: phase estimation of U<sub>a</sub>|y⟩ = |a·y mod N⟩, whose eigenphases are k/r.</li><li>Start the work register in |1⟩: it is an equal mix of the r eigenvectors, so each run gives a random k/r.</li><li>Counting qubits: about 2n for an n-bit N, so different fractions k/r can be told apart. Read k/r with continued fractions.</li><li>If k shares a factor with r you get a divisor of r: repeat a few times and take the least common multiple.</li><li>Cost: about n³ gates. RSA-2048: under a million noisy qubits for under a week (2025 estimate). Defence: post-quantum cryptography.</li></ul>
 <div class="fx"><div>a<sup>r</sup> − 1 = (a<sup>r/2</sup> − 1)(a<sup>r/2</sup> + 1) ≡ 0 (mod N)<small>the difference of two squares, mod N</small></div><div>U<sub>a</sub>|u<sub>k</sub>⟩ = e<sup>2πik/r</sup>|u<sub>k</sub>⟩<small>the eigenphases of multiply-by-a are fractions k over r</small></div><div>(1/√r) Σ<sub>k</sub> |u<sub>k</sub>⟩ = |1⟩<small>why starting at 1 works</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -102,9 +102,9 @@
 <section>
 <h2 id="uses">Real-world impact</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🔒</span><h3>HTTPS and messaging</h3><p>Chrome, Signal and iMessage already mix a post-quantum key exchange into their handshakes, so a future quantum computer cannot read today's recorded traffic.</p></div>
-<div class="card app"><span class="ico">🏦</span><h3>Banks and long-lived secrets</h3><p>Records that must stay secret for 20+ years (health data, state secrets, financial archives) are being moved to post-quantum schemes first.</p></div>
-<div class="card app"><span class="ico">🪙</span><h3>Cryptocurrencies</h3><p>Bitcoin signatures use elliptic curves, which Shor's algorithm also breaks; migration plans are under discussion.</p></div>
+<div class="card app"><span class="ico">🔒</span><h3 id="https-and-messaging">HTTPS and messaging</h3><p>Chrome, Signal and iMessage already mix a post-quantum key exchange into their handshakes, so a future quantum computer cannot read today's recorded traffic.</p></div>
+<div class="card app"><span class="ico">🏦</span><h3 id="banks-and-long-lived-secrets">Banks and long-lived secrets</h3><p>Records that must stay secret for 20+ years (health data, state secrets, financial archives) are being moved to post-quantum schemes first.</p></div>
+<div class="card app"><span class="ico">🪙</span><h3 id="cryptocurrencies">Cryptocurrencies</h3><p>Bitcoin signatures use elliptic curves, which Shor's algorithm also breaks; migration plans are under discussion.</p></div>
 </div>
 </section>
 

@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part C: One qubit · page 11 of 30</span>
-<h1>The Bloch sphere: every qubit is a point on a ball</h1>
+<h1 id="the-bloch-sphere-every-qubit-is-a-point-on-a-ball">The Bloch sphere: every qubit is a point on a ball</h1>
 <p class="lede">Two complex amplitudes look like four numbers, but two of them never matter. What is left is two angles, and two angles are a point on a sphere: latitude sets the odds, longitude is the phase. This one picture makes gates, bases and measurement visible.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>|ψ⟩ = cos(θ/2)|0⟩ + e^{iφ}sin(θ/2)|1⟩: θ (0 to π) down from the north pole, φ (0 to 2π) round the equator.</li><li>4 real numbers → 3 (normalisation) → 2 (global phase is invisible). So one qubit = one point on a sphere.</li><li>Bloch vector (x, y, z) = (sin θ cos φ, sin θ sin φ, cos θ). P(0) = (1 + z)/2.</li><li>Six key states: |0⟩ top, |1⟩ bottom, |±⟩ on ±x, |±i⟩ on ±y.</li><li>Why θ/2: opposite points on the sphere (180°) are orthogonal states (90° in ℂ²). Two arrows γ apart overlap |⟨χ|ψ⟩|² = cos²(γ/2) = (1 + n·m)/2.</li><li>Every orthonormal basis is a diameter; every measurement asks 'which end of this diameter?'.</li><li>A global phase has no place on the sphere. The relative phase φ is the longitude.</li></ul>
 <div class="fx"><div>|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩<small>cos half theta ket zero plus e to the i phi sine half theta ket one</small></div><div>(x, y, z) = (sin θ cos φ, sin θ sin φ, cos θ)<small>the Bloch vector</small></div><div>|⟨χ|ψ⟩|² = (1 + n·m)/2<small>overlap from the two Bloch vectors</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -102,10 +102,10 @@
 <section>
 <h2 id="uses">Where the sphere shows up</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🩻</span><h3>MRI</h3><p>MRI physics is written on this sphere (there it is called the magnetisation vector). A "90° pulse" tips spins from the pole to the equator; a "180° pulse" flips them to the south pole: the same rotations as quantum gates.</p></div>
-<div class="card app"><span class="ico">🌍</span><h3>Maps and globes</h3><p>Latitude and longitude are θ and φ with θ measured from the equator instead of the pole. Spotting this makes the formula easy to remember.</p></div>
-<div class="card app"><span class="ico">🕶️</span><h3>Polarisation of light</h3><p>Optics calls it the Poincaré sphere: horizontal and vertical at the poles, ±45° on one equator axis, left and right circular on the other. Wave plates are gates that turn it.</p></div>
-<div class="card app"><span class="ico">⚛️</span><h3>Calibrating qubits</h3><p>Engineers tune a superconducting qubit by sweeping a pulse and watching where the Bloch vector lands (a "Rabi" experiment): the arrow swings pole to pole as the pulse gets longer.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3 id="mri">MRI</h3><p>MRI physics is written on this sphere (there it is called the magnetisation vector). A "90° pulse" tips spins from the pole to the equator; a "180° pulse" flips them to the south pole: the same rotations as quantum gates.</p></div>
+<div class="card app"><span class="ico">🌍</span><h3 id="maps-and-globes">Maps and globes</h3><p>Latitude and longitude are θ and φ with θ measured from the equator instead of the pole. Spotting this makes the formula easy to remember.</p></div>
+<div class="card app"><span class="ico">🕶️</span><h3 id="polarisation-of-light">Polarisation of light</h3><p>Optics calls it the Poincaré sphere: horizontal and vertical at the poles, ±45° on one equator axis, left and right circular on the other. Wave plates are gates that turn it.</p></div>
+<div class="card app"><span class="ico">⚛️</span><h3 id="calibrating-qubits">Calibrating qubits</h3><p>Engineers tune a superconducting qubit by sweeping a pulse and watching where the Bloch vector lands (a "Rabi" experiment): the arrow swings pole to pole as the pulse gets longer.</p></div>
 </div>
 </section>
 

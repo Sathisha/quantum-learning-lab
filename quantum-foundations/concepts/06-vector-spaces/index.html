@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part B: Linear algebra · page 06 of 30</span>
-<h1>Vector spaces: mixing ingredients</h1>
+<h1 id="vector-spaces-mixing-ingredients">Vector spaces: mixing ingredients</h1>
 <p class="lede">A vector space is any collection you can add and scale: arrows, colours, sounds, quantum states. Span, independence, basis and dimension are four words for one question: which ingredients do you need, and how much of each?</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>A linear combination is α₁v₁ + … + α<sub>k</sub>v<sub>k</sub>. A quantum superposition α|0⟩ + β|1⟩ is exactly this.</li><li>The span is every combination you can make. A subspace is closed under adding and scaling, and always contains 0.</li><li>Independent: the only way to combine to 0 is with all coefficients 0. Each vector adds a new direction.</li><li>A basis is independent and spans; every vector then has unique coordinates. The number of basis vectors is the dimension.</li><li>Over ℂ you may scale by complex numbers, so (i, −2) = i·(1, 2i) counts as 'the same direction'. Global phase is this idea.</li><li>ℂⁿ has dimension n over ℂ and 2n over ℝ. n qubits live in ℂ^(2ⁿ).</li></ul>
 <div class="fx"><div>v = α₁b₁ + α₂b₂<small>v in coordinates alpha one, alpha two</small></div><div>α₁v₁ + … + α<sub>k</sub>v<sub>k</sub> = 0 only if all α = 0<small>the definition of linearly independent</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (8)</button><a href="../../revise.html">All topics</a></div>
@@ -98,10 +98,10 @@
 <section>
 <h2 id="uses">Where vector spaces show up</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🎨</span><h3>Colour</h3><p>Screens use the RGB basis, printers CMY(K), video files YCbCr (brightness plus two colour differences). Converting between them is a change of basis, a 3 × 3 matrix.</p></div>
-<div class="card app"><span class="ico">🧠</span><h3>Embeddings in AI</h3><p>A language model turns each word or document into a vector with hundreds of coordinates. "king − man + woman ≈ queen" is a linear combination. Search and RAG find vectors near your question's vector.</p></div>
-<div class="card app"><span class="ico">🎵</span><h3>Sound</h3><p>A recorded sound is a long vector of samples. An equaliser rewrites it in a basis of pure tones (frequencies), scales some coordinates, and converts back.</p></div>
-<div class="card app"><span class="ico">⚛️</span><h3>Quantum states</h3><p>Every state of n qubits is a combination of the 2ⁿ basis states <span class="ket">|00…0⟩</span> to <span class="ket">|11…1⟩</span>. A quantum computer works on all 2ⁿ coordinates at once, which is why classical simulation gets hard.</p></div>
+<div class="card app"><span class="ico">🎨</span><h3 id="colour">Colour</h3><p>Screens use the RGB basis, printers CMY(K), video files YCbCr (brightness plus two colour differences). Converting between them is a change of basis, a 3 × 3 matrix.</p></div>
+<div class="card app"><span class="ico">🧠</span><h3 id="embeddings-in-ai">Embeddings in AI</h3><p>A language model turns each word or document into a vector with hundreds of coordinates. "king − man + woman ≈ queen" is a linear combination. Search and RAG find vectors near your question's vector.</p></div>
+<div class="card app"><span class="ico">🎵</span><h3 id="sound">Sound</h3><p>A recorded sound is a long vector of samples. An equaliser rewrites it in a basis of pure tones (frequencies), scales some coordinates, and converts back.</p></div>
+<div class="card app"><span class="ico">⚛️</span><h3 id="quantum-states">Quantum states</h3><p>Every state of n qubits is a combination of the 2ⁿ basis states <span class="ket">|00…0⟩</span> to <span class="ket">|11…1⟩</span>. A quantum computer works on all 2ⁿ coordinates at once, which is why classical simulation gets hard.</p></div>
 </div>
 </section>
 

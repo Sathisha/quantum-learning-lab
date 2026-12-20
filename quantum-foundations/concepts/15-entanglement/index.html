@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part D: Many qubits · page 15 of 30</span>
-<h1>Entanglement: correlations no story can explain</h1>
+<h1 id="entanglement-correlations-no-story-can-explain">Entanglement: correlations no story can explain</h1>
 <p class="lede">Two qubits can share a state that belongs to neither of them alone. Measure them and the results are perfectly correlated, in every basis at once, while each result on its own is a fair coin. Two gates make it: H, then CNOT.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>CNOT: |c⟩|t⟩ → |c⟩|t ⊕ c⟩. Flip the target when the control is 1.</li><li>H on the top qubit, then CNOT: |00⟩ → (|00⟩ + |11⟩)/√2 = |Φ⁺⟩, a Bell state.</li><li>Entangled = cannot be written as |a⟩⊗|b⟩ (ad − bc ≠ 0). Product gates cannot create it; CNOT can.</li><li>|Φ⁺⟩ gives 00 or 11, never 01 or 10, and the two also agree in the X basis. Pre-agreed hidden answers cannot explain agreement in every basis.</li><li>Each qubit alone is a fair coin: no message can be sent by measuring one (no signalling).</li><li>Bell states from H + CNOT on |00⟩, |01⟩, |10⟩, |11⟩: Φ⁺, Ψ⁺, Φ⁻, Ψ⁻.</li><li>Three qubits: GHZ (|000⟩ + |111⟩)/√2 and W (|001⟩ + |010⟩ + |100⟩)/√3.</li></ul>
 <div class="fx"><div>CNOT|c, t⟩ = |c, t ⊕ c⟩<small>CNOT flips the target if the control is one</small></div><div>|Φ<sup>±</sup>⟩ = (|00⟩ ± |11⟩)/√2, &nbsp;|Ψ<sup>±</sup>⟩ = (|01⟩ ± |10⟩)/√2<small>the four Bell states</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -69,8 +69,8 @@
 <section>
 <h2 id="notmagic"><span class="step-h"><span class="n">5</span><span>What entanglement is not</span></span></h2>
 <div class="grid2">
-<div class="card"><h3>Not a hidden list of answers</h3><p>Pre-packed answers can explain perfect agreement when both sides ask the same question. They cannot reproduce how often an entangled pair agrees when the questions differ by an in-between angle. Page 17's CHSH game turns this into a number: 75% for any classical plan, about 85% with entanglement. Experiments confirm the quantum number (Nobel Prize, 2022).</p></div>
-<div class="card"><h3>Not a telephone</h3><p>Each qubit alone gives 0 or 1 with probability ½, whatever the other side measures or whether they measure at all. You only see the correlation when you compare notes, by ordinary communication. So entanglement cannot send a message faster than light (proved on page 17).</p></div>
+<div class="card"><h3 id="not-a-hidden-list-of-answers">Not a hidden list of answers</h3><p>Pre-packed answers can explain perfect agreement when both sides ask the same question. They cannot reproduce how often an entangled pair agrees when the questions differ by an in-between angle. Page 17's CHSH game turns this into a number: 75% for any classical plan, about 85% with entanglement. Experiments confirm the quantum number (Nobel Prize, 2022).</p></div>
+<div class="card"><h3 id="not-a-telephone">Not a telephone</h3><p>Each qubit alone gives 0 or 1 with probability ½, whatever the other side measures or whether they measure at all. You only see the correlation when you compare notes, by ordinary communication. So entanglement cannot send a message faster than light (proved on page 17).</p></div>
 </div>
 </section>
 
@@ -90,8 +90,8 @@
 <h2 id="three"><span class="step-h"><span class="n">7</span><span>Three qubits: GHZ and W</span></span></h2>
 <p class="learn">Two kinds of three-qubit entanglement show up again and again:</p>
 <div class="grid2">
-<div class="card"><h3>GHZ: all or nothing</h3><p>(<span class="ket">|000⟩</span> + <span class="ket">|111⟩</span>)/√2. H on the top qubit, then CNOTs down the line. Measure one qubit and the other two are fixed. Lose one qubit and the rest is no longer entangled at all: fragile.</p></div>
-<div class="card"><h3>W: one excitation, shared</h3><p>(<span class="ket">|001⟩</span> + <span class="ket">|010⟩</span> + <span class="ket">|100⟩</span>)/√3. Exactly one qubit is 1, nobody knows which. Lose one qubit and the other two are still entangled: robust.</p></div>
+<div class="card"><h3 id="ghz-all-or-nothing">GHZ: all or nothing</h3><p>(<span class="ket">|000⟩</span> + <span class="ket">|111⟩</span>)/√2. H on the top qubit, then CNOTs down the line. Measure one qubit and the other two are fixed. Lose one qubit and the rest is no longer entangled at all: fragile.</p></div>
+<div class="card"><h3 id="w-one-excitation-shared">W: one excitation, shared</h3><p>(<span class="ket">|001⟩</span> + <span class="ket">|010⟩</span> + <span class="ket">|100⟩</span>)/√3. Exactly one qubit is 1, nobody knows which. Lose one qubit and the other two are still entangled: robust.</p></div>
 </div>
 <div class="w wide" data-w="circuit"><script type="application/json">{"n":3,"cols":[{"g":"H","q":0},{"g":"CX","c":0,"t":1},{"g":"CX","c":1,"t":2}],"caps":["GHZ circuit. Start |000⟩.","H on the top qubit: (|000⟩ + |100⟩)/√2.","CNOT copies the top bit's 'value' into the second: (|000⟩ + |110⟩)/√2.","Another CNOT: (|000⟩ + |111⟩)/√2. All three always agree."]}</script></div>
 </section>
@@ -123,10 +123,10 @@ print(AerSimulator().run(qc, shots=1000).result().get_counts())   # {'00': ~500,
 <section>
 <h2 id="uses">Where entanglement is used</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🔐</span><h3>Key distribution</h3><p>The E91 protocol shares Bell pairs between two sites. Both measure in random bases; matching bases give identical secret bits, and a CHSH test on the rest proves no eavesdropper held a copy.</p></div>
-<div class="card app"><span class="ico">🛰️</span><h3>Satellite links</h3><p>In 2017 the Chinese satellite Micius sent entangled photon pairs to ground stations about 1,200 km apart, and the correlations survived.</p></div>
-<div class="card app"><span class="ico">🧮</span><h3>Every quantum speed-up</h3><p>Algorithms that create little entanglement can be simulated efficiently on a classical computer. Entanglement is a necessary ingredient of quantum advantage, though not a sufficient one.</p></div>
-<div class="card app"><span class="ico">⏱️</span><h3>Sensing and clocks</h3><p>Entangled atoms in a GHZ-like state measure time or magnetic fields more precisely than the same number of independent atoms.</p></div>
+<div class="card app"><span class="ico">🔐</span><h3 id="key-distribution">Key distribution</h3><p>The E91 protocol shares Bell pairs between two sites. Both measure in random bases; matching bases give identical secret bits, and a CHSH test on the rest proves no eavesdropper held a copy.</p></div>
+<div class="card app"><span class="ico">🛰️</span><h3 id="satellite-links">Satellite links</h3><p>In 2017 the Chinese satellite Micius sent entangled photon pairs to ground stations about 1,200 km apart, and the correlations survived.</p></div>
+<div class="card app"><span class="ico">🧮</span><h3 id="every-quantum-speed-up">Every quantum speed-up</h3><p>Algorithms that create little entanglement can be simulated efficiently on a classical computer. Entanglement is a necessary ingredient of quantum advantage, though not a sufficient one.</p></div>
+<div class="card app"><span class="ico">⏱️</span><h3 id="sensing-and-clocks">Sensing and clocks</h3><p>Entangled atoms in a GHZ-like state measure time or magnetic fields more precisely than the same number of independent atoms.</p></div>
 </div>
 </section>
 

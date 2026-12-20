@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part A: Maths toolkit · page 01 of 30</span>
-<h1>Trigonometry: angles, circles and waves</h1>
+<h1 id="trigonometry-angles-circles-and-waves">Trigonometry: angles, circles and waves</h1>
 <p class="lede">Every amplitude, rotation and phase in quantum computing is built from cos and sin. This page rebuilds them from a wheel, so you can see each formula instead of memorising it.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>A point at angle θ on the unit circle is (cos θ, sin θ): cos is how far right, sin is how far up.</li><li>cos²θ + sin²θ = 1 for every angle, because the point is always 1 from the centre.</li><li>Radians measure angle by arc length: a full turn is 2π, half a turn is π, so multiply degrees by π/180.</li><li>sin(a + b) = sin a cos b + cos a sin b and cos(a + b) = cos a cos b − sin a sin b. Never split sin(a + b) into sin a + sin b.</li><li>Half-angle: cos²(θ/2) = (1 + cos θ)/2. On the Bloch sphere this is P(0) = (1 + z)/2.</li><li>Rotating a point by b is multiplying by the matrix [[cos b, −sin b], [sin b, cos b]].</li></ul>
 <div class="fx"><div>cos²θ + sin²θ = 1<small>cos squared theta plus sine squared theta equals one</small></div><div>θ<sub>rad</sub> = θ<sub>deg</sub> × π/180<small>radians are degrees times pi over one-eighty</small></div><div>cos²(θ/2) = (1 + cos θ)/2<small>cos squared of half theta is one plus cos theta, over two</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -155,10 +155,10 @@
 <section>
 <h2 id="uses">Where you meet this in real life</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">📱</span><h3>Your phone's screen rotation</h3><p>The accelerometer measures gravity's pull along the phone's two edges: g cos θ and g sin θ, where θ is the tilt. The phone recovers θ with the two-argument arctangent (atan2) and flips the screen when θ passes 45°.</p></div>
-<div class="card app"><span class="ico">🔌</span><h3>The socket in your wall</h3><p>Indian mains is 230 V at 50 Hz. The voltage is v(t) = 325 sin(2π · 50 · t) volts: a point going round a circle 50 times a second. The "230" is the peak 325 divided by √2, an average that comes from sin² averaging to ½.</p></div>
-<div class="card app"><span class="ico">🎸</span><h3>A pure musical note</h3><p>The A string's fifth fret (A4) vibrates at 440 Hz: air pressure follows sin(2π · 440 · t). Two notes played together add their sines; when the frequencies are close, the sum swells and fades ("beats"), which is how you tune by ear. The sum formula sin a + sin b = 2 sin((a+b)/2) cos((a−b)/2) explains the beat.</p></div>
-<div class="card app"><span class="ico">🛰️</span><h3>Navigation and robots</h3><p>A delivery robot heading at angle θ who moves d metres changes its position by (d cos θ, d sin θ). Every map app and robot arm does this thousands of times a second.</p></div>
+<div class="card app"><span class="ico">📱</span><h3 id="your-phone-s-screen-rotation">Your phone's screen rotation</h3><p>The accelerometer measures gravity's pull along the phone's two edges: g cos θ and g sin θ, where θ is the tilt. The phone recovers θ with the two-argument arctangent (atan2) and flips the screen when θ passes 45°.</p></div>
+<div class="card app"><span class="ico">🔌</span><h3 id="the-socket-in-your-wall">The socket in your wall</h3><p>Indian mains is 230 V at 50 Hz. The voltage is v(t) = 325 sin(2π · 50 · t) volts: a point going round a circle 50 times a second. The "230" is the peak 325 divided by √2, an average that comes from sin² averaging to ½.</p></div>
+<div class="card app"><span class="ico">🎸</span><h3 id="a-pure-musical-note">A pure musical note</h3><p>The A string's fifth fret (A4) vibrates at 440 Hz: air pressure follows sin(2π · 440 · t). Two notes played together add their sines; when the frequencies are close, the sum swells and fades ("beats"), which is how you tune by ear. The sum formula sin a + sin b = 2 sin((a+b)/2) cos((a−b)/2) explains the beat.</p></div>
+<div class="card app"><span class="ico">🛰️</span><h3 id="navigation-and-robots">Navigation and robots</h3><p>A delivery robot heading at angle θ who moves d metres changes its position by (d cos θ, d sin θ). Every map app and robot arm does this thousands of times a second.</p></div>
 </div>
 </section>
 

@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part G: Real hardware and applications · page 28 of 30</span>
-<h1>Noise and errors on real machines</h1>
+<h1 id="noise-and-errors-on-real-machines">Noise and errors on real machines</h1>
 <p class="lede">Real qubits drift, decay and get misread. Every gate has a small chance of going wrong, and the chances multiply across a circuit. This page builds a simple error model, shows how errors spread through CNOTs, how to measure the damage (fidelity), and how error correction fights back.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>Error types: bit flip (X), phase flip (Z), both (Y). Phase flips are invisible to a Z measurement until an H turns them into bit flips.</li><li>Decay: T1 (relaxation, |1⟩ → |0⟩) and T2 (loss of phase). The shorter limits how long a circuit can run.</li><li>Simple model (depolarising): after each gate, each qubit it touched suffers X, Y or Z with probability p/3 each. A two-qubit gate gives two chances.</li><li>No-error probability ≈ (1 − p)^(number of error locations): it falls exponentially with circuit size. Readout errors add on top.</li><li>Through a CNOT, X errors spread from control to target, Z errors from target to control.</li><li>Hellinger fidelity of two distributions: (Σ√(p<sub>k</sub>q<sub>k</sub>))². Shot noise alone wobbles it.</li><li>Fixes: better hardware, error mitigation (readout correction, extrapolation), and error correction (logical qubits from many physical ones; works below a threshold).</li></ul>
 <div class="fx"><div>P(no error) ≈ (1 − p)<sup>L</sup> ≈ e<sup>−pL</sup><small>L error locations, error chance p each</small></div><div>F<sub>H</sub>(p, q) = (Σ<sub>k</sub> √(p<sub>k</sub> q<sub>k</sub>))²<small>Hellinger fidelity of two outcome distributions</small></div><div>p<sub>logical</sub> = 3p² − 2p³<small>three-qubit repetition code against bit flips</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -75,9 +75,9 @@
 <section>
 <h2 id="fix"><span class="step-h"><span class="n">5</span><span>What people do about it</span></span></h2>
 <div class="grid2">
-<div class="card"><h3>Better hardware</h3><p>Longer T1/T2, cleaner pulses, better calibration. Two-qubit error rates have fallen from several percent to around 0.1–0.5% on the best devices.</p></div>
-<div class="card"><h3>Error mitigation</h3><p>Correct the results, not the qubits. <b>Readout correction</b>: measure how often 0 is read as 1 and invert that. <b>Zero-noise extrapolation</b>: run at deliberately higher noise and extrapolate back to zero. Costs extra shots, no extra qubits.</p></div>
-<div class="card"><h3>Error correction</h3><p>Spread one <b>logical qubit</b> over many physical ones, measure parities (never the data itself), and fix what they reveal. If physical errors are below a <b>threshold</b> (about 1% for the surface code), bigger codes give exponentially fewer logical errors.</p></div>
+<div class="card"><h3 id="better-hardware">Better hardware</h3><p>Longer T1/T2, cleaner pulses, better calibration. Two-qubit error rates have fallen from several percent to around 0.1–0.5% on the best devices.</p></div>
+<div class="card"><h3 id="error-mitigation">Error mitigation</h3><p>Correct the results, not the qubits. <b>Readout correction</b>: measure how often 0 is read as 1 and invert that. <b>Zero-noise extrapolation</b>: run at deliberately higher noise and extrapolate back to zero. Costs extra shots, no extra qubits.</p></div>
+<div class="card"><h3 id="error-correction">Error correction</h3><p>Spread one <b>logical qubit</b> over many physical ones, measure parities (never the data itself), and fix what they reveal. If physical errors are below a <b>threshold</b> (about 1% for the surface code), bigger codes give exponentially fewer logical errors.</p></div>
 </div>
 <p class="learn"><b>The simplest code.</b> Protect against bit flips by encoding <span class="ket">|0⟩</span> → <span class="ket">|000⟩</span> and <span class="ket">|1⟩</span> → <span class="ket">|111⟩</span> (with CNOTs, not by copying: page 17). Measure the parities q₀ ⊕ q₁ and q₁ ⊕ q₂: they point at a single flipped qubit without revealing the data. A logical error needs two flips: p<sub>logical</sub> = 3p² − 2p³. At p = 1% that is 0.03%.</p>
 <div class="w" data-w="repetition"><div class="wt">The repetition code: when does encoding help?</div></div>
@@ -99,9 +99,9 @@
 <section>
 <h2 id="uses">Error correction all around you</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🔳</span><h3>QR codes</h3><p>Up to 30% of a QR code can be torn off and it still scans: Reed–Solomon error correction stores redundant parity information, the same idea as checking parities in a quantum code.</p></div>
-<div class="card app"><span class="ico">💾</span><h3>ECC memory</h3><p>Server RAM stores extra check bits per word and silently fixes single bit flips caused by cosmic rays.</p></div>
-<div class="card app"><span class="ico">🛰️</span><h3>Deep-space radio</h3><p>Voyager's signal is fainter than a fridge light bulb's from across the galaxy, yet it decodes, thanks to codes that work below a noise threshold, just like the surface code.</p></div>
+<div class="card app"><span class="ico">🔳</span><h3 id="qr-codes">QR codes</h3><p>Up to 30% of a QR code can be torn off and it still scans: Reed–Solomon error correction stores redundant parity information, the same idea as checking parities in a quantum code.</p></div>
+<div class="card app"><span class="ico">💾</span><h3 id="ecc-memory">ECC memory</h3><p>Server RAM stores extra check bits per word and silently fixes single bit flips caused by cosmic rays.</p></div>
+<div class="card app"><span class="ico">🛰️</span><h3 id="deep-space-radio">Deep-space radio</h3><p>Voyager's signal is fainter than a fridge light bulb's from across the galaxy, yet it decodes, thanks to codes that work below a noise threshold, just like the surface code.</p></div>
 </div>
 </section>
 

@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part D: Many qubits · page 16 of 30</span>
-<h1>Multi-qubit gates and circuit identities</h1>
+<h1 id="multi-qubit-gates-and-circuit-identities">Multi-qubit gates and circuit identities</h1>
 <p class="lede">Controlled gates are where qubits talk to each other: 'if this qubit is 1, do U to that one'. CNOT, CZ, controlled-U and Toffoli build every algorithm, and a short list of identities lets you move gates around, cancel them and see how errors spread.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>Circuits: read left to right, multiply right to left. Cost = number of gates, depth (layers) and qubits.</li><li>CU = |0⟩⟨0|⊗I + |1⟩⟨1|⊗U. CZ = diag(1, 1, 1, −1) is symmetric: no control and target.</li><li>CNOT = (I⊗H) CZ (I⊗H). Several chips have CZ as their native two-qubit gate.</li><li>Phase kickback: if U|u⟩ = e^{iφ}|u⟩, then CU(α|0⟩ + β|1⟩)|u⟩ = (α|0⟩ + βe^{iφ}|1⟩)|u⟩. The phase lands on the control.</li><li>Toffoli (CCX) flips the target when both controls are 1. Open controls fire on 0 (X before and after).</li><li>SWAP = three CNOTs. (H⊗H) CNOT (H⊗H) = CNOT turned round.</li><li>Through a CNOT, X spreads control → target and Z spreads target → control.</li><li>Deferred measurement: measure-then-classically-control = quantum-control-then-measure.</li></ul>
 <div class="fx"><div>CU = |0⟩⟨0| ⊗ I + |1⟩⟨1| ⊗ U<small>controlled U: do nothing on 0, do U on 1</small></div><div>CNOT (X⊗I) CNOT = X⊗X, &nbsp;CNOT (I⊗Z) CNOT = Z⊗Z<small>Paulis spreading through a CNOT</small></div><div>P(c = 0) = (1 + |⟨a|b⟩|²)/2<small>the swap test</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -100,7 +100,7 @@
 <tr><td>R<sub>zz</sub>(θ)</td><td>e<sup>−iθZ⊗Z/2</sup>: a phase that depends only on whether the bits agree</td><td>CNOT, R<sub>z</sub>(θ) on the target, CNOT</td></tr>
 <tr><td>Fredkin (CSWAP)</td><td>swap two qubits if the control is 1</td><td>one Toffoli and two CNOTs</td></tr></table></div>
 <p class="learn">The pattern behind the first rows: if U = VXV† then CU = (I⊗V) CX (I⊗V†). R<sub>zz</sub> and R<sub>xx</sub> = (H⊗H)R<sub>zz</sub>(H⊗H) build QAOA, magnet simulations (page 29) and the "ZZ feature map" of quantum kernels.</p>
-<h3 class="learn">The swap test</h3>
+<h3 class="learn" id="the-swap-test">The swap test</h3>
 <p class="learn">Put a control in <span class="ket">|+⟩</span>, apply a Fredkin to two states <span class="ket">|a⟩</span> and <span class="ket">|b⟩</span>, apply H to the control and measure it. P(0) = (1 + |<span class="ket">⟨a|b⟩</span>|²)/2: you can estimate how similar two unknown states are without learning either one.</p>
 <div class="w wide" data-w="swaptest"><div class="wt">Swap test on two one-qubit states</div></div>
 </section>
@@ -108,9 +108,9 @@
 <section>
 <h2 id="uses">Where controlled gates matter</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🔌</span><h3>The two-qubit gate is the expensive one</h3><p>On today's chips a CZ or CNOT fails roughly ten times more often than a one-qubit gate and takes longer. Compilers count two-qubit gates first (page 27).</p></div>
-<div class="card app"><span class="ico">🧩</span><h3>Reversible logic</h3><p>Toffoli gates can compute any Boolean function reversibly. Arithmetic inside Shor's algorithm (page 24) is millions of them.</p></div>
-<div class="card app"><span class="ico">🔍</span><h3>Comparing data</h3><p>The swap test is a building block of quantum machine-learning ideas that compare data encoded as states, and of fingerprinting protocols that compare files with fewer bits of communication.</p></div>
+<div class="card app"><span class="ico">🔌</span><h3 id="the-two-qubit-gate-is-the-expensive-one">The two-qubit gate is the expensive one</h3><p>On today's chips a CZ or CNOT fails roughly ten times more often than a one-qubit gate and takes longer. Compilers count two-qubit gates first (page 27).</p></div>
+<div class="card app"><span class="ico">🧩</span><h3 id="reversible-logic">Reversible logic</h3><p>Toffoli gates can compute any Boolean function reversibly. Arithmetic inside Shor's algorithm (page 24) is millions of them.</p></div>
+<div class="card app"><span class="ico">🔍</span><h3 id="comparing-data">Comparing data</h3><p>The swap test is a building block of quantum machine-learning ideas that compare data encoded as states, and of fingerprinting protocols that compare files with fewer bits of communication.</p></div>
 </div>
 </section>
 

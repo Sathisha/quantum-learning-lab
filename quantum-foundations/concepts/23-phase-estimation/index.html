@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part F: Algorithms · page 23 of 30</span>
-<h1>Phase estimation: reading an eigenvalue</h1>
+<h1 id="phase-estimation-reading-an-eigenvalue">Phase estimation: reading an eigenvalue</h1>
 <p class="lede">Every gate leaves its eigenvectors alone except for a phase e^{2πiφ}. Phase estimation measures φ, one binary digit per counting qubit, using phase kickback and the inverse QFT. It is the engine inside Shor's algorithm, quantum chemistry and amplitude estimation.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>Problem: U|u⟩ = e^{2πiφ}|u⟩ with 0 ≤ φ < 1. Given controlled-U<sup>2ʲ</sup> and |u⟩, estimate φ to t bits.</li><li>One counting qubit: H, controlled-U, H gives P(0) = cos²(πφ). A bias, not yet a digit.</li><li>Kickback with U<sup>2ʲ</sup> puts e^{2πi·2ʲφ}: doubling shifts the binary digits of φ left, exposing the next one.</li><li>Full circuit: t counting qubits in |+⟩, controlled-U<sup>2ʲ</sup> from qubit j, then inverse QFT, measure k; estimate φ ≈ k/2ᵗ.</li><li>If φ is exactly a t-bit fraction, the answer is exact. Otherwise the nearest t-bit value appears with probability ≥ 4/π² ≈ 0.405, and within ±1 with ≥ 0.81.</li><li>Input not an eigenvector: you get the phase of eigenvector j with probability |⟨u<sub>j</sub>|ψ⟩|², and the state collapses onto it.</li><li>Cost: the controlled powers U<sup>2ʲ</sup> dominate. Shor builds them by repeated squaring.</li></ul>
 <div class="fx"><div>U|u⟩ = e<sup>2πiφ</sup>|u⟩<small>the eigenvalue whose phase we want</small></div><div>P(0) = cos²(πφ)<small>one counting qubit</small></div><div>after the controlled powers: (1/√2ᵗ) Σ<sub>k</sub> e<sup>2πiφk</sup>|k⟩ = F|2ᵗφ⟩<small>the counting register is a Fourier wave</small></div><div>P(best) ≥ 4/π² ≈ 0.405<small>guarantee for the nearest t-bit estimate</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (8)</button><a href="../../revise.html">All topics</a></div>
@@ -93,10 +93,10 @@
 <section>
 <h2 id="uses">Where phase estimation is used</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🧪</span><h3>Molecules and materials</h3><p>The energy levels of a molecule are the eigenvalues of its Hamiltonian. Phase estimation of e<sup>−iHt</sup> reads them. This is the leading candidate for useful error-corrected quantum computing: catalysts (like the iron–molybdenum cluster that bacteria use to make fertiliser from air), batteries and drug binding.</p></div>
-<div class="card app"><span class="ico">🔓</span><h3>Factoring</h3><p>Shor's algorithm is phase estimation of "multiply by a mod N" (page 24).</p></div>
-<div class="card app"><span class="ico">📈</span><h3>Amplitude estimation</h3><p>Estimating a probability (a Monte Carlo average, like an option price) with error ε needs about 1/ε quantum steps instead of 1/ε² samples: phase estimation of the Grover operator (page 26).</p></div>
-<div class="card app"><span class="ico">🧮</span><h3>Linear systems</h3><p>The HHL algorithm uses phase estimation to divide by the eigenvalues of a matrix, solving Ax = b in a quantum sense, with heavy caveats about input and output.</p></div>
+<div class="card app"><span class="ico">🧪</span><h3 id="molecules-and-materials">Molecules and materials</h3><p>The energy levels of a molecule are the eigenvalues of its Hamiltonian. Phase estimation of e<sup>−iHt</sup> reads them. This is the leading candidate for useful error-corrected quantum computing: catalysts (like the iron–molybdenum cluster that bacteria use to make fertiliser from air), batteries and drug binding.</p></div>
+<div class="card app"><span class="ico">🔓</span><h3 id="factoring">Factoring</h3><p>Shor's algorithm is phase estimation of "multiply by a mod N" (page 24).</p></div>
+<div class="card app"><span class="ico">📈</span><h3 id="amplitude-estimation">Amplitude estimation</h3><p>Estimating a probability (a Monte Carlo average, like an option price) with error ε needs about 1/ε quantum steps instead of 1/ε² samples: phase estimation of the Grover operator (page 26).</p></div>
+<div class="card app"><span class="ico">🧮</span><h3 id="linear-systems">Linear systems</h3><p>The HHL algorithm uses phase estimation to divide by the eigenvalues of a matrix, solving Ax = b in a quantum sense, with heavy caveats about input and output.</p></div>
 </div>
 </section>
 

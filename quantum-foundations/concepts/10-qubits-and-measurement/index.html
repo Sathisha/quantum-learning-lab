@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part C: One qubit · page 10 of 30</span>
-<h1>Qubits and measurement</h1>
+<h1 id="qubits-and-measurement">Qubits and measurement</h1>
 <p class="lede">A qubit holds two complex amplitudes, but reading it gives one bit. Measurement is a random question with odds set by the state, and asking it changes the state. This page builds the qubit, the ket and bra notation, and the Born rule in any basis.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>A qubit is a unit vector in ℂ²: |ψ⟩ = α|0⟩ + β|1⟩ with |α|² + |β|² = 1. A ket |·⟩ is a name tag for a column.</li><li>Born rule: measuring in the 0/1 basis gives 0 with probability |α|² and 1 with probability |β|²; afterwards the state IS the outcome.</li><li>Bra ⟨ψ| = |ψ⟩†, the conjugated row. ⟨φ|ψ⟩ is the inner product.</li><li>In any orthonormal basis {|x⟩}: P(x) = |⟨x|ψ⟩|², and the state becomes |x⟩. The probabilities add to 1 by Parseval.</li><li>Hardware measures only 0/1. To measure in another basis, apply U† first (H for ±; S† then H for ±i).</li><li>|+⟩ is not a coin flip: same 50/50 odds, but H takes it back to |0⟩ every time.</li><li>Randomness is fundamental: the state was not secretly 0 or 1 before.</li></ul>
 <div class="fx"><div>|ψ⟩ = α|0⟩ + β|1⟩, &nbsp; |α|² + |β|² = 1<small>ket psi is alpha ket zero plus beta ket one</small></div><div>P(x) = |⟨x|ψ⟩|²<small>the probability of outcome x is the size squared of bra x ket psi</small></div><div>⟨ψ| = (ᾱ, β̄)<small>the bra is the conjugated row</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (8)</button><a href="../../revise.html">All topics</a></div>
@@ -102,10 +102,10 @@
 <section>
 <h2 id="uses">Where this matters</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🎲</span><h3>True random numbers</h3><p>Measuring <span class="ket">|+⟩</span> gives a bit that no one, not even the device maker, could have predicted. Quantum random-number generators sold today (some built into phones) use exactly this.</p></div>
-<div class="card app"><span class="ico">🕶️</span><h3>Polarised glasses and LCDs</h3><p>An LCD pixel is two crossed polarisers with a liquid crystal that rotates the light between them: the hook's experiment, switched on and off millions of times a second.</p></div>
-<div class="card app"><span class="ico">🔐</span><h3>Detecting eavesdroppers</h3><p>Because measuring changes the state, anyone who reads a quantum key in transit leaves a trace. Quantum key distribution networks in China and Europe rely on this.</p></div>
-<div class="card app"><span class="ico">📊</span><h3>Reading a quantum computer</h3><p>Every algorithm ends with a measurement, run thousands of times to build a histogram (page 05). Designing the circuit so the answer has high probability is the whole game.</p></div>
+<div class="card app"><span class="ico">🎲</span><h3 id="true-random-numbers">True random numbers</h3><p>Measuring <span class="ket">|+⟩</span> gives a bit that no one, not even the device maker, could have predicted. Quantum random-number generators sold today (some built into phones) use exactly this.</p></div>
+<div class="card app"><span class="ico">🕶️</span><h3 id="polarised-glasses-and-lcds">Polarised glasses and LCDs</h3><p>An LCD pixel is two crossed polarisers with a liquid crystal that rotates the light between them: the hook's experiment, switched on and off millions of times a second.</p></div>
+<div class="card app"><span class="ico">🔐</span><h3 id="detecting-eavesdroppers">Detecting eavesdroppers</h3><p>Because measuring changes the state, anyone who reads a quantum key in transit leaves a trace. Quantum key distribution networks in China and Europe rely on this.</p></div>
+<div class="card app"><span class="ico">📊</span><h3 id="reading-a-quantum-computer">Reading a quantum computer</h3><p>Every algorithm ends with a measurement, run thousands of times to build a histogram (page 05). Designing the circuit so the answer has high probability is the whole game.</p></div>
 </div>
 </section>
 

@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part C: One qubit · page 13 of 30</span>
-<h1>One qubit, the whole picture</h1>
+<h1 id="one-qubit-the-whole-picture">One qubit, the whole picture</h1>
 <p class="lede">States, bases, measurements, gates, eigenvectors and phases are not separate topics. On the Bloch sphere they are one geometry: points, diameters, shadows and turns. This page joins them into a single dictionary and proves each entry in one line, so you can move freely between the picture and the algebra.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>State = point on the sphere. Orthogonal states = opposite points (that is why θ/2).</li><li>Orthonormal basis = diameter = a possible measurement. P(x) = |⟨x|ψ⟩|² = (1 + n·m)/2: the shadow on the diameter.</li><li>Gate = turn of the sphere. U = e^{iα}R<sub>n</sub>(θ).</li><li>Eigenvectors of a gate = the two ends of its axis. Eigenvalue phases differ by the turn angle θ.</li><li>Conjugation VUV† turns the axis by V and keeps the angle: HZH = X, SXS† = Y.</li><li>Hermitian 2 × 2 matrices with eigenvalues ±1 (like n·σ) are measurements along diameter n.</li></ul>
 <div class="fx"><div>U = e<sup>iα</sup>(cos(θ/2) I − i sin(θ/2) n·σ)<small>any one-qubit gate: a global phase times a turn by theta about n</small></div><div>eigenvalues e<sup>iα</sup>e<sup>∓iθ/2</sup><small>their phases differ by theta</small></div><div>V R<sub>n</sub>(θ) V† = R<sub>Vn</sub>(θ)<small>conjugating moves the axis, keeps the angle</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (8)</button><a href="../../revise.html">All topics</a></div>
@@ -114,9 +114,9 @@
 <section>
 <h2 id="uses">Why engineers think in this picture</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🎛️</span><h3>Pulse design</h3><p>Control engineers design a pulse by asking "which axis, which angle?", not "which matrix?". Error budgets are quoted as over- or under-rotation angles.</p></div>
-<div class="card app"><span class="ico">🧭</span><h3>Debugging circuits</h3><p>Plotting each qubit's Bloch vector after each gate (Qiskit's <code>plot_bloch_multivector</code>) is the quickest way to spot a wrong gate, as long as the qubits are not entangled.</p></div>
-<div class="card app"><span class="ico">🩻</span><h3>MRI sequences</h3><p>"Spin echo" sequences use exactly the conjugation trick: a 180° pulse in the middle reverses the drift of the spins, so they line up again. The same idea, "dynamical decoupling", protects idle qubits from noise.</p></div>
+<div class="card app"><span class="ico">🎛️</span><h3 id="pulse-design">Pulse design</h3><p>Control engineers design a pulse by asking "which axis, which angle?", not "which matrix?". Error budgets are quoted as over- or under-rotation angles.</p></div>
+<div class="card app"><span class="ico">🧭</span><h3 id="debugging-circuits">Debugging circuits</h3><p>Plotting each qubit's Bloch vector after each gate (Qiskit's <code>plot_bloch_multivector</code>) is the quickest way to spot a wrong gate, as long as the qubits are not entangled.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3 id="mri-sequences">MRI sequences</h3><p>"Spin echo" sequences use exactly the conjugation trick: a 180° pulse in the middle reverses the drift of the spins, so they line up again. The same idea, "dynamical decoupling", protects idle qubits from noise.</p></div>
 </div>
 </section>
 

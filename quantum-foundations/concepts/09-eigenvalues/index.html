@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part B: Linear algebra · page 09 of 30</span>
-<h1>Eigenvalues: the directions a matrix leaves alone</h1>
+<h1 id="eigenvalues-the-directions-a-matrix-leaves-alone">Eigenvalues: the directions a matrix leaves alone</h1>
 <p class="lede">Most arrows turn when a matrix acts on them. A few special ones only stretch, shrink or flip: the eigenvectors, and the stretch factor is the eigenvalue. They are a matrix's natural axes, and in quantum computing they are the measurement outcomes and the axes gates turn about.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>Av = λv with v ≠ 0: v is an eigenvector, λ its eigenvalue. λ = 0 is allowed; v = 0 is not.</li><li>Recipe: solve det(A − λI) = 0 for λ, then solve (A − λI)v = 0. For 2 × 2: λ² − (trace)λ + det = 0.</li><li>Eigenvectors are only fixed up to a multiple (a phase, for unit vectors). All eigenvectors with one λ form an eigenspace.</li><li>Diagonalise: A = VDV⁻¹ (eigenvectors as columns of V). With orthonormal eigenvectors V is unitary and A = Σ λ<sub>k</sub> v<sub>k</sub>v<sub>k</sub>†.</li><li>Aᵏv = λᵏv and p(A)v = p(λ)v. If M² = I then λ = ±1. Invertible ⇔ no eigenvalue 0.</li><li>Hermitian: real eigenvalues, orthogonal eigenvectors (spectral theorem). Unitary: eigenvalues are phases e^{iα}.</li><li>Real matrices can have complex eigenvalues: a turn by θ has e^{±iθ}.</li></ul>
 <div class="fx"><div>A v = λ v<small>A times v equals lambda times v</small></div><div>det(A − λI) = 0<small>the characteristic equation</small></div><div>λ² − (a + d)λ + (ad − bc) = 0<small>two by two shortcut: trace and determinant</small></div><div>A = Σ λ<sub>k</sub> v<sub>k</sub>v<sub>k</sub>†<small>spectral form: eigenvalues times projectors</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (10)</button><a href="../../revise.html">All topics</a></div>
@@ -104,8 +104,8 @@
 <section>
 <h2 id="hermitian"><span class="step-h"><span class="n">7</span><span>Hermitian and unitary matrices: the well-behaved ones</span></span></h2>
 <div class="grid2">
-<div class="card"><h3>Hermitian (A = A†)</h3><p><b>Real eigenvalues, orthogonal eigenvectors.</b> Proof of the first: if Av = λv with ‖v‖ = 1, then λ = ⟨v, Av⟩ = ⟨Av, v⟩ = λ̄. This is the <b>spectral theorem</b>, and it is why measurable quantities are Hermitian: their readings are real numbers, and their eigenvectors form a measurement basis.</p></div>
-<div class="card"><h3>Unitary (U†U = I)</h3><p><b>Eigenvalues are phases, eigenvectors orthogonal.</b> A gate leaves its eigenvectors in place up to a phase. The difference between the two phases is how far it turns the Bloch sphere (page 13).</p></div>
+<div class="card"><h3 id="hermitian-a-a">Hermitian (A = A†)</h3><p><b>Real eigenvalues, orthogonal eigenvectors.</b> Proof of the first: if Av = λv with ‖v‖ = 1, then λ = ⟨v, Av⟩ = ⟨Av, v⟩ = λ̄. This is the <b>spectral theorem</b>, and it is why measurable quantities are Hermitian: their readings are real numbers, and their eigenvectors form a measurement basis.</p></div>
+<div class="card"><h3 id="unitary-u-u-i">Unitary (U†U = I)</h3><p><b>Eigenvalues are phases, eigenvectors orthogonal.</b> A gate leaves its eigenvectors in place up to a phase. The difference between the two phases is how far it turns the Bloch sphere (page 13).</p></div>
 </div>
 <div class="tablewrap"><table><tr><th>Gate</th><th>Eigenvalues</th><th>Eigenvectors</th></tr>
 <tr><td>Z</td><td>+1, −1</td><td><span class="ket">|0⟩</span>, <span class="ket">|1⟩</span></td></tr>
@@ -120,10 +120,10 @@
 <section>
 <h2 id="uses">Where eigenvalues do real work</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🎸</span><h3>Vibrating strings and bridges</h3><p>A guitar string's natural notes (the fundamental and its harmonics) are the eigenvectors of the equations that describe it; the eigenvalues give the frequencies. Engineers check a bridge's eigen-frequencies so that marching feet or wind never push it at one of them.</p></div>
-<div class="card app"><span class="ico">🌐</span><h3>PageRank</h3><p>The ranking of web pages is the eigenvector with eigenvalue 1 of the "random surfer" matrix, found by power iteration over billions of pages.</p></div>
-<div class="card app"><span class="ico">📉</span><h3>Data compression (PCA)</h3><p>The eigenvectors of a dataset's covariance matrix are the directions it varies most. Keeping the top few compresses images, cleans signals and is a standard first step in machine learning.</p></div>
-<div class="card app"><span class="ico">🧪</span><h3>Chemistry</h3><p>The allowed energies of a molecule are the eigenvalues of its Hamiltonian, a Hermitian matrix. Estimating them is one of the most promising uses of quantum computers (page 23).</p></div>
+<div class="card app"><span class="ico">🎸</span><h3 id="vibrating-strings-and-bridges">Vibrating strings and bridges</h3><p>A guitar string's natural notes (the fundamental and its harmonics) are the eigenvectors of the equations that describe it; the eigenvalues give the frequencies. Engineers check a bridge's eigen-frequencies so that marching feet or wind never push it at one of them.</p></div>
+<div class="card app"><span class="ico">🌐</span><h3 id="pagerank">PageRank</h3><p>The ranking of web pages is the eigenvector with eigenvalue 1 of the "random surfer" matrix, found by power iteration over billions of pages.</p></div>
+<div class="card app"><span class="ico">📉</span><h3 id="data-compression-pca">Data compression (PCA)</h3><p>The eigenvectors of a dataset's covariance matrix are the directions it varies most. Keeping the top few compresses images, cleans signals and is a standard first step in machine learning.</p></div>
+<div class="card app"><span class="ico">🧪</span><h3 id="chemistry">Chemistry</h3><p>The allowed energies of a molecule are the eigenvalues of its Hamiltonian, a Hermitian matrix. Estimating them is one of the most promising uses of quantum computers (page 23).</p></div>
 </div>
 </section>
 

@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part D: Many qubits · page 17 of 30</span>
-<h1>Teleportation, superdense coding and no-cloning</h1>
+<h1 id="teleportation-superdense-coding-and-no-cloning">Teleportation, superdense coding and no-cloning</h1>
 <p class="lede">Entanglement is a resource you can spend. One shared Bell pair plus two ordinary bits moves an unknown qubit (teleportation); one Bell pair plus one qubit carries two bits (superdense coding). Neither copies anything, and neither beats the speed of light. A simple game shows why no classical trick can do the same.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>No-cloning: no gate maps |ψ⟩|0⟩ → |ψ⟩|ψ⟩ for every ψ. Proof: gates keep inner products, so ⟨ψ|φ⟩ = ⟨ψ|φ⟩², which forces 0 or 1.</li><li>Teleportation: share a Bell pair; Alice does CNOT then H on her two qubits and measures m₀m₁; Bob applies X^{m₁} then Z^{m₀}. 1 ebit + 2 bits → 1 qubit.</li><li>Each of Alice's four outcomes has probability ¼ whatever ψ is: her bits reveal nothing, and her original is destroyed.</li><li>No signalling: before the bits arrive, Bob's qubit is 50/50 in every basis.</li><li>Superdense coding: Alice applies I, Z, X or XZ to her half of a Bell pair and sends it; Bob's Bell measurement reads 2 bits. 1 ebit + 1 qubit → 2 bits.</li><li>Deferred measurement turns teleportation's classical corrections into CNOT and CZ.</li><li>CHSH game: best classical win rate ¾; with a Bell pair cos²(π/8) ≈ 0.854.</li></ul>
 <div class="fx"><div>⟨ψ|φ⟩ = ⟨ψ|φ⟩² ⇒ ⟨ψ|φ⟩ ∈ {0, 1}<small>why no gate can copy unknown states</small></div><div>1 ebit + 2 bits ≥ 1 qubit, &nbsp; 1 ebit + 1 qubit ≥ 2 bits<small>teleportation and superdense coding</small></div><div>P(win CHSH) = cos²(π/8) ≈ 0.854<small>the quantum strategy beats three quarters</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -57,7 +57,7 @@
 <li>Bob fixes his qubit: X if m₁ = 1, then Z if m₀ = 1. Now q2 is α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span>.</li>
 </ol>
 <div class="w wide" data-w="teleport"><div class="wt">Teleport a qubit, step by step</div></div>
-<h3 class="learn">The algebra, grouped by Alice's bits</h3>
+<h3 class="learn" id="the-algebra-grouped-by-alice-s-bits">The algebra, grouped by Alice's bits</h3>
 <p class="learn">After the CNOT and H, the three-qubit state can be regrouped as</p>
 <div class="key"><div class="formula">½[ <span class="ket">|00⟩</span>(α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span>) + <span class="ket">|01⟩</span>(α<span class="ket">|1⟩</span> + β<span class="ket">|0⟩</span>) + <span class="ket">|10⟩</span>(α<span class="ket">|0⟩</span> − β<span class="ket">|1⟩</span>) + <span class="ket">|11⟩</span>(α<span class="ket">|1⟩</span> − β<span class="ket">|0⟩</span>) ]</div></div>
 <div class="tablewrap"><table><tr><th>Alice reads</th><th>Bob holds</th><th>Bob applies</th></tr>
@@ -87,8 +87,8 @@
 <h2 id="chsh"><span class="step-h"><span class="n">5</span><span>The CHSH game: where classical strategies lose</span></span></h2>
 <p class="learn">A referee sends a random bit x to Alice and a random bit y to Bob. Without talking, they answer bits a and b. They win if a ⊕ b = x AND y: they must agree unless both got 1, in which case they must disagree.</p>
 <div class="grid2">
-<div class="card"><h3>Best classical plan: ¾</h3><p>Any pre-agreed plan (even one using shared random numbers) wins at most 3 of the 4 question pairs. Example: always answer 0. It wins unless x = y = 1.</p></div>
-<div class="card"><h3>With a Bell pair: about 0.854</h3><p>Alice measures along angle 0 (x = 0) or π/4 (x = 1); Bob along π/8 (y = 0) or −π/8 (y = 1). Each pair agrees with probability cos²(angle difference), so every case wins with cos²(π/8).</p></div>
+<div class="card"><h3 id="best-classical-plan">Best classical plan: ¾</h3><p>Any pre-agreed plan (even one using shared random numbers) wins at most 3 of the 4 question pairs. Example: always answer 0. It wins unless x = y = 1.</p></div>
+<div class="card"><h3 id="with-a-bell-pair-about-0-854">With a Bell pair: about 0.854</h3><p>Alice measures along angle 0 (x = 0) or π/4 (x = 1); Bob along π/8 (y = 0) or −π/8 (y = 1). Each pair agrees with probability cos²(angle difference), so every case wins with cos²(π/8).</p></div>
 </div>
 <div class="w wide" data-w="chsh"><div class="wt">Play the CHSH game</div></div>
 <p class="learn">Experiments with entangled photons, electrons and atoms win at the quantum rate, which rules out every "pre-packed answers" explanation (the 2022 Nobel Prize in Physics was for these tests). The same test certifies that a quantum key or a random number really came from entanglement.</p>
@@ -107,9 +107,9 @@
 <section>
 <h2 id="uses">Where this is used</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🌐</span><h3>Quantum networks</h3><p>Qubits cannot be amplified (that would be copying), so long links will pass qubits hop by hop with teleportation and "entanglement swapping" in quantum repeaters. Test networks run in the Netherlands, China and the US.</p></div>
-<div class="card app"><span class="ico">🧱</span><h3>Modular quantum computers</h3><p>Linking separate chips, and moving data inside error-corrected machines ("gate teleportation"), uses the same protocol.</p></div>
-<div class="card app"><span class="ico">🔐</span><h3>Device-independent security</h3><p>Winning CHSH above ¾ proves entanglement was present without trusting the devices, the strongest form of quantum key distribution and certified randomness.</p></div>
+<div class="card app"><span class="ico">🌐</span><h3 id="quantum-networks">Quantum networks</h3><p>Qubits cannot be amplified (that would be copying), so long links will pass qubits hop by hop with teleportation and "entanglement swapping" in quantum repeaters. Test networks run in the Netherlands, China and the US.</p></div>
+<div class="card app"><span class="ico">🧱</span><h3 id="modular-quantum-computers">Modular quantum computers</h3><p>Linking separate chips, and moving data inside error-corrected machines ("gate teleportation"), uses the same protocol.</p></div>
+<div class="card app"><span class="ico">🔐</span><h3 id="device-independent-security">Device-independent security</h3><p>Winning CHSH above ¾ proves entanglement was present without trusting the devices, the strongest form of quantum key distribution and certified randomness.</p></div>
 </div>
 </section>
 

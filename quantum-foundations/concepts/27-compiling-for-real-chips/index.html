@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part G: Real hardware and applications · page 27 of 30</span>
-<h1>Compiling for real chips</h1>
+<h1 id="compiling-for-real-chips">Compiling for real chips</h1>
 <p class="lede">Textbook circuits assume any gate on any pair of qubits. Real chips offer a few native gates and only let neighbours interact. A compiler (transpiler) chooses where each qubit sits, inserts SWAPs to bring partners together, rewrites every gate into the native set and cleans up. On today's noisy chips, the SWAPs it adds often decide whether a result is usable.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>Two hardware rules: only a few native gates (IBM: CZ, R<sub>z</sub>, SX, X), and two-qubit gates only between coupled neighbours (the coupling map).</li><li>Fix for distance: SWAP neighbouring qubits; each SWAP costs 3 two-qubit gates.</li><li>Layout (initial seating) matters as much as routing. Finding the best is NP-hard; compilers use heuristics.</li><li>Greedy routing fixes the current gate and can wreck the next. SABRE scores each SWAP with a look-ahead (front + ½·next) and chooses the seating by routing forwards and backwards.</li><li>Pipeline: layout → routing → translation into native gates → optimisation (cancel, merge, resynthesise), with clean-up before and after routing.</li><li>Topologies: line, ring, grid, heavy-hex (degree ≤ 3, low crosstalk), all-to-all (trapped ions).</li><li>Report two-qubit gate count and depth, fix the random seed, and give the spread over seeds.</li></ul>
 <div class="fx"><div>SWAP = 3 CNOT<small>each swap costs three two-qubit gates</small></div><div>score(SWAP) = d(front) + ½ d(next)<small>the look-ahead score in the simple SABRE picture</small></div><div>H ≅ R<sub>z</sub>(π/2)·SX·R<sub>z</sub>(π/2), &nbsp; CNOT = (I⊗H) CZ (I⊗H)<small>translating into IBM's native gates</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -40,8 +40,8 @@
 <section>
 <h2 id="rules"><span class="step-h"><span class="n">1</span><span>Two rules of real hardware</span></span></h2>
 <div class="grid2">
-<div class="card"><h3>Rule 1: few native gates</h3><p>Like a CPU's instruction set. IBM's current chips do R<sub>z</sub>(θ), SX (√X), X and CZ. R<sub>z</sub> costs nothing: it is done in software by shifting the phase of later pulses. Every other gate is rewritten into these.</p></div>
-<div class="card"><h3>Rule 2: neighbours only</h3><p>Two-qubit gates work only between physically coupled qubits. The <b>coupling map</b> is the graph of allowed pairs. A gate between distant qubits must wait until SWAPs bring them together.</p></div>
+<div class="card"><h3 id="rule-1-few-native-gates">Rule 1: few native gates</h3><p>Like a CPU's instruction set. IBM's current chips do R<sub>z</sub>(θ), SX (√X), X and CZ. R<sub>z</sub> costs nothing: it is done in software by shifting the phase of later pulses. Every other gate is rewritten into these.</p></div>
+<div class="card"><h3 id="rule-2-neighbours-only">Rule 2: neighbours only</h3><p>Two-qubit gates work only between physically coupled qubits. The <b>coupling map</b> is the graph of allowed pairs. A gate between distant qubits must wait until SWAPs bring them together.</p></div>
 </div>
 <p class="learn">Translations you will see: H ≅ R<sub>z</sub>(π/2)·SX·R<sub>z</sub>(π/2) (up to global phase); CNOT = (I⊗H)·CZ·(I⊗H); SWAP = three CNOTs, so three CZs plus single-qubit gates. Two-qubit gates are the slow, error-prone ones (about ten times the error of a one-qubit gate), so <b>every SWAP is expensive</b>.</p>
 </section>
@@ -96,9 +96,9 @@
 <section>
 <h2 id="uses">Why this matters in practice</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">📉</span><h3>Errors multiply</h3><p>At 0.5% error per two-qubit gate, 100 extra gates from SWAPs cut the success probability by about 40%. Good compilation can be the difference between a clear answer and noise (page 28).</p></div>
-<div class="card app"><span class="ico">🧭</span><h3>Choosing the best qubits</h3><p>Chips are calibrated daily; some couplers are much worse than others, and a few may be unusable. Noise-aware layout steers circuits onto the good ones.</p></div>
-<div class="card app"><span class="ico">✈️</span><h3>The same maths elsewhere</h3><p>Token swapping, sorting on networks, and routing trains or packets through a network are the same kind of puzzle; SABRE-like look-ahead heuristics appear in all of them.</p></div>
+<div class="card app"><span class="ico">📉</span><h3 id="errors-multiply">Errors multiply</h3><p>At 0.5% error per two-qubit gate, 100 extra gates from SWAPs cut the success probability by about 40%. Good compilation can be the difference between a clear answer and noise (page 28).</p></div>
+<div class="card app"><span class="ico">🧭</span><h3 id="choosing-the-best-qubits">Choosing the best qubits</h3><p>Chips are calibrated daily; some couplers are much worse than others, and a few may be unusable. Noise-aware layout steers circuits onto the good ones.</p></div>
+<div class="card app"><span class="ico">✈️</span><h3 id="the-same-maths-elsewhere">The same maths elsewhere</h3><p>Token swapping, sorting on networks, and routing trains or packets through a network are the same kind of puzzle; SABRE-like look-ahead heuristics appear in all of them.</p></div>
 </div>
 </section>
 

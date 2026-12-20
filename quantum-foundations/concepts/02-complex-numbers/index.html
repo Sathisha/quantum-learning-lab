@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part A: Maths toolkit · page 02 of 30</span>
-<h1>Complex numbers: arrows you can multiply</h1>
+<h1 id="complex-numbers-arrows-you-can-multiply">Complex numbers: arrows you can multiply</h1>
 <p class="lede">A complex number is a point on a plane, or an arrow from the centre. Adding slides arrows; multiplying turns and stretches them. Quantum amplitudes are complex numbers, and their turning is what makes interference possible.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>i is defined by i² = −1. Multiplying by i turns any arrow 90° anticlockwise, so i, −1, −i, 1 repeat.</li><li>z = a + bi is the point (a, b). The same point is r·e^{iθ}: length r = |z| = √(a² + b²), angle θ.</li><li>The conjugate z̄ = a − bi mirrors z in the real axis, and z·z̄ = |z|² is always a real number ≥ 0.</li><li>Multiply: lengths multiply, angles add. Divide: lengths divide, angles subtract. 1/z = z̄/|z|².</li><li>Multiplying by e^{iφ} (length 1) is a pure turn: it never changes a size.</li><li>Adding two equal arrows gives anything from 0 to double: |1 + e^{iφ}|² = 2 + 2cos φ. That is interference.</li><li>The n-th roots of unity e^{2πik/n} sit evenly round the circle and add to 0 (n ≥ 2).</li></ul>
 <div class="fx"><div>|a + bi| = √(a² + b²)<small>the size of a plus b i is root a squared plus b squared</small></div><div>z = r e<sup>iθ</sup> = r(cos θ + i sin θ)<small>zed is r e to the i theta</small></div><div>r₁e<sup>iθ₁</sup> · r₂e<sup>iθ₂</sup> = r₁r₂ e<sup>i(θ₁+θ₂)</sup><small>multiply the lengths, add the angles</small></div><div>1/z = z̄ / |z|²<small>one over zed is zed bar over mod zed squared</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -125,7 +125,7 @@
 <tr><td>2π/3</td><td>1</td><td>Two unit arrows 120° apart add to length 1</td></tr>
 <tr><td>π</td><td>0</td><td>Opposite: they cancel (destructive interference)</td></tr></table></div>
 <p class="learn">Why the size <i>squared</i>? Because a probability in quantum computing is an amplitude's size squared. Same sizes, different angle, and the probability runs from 0 to 4 (before normalising).</p>
-<h3 class="learn">Global phase versus relative phase</h3>
+<h3 class="learn" id="global-phase-versus-relative-phase">Global phase versus relative phase</h3>
 <p class="learn">A <b>global</b> phase multiplies every amplitude of a state by the same e<sup>iθ</sup>. All arrows turn together, so every angle between them, every sum and every size is unchanged. (1, 1)/√2 and (i, i)/√2 are the same physical state.</p>
 <p class="learn">A <b>relative</b> phase sits on one amplitude only: compare (1, 1)/√2 with (1, e<sup>iφ</sup>)/√2. Squared one at a time both give ½ and ½. But a measurement that adds the two amplitudes first (the ± measurement, page 10) sees ¼|1 + e<sup>iφ</sup>|² = (1 + cos φ)/2: from certain (φ = 0) to impossible (φ = π). Every quantum algorithm works by arranging relative phases so the arrows leading to wrong answers cancel.</p>
 </section>
@@ -147,10 +147,10 @@
 <section>
 <h2 id="uses">Where complex numbers earn their keep</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">⚡</span><h3>Electrical engineering</h3><p>Engineers write an AC voltage as a spinning arrow ("phasor") and a capacitor or coil as a complex resistance (impedance). A coil adds +90° of phase, a capacitor −90°. Circuit maths that would need calculus becomes multiplication of complex numbers.</p></div>
-<div class="card app"><span class="ico">🎧</span><h3>Noise cancelling and beamforming</h3><p>Headphones add a copy of the noise with phase π (destructive interference). Your Wi-Fi router does the reverse: several antennas send the same signal with chosen phases so the arrows add up (constructive interference) only in your direction.</p></div>
-<div class="card app"><span class="ico">🎮</span><h3>2D graphics and games</h3><p>To turn a sprite by θ, multiply each corner (as x + iy) by e<sup>iθ</sup>. One multiplication does the rotation; multiplying by r e<sup>iθ</sup> also scales it.</p></div>
-<div class="card app"><span class="ico">🩻</span><h3>MRI scanners</h3><p>An MRI receiver records a complex signal: the length says how much tissue is responding, the angle (phase) says where it is along the scanned direction. The image is rebuilt from these complex numbers with a Fourier transform.</p></div>
+<div class="card app"><span class="ico">⚡</span><h3 id="electrical-engineering">Electrical engineering</h3><p>Engineers write an AC voltage as a spinning arrow ("phasor") and a capacitor or coil as a complex resistance (impedance). A coil adds +90° of phase, a capacitor −90°. Circuit maths that would need calculus becomes multiplication of complex numbers.</p></div>
+<div class="card app"><span class="ico">🎧</span><h3 id="noise-cancelling-and-beamforming">Noise cancelling and beamforming</h3><p>Headphones add a copy of the noise with phase π (destructive interference). Your Wi-Fi router does the reverse: several antennas send the same signal with chosen phases so the arrows add up (constructive interference) only in your direction.</p></div>
+<div class="card app"><span class="ico">🎮</span><h3 id="2d-graphics-and-games">2D graphics and games</h3><p>To turn a sprite by θ, multiply each corner (as x + iy) by e<sup>iθ</sup>. One multiplication does the rotation; multiplying by r e<sup>iθ</sup> also scales it.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3 id="mri-scanners">MRI scanners</h3><p>An MRI receiver records a complex signal: the length says how much tissue is responding, the angle (phase) says where it is along the scanned direction. The image is rebuilt from these complex numbers with a Fourier transform.</p></div>
 </div>
 </section>
 

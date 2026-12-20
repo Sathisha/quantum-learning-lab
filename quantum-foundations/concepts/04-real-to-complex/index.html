@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part A: Maths toolkit · page 04 of 30</span>
-<h1>From real to complex: the habits that change</h1>
+<h1 id="from-real-to-complex-the-habits-that-change">From real to complex: the habits that change</h1>
 <p class="lede">Most of linear algebra carries over from real numbers to complex ones unchanged. The exceptions all come from one rule: wherever you multiply something by itself to get a size, conjugate one copy. This page is the translation table, and the bugs it prevents.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>The one rule: a size squared is z̄·z, not z·z. For vectors and matrices, conjugate one of the two copies.</li><li>Inner product ⟨u, v⟩ = Σ ū<sub>k</sub> v<sub>k</sub>: conjugate the FIRST vector (physics convention).</li><li>Transpose Aᵀ becomes dagger A† (transpose and conjugate). Symmetric becomes Hermitian; orthogonal becomes unitary.</li><li>⟨v, u⟩ = conj⟨u, v⟩. A number pulled out of the first slot gets conjugated.</li><li>In code: np.vdot(u, v) conjugates u; u @ v and np.dot do not.</li><li>Counting: e₁ = |0⟩ (maths counts from 1, qubits from 0). Qiskit prints qubit 0 as the RIGHTMOST bit.</li></ul>
 <div class="fx"><div>|z|² = z̄ z<small>mod zed squared is zed bar times zed</small></div><div>⟨u, v⟩ = Σ ū<sub>k</sub> v<sub>k</sub><small>the inner product sums conjugate-u times v</small></div><div>A† = (Ā)ᵀ<small>A dagger is the conjugate transpose</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -128,9 +128,9 @@
 <section>
 <h2 id="uses">Where the conjugate does real work</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🛰️</span><h3>GPS receivers</h3><p>A receiver finds a satellite by sliding a known code along the incoming complex signal and computing Σ conj(code)·signal at each shift. The peak marks the arrival time. Without the conjugate, the phase of the carrier would cancel the peak.</p></div>
-<div class="card app"><span class="ico">🔊</span><h3>Audio and radio power</h3><p>Signal power is |s|² = s̄s, never s². Spectrum analysers, Wi-Fi signal-strength bars and your phone's "dBm" reading all compute it this way.</p></div>
-<div class="card app"><span class="ico">🧪</span><h3>Quantum software</h3><p>Every simulator's "fidelity" or "overlap" function is |⟨u, v⟩|² with <code>vdot</code>. Qiskit's reversed bit order is the most common source of wrong results in student code.</p></div>
+<div class="card app"><span class="ico">🛰️</span><h3 id="gps-receivers">GPS receivers</h3><p>A receiver finds a satellite by sliding a known code along the incoming complex signal and computing Σ conj(code)·signal at each shift. The peak marks the arrival time. Without the conjugate, the phase of the carrier would cancel the peak.</p></div>
+<div class="card app"><span class="ico">🔊</span><h3 id="audio-and-radio-power">Audio and radio power</h3><p>Signal power is |s|² = s̄s, never s². Spectrum analysers, Wi-Fi signal-strength bars and your phone's "dBm" reading all compute it this way.</p></div>
+<div class="card app"><span class="ico">🧪</span><h3 id="quantum-software">Quantum software</h3><p>Every simulator's "fidelity" or "overlap" function is |⟨u, v⟩|² with <code>vdot</code>. Qiskit's reversed bit order is the most common source of wrong results in student code.</p></div>
 </div>
 </section>
 
@@ -178,7 +178,7 @@ QL.def("tester", (h) => {
   const upd = () => {
     const u = STATES[a.value], v = STATES[b.value];
     const habit = C.add(C.mul(u[0], v[0]), C.mul(u[1], v[1])), rule = C.add(C.mul(C.conj(u[0]), v[0]), C.mul(C.conj(u[1]), v[1]));
-    out.innerHTML = `<div class="card"><h3>Real habit: Σ u<sub>k</sub>v<sub>k</sub></h3><p>= ${QL.cnice(habit)}</p><p class="muted">"overlap probability" ${num(C.abs(habit) ** 2, 3)}</p></div><div class="card"><h3>Complex rule: Σ ū<sub>k</sub>v<sub>k</sub></h3><p>= <b>${QL.cnice(rule)}</b></p><p class="probc">overlap probability |⟨u, v⟩|² = ${num(C.abs(rule) ** 2, 3)}</p></div>`;
+    out.innerHTML = `<div class="card"><h3 id="real-habit-ukvk">Real habit: Σ u<sub>k</sub>v<sub>k</sub></h3><p>= ${QL.cnice(habit)}</p><p class="muted">"overlap probability" ${num(C.abs(habit) ** 2, 3)}</p></div><div class="card"><h3 id="complex-rule-kvk">Complex rule: Σ ū<sub>k</sub>v<sub>k</sub></h3><p>= <b>${QL.cnice(rule)}</b></p><p class="probc">overlap probability |⟨u, v⟩|² = ${num(C.abs(rule) ** 2, 3)}</p></div>`;
   };
   a.onchange = b.onchange = upd;
   h.append(el("div", {class: "row"}, "u =", a, "v =", b), out, el("p", {class: "cap"}, "The two columns agree for any pair of |0⟩, |1⟩, |+⟩, |−⟩ (all real). Pick |+i⟩ or |−i⟩ and they part ways."));

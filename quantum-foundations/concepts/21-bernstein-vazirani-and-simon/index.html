@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part F: Algorithms · page 21 of 30</span>
-<h1>Bernstein–Vazirani and Simon: hidden strings</h1>
+<h1 id="bernstein-vazirani-and-simon-hidden-strings">Bernstein–Vazirani and Simon: hidden strings</h1>
 <p class="lede">Two more black-box puzzles that the Deutsch–Jozsa circuit cracks. Bernstein–Vazirani finds a hidden n-bit string in one query instead of n. Simon finds a hidden 'repeat pattern' with about n queries instead of about 2^{n/2}, the first exponential speed-up that survives randomised classical competition, and the direct ancestor of Shor's algorithm.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>Bitwise dot product: s·x = s₁x₁ ⊕ s₂x₂ ⊕ … (mod 2). Waves (−1)^{z·x} turn XOR into multiplication.</li><li>BV: f(x) = s·x. Same circuit as Deutsch–Jozsa; the output IS s. 1 query vs n classical.</li><li>Simon: f is 2-to-1 with f(x) = f(x ⊕ s). Find s.</li><li>Simon circuit: H⊗n, oracle into a second register, H⊗n, measure the first register: a random y with y·s = 0.</li><li>Collect about n − 1 independent y's and solve y·s = 0 mod 2 (Gaussian elimination). Expected about n + O(1) runs.</li><li>Classically finding s needs a collision: about 2^{n/2} queries even with randomness (birthday bound).</li><li>Pattern (hidden subgroup): spread, compute f, measure f (leaves a shifted superposition), Fourier sample. Shor = the same with addition mod N and the QFT.</li></ul>
 <div class="fx"><div>H<sup>⊗n</sup> (Σ<sub>x</sub> (−1)<sup>s·x</sup>|x⟩)/√2ⁿ = |s⟩<small>BV: the signs are exactly the pattern of s</small></div><div>Simon output y satisfies y·s = 0 (mod 2)<small>each run gives one linear equation for s</small></div><div>χ<sub>z</sub>(x ⊕ a) = (−1)<sup>z·a</sup> χ<sub>z</sub>(x)<small>the shift rule: a shift only adds signs</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -57,7 +57,7 @@
 <h2 id="simon"><span class="step-h"><span class="n">3</span><span>Simon's problem: a string hidden in a collision</span></span></h2>
 <p class="learn"><b>Promise:</b> f maps n bits to n bits and is two-to-one with a hidden pattern s ≠ 0: f(x) = f(y) exactly when y = x or y = x ⊕ s. Every output appears for exactly two inputs, which differ by s. Find s.</p>
 <p class="learn"><b>Classically</b> you must find two inputs with the same output (a collision); then s = x ⊕ y. With random queries, by the birthday effect, that takes about 2<sup>n/2</sup> queries, and no classical method does better. For n = 100: about 10¹⁵.</p>
-<h3 class="learn">The quantum circuit: one equation per run</h3>
+<h3 class="learn" id="the-quantum-circuit-one-equation-per-run">The quantum circuit: one equation per run</h3>
 <div class="reveal">
 <div class="s"><span class="lab">Spread</span>H<sup>⊗n</sup> on the first register: 2<sup>−n/2</sup>Σ<sub>x</sub><span class="ket">|x⟩</span><span class="ket">|0⟩</span>.</div>
 <div class="s"><span class="lab">Compute f</span>The oracle writes f(x) into a second n-qubit register: 2<sup>−n/2</sup>Σ<sub>x</sub><span class="ket">|x⟩</span><span class="ket">|f(x)⟩</span>.</div>

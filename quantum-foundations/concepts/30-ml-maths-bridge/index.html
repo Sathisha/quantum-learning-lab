@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part G: Real hardware and applications · page 30 of 30</span>
-<h1>From quantum maths to machine learning</h1>
+<h1 id="from-quantum-maths-to-machine-learning">From quantum maths to machine learning</h1>
 <p class="lede">The tools of this course, vectors, inner products, matrices and probabilities, are also the working parts of machine learning. This page walks the bridge in both directions: how a neural network uses them, and how a quantum circuit can become a learning model.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>Data point = feature vector. Similarity = inner product; cosine similarity = a·b / (‖a‖‖b‖).</li><li>A network layer is y = σ(Wx + b): a matrix, a shift, and a simple bend (ReLU: max(0, ·)).</li><li>Training = gradient descent: w ← w − η · dL/dw. Too small η crawls; too large overshoots.</li><li>Softmax turns scores into probabilities: e<sup>s<sub>k</sub></sup> / Σ e<sup>s<sub>j</sub></sup>. The Born rule turns amplitudes into probabilities: |a<sub>k</sub>|².</li><li>Quantum encoding: put data into rotation angles, e.g. |φ(x)⟩ = Ry(x)|0⟩.</li><li>Quantum kernel: k(x, x′) = |⟨φ(x)|φ(x′)⟩|². For angle encoding on one qubit: cos²((x − x′)/2).</li><li>Variational circuits: tune gate angles by gradient descent; the parameter-shift rule gives exact gradients from two extra runs.</li></ul>
 <div class="fx"><div>cos θ = a·b / (‖a‖ ‖b‖)<small>cosine similarity</small></div><div>w ← w − η dL/dw<small>one gradient-descent step</small></div><div>softmax(s)<sub>k</sub> = e<sup>s<sub>k</sub></sup> / Σ<sub>j</sub> e<sup>s<sub>j</sub></sup><small>scores to probabilities</small></div><div>∂f/∂θ = [f(θ + π/2) − f(θ − π/2)] / 2<small>parameter-shift rule</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -100,10 +100,10 @@
 <section>
 <h2 id="uses">Where you meet this</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🎧</span><h3>Recommendations</h3><p>Songs, films and products are vectors; "people like you also liked" is a cosine-similarity search.</p></div>
-<div class="card app"><span class="ico">💬</span><h3>Chat assistants</h3><p>Every word piece becomes a vector; each layer is a big matrix multiply; the next word is chosen from a softmax.</p></div>
-<div class="card app"><span class="ico">📷</span><h3>Face unlock</h3><p>Your face is turned into a vector and compared with the stored one by an inner product against a threshold.</p></div>
-<div class="card app"><span class="ico">⚛️</span><h3>Quantum chemistry</h3><p>Variational circuits tuned by gradient descent (the variational quantum eigensolver) estimate molecular energies on today's noisy chips.</p></div>
+<div class="card app"><span class="ico">🎧</span><h3 id="recommendations">Recommendations</h3><p>Songs, films and products are vectors; "people like you also liked" is a cosine-similarity search.</p></div>
+<div class="card app"><span class="ico">💬</span><h3 id="chat-assistants">Chat assistants</h3><p>Every word piece becomes a vector; each layer is a big matrix multiply; the next word is chosen from a softmax.</p></div>
+<div class="card app"><span class="ico">📷</span><h3 id="face-unlock">Face unlock</h3><p>Your face is turned into a vector and compared with the stored one by an inner product against a threshold.</p></div>
+<div class="card app"><span class="ico">⚛️</span><h3 id="quantum-chemistry">Quantum chemistry</h3><p>Variational circuits tuned by gradient descent (the variational quantum eigensolver) estimate molecular energies on today's noisy chips.</p></div>
 </div>
 </section>
 

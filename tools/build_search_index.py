@@ -66,10 +66,13 @@ def label_for(path, title):
     m = re.match(r"quantum-foundations/concepts/(\d+)-[^/]+/(index|notebook)\.html", path)
     if m:
         n = int(m.group(1))
-        return (f"Concept {n} · {title}", "concept") if m.group(2) == "index" else (f"Concept {n} tutorial · {title.replace(': tutorial', '')}", "tutorial")
+        title = re.sub(r"^\d+\s+|\s*·\s*Quantum Learning Lab$", "", title)
+        return (f"Page {n:02d} · {title}", "concept") if m.group(2) == "index" else (f"Page {n:02d} tutorial · {title.replace(': tutorial', '')}", "tutorial")
+    title = re.sub(r"\s*·\s*Quantum Learning Lab$", "", title)
     if path.endswith("glossary.html"): return ("Glossary", "glossary")
-    if path.endswith("exercises.html"): return ("All exercises", "exercises")
-    if path.endswith("course-map.html"): return ("Mind map", "reference")
+    if path.endswith("exercises.html"): return ("Question bank", "exercises")
+    if path.endswith("revise.html"): return ("Revision hub", "reference")
+    if path.endswith("course-map.html"): return ("Topic map", "reference")
     if "/practice/" in path: return ("Practice notebook · " + re.sub(r"^Practice:\s*|:\s*tutorial$", "", title), "practice")
     if "/reference/" in path: return (f"Reference · {title}", "reference")
     if path == "index.html": return ("Home", "home")
@@ -99,6 +102,8 @@ def main():
     index_pages, docs, changed = [], [], []
     for p in pages():
         src = open(p, encoding="utf-8").read()
+        if "<title>Moved</title>" in src or "/src/" in p or "/checks/" in p:
+            continue
         new = add_ids(src)
         rel = "../" * p.count("/")
         new = add_search_link(new, rel)

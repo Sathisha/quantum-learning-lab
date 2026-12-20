@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part F: Algorithms · page 22 of 30</span>
-<h1>The quantum Fourier transform</h1>
+<h1 id="the-quantum-fourier-transform">The quantum Fourier transform</h1>
 <p class="lede">A Fourier transform rewrites a signal as a mix of pure waves: from 'what happens when' to 'which rhythms are present'. The QFT does this to the 2ⁿ amplitudes of n qubits with only about n²/2 gates. It cannot hand you the whole spectrum, but it can make a hidden period show up in a single measurement, which is the engine of phase estimation and Shor's algorithm.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>ω = e^{2πi/N}. F<sub>N</sub>|x⟩ = (1/√N) Σ<sub>k</sub> ω<sup>xk</sup>|k⟩: each basis state becomes a wave with frequency x.</li><li>N = 2: F₂ = H. F<sub>N</sub> is unitary; its inverse uses ω̄ (negated phases).</li><li>Period ↔ frequency: a state repeating every r (with N/r whole) goes to peaks at multiples of N/r.</li><li>Shift rule: shifting the input multiplies output k by ω<sup>k·shift</sup>: same probabilities. F² = negation, F⁴ = I.</li><li>Product form: F|x₁…x<sub>n</sub>⟩ = ⊗ (|0⟩ + e^{2πi·0.x<sub>j</sub>…x<sub>n</sub>}|1⟩)/√2 (binary fractions).</li><li>Circuit: on each qubit H, then controlled phases π/2, π/4, …; finally reverse the qubit order with SWAPs. About n²/2 gates (FFT: N log N operations).</li><li>The catch: measuring gives one k, sampled with probability |amplitude|². Useful only when the answer is concentrated.</li></ul>
 <div class="fx"><div>F<sub>N</sub>|x⟩ = <span class='frac'><span>1</span><span>√N</span></span> Σ<sub>k</sub> e<sup>2πi xk/N</sup>|k⟩<small>the QFT of a basis state</small></div><div>R<sub>k</sub> = diag(1, e<sup>2πi/2<sup>k</sup></sup>)<small>the controlled phase rotations of the circuit</small></div><div>0.x₁x₂x₃ = x₁/2 + x₂/4 + x₃/8<small>a binary fraction</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (10)</button><a href="../../revise.html">All topics</a></div>
@@ -50,8 +50,8 @@
 <div class="key"><div class="formula">F<sub>N</sub><span class="ket">|x⟩</span> = <span class="frac"><span>1</span><span>√N</span></span> Σ<sub>k=0</sub><sup>N−1</sup> ω<sup>xk</sup><span class="ket">|k⟩</span></div><p class="say">the QFT turns basis state x into a wave whose frequency is x</p></div>
 <p class="learn">By linearity, a general state Σ<sub>x</sub> a<sub>x</sub><span class="ket">|x⟩</span> goes to Σ<sub>k</sub> â<sub>k</sub><span class="ket">|k⟩</span> with â<sub>k</sub> = (1/√N)Σ<sub>x</sub> a<sub>x</sub>ω<sup>xk</sup>: the Fourier coefficients. The matrix has entry ω<sup>xk</sup>/√N in row k, column x.</p>
 <div class="grid2">
-<div class="card"><h3>N = 2</h3><p>ω = e<sup>iπ</sup> = −1, so F₂ = (1/√2)[[1, 1], [1, −1]] = H. The Hadamard is the smallest Fourier transform.</p></div>
-<div class="card"><h3>N = 4</h3><p>ω = i. F₄ = ½[[1, 1, 1, 1], [1, i, −1, −i], [1, −1, 1, −1], [1, −i, −1, i]]. Column x is the wave of frequency x: F₄<span class="ket">|1⟩</span> = ½(<span class="ket">|0⟩</span> + i<span class="ket">|1⟩</span> − <span class="ket">|2⟩</span> − i<span class="ket">|3⟩</span>).</p></div>
+<div class="card"><h3 id="n-2">N = 2</h3><p>ω = e<sup>iπ</sup> = −1, so F₂ = (1/√2)[[1, 1], [1, −1]] = H. The Hadamard is the smallest Fourier transform.</p></div>
+<div class="card"><h3 id="n-4">N = 4</h3><p>ω = i. F₄ = ½[[1, 1, 1, 1], [1, i, −1, −i], [1, −1, 1, −1], [1, −i, −1, i]]. Column x is the wave of frequency x: F₄<span class="ket">|1⟩</span> = ½(<span class="ket">|0⟩</span> + i<span class="ket">|1⟩</span> − <span class="ket">|2⟩</span> − i<span class="ket">|3⟩</span>).</p></div>
 </div>
 <p class="learn"><b>Conventions differ.</b> These pages (and Qiskit, and most quantum books) use +2πi in F. NumPy's <code>np.fft.fft</code> uses −2πi and no 1/√N, so the QFT equals <code>np.fft.ifft(a, norm="ortho")</code>.</p>
 </section>
@@ -113,10 +113,10 @@
 <section>
 <h2 id="uses">Where Fourier transforms work</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🎸</span><h3>Tuners, Shazam, equalisers</h3><p>A song-recognition app turns a few seconds of audio into a "fingerprint" of peaks in the frequency domain and looks it up.</p></div>
-<div class="card app"><span class="ico">🖼️</span><h3>JPEG and MP3</h3><p>Both store a cousin of the Fourier transform (the cosine transform) and throw away the frequencies your eyes or ears barely notice.</p></div>
-<div class="card app"><span class="ico">🩻</span><h3>MRI images</h3><p>An MRI scanner measures the image's Fourier coefficients directly ("k-space"); the picture you see is an inverse Fourier transform.</p></div>
-<div class="card app"><span class="ico">🔓</span><h3>Shor's algorithm</h3><p>The QFT finds the period of a<sup>x</sup> mod N, which factors N and breaks RSA (page 24). Its cost there is tiny next to the arithmetic.</p></div>
+<div class="card app"><span class="ico">🎸</span><h3 id="tuners-shazam-equalisers">Tuners, Shazam, equalisers</h3><p>A song-recognition app turns a few seconds of audio into a "fingerprint" of peaks in the frequency domain and looks it up.</p></div>
+<div class="card app"><span class="ico">🖼️</span><h3 id="jpeg-and-mp3">JPEG and MP3</h3><p>Both store a cousin of the Fourier transform (the cosine transform) and throw away the frequencies your eyes or ears barely notice.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3 id="mri-images">MRI images</h3><p>An MRI scanner measures the image's Fourier coefficients directly ("k-space"); the picture you see is an inverse Fourier transform.</p></div>
+<div class="card app"><span class="ico">🔓</span><h3 id="shor-s-algorithm">Shor's algorithm</h3><p>The QFT finds the period of a<sup>x</sup> mod N, which factors N and breaks RSA (page 24). Its cost there is tiny next to the arithmetic.</p></div>
 </div>
 </section>
 

@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part F: Algorithms · page 26 of 30</span>
-<h1>Amplitude amplification and estimation</h1>
+<h1 id="amplitude-amplification-and-estimation">Amplitude amplification and estimation</h1>
 <p class="lede">Grover's trick works for far more than search. Any procedure that succeeds with probability p can be boosted to near-certainty in about 1/√p rounds instead of 1/p repeats, even when you do not know p. Run it backwards and it estimates p with quadratically fewer samples, which is why finance and science care.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>Fixed k fails when the number of answers t is unknown: the success curve sin²((2k+1)θ) swings up and down.</li><li>Random-k lemma: pick k uniformly from 0…M−1 with M ≥ 1/sin 2θ: success ≥ ¼. Proof: average of sin², the cosines telescope.</li><li>Unknown t: start with M = 1, grow M by 6/5 after each failure. Expected total O(√(N/t)) queries.</li><li>Amplitude amplification: algorithm A succeeds with probability p = sin²θ. Q = −A S₀ A† S<sub>good</sub> rotates by 2θ. About π/(4√p) rounds.</li><li>Amplitude estimation: phase estimation of Q reads θ, so p, with error ~1/M using M queries (sampling needs ~1/ε²).</li><li>BBBV: any quantum search needs at least about √N/12 queries. Grover is optimal up to a constant.</li></ul>
 <div class="fx"><div>(1/M) Σ<sub>k</sub> sin²((2k+1)θ) = ½ − sin(4Mθ)/(4M sin 2θ)<small>the average success for a random k</small></div><div>Q = −A S₀ A† S<sub>good</sub><small>the amplification step for any algorithm A</small></div><div>rounds ≈ π/(4√p)<small>rounds to boost success probability p</small></div><div>error ∝ 1/M (estimation) vs 1/√M (sampling)<small>the quadratic speed-up for Monte Carlo</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (8)</button><a href="../../revise.html">All topics</a></div>
@@ -103,9 +103,9 @@
 <section>
 <h2 id="uses">Where it is used</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">📈</span><h3>Pricing and risk</h3><p>Banks price options and estimate risk (value at risk) with Monte Carlo: millions of random scenarios. Amplitude estimation promises the same accuracy with roughly the square root of the samples, once error-corrected hardware exists; resource studies put the break-even at thousands of logical qubits.</p></div>
-<div class="card app"><span class="ico">🎲</span><h3>Boosting randomised algorithms</h3><p>Any heuristic that succeeds with small probability (a random restart, a sampling step) can be wrapped and amplified.</p></div>
-<div class="card app"><span class="ico">🧪</span><h3>Scientific estimation</h3><p>Expectation values in chemistry and physics simulations are probabilities in disguise; amplitude estimation trades depth for fewer repetitions.</p></div>
+<div class="card app"><span class="ico">📈</span><h3 id="pricing-and-risk">Pricing and risk</h3><p>Banks price options and estimate risk (value at risk) with Monte Carlo: millions of random scenarios. Amplitude estimation promises the same accuracy with roughly the square root of the samples, once error-corrected hardware exists; resource studies put the break-even at thousands of logical qubits.</p></div>
+<div class="card app"><span class="ico">🎲</span><h3 id="boosting-randomised-algorithms">Boosting randomised algorithms</h3><p>Any heuristic that succeeds with small probability (a random restart, a sampling step) can be wrapped and amplified.</p></div>
+<div class="card app"><span class="ico">🧪</span><h3 id="scientific-estimation">Scientific estimation</h3><p>Expectation values in chemistry and physics simulations are probabilities in disguise; amplitude estimation trades depth for fewer repetitions.</p></div>
 </div>
 </section>
 

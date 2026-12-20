@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part B: Linear algebra · page 08 of 30</span>
-<h1>Matrices: machines that move vectors</h1>
+<h1 id="matrices-machines-that-move-vectors">Matrices: machines that move vectors</h1>
 <p class="lede">A matrix is a recipe for moving every vector at once: stretch, turn, mirror, squash. Quantum gates are matrices of a special kind (unitary), and measurements use another kind (Hermitian and projectors). This page builds all of them from one rule: column j is where the j-th basis vector goes.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>(Av)<sub>i</sub> = row i of A times v. Column j of A is A e<sub>j</sub>: where the j-th basis vector lands.</li><li>A map is linear when it respects adding and scaling; then its matrix tells you everything. Shifting, taking lengths and conjugating are NOT linear.</li><li>Order: in BAv, A acts first. Circuits read left to right, products right to left. Usually AB ≠ BA (XZ = −ZX).</li><li>Outer product u v† is a matrix; A<sub>ij</sub> = ⟨e<sub>i</sub>, Ae<sub>j</sub>⟩ and A = Σ A<sub>ij</sub>e<sub>i</sub>e<sub>j</sub>†. Projector P = e e†, P² = P.</li><li>Adjoint A†: ⟨u, Av⟩ = ⟨A†u, v⟩; (AB)† = B†A†. Hermitian: A = A†. Unitary: U†U = I, it keeps lengths and inner products.</li><li>Invertible means det ≠ 0; gates are invertible (U⁻¹ = U†), measurement is not.</li><li>Change of basis: in the basis given by U's columns, A becomes U†AU.</li></ul>
 <div class="fx"><div>(Av)<sub>i</sub> = Σ<sub>j</sub> A<sub>ij</sub> v<sub>j</sub><small>entry i of A v is row i times v</small></div><div>U†U = I<small>U dagger U is the identity: unitary</small></div><div>(AB)† = B†A†, &nbsp;(AB)⁻¹ = B⁻¹A⁻¹<small>socks and shoes: reverse the order</small></div><div>[A]<sub>new</sub> = U†AU<small>the same map, written in the basis of U's columns</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (10)</button><a href="../../revise.html">All topics</a></div>
@@ -51,9 +51,9 @@
 <p class="learn">A map T is <b>linear</b> if T(u + v) = T(u) + T(v) and T(αv) = αT(v): adding and scaling commute with the map. Then T is completely fixed by what it does to the basis vectors, because every v is a combination of them. Write those images as columns, and you have T's matrix.</p>
 <p class="learn"><b>Quantum link:</b> linearity is why a gate applied to a superposition acts on each term separately. H(α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span>) = αH<span class="ket">|0⟩</span> + βH<span class="ket">|1⟩</span>.</p>
 <div class="grid2 learn">
-<div class="card"><h3>Not linear: shifting</h3><p>T(v) = v + (1, 0). T(0) = (1, 0) ≠ 0, and every linear map sends 0 to 0.</p></div>
-<div class="card"><h3>Not linear: length</h3><p>T(v) = ‖v‖. ‖v + (−v)‖ = 0, but ‖v‖ + ‖−v‖ = 2‖v‖.</p></div>
-<div class="card"><h3>Not linear over ℂ: conjugating</h3><p>T(v) = v̄. T(i·v) = −i·v̄, not i·v̄. Fine over ℝ, fails over ℂ.</p></div>
+<div class="card"><h3 id="not-linear-shifting">Not linear: shifting</h3><p>T(v) = v + (1, 0). T(0) = (1, 0) ≠ 0, and every linear map sends 0 to 0.</p></div>
+<div class="card"><h3 id="not-linear-length">Not linear: length</h3><p>T(v) = ‖v‖. ‖v + (−v)‖ = 0, but ‖v‖ + ‖−v‖ = 2‖v‖.</p></div>
+<div class="card"><h3 id="not-linear-over-conjugating">Not linear over ℂ: conjugating</h3><p>T(v) = v̄. T(i·v) = −i·v̄, not i·v̄. Fine over ℝ, fails over ℂ.</p></div>
 </div>
 <p class="learn">A gallery of maps of the plane, each fixed by its two columns: stretch [[2, 0], [0, ½]]; shear [[1, 1], [0, 1]]; turn by θ [[cos θ, −sin θ], [sin θ, cos θ]]; mirror in the x-axis Z = [[1, 0], [0, −1]]; swap the axes X = [[0, 1], [1, 0]]; mirror at 22.5° H; flip through the centre −I; flatten onto the x-axis [[1, 0], [0, 0]]. Try each one with the grid above.</p>
 </section>
@@ -116,10 +116,10 @@
 <section>
 <h2 id="uses">Where matrices do the work</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🎮</span><h3>3D graphics</h3><p>Every frame of a game multiplies millions of corner points by 4 × 4 matrices: model, camera, projection. Your graphics card is a matrix-multiplying machine, which is also why it trains neural networks well.</p></div>
-<div class="card app"><span class="ico">🧠</span><h3>Neural networks</h3><p>A layer is y = σ(Wx + b): a matrix W, a shift b and a squashing function σ. The shift and σ are what make the network non-linear; without them, any stack of layers collapses into one matrix.</p></div>
-<div class="card app"><span class="ico">🩻</span><h3>Medical imaging</h3><p>Registering a CT scan to an MR scan of the same patient finds the rotation and shift matrix that lines them up, so a surgeon sees both in one picture.</p></div>
-<div class="card app"><span class="ico">⚛️</span><h3>Quantum simulators</h3><p>A simulator stores a 2ⁿ-entry vector and applies each gate as a small matrix to the right pairs of entries. A full 20-qubit gate matrix would have about 10¹² entries, so nobody builds it.</p></div>
+<div class="card app"><span class="ico">🎮</span><h3 id="3d-graphics">3D graphics</h3><p>Every frame of a game multiplies millions of corner points by 4 × 4 matrices: model, camera, projection. Your graphics card is a matrix-multiplying machine, which is also why it trains neural networks well.</p></div>
+<div class="card app"><span class="ico">🧠</span><h3 id="neural-networks">Neural networks</h3><p>A layer is y = σ(Wx + b): a matrix W, a shift b and a squashing function σ. The shift and σ are what make the network non-linear; without them, any stack of layers collapses into one matrix.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3 id="medical-imaging">Medical imaging</h3><p>Registering a CT scan to an MR scan of the same patient finds the rotation and shift matrix that lines them up, so a surgeon sees both in one picture.</p></div>
+<div class="card app"><span class="ico">⚛️</span><h3 id="quantum-simulators">Quantum simulators</h3><p>A simulator stores a 2ⁿ-entry vector and applies each gate as a small matrix to the right pairs of entries. A full 20-qubit gate matrix would have about 10¹² entries, so nobody builds it.</p></div>
 </div>
 </section>
 

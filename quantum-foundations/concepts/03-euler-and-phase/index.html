@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part A: Maths toolkit · page 03 of 30</span>
-<h1>e<sup>iθ</sup> and phase: a direction you can multiply</h1>
+<h1 id="ei-and-phase-a-direction-you-can-multiply">e<sup>iθ</sup> and phase: a direction you can multiply</h1>
 <p class="lede">e^{iθ} is the arrow of length 1 at angle θ. Multiplying by it turns things without changing their size. That one property explains phase gates, why global phase is invisible and why relative phase decides everything.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>e^{iθ} = cos θ + i sin θ: the point at angle θ on the unit circle. |e^{iθ}| = 1 always.</li><li>e^{ia}·e^{ib} = e^{i(a+b)}: multiplying phases adds angles. Expand both sides and the addition formulas of trigonometry fall out.</li><li>Conjugate and inverse are the same for a phase: conj(e^{iθ}) = 1/e^{iθ} = e^{−iθ}.</li><li>(e^{iθ})ⁿ = e^{inθ}, and angles repeat every 2π. So S² = Z, T² = S, T⁸ = I.</li><li>cos θ = (e^{iθ} + e^{−iθ})/2 and sin θ = (e^{iθ} − e^{−iθ})/(2i).</li><li>Global phase (all amplitudes turned together) is invisible. Relative phase (one amplitude turned) changes measurements in other bases.</li><li>Every eigenvalue of a unitary is a phase e^{iα}.</li></ul>
 <div class="fx"><div>e<sup>iθ</sup> = cos θ + i sin θ<small>e to the i theta is cos theta plus i sine theta</small></div><div>e<sup>iπ</sup> = −1<small>half a turn points the opposite way</small></div><div>P(φ) = [[1, 0], [0, e<sup>iφ</sup>]]<small>the phase gate leaves zero alone and turns the one amplitude by phi</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -96,8 +96,8 @@
 <h2 id="qubit"><span class="step-h"><span class="n">6</span><span>Phase on a qubit: global versus relative</span></span></h2>
 <p class="learn">A qubit (page 10) is α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span>, with two complex amplitudes α and β. Write each one as size × phase. Only two things can then happen to the phases:</p>
 <div class="grid2 learn">
-<div class="card"><h3>Global phase: invisible</h3><p>e<sup>iγ</sup>(α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span>). Both arrows turn by the same γ. Every probability, in every kind of measurement, is unchanged. −<span class="ket">|ψ⟩</span> and <span class="ket">|ψ⟩</span> are the same physical state.</p></div>
-<div class="card"><h3>Relative phase: real</h3><p>α<span class="ket">|0⟩</span> + e<sup>iφ</sup>β<span class="ket">|1⟩</span>. Only one arrow turns. The 0/1 probabilities stay the same, but measurements that compare the two amplitudes change. <span class="ket">|+⟩</span> and <span class="ket">|−⟩</span> differ only by φ = π.</p></div>
+<div class="card"><h3 id="global-phase-invisible">Global phase: invisible</h3><p>e<sup>iγ</sup>(α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span>). Both arrows turn by the same γ. Every probability, in every kind of measurement, is unchanged. −<span class="ket">|ψ⟩</span> and <span class="ket">|ψ⟩</span> are the same physical state.</p></div>
+<div class="card"><h3 id="relative-phase-real">Relative phase: real</h3><p>α<span class="ket">|0⟩</span> + e<sup>iφ</sup>β<span class="ket">|1⟩</span>. Only one arrow turns. The 0/1 probabilities stay the same, but measurements that compare the two amplitudes change. <span class="ket">|+⟩</span> and <span class="ket">|−⟩</span> differ only by φ = π.</p></div>
 </div>
 <div class="w wide" data-w="phase-qubit"><div class="wt">Turn both arrows, or just one</div></div>
 <p class="learn">On the Bloch sphere (page 11) the relative phase is the longitude. A global phase has no place on the sphere at all, which is why one qubit needs only two angles.</p>
@@ -137,10 +137,10 @@
 <section>
 <h2 id="uses">Where phases do real work</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">📶</span><h3>Phone and Wi-Fi signals</h3><p>QPSK and 8-PSK encode bits in phase. QAM (used by Wi-Fi 6 with 1024 points) uses size and phase together: each point r·e<sup>iθ</sup> carries 10 bits.</p></div>
-<div class="card app"><span class="ico">⏱️</span><h3>Anything that spins</h3><p>A wheel, a motor shaft or a planet in a circular orbit is at position r·e<sup>iωt</sup> at time t. Engineers write it this way because a second rotation is then just another multiplication.</p></div>
-<div class="card app"><span class="ico">🩻</span><h3>MRI phase maps</h3><p>The scanner deliberately adds a phase e<sup>iky</sup> that depends on position y, then reads it back to know where the signal came from. Phase is literally a ruler.</p></div>
-<div class="card app"><span class="ico">⚛️</span><h3>Quantum gates</h3><p>S, T and the controlled phase gates that build the quantum Fourier transform (page 22) do nothing but multiply chosen amplitudes by e<sup>iφ</sup>.</p></div>
+<div class="card app"><span class="ico">📶</span><h3 id="phone-and-wi-fi-signals">Phone and Wi-Fi signals</h3><p>QPSK and 8-PSK encode bits in phase. QAM (used by Wi-Fi 6 with 1024 points) uses size and phase together: each point r·e<sup>iθ</sup> carries 10 bits.</p></div>
+<div class="card app"><span class="ico">⏱️</span><h3 id="anything-that-spins">Anything that spins</h3><p>A wheel, a motor shaft or a planet in a circular orbit is at position r·e<sup>iωt</sup> at time t. Engineers write it this way because a second rotation is then just another multiplication.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3 id="mri-phase-maps">MRI phase maps</h3><p>The scanner deliberately adds a phase e<sup>iky</sup> that depends on position y, then reads it back to know where the signal came from. Phase is literally a ruler.</p></div>
+<div class="card app"><span class="ico">⚛️</span><h3 id="quantum-gates">Quantum gates</h3><p>S, T and the controlled phase gates that build the quantum Fourier transform (page 22) do nothing but multiply chosen amplitudes by e<sup>iφ</sup>.</p></div>
 </div>
 </section>
 

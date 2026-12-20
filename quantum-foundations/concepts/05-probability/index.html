@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part A: Maths toolkit · page 05 of 30</span>
-<h1>Probability: what measurement gives you</h1>
+<h1 id="probability-what-measurement-gives-you">Probability: what measurement gives you</h1>
 <p class="lede">A quantum computer never hands you its amplitudes. It hands you random outcomes, one per run. Probability is how you get from amplitudes to the odds of each outcome, and from a pile of outcomes back to a trustworthy answer.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>A distribution lists every outcome with its probability; the probabilities add up to exactly 1.</li><li>NOT: P(not A) = 1 − P(A). OR: P(A or B) = P(A) + P(B) − P(A and B). AND, if independent: P(A)·P(B).</li><li>Conditional: P(A | B) = P(A and B)/P(B). Bayes flips it: P(B | A) = P(A | B)·P(B)/P(A).</li><li>Quantum: outcome k has probability |amplitude<sub>k</sub>|² (the Born rule). Square the size, never the amplitude itself.</li><li>Expected value E[X] = Σ x<sub>k</sub>p<sub>k</sub> is the long-run average, the balance point of the bar chart. Var = E[X²] − E[X]².</li><li>With N runs, an estimated probability wobbles by about √(p(1−p)/N): four times the runs halves the error.</li><li>Chance of at least one success in k independent tries: 1 − (1 − p)<sup>k</sup>.</li></ul>
 <div class="fx"><div>P(k) = |α<sub>k</sub>|², &nbsp; Σ P(k) = 1<small>the probability of outcome k is the size squared of its amplitude, and they add to one</small></div><div>E[X] = Σ x<sub>k</sub> p<sub>k</sub><small>expected value is the sum of value times chance</small></div><div>error ≈ √(p(1 − p)/N)<small>the error shrinks like one over root N</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -42,9 +42,9 @@
 <h2 id="rules"><span class="step-h"><span class="n">1</span><span>The three rules</span></span></h2>
 <p class="learn">If all outcomes are equally likely, the probability of an event is (number of ways it can happen) ÷ (number of outcomes). A fair die gives each face ⅙. Three rules then combine events:</p>
 <div class="grid2">
-<div class="card"><h3>NOT</h3><p>P(not A) = 1 − P(A)</p><p class="muted">P(not a 6) = 1 − ⅙ = ⅚</p></div>
-<div class="card"><h3>OR</h3><p>P(A or B) = P(A) + P(B) − P(A and B)</p><p class="muted">Subtract the overlap so it is not counted twice. P(even or > 4) = 3/6 + 2/6 − 1/6 = 4/6 (the 6 is in both).</p></div>
-<div class="card"><h3>AND, when independent</h3><p>P(A and B) = P(A) · P(B)</p><p class="muted">P(heads and a 6) = ½ · ⅙ = 1/12</p></div>
+<div class="card"><h3 id="not">NOT</h3><p>P(not A) = 1 − P(A)</p><p class="muted">P(not a 6) = 1 − ⅙ = ⅚</p></div>
+<div class="card"><h3 id="or">OR</h3><p>P(A or B) = P(A) + P(B) − P(A and B)</p><p class="muted">Subtract the overlap so it is not counted twice. P(even or > 4) = 3/6 + 2/6 − 1/6 = 4/6 (the 6 is in both).</p></div>
+<div class="card"><h3 id="and-when-independent">AND, when independent</h3><p>P(A and B) = P(A) · P(B)</p><p class="muted">P(heads and a 6) = ½ · ⅙ = 1/12</p></div>
 </div>
 <p class="learn">A <b>distribution</b> lists every possible outcome with its probability. The probabilities must add up to exactly 1, because something always happens.</p>
 </section>
@@ -105,10 +105,10 @@
 <section>
 <h2 id="uses">Where this shows up</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🩺</span><h3>Medical screening</h3><p>Screening programmes are designed around Bayes: a positive first test is followed by a second, more specific test, because with a rare condition most first positives are false.</p></div>
-<div class="card app"><span class="ico">📊</span><h3>Polls and A/B tests</h3><p>An exit poll of 2,500 people has a margin of about ±2% because √(0.25/2500) = 0.01 and pollsters quote about two standard errors. The same rule tells a website how many visitors it needs to trust a new button.</p></div>
-<div class="card app"><span class="ico">🌦️</span><h3>Weather forecasts</h3><p>"70% chance of rain" means: on days like this, it rained on about 70% of them. Forecast services check exactly that, the same way you check a quantum device against its predicted distribution.</p></div>
-<div class="card app"><span class="ico">⚛️</span><h3>Every quantum experiment</h3><p>A result from real hardware is a histogram of counts. Turning it into an answer, with honest error bars, is applied probability.</p></div>
+<div class="card app"><span class="ico">🩺</span><h3 id="medical-screening">Medical screening</h3><p>Screening programmes are designed around Bayes: a positive first test is followed by a second, more specific test, because with a rare condition most first positives are false.</p></div>
+<div class="card app"><span class="ico">📊</span><h3 id="polls-and-a-b-tests">Polls and A/B tests</h3><p>An exit poll of 2,500 people has a margin of about ±2% because √(0.25/2500) = 0.01 and pollsters quote about two standard errors. The same rule tells a website how many visitors it needs to trust a new button.</p></div>
+<div class="card app"><span class="ico">🌦️</span><h3 id="weather-forecasts">Weather forecasts</h3><p>"70% chance of rain" means: on days like this, it rained on about 70% of them. Forecast services check exactly that, the same way you check a quantum device against its predicted distribution.</p></div>
+<div class="card app"><span class="ico">⚛️</span><h3 id="every-quantum-experiment">Every quantum experiment</h3><p>A result from real hardware is a histogram of counts. Turning it into an answer, with honest error bars, is applied probability.</p></div>
 </div>
 </section>
 

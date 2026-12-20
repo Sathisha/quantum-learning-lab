@@ -20,11 +20,11 @@
 <main>
 <header class="page">
 <span class="part">Part F: Algorithms · page 25 of 30</span>
-<h1>Grover's search: finding a needle with √N looks</h1>
+<h1 id="grover-s-search-finding-a-needle-with-n-looks">Grover's search: finding a needle with √N looks</h1>
 <p class="lede">You have N possibilities and a checker that says yes or no to each. Classically you check about half of them. Grover's algorithm needs about (π/4)√N checks: it nudges amplitude towards the answer a little each round, with two reflections that together make a rotation. Quadratic, not exponential, but it works for almost any search.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
-<h2>Revise in 5 minutes</h2>
+<h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
 <div class="rv-body"><ul><li>Problem: find x with f(x) = 1 among N = 2ⁿ, using a checker f. Classically about N/2 checks on average (N in the worst case).</li><li>Oracle: O|x⟩ = (−1)^{f(x)}|x⟩. Diffusion: D = 2|s⟩⟨s| − I with |s⟩ = H⊗n|0…0⟩: 'inversion about the mean'. As gates: H⊗n, X⊗n, multi-controlled Z, X⊗n, H⊗n.</li><li>One round G = D·O is a rotation by 2θ in the plane of |good⟩ and |bad⟩, where sin θ = √(t/N).</li><li>After k rounds P(success) = sin²((2k + 1)θ). Best k ≈ π/(4θ) − ½ ≈ (π/4)√(N/t).</li><li>Too many rounds overshoot: the success probability goes down again.</li><li>For t = N/4 one round finds an answer with certainty. If t is unknown, see amplitude amplification (page 26).</li><li>Speed-up is quadratic: AES-128 keys drop to about 64-bit security (hence AES-256 for the long term); NP-hard problems stay exponential.</li></ul>
 <div class="fx"><div>G = (2|s⟩⟨s| − I)·O<small>one Grover round: oracle, then inversion about the mean</small></div><div>sin θ = √(t/N), &nbsp; P<sub>k</sub> = sin²((2k + 1)θ)<small>angle per half-round, success after k rounds</small></div><div>k ≈ (π/4)√(N/t)<small>how many rounds</small></div></div></div>
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
@@ -98,10 +98,10 @@
 <section>
 <h2 id="uses">In real life: schedules and keys</h2>
 <div class="grid2">
-<div class="card app"><span class="ico">🗓️</span><h3>Scheduling three jobs</h3><p>Jobs A, B, C run morning (0) or afternoon (1). Rules: A ≠ B, B ≠ C, C = 1. Only 101 works. The oracle computes h₁ = A ⊕ B and h₂ = B ⊕ C with CNOTs, marks with a CCZ on (h₁, h₂, C), then uncomputes. Two rounds: 94.5%. Timetabling, chip-layout checks and planning have the same shape at larger sizes.</p></div>
-<div class="card app"><span class="ico">🔑</span><h3>Searching for an AES key</h3><p>Brute-forcing AES-128 takes about 2¹²⁷ trial encryptions classically. Grover needs about 2⁶⁴ sequential quantum AES evaluations, so a k-bit key gives about k/2 bits of security. Because Grover parallelises badly and each evaluation is a huge reversible circuit, real attacks cost far more than 2⁶⁴ suggests; still, AES-256 is the recommended choice for long-term secrets.</p></div>
-<div class="card app"><span class="ico">🧩</span><h3>Speeding up other algorithms</h3><p>Grover (and its generalisation, page 26) is used as a subroutine: finding the minimum of a list in about √N checks, collision finding, and quadratic speed-ups for some backtracking searches.</p></div>
-<div class="card app"><span class="ico">⚖️</span><h3>Honest limits</h3><p>Quadratic only; the oracle's cost multiplies every round; error correction makes each check slow. NP-hard problems stay exponential, with a smaller base (2ⁿ becomes 2<sup>n/2</sup>). And √N is optimal: no quantum algorithm can search an unstructured list faster (page 26).</p></div>
+<div class="card app"><span class="ico">🗓️</span><h3 id="scheduling-three-jobs">Scheduling three jobs</h3><p>Jobs A, B, C run morning (0) or afternoon (1). Rules: A ≠ B, B ≠ C, C = 1. Only 101 works. The oracle computes h₁ = A ⊕ B and h₂ = B ⊕ C with CNOTs, marks with a CCZ on (h₁, h₂, C), then uncomputes. Two rounds: 94.5%. Timetabling, chip-layout checks and planning have the same shape at larger sizes.</p></div>
+<div class="card app"><span class="ico">🔑</span><h3 id="searching-for-an-aes-key">Searching for an AES key</h3><p>Brute-forcing AES-128 takes about 2¹²⁷ trial encryptions classically. Grover needs about 2⁶⁴ sequential quantum AES evaluations, so a k-bit key gives about k/2 bits of security. Because Grover parallelises badly and each evaluation is a huge reversible circuit, real attacks cost far more than 2⁶⁴ suggests; still, AES-256 is the recommended choice for long-term secrets.</p></div>
+<div class="card app"><span class="ico">🧩</span><h3 id="speeding-up-other-algorithms">Speeding up other algorithms</h3><p>Grover (and its generalisation, page 26) is used as a subroutine: finding the minimum of a list in about √N checks, collision finding, and quadratic speed-ups for some backtracking searches.</p></div>
+<div class="card app"><span class="ico">⚖️</span><h3 id="honest-limits">Honest limits</h3><p>Quadratic only; the oracle's cost multiplies every round; error correction makes each check slow. NP-hard problems stay exponential, with a smaller base (2ⁿ becomes 2<sup>n/2</sup>). And √N is optimal: no quantum algorithm can search an unstructured list faster (page 26).</p></div>
 </div>
 </section>
 
