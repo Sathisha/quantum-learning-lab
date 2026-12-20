@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>18 Reversible logic and oracles · Quantum Learning Lab</title>
+<meta name="description" content="Every quantum algorithm needs an ordinary function inside it: &#x27;is this a solution?&#x27;, &#x27;what is a·x mod N?&#x27;. Quantum gates must be reversible, so that function has to be computed without ever throwing information away, and then tidied up so its scratch work does not spoil the interference. This page builds those &#x27;oracles&#x27;.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22none%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3Cpath d=%22M8 8L12 3%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/ql.css">
+<script src="../../assets/ql.js"></script>
+</head>
+<body data-page="18">
+<div class="bar">
+<a class="home" href="../../../">QLL</a>
+<span class="where">18 · Reversible logic and oracles</span>
+<a class="iconbtn" href="../../../search.html" aria-label="Search" style="display:grid;place-items:center;text-decoration:none">⌕</a>
+<div class="mode" role="group" aria-label="Reading mode"><button data-mode="learn">Learn</button><button data-mode="revise">Revise</button></div>
+<button class="iconbtn" data-theme-toggle aria-label="Colour theme"></button>
+</div>
+<main>
+<header class="page">
+<span class="part">Part E: Building circuits · page 18 of 30</span>
+<h1>Reversible logic and oracles</h1>
+<p class="lede">Every quantum algorithm needs an ordinary function inside it: 'is this a solution?', 'what is a·x mod N?'. Quantum gates must be reversible, so that function has to be computed without ever throwing information away, and then tidied up so its scratch work does not spoil the interference. This page builds those 'oracles'.</p>
+</header>
+<aside class="revise" aria-label="Revise in five minutes">
+<h2>Revise in 5 minutes</h2>
+<div class="rv-body"><ul><li>AND, OR and erasing a bit are irreversible: you cannot tell the input from the output. Gates must be reversible.</li><li>Bennett's fix: keep the inputs. Toffoli |a, b, t⟩ → |a, b, t ⊕ ab⟩ computes AND reversibly. NOT, CNOT, Toffoli (or Fredkin) are universal for reversible logic.</li><li>Bit oracle U<sub>f</sub>|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩. Phase oracle O<sub>f</sub>|x⟩ = (−1)<sup>f(x)</sup>|x⟩: a bit oracle with the target in |−⟩.</li><li>Garbage left on scratch qubits is which-path information: it destroys interference. Compute, copy the answer, uncompute.</li><li>Clean ancillas start and end in |0⟩; dirty ones are borrowed and returned unchanged. A CⁿX with n − 2 clean ancillas costs 2n − 3 Toffolis.</li><li>Landauer: erasing one bit costs at least kT ln 2 of heat. Reversible computing avoids it in principle.</li><li>Universal is not useful: a quantum computer can run any classical program, but much more slowly than a laptop.</li></ul>
+<div class="fx"><div>U<sub>f</sub>|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩<small>the bit oracle</small></div><div>O<sub>f</sub>|x⟩ = (−1)<sup>f(x)</sup>|x⟩<small>the phase oracle</small></div><div>compute → copy → uncompute<small>the clean-oracle pattern</small></div></div></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (8)</button><a href="../../revise.html">All topics</a></div>
+<div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
+</aside>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#models">Three ways to program a quantum computer</a></li><li><a href="#bennett">Keep the inputs: Toffoli and friends</a></li><li><a href="#oracles">Oracles: functions as gates</a></li><li><a href="#synth">Any Boolean function, one gate per term</a></li><li><a href="#garbage">The garbage problem, and compute–copy–uncompute</a></li><li><a href="#adder">Arithmetic: a reversible full adder</a></li><li><a href="#worked">Worked example: a phase oracle for "a XOR b = 1, and c = 1"</a></li><li><a href="#uses">Where oracles come from in practice</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li></ol></nav>
+<section class="hook">
+<p>A calculator shows 0 after "something AND something". What were the inputs? It could have been 0 AND 0, 0 AND 1 or 1 AND 0. The answer has thrown information away, and you cannot run the calculation backwards.</p>
+<p>Quantum gates are always reversible, so an ordinary AND gate cannot exist on a quantum computer. Pick an output and see how many inputs could have produced it:</p>
+<div class="w wide" data-w="backwards"><div class="wt">Can you run it backwards?</div></div>
+<p>The fix is to keep the inputs. Every classical function, from "is this password right?" to "multiply these numbers mod N", can be rebuilt this way, and that is how algorithms like Grover's and Shor's get their questions into a quantum computer.</p>
+</section>
+
+<section>
+<h2 id="models"><span class="step-h"><span class="n">1</span><span>Three ways to program a quantum computer</span></span></h2>
+<div class="tablewrap"><table><tr><th></th><th>Query model</th><th>Circuit model</th><th>Annealing</th></tr>
+<tr><td>You write</td><td>an algorithm around a black box U<sub>f</sub></td><td>a sequence of gates</td><td>an energy function E(z)</td></tr>
+<tr><td>Cost</td><td>oracle calls</td><td>gates, depth, qubits</td><td>anneal time</td></tr>
+<tr><td>Gives you</td><td>provable speed-ups</td><td>universal computation</td><td>good answers, no guarantee</td></tr></table></div>
+<p class="learn">They fit together: an oracle is just a sub-circuit, and this page builds them. Counting oracle calls is how speed-ups are proved (page 20: 1 call instead of 2ⁿ⁻¹ + 1). Commercial annealers (thousands of qubits) are used as optimisers with no proven speed-up; their qubit counts and gate-model counts (hundreds) are different currencies.</p>
+</section>
+
+<section>
+<h2 id="bennett"><span class="step-h"><span class="n">2</span><span>Keep the inputs: Toffoli and friends</span></span></h2>
+<p class="learn">Bennett's idea (1973): never overwrite. Compute the answer into a fresh bit and keep the inputs. The Toffoli does exactly this for AND:</p>
+<div class="key"><div class="formula">Toffoli |a, b, t⟩ = |a, b, t ⊕ (a AND b)⟩</div><p class="say">with t = 0, the third bit becomes a AND b</p></div>
+<div class="tablewrap"><table><tr><th>Reversible gate</th><th>What it does</th><th>Used for</th></tr>
+<tr><td>NOT (X)</td><td>a → 1 − a</td><td>negation, open controls</td></tr>
+<tr><td>CNOT</td><td>(a, b) → (a, a ⊕ b)</td><td>XOR, copying a basis bit</td></tr>
+<tr><td>Toffoli</td><td>(a, b, c) → (a, b, c ⊕ ab)</td><td>AND; with NOT, everything</td></tr>
+<tr><td>Fredkin</td><td>swap b, c if a = 1</td><td>also universal; keeps the number of 1s</td></tr></table></div>
+<p class="learn">Toffoli + NOT is <b>universal for reversible logic</b>: OR(a, b) = NOT(NOT a AND NOT b); NAND is a Toffoli with an X after. "Copying" a bit with a CNOT onto <span class="ket">|0⟩</span> is fine for basis states; for superpositions it entangles rather than copies (page 17).</p>
+<p class="learn"><b>Landauer's principle:</b> erasing one bit of information releases at least kT ln 2 of heat, about 2.9 × 10⁻²¹ joules at room temperature. Today's chips dissipate millions of times more than that per operation, but the bound is why reversible computing is studied for future low-power hardware, and why quantum computers (which never erase until they measure) are reversible by nature.</p>
+</section>
+
+<section>
+<h2 id="oracles"><span class="step-h"><span class="n">3</span><span>Oracles: functions as gates</span></span></h2>
+<p class="learn">For a function f from n bits to 1 bit, the <b>bit oracle</b> writes the answer into a target qubit without touching the input:</p>
+<div class="key"><div class="formula">U<sub>f</sub><span class="ket">|x⟩</span><span class="ket">|y⟩</span> = <span class="ket">|x⟩</span>|y ⊕ f(x)⟩</div></div>
+<p class="learn">It is a permutation of basis states (so unitary) and its own inverse. Put the target in <span class="ket">|−⟩</span> and the answer turns into a sign (phase kickback, page 16):</p>
+<div class="key"><div class="formula">U<sub>f</sub><span class="ket">|x⟩</span><span class="ket">|−⟩</span> = (−1)<sup>f(x)</sup><span class="ket">|x⟩</span><span class="ket">|−⟩</span> &nbsp; ⇒ &nbsp; O<sub>f</sub><span class="ket">|x⟩</span> = (−1)<sup>f(x)</sup><span class="ket">|x⟩</span></div><p class="say">the phase oracle multiplies x by minus one when f of x is one</p></div>
+<p class="learn">To mark one bit string, say 110, with a phase: put X on the wires that should be 0, apply a multi-controlled Z, and undo the X's. Build your own:</p>
+<div class="w wide" data-w="marker"><div class="wt">A phase oracle that marks one string</div></div>
+</section>
+
+<section>
+<h2 id="synth"><span class="step-h"><span class="n">4</span><span>Any Boolean function, one gate per term</span></span></h2>
+<p class="learn">Write f as an XOR of AND-terms (an "exclusive sum of products"). Each term becomes one multi-controlled X onto the target. Example: f(a, b, c) = a AND (b OR c).</p>
+<div class="reveal">
+<div class="s"><span class="lab">Rewrite OR with XOR</span>b OR c = b ⊕ c ⊕ bc. So a(b OR c) = ab ⊕ ac ⊕ abc.</div>
+<div class="s"><span class="lab">One gate per term</span>Toffoli(a, b → t), Toffoli(a, c → t), and a three-control X (a, b, c → t).</div>
+<div class="s"><span class="lab">Check a row</span>a = 1, b = 1, c = 1: t flips three times (ab, ac, abc all 1), so t = 1 ✓. a = 1, b = 0, c = 1: only the ac gate fires, t = 1 ✓. a = 0: nothing fires ✓.</div>
+<div class="s"><span class="lab">Cheaper version</span>OR is NOT(NOT b AND NOT c): X on b and c, one Toffoli onto a scratch bit, X on the scratch, Toffoli(a, scratch → t), then undo. Fewer big gates, one extra qubit: the usual trade.</div>
+</div>
+</section>
+
+<section>
+<h2 id="garbage"><span class="step-h"><span class="n">5</span><span>The garbage problem, and compute–copy–uncompute</span></span></h2>
+<p class="learn">Bigger functions need scratch qubits (ancillas) for partial results. If you leave them dirty, they stay entangled with the input: they record <i>which path</i> each branch took, and branches that carry different records can no longer interfere. The algorithm silently breaks.</p>
+<div class="w wide" data-w="garbage"><div class="wt">Leftover scratch work kills interference</div></div>
+<p class="learn">The cure: <b>compute</b> into ancillas, <b>copy</b> the final answer into the target with a CNOT, then <b>uncompute</b> by running the first part backwards. The ancillas return to <span class="ket">|0⟩</span>, unentangled, and only the answer remains. It roughly doubles the gate count; that is the price of a clean oracle.</p>
+<p class="learn"><b>Clean and dirty ancillas.</b> A clean ancilla starts in <span class="ket">|0⟩</span> and must be returned as <span class="ket">|0⟩</span>. A dirty (borrowed) one starts in an unknown state and must be returned unchanged; any idle qubit can lend itself. A CⁿX with n − 2 clean ancillas takes 2n − 3 Toffolis (the "V-chain"): 3 controls need 3 Toffolis, 10 controls need 17. With no ancillas it is still possible, with many more gates.</p>
+</section>
+
+<section>
+<h2 id="adder"><span class="step-h"><span class="n">6</span><span>Arithmetic: a reversible full adder</span></span></h2>
+<p class="learn">Adding three bits gives a sum bit a ⊕ b ⊕ c and a carry bit (1 when at least two inputs are 1). Two Toffolis and two CNOTs do it reversibly; chaining n of them (passing each carry on) adds two n-bit numbers. Pick inputs, or put them in superposition and add every pair at once:</p>
+<div class="w wide" data-w="adder"><div class="wt">A full adder from Toffolis and CNOTs</div></div>
+<p class="learn"><b>Universal is not useful.</b> A quantum computer can run any classical program this way, but each Toffoli costs about 15 gates (page 19) and each gate is far slower and noisier than a transistor. Quantum computers are worth it only for problems where interference does the heavy lifting.</p>
+</section>
+
+<section>
+<h2 id="worked">Worked example: a phase oracle for "a XOR b = 1, and c = 1"</h2>
+<div class="reveal">
+<div class="s"><span class="lab">Which strings?</span>f(a, b, c) = (a ⊕ b)·c is 1 for 011 and 101.</div>
+<div class="s"><span class="lab">Compute a ⊕ b into b</span>CNOT a → b. Now the middle wire holds a ⊕ b.</div>
+<div class="s"><span class="lab">Phase</span>CZ between the middle wire and c: a minus sign exactly when (a ⊕ b) = 1 and c = 1.</div>
+<div class="s"><span class="lab">Uncompute</span>CNOT a → b again, restoring b. No ancilla was needed: the scratch work was done in place and undone.</div>
+<div class="s"><span class="lab">Check on H⊗H⊗H<span class="ket">|000⟩</span></span>All eight amplitudes are +1/√8, except 011 and 101, which become −1/√8.</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where oracles come from in practice</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🔑</span><h3>Key search</h3><p>To use Grover against a cipher, the oracle is the whole cipher run reversibly: "encrypt this known message with key x; does it match?". For AES-128 that is tens of thousands of gates per call.</p></div>
+<div class="card app"><span class="ico">➗</span><h3>Modular arithmetic</h3><p>Shor's algorithm spends almost all its gates on reversible multiplication mod N: adders like the one above, millions of times over.</p></div>
+<div class="card app"><span class="ico">🧩</span><h3>Constraint problems</h3><p>Scheduling, map colouring and SAT problems become phase oracles: one ancilla per constraint, a multi-controlled Z on "all satisfied", then uncompute.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Forgetting to uncompute. The circuit still "computes f", but the algorithm around it stops working.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking a CNOT copies a superposition. It entangles instead.</span></div>
+<div class="trap"><span class="x">✗</span><span>Measuring an ancilla to "reset" it in the middle of an algorithm. Measuring garbage collapses the input too.</span></div>
+<div class="trap"><span class="x">✗</span><span>Counting oracle calls as if they were free. On hardware every call is a full sub-circuit.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"Which classical gate is reversible on its own?","opts":["AND","OR","XOR with one input kept (CNOT)","NAND"],"a":2,"why":"(a, b) → (a, a ⊕ b) can be undone by applying it again. The others lose information.","hint":"Can you recover the inputs?"},
+{"lvl":"Warm-up","q":"Toffoli on |1, 0, 1⟩ gives?","opts":["|1, 0, 1⟩","|1, 0, 0⟩","|1, 1, 1⟩","|0, 0, 1⟩"],"a":0,"why":"a AND b = 0, so the target is unchanged.","hint":"Both controls must be 1."},
+{"lvl":"Core","q":"A bit oracle acts on |x⟩|−⟩ with f(x) = 1. What comes out?","opts":["|x⟩|−⟩","−|x⟩|−⟩","|x⟩|+⟩","|x⟩|0⟩"],"a":1,"why":"X|−⟩ = −|−⟩, so the target is unchanged and the minus sign kicks back.","hint":"|−⟩ is the −1 eigenvector of X."},
+{"lvl":"Core","q":"To mark |010⟩ with a CCZ, which wires get X before and after?","opts":["the middle one","the first and last","all three","none"],"a":1,"why":"The CCZ fires on 111. X on the wires that should read 0 (first and last) turns 010 into 111.","hint":"Turn the target string into 111."},
+{"lvl":"Core","q":"How many Toffolis does a 6-control X need with 4 clean ancillas (V-chain)?","num":9,"tol":0,"why":"2n − 3 = 2·6 − 3 = 9.","hint":"2n − 3."},
+{"lvl":"Stretch","q":"A full adder gets a = 1, b = 1, carry-in c = 1. What are (sum, carry)?","opts":["(1, 1)","(0, 1)","(1, 0)","(0, 0)"],"a":0,"why":"1 + 1 + 1 = 3 = binary 11: sum 1, carry 1.","hint":"Add the three bits in binary."}
+]</script></div>
+</section>
+
+<script>
+(() => {
+const {el, num, C} = QL;
+QL.def("backwards", (h) => {
+  let gate = "AND", want = "0"; const out = el("div", {class: "readout"});
+  const rows = {AND: [["00", "0"], ["01", "0"], ["10", "0"], ["11", "1"]], OR: [["00", "0"], ["01", "1"], ["10", "1"], ["11", "1"]], "Toffoli (keeps a, b)": [["000", "000"], ["010", "010"], ["100", "100"], ["110", "111"], ["001", "001"], ["011", "011"], ["101", "101"], ["111", "110"]]};
+  const upd = () => { const r = rows[gate]; const outs = [...new Set(r.map((x) => x[1]))]; if (!outs.includes(want)) want = outs[0];
+    sel2.innerHTML = ""; outs.forEach((o) => sel2.append(el("option", {value: o, selected: o === want || null}, o)));
+    const ins = r.filter((x) => x[1] === want).map((x) => x[0]); out.innerHTML = `${gate} output <b>${want}</b> could have come from: <b>${ins.join(", ")}</b> ` + (ins.length > 1 ? `<span class="minus">(${ins.length} possibilities: information lost, not reversible)</span>` : `<span class="probc">(exactly one: reversible)</span>`); };
+  const sel = el("select", {class: "btn"}); Object.keys(rows).forEach((k) => sel.append(el("option", {value: k}, k))); const sel2 = el("select", {class: "btn"});
+  sel.onchange = () => { gate = sel.value; upd(); }; sel2.onchange = () => { want = sel2.value; upd(); };
+  h.append(el("div", {class: "row"}, "gate", sel, "output", sel2), out); upd();
+});
+QL.def("marker", (h) => {
+  let target = "110"; const circ = el("div", {class: "circ"}), bars = el("div"), out = el("div", {class: "readout"});
+  const upd = () => { const zeros = [...target].map((b, i) => (b === "0" ? i : -1)).filter((i) => i >= 0);
+    const cols = [[0, 1, 2].map((q) => ({g: "H", q})), {g: "B"}]; if (zeros.length) cols.push(zeros.map((q) => ({g: "X", q}))); cols.push({g: "MCZ", c: [0, 1], t: 2, label: ""}); if (zeros.length) cols.push(zeros.map((q) => ({g: "X", q})));
+    QL.drawCircuit(circ, 3, cols); const s = new QL.Sim(3); s.run(cols); QL.ampBars(bars, [...Array(8).keys()].map((i) => s.amp(i)), {n: 3, small: true});
+    out.innerHTML = `After H on every qubit and the oracle: every amplitude is +1/√8 except <b>|${target}⟩</b>, which is −1/√8. The probabilities are all still ⅛: the mark is invisible until something makes the amplitudes interfere (page 25).`; };
+  const sel = el("select", {class: "btn"}); for (let i = 0; i < 8; i++) sel.append(el("option", {value: QL.bits(i, 3), selected: QL.bits(i, 3) === target || null}, QL.bits(i, 3)));
+  sel.onchange = () => { target = sel.value; upd(); };
+  h.append(el("div", {class: "row"}, "string to mark:", sel), circ, bars, out); upd();
+});
+QL.def("garbage", (h) => {
+  let clean = false; const host = el("div"); const tg = el("button", {class: "btn", onclick: () => { clean = !clean; tg.classList.toggle("on"); tg.textContent = clean ? "Uncompute: on" : "Uncompute: off"; build(); }}, "Uncompute: off");
+  h.append(tg, host);
+  const build = () => { host.innerHTML = ""; const cols = [{g: "H", q: 0}, {g: "CX", c: 0, t: 1, label: ""}]; const caps = ["x starts |0⟩, scratch qubit |0⟩.", "H on x: x is |+⟩, both branches 0 and 1.", "Scratch work: a CNOT writes a copy of x into the scratch qubit. Now the branches are |00⟩ and |11⟩: the scratch qubit 'knows' which branch."];
+    if (clean) { cols.push({g: "CX", c: 0, t: 1}); caps.push("Uncompute: the same CNOT again returns the scratch qubit to |0⟩. The record is erased."); }
+    cols.push({g: "H", q: 0}); caps.push(clean ? "H on x: the two branches interfere and x returns to |0⟩. Measure x: 0 every time." : "H on x: no interference. The branches are labelled by the scratch qubit, so x reads 0 or 1 at random.");
+    QL.circuitStepper(host, {n: 2, cols, caps, labels: ["x", "scratch"], measure: [0]}); };
+  build();
+});
+QL.def("adder", (h) => {
+  let ins = {a: "1", b: "1", c: "0"}; const host = el("div");
+  const cols = [{g: "CCX", c: [0, 1], t: 3}, {g: "CX", c: 0, t: 1}, {g: "CCX", c: [1, 2], t: 3}, {g: "CX", c: 1, t: 2}];
+  const build = () => { host.innerHTML = ""; const pre = []; ["a", "b", "c"].forEach((k, q) => { if (ins[k] === "1") pre.push({g: "X", q}); if (ins[k] === "+") pre.push({g: "H", q}); });
+    const all = (pre.length ? [pre, {g: "B"}] : []).concat(cols); const sup = Object.values(ins).includes("+");
+    const caps = ["Inputs a, b, carry-in c, and a carry-out wire starting at 0."]; if (pre.length) caps.push("Prepare the inputs.", "(barrier)");
+    caps.push("Toffoli(a, b → carry): carry = ab.", "CNOT a → b: the b wire now holds a ⊕ b.", "Toffoli(a ⊕ b, c → carry): carry gets (a ⊕ b)c added. Now carry = ab ⊕ (a ⊕ b)c = majority(a, b, c).", "CNOT (a ⊕ b) → c: the c wire now holds a ⊕ b ⊕ c, the sum bit." + (sup ? " With superposed inputs, every sum is computed at once, in separate branches. Measuring still gives only one of them." : ""));
+    QL.circuitStepper(host, {n: 4, cols: all, caps, labels: ["a", "b→a⊕b", "c→sum", "carry"], measure: [2, 3], ampLabels: [...Array(16).keys()].map((i) => QL.bits(i, 4))}); };
+  const row = el("div", {class: "row"}); ["a", "b", "c"].forEach((k) => { const s = el("select", {class: "btn"}); ["0", "1", "+"].forEach((v) => s.append(el("option", {value: v, selected: v === ins[k] || null}, v === "+" ? "both (|+⟩)" : v))); s.onchange = () => { ins[k] = s.value; build(); }; row.append(k + " =", s); });
+  h.append(row, host); build();
+});
+})();
+</script>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../19-universal-gates-and-costs/"><b>19 · 19-universal-gates-and-costs</b><br>What a Toffoli really costs, and which gate sets are universal.</a><a href="../20-deutsch-jozsa/"><b>20 · 20-deutsch-jozsa</b><br>The first algorithm that uses an oracle.</a><a href="../25-grover-search/"><b>25 · 25-grover-search</b><br>Grover's search: a phase oracle for 'is this a solution?'.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><a href="../17-teleportation-and-superdense-coding/"><small>Previous</small>17 Teleportation, superdense coding and no-cloning</a><a href="../19-universal-gates-and-costs/" style="text-align:right"><small>Next</small>19 universal gates and costs</a></nav>
+</main>
+<script type="application/json" id="cards">[["Why can't AND be a quantum gate?", "It is not reversible: output 0 has three possible inputs."], ["Toffoli on |1, 1, 0⟩?", "|1, 1, 1⟩"], ["Bit oracle definition?", "|x⟩|y⟩ → |x⟩|y ⊕ f(x)⟩"], ["How do you turn a bit oracle into a phase oracle?", "Put the target in |−⟩."], ["Why must garbage be uncomputed?", "It records which path was taken and kills interference."], ["Clean vs dirty ancilla?", "Clean: |0⟩ in and out. Dirty: any state, returned unchanged."], ["Landauer's limit at room temperature?", "About 2.9 × 10⁻²¹ J per erased bit"], ["Full adder outputs?", "Sum = a ⊕ b ⊕ c, carry = majority(a, b, c)"]]</script>
+</body>
+</html>

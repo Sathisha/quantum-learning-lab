@@ -796,18 +796,88 @@
 "slug": "reversible-logic-and-oracles",
 "part": "E",
 "folder": "18-reversible-logic-and-oracles",
-"title": "reversible logic and oracles",
-"lede": "",
-"cards": []
+"title": "Reversible logic and oracles",
+"lede": "Every quantum algorithm needs an ordinary function inside it: 'is this a solution?', 'what is a·x mod N?'. Quantum gates must be reversible, so that function has to be computed without ever throwing information away, and then tidied up so its scratch work does not spoil the interference. This page builds those 'oracles'.",
+"cards": [
+[
+"Why can't AND be a quantum gate?",
+"It is not reversible: output 0 has three possible inputs."
+],
+[
+"Toffoli on |1, 1, 0⟩?",
+"|1, 1, 1⟩"
+],
+[
+"Bit oracle definition?",
+"|x⟩|y⟩ → |x⟩|y ⊕ f(x)⟩"
+],
+[
+"How do you turn a bit oracle into a phase oracle?",
+"Put the target in |−⟩."
+],
+[
+"Why must garbage be uncomputed?",
+"It records which path was taken and kills interference."
+],
+[
+"Clean vs dirty ancilla?",
+"Clean: |0⟩ in and out. Dirty: any state, returned unchanged."
+],
+[
+"Landauer's limit at room temperature?",
+"About 2.9 × 10⁻²¹ J per erased bit"
+],
+[
+"Full adder outputs?",
+"Sum = a ⊕ b ⊕ c, carry = majority(a, b, c)"
+]
+]
 },
 {
 "n": "19",
 "slug": "universal-gates-and-costs",
 "part": "E",
 "folder": "19-universal-gates-and-costs",
-"title": "universal gates and costs",
-"lede": "",
-"cards": []
+"title": "Universal gate sets, and what gates cost",
+"lede": "Hardware offers a handful of gates; algorithms ask for any rotation you like. This page shows how a small set builds everything (exactly, or as closely as you want), how many two-qubit gates it takes, and why some gates are cheap and others very expensive.",
+"cards": [
+[
+"Smallest finite universal set usually quoted?",
+"{H, T, CNOT}"
+],
+[
+"Why can no finite set make every gate exactly?",
+"Finitely many gates make countably many circuits, but there are uncountably many unitaries."
+],
+[
+"ZYZ decomposition?",
+"e^{iα} Rz(β) Ry(γ) Rz(δ)"
+],
+[
+"CNOTs needed for a controlled-U?",
+"2"
+],
+[
+"CNOTs needed for any two-qubit gate?",
+"At most 3"
+],
+[
+"What makes a gate Clifford?",
+"It maps Pauli operators to Pauli operators."
+],
+[
+"Gottesman–Knill says?",
+"Clifford circuits can be simulated efficiently classically."
+],
+[
+"Toffoli in Clifford + T?",
+"6 CNOTs, 7 T/T†, 2 H"
+],
+[
+"Expensive gate on an error-corrected machine?",
+"T (it needs magic-state distillation)"
+]
+]
 },
 {
 "n": "20",

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>19 Universal gate sets, and what gates cost · Quantum Learning Lab</title>
+<meta name="description" content="Hardware offers a handful of gates; algorithms ask for any rotation you like. This page shows how a small set builds everything (exactly, or as closely as you want), how many two-qubit gates it takes, and why some gates are cheap and others very expensive.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22none%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3Cpath d=%22M8 8L12 3%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/ql.css">
+<script src="../../assets/ql.js"></script>
+</head>
+<body data-page="19">
+<div class="bar">
+<a class="home" href="../../../">QLL</a>
+<span class="where">19 · Universal gate sets, and what gates cost</span>
+<a class="iconbtn" href="../../../search.html" aria-label="Search" style="display:grid;place-items:center;text-decoration:none">⌕</a>
+<div class="mode" role="group" aria-label="Reading mode"><button data-mode="learn">Learn</button><button data-mode="revise">Revise</button></div>
+<button class="iconbtn" data-theme-toggle aria-label="Colour theme"></button>
+</div>
+<main>
+<header class="page">
+<span class="part">Part E: Building circuits · page 19 of 30</span>
+<h1>Universal gate sets, and what gates cost</h1>
+<p class="lede">Hardware offers a handful of gates; algorithms ask for any rotation you like. This page shows how a small set builds everything (exactly, or as closely as you want), how many two-qubit gates it takes, and why some gates are cheap and others very expensive.</p>
+</header>
+<aside class="revise" aria-label="Revise in five minutes">
+<h2>Revise in 5 minutes</h2>
+<div class="rv-body"><ul><li>Classical: NAND builds every Boolean function exactly. Quantum: one-qubit gates + CNOT build every unitary exactly; a finite set like {H, T, CNOT} gets within any error ε.</li><li>ZYZ: every one-qubit gate is e^{iα} R<sub>z</sub>(β) R<sub>y</sub>(γ) R<sub>z</sub>(δ).</li><li>ABC trick: controlled-U = two CNOTs + one-qubit gates A, B, C with ABC = I and e^{iα}AXBXC = U.</li><li>Any two-qubit gate needs at most 3 CNOTs; SWAP needs all 3.</li><li>Clifford gates (H, S, CNOT) map Paulis to Paulis and are classically simulable (Gottesman–Knill). Adding T makes the set universal.</li><li>Solovay–Kitaev: an ε-approximation needs only about log<sup>c</sup>(1/ε) gates from a universal finite set.</li><li>Toffoli = 6 CNOT + 7 T/T† + 2 H. Two cost models: noisy chips count two-qubit gates and depth; error-corrected machines count T gates.</li></ul>
+<div class="fx"><div>U = e<sup>iα</sup> R<sub>z</sub>(β) R<sub>y</sub>(γ) R<sub>z</sub>(δ)<small>any one-qubit gate in three turns</small></div><div>ABC = I, &nbsp; e<sup>iα</sup>AXBXC = U<small>the conditions for the controlled-U circuit</small></div><div>d(U, V) = √(1 − |tr(U†V)|/2)<small>a distance between gates that ignores global phase</small></div></div></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
+<div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
+</aside>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#universal">Three meanings of "universal"</a></li><li><a href="#zyz">Every one-qubit gate is three turns (ZYZ)</a></li><li><a href="#abc">Adding a control: the ABC trick</a></li><li><a href="#two">Two qubits: never more than three CNOTs</a></li><li><a href="#clifford">Clifford gates: powerful, but not enough</a></li><li><a href="#approx">How close, how fast: Solovay–Kitaev</a></li><li><a href="#cost">Counting cost, with the Toffoli as the example</a></li><li><a href="#uses">Where this matters</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Check it in code</a></li></ol></nav>
+<section class="hook">
+<p>Your laptop's processor understands a few hundred instructions. Every program, from a spreadsheet to a game, is compiled down to them. Quantum computers work the same way, with one twist: algorithms ask for rotations by <i>any</i> angle, and a finite instruction set can only get close.</p>
+<p>How close? Build a target gate from just H and T and watch the error fall as the sequence gets longer:</p>
+<div class="w wide" data-w="sk"><div class="wt">Approximate any turn with H and T</div></div>
+</section>
+
+<section>
+<h2 id="universal"><span class="step-h"><span class="n">1</span><span>Three meanings of "universal"</span></span></h2>
+<div class="tablewrap"><table><tr><th>Setting</th><th>What "universal" means</th><th>Example</th></tr>
+<tr><td>classical</td><td>builds every Boolean function, exactly</td><td>NAND alone</td></tr>
+<tr><td>quantum, exact</td><td>builds every n-qubit unitary exactly</td><td>all one-qubit gates + CNOT</td></tr>
+<tr><td>quantum, approximate</td><td>a finite set gets within any error ε of every unitary</td><td>{H, T, CNOT}</td></tr></table></div>
+<p class="learn"><b>Why the definitions differ.</b> There are uncountably many unitaries (every angle is allowed), but a finite gate set writes only countably many circuits. So no finite set can hit every unitary exactly; getting arbitrarily close is the best possible, and it is enough, because the machine's own errors are far larger than any ε you would ask for.</p>
+<p class="learn"><b>Fine print.</b> "Can build everything" does not mean cheaply. A general n-qubit unitary needs about 4ⁿ gates. Useful algorithms are the rare unitaries that have short circuits.</p>
+</section>
+
+<section>
+<h2 id="zyz"><span class="step-h"><span class="n">2</span><span>Every one-qubit gate is three turns (ZYZ)</span></span></h2>
+<div class="key"><div class="formula">U = e<sup>iα</sup> · R<sub>z</sub>(β) · R<sub>y</sub>(γ) · R<sub>z</sub>(δ)</div><p class="say">a global phase, a z-turn by beta, a y-turn by gamma, a z-turn by delta (delta acts first)</p></div>
+<p class="learn">These are Euler angles, the same idea as describing any orientation of a spinning top with three turns about two axes. Pick a gate and watch the three turns:</p>
+<div class="w wide" data-w="zyz"><div class="wt">ZYZ: any gate as three turns</div></div>
+<div class="tablewrap learn"><table><tr><th>Gate</th><th>β</th><th>γ</th><th>δ</th><th>α</th></tr>
+<tr><td>H</td><td>0</td><td>π/2</td><td>π</td><td>π/2</td></tr><tr><td>S</td><td>0</td><td>0</td><td>π/2</td><td>π/4</td></tr><tr><td>T</td><td>0</td><td>0</td><td>π/4</td><td>π/8</td></tr><tr><td>X</td><td>0</td><td>π</td><td>π</td><td>π/2</td></tr></table></div>
+<p class="learn">In Qiskit, <code>OneQubitEulerDecomposer("ZYZ")</code> returns these angles, and IBM's <code>u</code> gate is U(θ, φ, λ) = e<sup>i(φ+λ)/2</sup>R<sub>z</sub>(φ)R<sub>y</sub>(θ)R<sub>z</sub>(λ).</p>
+</section>
+
+<section>
+<h2 id="abc"><span class="step-h"><span class="n">3</span><span>Adding a control: the ABC trick</span></span></h2>
+<p class="learn">To build controlled-U from CNOTs, choose one-qubit gates A, B, C with</p>
+<div class="key"><div class="formula">A·B·C = I &nbsp;&nbsp; and &nbsp;&nbsp; e<sup>iα</sup>·A·X·B·X·C = U</div></div>
+<p class="learn">The circuit: C, CNOT, B, CNOT, A on the target, and P(α) on the control. <b>Control = 0:</b> the CNOTs do nothing, the target gets ABC = I. <b>Control = 1:</b> both CNOTs fire, the target gets AXBXC, and the phase gate supplies e<sup>iα</sup>: together U. From ZYZ: A = R<sub>z</sub>(β)R<sub>y</sub>(γ/2), B = R<sub>y</sub>(−γ/2)R<sub>z</sub>(−(δ+β)/2), C = R<sub>z</sub>((δ−β)/2).</p>
+<div class="reveal">
+<div class="s"><span class="lab">Worked: controlled-R<sub>z</sub>(θ)</span>α = β = γ = 0, δ = θ. So A = I, B = R<sub>z</sub>(−θ/2), C = R<sub>z</sub>(θ/2).</div>
+<div class="s"><span class="lab">Check ABC</span>R<sub>z</sub>(−θ/2)R<sub>z</sub>(θ/2) = I ✓</div>
+<div class="s"><span class="lab">Check AXBXC</span>X R<sub>z</sub>(φ) X = R<sub>z</sub>(−φ) (X flips the z-axis), so X B X = R<sub>z</sub>(θ/2), and A·XBX·C = R<sub>z</sub>(θ/2)R<sub>z</sub>(θ/2) = R<sub>z</sub>(θ) ✓</div>
+<div class="s"><span class="lab">Result</span>Controlled-R<sub>z</sub>(θ) = R<sub>z</sub>(θ/2) on the target, CNOT, R<sub>z</sub>(−θ/2), CNOT. Every controlled one-qubit gate costs two CNOTs.</div>
+</div>
+</section>
+
+<section>
+<h2 id="two"><span class="step-h"><span class="n">4</span><span>Two qubits: never more than three CNOTs</span></span></h2>
+<div class="tablewrap"><table><tr><th>Gate</th><th>CNOTs needed</th></tr><tr><td>CNOT, CZ</td><td>1</td></tr><tr><td>controlled-U (any one-qubit U)</td><td>2</td></tr><tr><td>a general two-qubit gate</td><td>3 (the "KAK" decomposition)</td></tr><tr><td>SWAP</td><td>3, and it really needs all three</td></tr></table></div>
+<p class="learn">On a chip where only neighbours are wired together, every SWAP the compiler inserts costs three two-qubit gates (page 27).</p>
+</section>
+
+<section>
+<h2 id="clifford"><span class="step-h"><span class="n">5</span><span>Clifford gates: powerful, but not enough</span></span></h2>
+<p class="learn">H, S and CNOT (and everything built from them) are the <b>Clifford</b> gates. Their defining property: they turn Pauli operators into Pauli operators (HXH = Z, SXS† = Y, CNOT(X⊗I)CNOT = X⊗X, …). They make Bell pairs, GHZ states, teleportation and superdense coding.</p>
+<p class="learn">And yet the <b>Gottesman–Knill theorem</b> says a Clifford circuit (with Pauli measurements) can be simulated efficiently on an ordinary computer: track how each Pauli is mapped, about 2n entries, instead of 2ⁿ amplitudes. Entanglement alone does not give a quantum advantage.</p>
+<div class="w wide" data-w="reach"><div class="wt">Where can H and S take <span class="ket">|0⟩</span>? And with T?</div></div>
+<p class="learn">From <span class="ket">|0⟩</span>, H and S reach only six points (the octahedron of <span class="ket">|0⟩</span>, <span class="ket">|1⟩</span>, <span class="ket">|±⟩</span>, <span class="ket">|±i⟩</span>: the stabiliser states). T is not Clifford (TXT† is not a Pauli). Add it, and the reachable points fill the sphere densely: {H, T, CNOT} is universal.</p>
+</section>
+
+<section>
+<h2 id="approx"><span class="step-h"><span class="n">6</span><span>How close, how fast: Solovay–Kitaev</span></span></h2>
+<p class="learn">The hook widget searched all H/T words by brute force. Words grow exponentially, but the error shrinks only slowly that way. The <b>Solovay–Kitaev theorem</b> guarantees much better: from any universal finite set, an ε-approximation of any gate needs only about log<sup>c</sup>(1/ε) gates (c ≈ 2 to 4). Modern methods for Clifford + T reach about 3·log₂(1/ε) T gates per rotation.</p>
+<p class="learn"><b>Which angles are free?</b> Clifford + T produces exactly the gates whose entries are built from 1/√2 and i. So R<sub>z</sub>(θ) is exact only when θ is a multiple of π/4; every other angle (the QFT's π/8, π/16, … rotations) must be approximated.</p>
+</section>
+
+<section>
+<h2 id="cost"><span class="step-h"><span class="n">7</span><span>Counting cost, with the Toffoli as the example</span></span></h2>
+<p class="learn">No chip has a native Toffoli. In Clifford + T it is 15 gates: 6 CNOTs, 7 T or T†, 2 H. The tester below runs that circuit and checks it equals a Toffoli on all 8 inputs.</p>
+<div class="w wide" data-w="toffcost"><div class="wt">The Toffoli in Clifford + T</div></div>
+<div class="tablewrap"><table><tr><th>Metric</th><th>Toffoli</th><th>Why it matters</th></tr>
+<tr><td>two-qubit gates</td><td>6</td><td>each fails about 10× more often than a one-qubit gate on today's chips</td></tr>
+<tr><td>T-count</td><td>7</td><td>on an error-corrected machine each T needs a distilled "magic state"</td></tr>
+<tr><td>depth</td><td>about 12</td><td>longer circuits give qubits more time to decay</td></tr>
+<tr><td>qubits</td><td>3</td><td>scarce: hundreds, not millions</td></tr></table></div>
+<div class="grid2">
+<div class="card"><h3>Noisy chips (today)</h3><p>Count two-qubit gates and depth. Single-qubit gates are cheap and R<sub>z</sub> is free (a software phase change).</p></div>
+<div class="card"><h3>Error-corrected machines (future)</h3><p>Clifford gates become cheap and reliable. T gates cost a "magic state" made in a factory that can occupy most of the chip: T-count and T-depth rule.</p></div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where this matters</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🏭</span><h3>Magic-state factories</h3><p>Resource estimates for breaking RSA-2048 spend most of their qubits on factories that produce T states. Shaving T-count is worth real hardware.</p></div>
+<div class="card app"><span class="ico">🛠️</span><h3>Compilers</h3><p>Qiskit's transpiler rewrites every circuit into the chip's native gates, merging rotations with ZYZ and two-qubit blocks with KAK (page 27).</p></div>
+<div class="card app"><span class="ico">🧪</span><h3>Classical simulation</h3><p>Because of Gottesman–Knill, error-correction circuits (almost all Clifford) can be simulated for thousands of qubits, which is how error-correcting codes are designed today.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Thinking "universal" means "every gate exactly" for a finite set.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking entangling circuits are automatically hard to simulate. Clifford circuits are not.</span></div>
+<div class="trap"><span class="x">✗</span><span>Counting one Toffoli as one gate in a cost estimate.</span></div>
+<div class="trap"><span class="x">✗</span><span>Using the noisy-chip cost model for an error-corrected machine, or the other way round.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"Which set is universal (approximately) for quantum computing?","opts":["{H, S, CNOT}","{H, T, CNOT}","{X, CNOT, Toffoli}","{H, T}"],"a":1,"why":"H, S, CNOT are Clifford only; X/CNOT/Toffoli are classical reversible; H and T alone cannot entangle.","hint":"Clifford plus one non-Clifford gate, plus an entangler."},
+{"lvl":"Warm-up","q":"How many CNOTs does a controlled-H need at most?","num":2,"tol":0,"why":"Every controlled one-qubit gate costs two CNOTs plus one-qubit gates (ABC trick).","hint":"ABC trick."},
+{"lvl":"Core","q":"For S = e^{iπ/4} Rz(π/2), what are the ZYZ angles (β, γ, δ)?","opts":["(0, 0, π/2)","(π/2, 0, 0)","(0, π/2, 0)","(π/4, 0, π/4)"],"a":0,"why":"S is a pure z-turn by π/2, so γ = 0 and one z-angle carries π/2 (equivalently β + δ = π/2).","hint":"S only turns about z."},
+{"lvl":"Core","q":"Is Rz(π/8) exactly reachable with Clifford + T?","opts":["Yes","No"],"a":1,"why":"Only multiples of π/4 are exact; π/8 must be approximated.","hint":"T itself is π/4."},
+{"lvl":"Core","q":"A circuit has 40 Toffolis and nothing else. What is its T-count in Clifford + T?","num":280,"tol":0,"why":"7 T/T† per Toffoli: 40 × 7 = 280.","hint":"7 per Toffoli."},
+{"lvl":"Stretch","q":"Why can a Clifford circuit on 1,000 qubits be simulated on a laptop?","opts":["Because Clifford gates never entangle","Because each Pauli maps to a Pauli, so tracking about 2n Pauli 'generators' replaces 2ⁿ amplitudes","Because 1,000 qubits fit in memory","Because H and S commute"],"a":1,"why":"That is Gottesman–Knill. Clifford circuits do entangle; they are just structured enough to track compactly.","hint":"What do Clifford gates do to Paulis?"}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in code</h2>
+<pre>from qiskit import QuantumCircuit
+from qiskit.quantum_info import Operator
+from qiskit.synthesis import OneQubitEulerDecomposer
+qc = QuantumCircuit(1); qc.h(0)
+print(OneQubitEulerDecomposer("ZYZ").angles_and_phase(Operator(qc).data))  # (theta, phi, lam, phase)
+t = QuantumCircuit(3); t.ccx(0, 1, 2)
+from qiskit import transpile
+d = transpile(t, basis_gates=["cx", "h", "t", "tdg"], optimization_level=0)
+print(d.count_ops())          # cx: 6, t + tdg: 7, h: 2</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, rad, deg, C} = QL;
+const r2 = Math.SQRT1_2;
+const mm = (a, b) => [C.add(C.mul(a[0], b[0]), C.mul(a[1], b[2])), C.add(C.mul(a[0], b[1]), C.mul(a[1], b[3])), C.add(C.mul(a[2], b[0]), C.mul(a[3], b[2])), C.add(C.mul(a[2], b[1]), C.mul(a[3], b[3]))];
+const H = [[r2, 0], [r2, 0], [r2, 0], [-r2, 0]], T = [[1, 0], [0, 0], [0, 0], [r2, r2]];
+const Rz = (t) => [C.exp(-t / 2), [0, 0], [0, 0], C.exp(t / 2)], Ry = (t) => [[Math.cos(t / 2), 0], [-Math.sin(t / 2), 0], [Math.sin(t / 2), 0], [Math.cos(t / 2), 0]];
+const dist = (U, V) => { let tr = [0, 0]; tr = C.add(C.mul(C.conj(U[0]), V[0]), C.mul(C.conj(U[2]), V[2])); tr = C.add(tr, C.add(C.mul(C.conj(U[1]), V[1]), C.mul(C.conj(U[3]), V[3]))); return Math.sqrt(Math.max(0, 1 - C.abs(tr) / 2)); };
+QL.def("sk", (h) => {
+  let th = 1, Lmax = 10; const out = el("div", {class: "readout"}), chart = el("div");
+  const run = () => { const target = Rz(th); let layer = [{U: [[1, 0], [0, 0], [0, 0], [1, 0]], w: ""}]; const best = []; let bestAll = {d: dist(target, layer[0].U), w: "I"}; const seen = new Set();
+    for (let L = 1; L <= Lmax; L++) { const next = []; for (const it of layer) for (const [g, M] of [["H", H], ["T", T]]) { if (g === "H" && it.w.endsWith("H")) continue; if (g === "T" && it.w.endsWith("TTTTTTT")) continue; const U = mm(M, it.U); const key = U.map((z) => z[0].toFixed(5) + "," + z[1].toFixed(5)).join(";"); if (seen.has(key)) continue; seen.add(key); const w = it.w + g; const d = dist(target, U); if (d < bestAll.d) bestAll = {d, w}; next.push({U, w}); } layer = next; best.push(bestAll.d); }
+    QL.probBars(chart, best, best.map((_, i) => String(i + 1)), {h: 110, max: Math.max(...best), values: true, fmt: (v) => num(v, 3), color: () => "var(--touch)"});
+    out.innerHTML = `target R<sub>z</sub>(${num(th, 2)} rad). Best word up to length ${Lmax}: <b>${bestAll.w.split("").reverse().join("·") || "I"}</b> (matrix order), error ${num(bestAll.d, 4)}<br>${seen.size.toLocaleString()} distinct gates searched. Bars: best error for each maximum length.`; };
+  const st = el("input", {type: "range", min: 1, max: 314, value: 100}), sl = el("input", {type: "range", min: 2, max: 16, value: 10});
+  st.oninput = () => { th = +st.value / 100; }; sl.oninput = () => { Lmax = +sl.value; };
+  h.append(el("label", {}, "target angle", st), el("label", {}, "max length", sl), el("button", {class: "btn primary", onclick: run}, "Search"), chart, out, el("p", {class: "cap"}, "Error = √(1 − |tr(U†V)|/2), which ignores global phase. Brute force improves slowly; clever constructions (section 6) do far better."));
+  run();
+});
+QL.def("zyz", (h) => {
+  const G = {H, T, "S": [[1, 0], [0, 0], [0, 0], [0, 1]], "X": [[0, 0], [1, 0], [1, 0], [0, 0]], "√X": [[0.5, 0.5], [0.5, -0.5], [0.5, -0.5], [0.5, 0.5]], "Ry(1)·Rz(2)": mm(Ry(1), Rz(2)), "H·T": mm(H, T)};
+  const wrap = el("div", {class: "grid2"}); h.append(wrap); const L = el("div"), R = el("div", {class: "readout", style: "align-self:center"}); wrap.append(L, R);
+  const b = new QL.Bloch(L, {size: 300}); const start = [Math.sin(rad(50)) * Math.cos(rad(-20)), Math.sin(rad(50)) * Math.sin(rad(-20)), Math.cos(rad(50))];
+  const decomp = (U) => { const det = C.sub(C.mul(U[0], U[3]), C.mul(U[1], U[2])); const a = C.arg(det) / 2; const V = U.map((z) => C.mul(z, C.exp(-a))); const g = 2 * Math.atan2(C.abs(V[2]), C.abs(V[0]));
+    let s = Math.abs(Math.cos(g / 2)) > 1e-9 ? 2 * C.arg(V[3]) : 0, d = Math.abs(Math.sin(g / 2)) > 1e-9 ? 2 * C.arg(V[2]) : 0; if (Math.abs(Math.cos(g / 2)) < 1e-9) s = d; if (Math.abs(Math.sin(g / 2)) < 1e-9) d = 0; return [a, (s + d) / 2, g, (s - d) / 2]; };
+  const sel = el("select", {class: "btn"}); Object.keys(G).forEach((k) => sel.append(el("option", {value: k}, k)));
+  const run = async () => { const U = G[sel.value]; const [a, be, ga, de] = decomp(U); const chk = mm(Rz(be), mm(Ry(ga), Rz(de))).map((z) => C.mul(z, C.exp(a))); const err = dist(U, chk);
+    R.innerHTML = `${sel.value} = e<sup>i·${QL.piStr(a)}</sup> R<sub>z</sub>(${QL.piStr(be)}) R<sub>y</sub>(${QL.piStr(ga)}) R<sub>z</sub>(${QL.piStr(de)})<br>check: distance to ${sel.value} = ${num(err, 6)}<br>Watch: first R<sub>z</sub>(δ), then R<sub>y</sub>(γ), then R<sub>z</sub>(β).`;
+    b.trail = []; b.setVec(start); for (const [ax, an] of [[[0, 0, 1], de], [[0, 1, 0], ga], [[0, 0, 1], be]]) { if (Math.abs(an) > 1e-9) await b.rotate(ax, an, 900); } };
+  sel.onchange = run; L.append(el("div", {class: "row"}, sel, el("button", {class: "btn primary", onclick: run}, "Play the three turns"))); run();
+});
+QL.def("reach", (h) => {
+  const b = new QL.Bloch(h, {size: 300, trail: false}); let st = [[1, 0], [0, 0]], pts = new Map(), useT = false;
+  const S = [[1, 0], [0, 0], [0, 0], [0, 1]]; const app = (m, s) => [C.add(C.mul(m[0], s[0]), C.mul(m[1], s[1])), C.add(C.mul(m[2], s[0]), C.mul(m[3], s[1]))];
+  const out = el("div", {class: "readout"});
+  const add = () => { const v = QL.stateToBloch(...st); const k = v.map((c) => c.toFixed(3)).join(","); pts.set(k, v); b.extra = [...pts.values()].map((p) => ({v: p, c: "--minus", r: 4})); b.setVec(v); out.innerHTML = `distinct points reached: <b>${pts.size}</b>` + (!useT && pts.size >= 6 ? " (that is all of them with H and S)" : ""); };
+  const step = (k) => { for (let i = 0; i < k; i++) { const r = Math.random(); const g = useT ? (r < 0.5 ? H : T) : r < 0.5 ? H : S; st = app(g, st); add(); } };
+  const tg = el("button", {class: "btn", onclick: () => { useT = !useT; tg.classList.toggle("on"); tg.textContent = useT ? "Using H and T" : "Using H and S"; pts = new Map(); st = [[1, 0], [0, 0]]; add(); }}, "Using H and S");
+  h.append(el("div", {class: "row"}, tg, el("button", {class: "btn primary", onclick: () => step(1)}, "1 random gate"), el("button", {class: "btn", onclick: () => step(200)}, "200 random gates")), out);
+  add();
+});
+QL.def("toffcost", (h) => {
+  const cols = [{g: "H", q: 2}, {g: "CX", c: 1, t: 2}, {g: "Tdg", q: 2}, {g: "CX", c: 0, t: 2}, {g: "T", q: 2}, {g: "CX", c: 1, t: 2}, {g: "Tdg", q: 2}, {g: "CX", c: 0, t: 2}, [{g: "T", q: 1}, {g: "T", q: 2}], [{g: "H", q: 2}, {g: "CX", c: 0, t: 1}], [{g: "T", q: 0}, {g: "Tdg", q: 1}], {g: "CX", c: 0, t: 1}];
+  const circ = el("div", {class: "circ"}), out = el("div", {class: "readout"}); QL.drawCircuit(circ, 3, cols, {dx: 46});
+  let ok = true; for (let i = 0; i < 8; i++) { const a = new QL.Sim(3, i).run(cols), b = new QL.Sim(3, i).op({g: "CCX", c: [0, 1], t: 2}); for (let k = 0; k < 8; k++) if (C.abs(C.sub(a.amp(k), b.amp(k))) > 1e-9) ok = false; }
+  let cx = 0, t = 0, hh = 0; cols.forEach((c) => [].concat(c).forEach((o) => { if (o.g === "CX") cx++; else if (o.g === "T" || o.g === "Tdg") t++; else if (o.g === "H") hh++; }));
+  out.innerHTML = `CNOTs: <b>${cx}</b> &nbsp; T and T†: <b>${t}</b> &nbsp; H: <b>${hh}</b> &nbsp; depth (columns): <b>${cols.length}</b><br>Compared with a Toffoli on all 8 basis inputs: ${ok ? "<b class='probc'>identical ✓</b>" : "<b class='minus'>different</b>"}`;
+  h.append(circ, out);
+});
+})();
+</script>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../20-deutsch-jozsa/"><b>20 · 20-deutsch-jozsa</b><br>Algorithms: what all these gates are for.</a><a href="../27-compiling-for-real-chips/"><b>27 · 27-compiling-for-real-chips</b><br>Compiling onto a real chip's native gates and wiring.</a><a href="../28-noise-and-errors/"><b>28 · 28-noise-and-errors</b><br>Why two-qubit gates and depth matter: noise.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><a href="../18-reversible-logic-and-oracles/"><small>Previous</small>18 Reversible logic and oracles</a><a href="../20-deutsch-jozsa/" style="text-align:right"><small>Next</small>20 deutsch jozsa</a></nav>
+</main>
+<script type="application/json" id="cards">[["Smallest finite universal set usually quoted?", "{H, T, CNOT}"], ["Why can no finite set make every gate exactly?", "Finitely many gates make countably many circuits, but there are uncountably many unitaries."], ["ZYZ decomposition?", "e^{iα} Rz(β) Ry(γ) Rz(δ)"], ["CNOTs needed for a controlled-U?", "2"], ["CNOTs needed for any two-qubit gate?", "At most 3"], ["What makes a gate Clifford?", "It maps Pauli operators to Pauli operators."], ["Gottesman–Knill says?", "Clifford circuits can be simulated efficiently classically."], ["Toffoli in Clifford + T?", "6 CNOTs, 7 T/T†, 2 H"], ["Expensive gate on an error-corrected machine?", "T (it needs magic-state distillation)"]]</script>
+</body>
+</html>
