@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>10 Qubits and measurement · Quantum Learning Lab</title>
+<meta name="description" content="A qubit holds two complex amplitudes, but reading it gives one bit. Measurement is a random question with odds set by the state, and asking it changes the state. This page builds the qubit, the ket and bra notation, and the Born rule in any basis.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22none%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3Cpath d=%22M8 8L12 3%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/ql.css">
+<script src="../../assets/ql.js"></script>
+</head>
+<body data-page="10">
+<div class="bar">
+<a class="home" href="../../../">QLL</a>
+<span class="where">10 · Qubits and measurement</span>
+<a class="iconbtn" href="../../../search.html" aria-label="Search" style="display:grid;place-items:center;text-decoration:none">⌕</a>
+<div class="mode" role="group" aria-label="Reading mode"><button data-mode="learn">Learn</button><button data-mode="revise">Revise</button></div>
+<button class="iconbtn" data-theme-toggle aria-label="Colour theme"></button>
+</div>
+<main>
+<header class="page">
+<span class="part">Part C: One qubit · page 10 of 30</span>
+<h1>Qubits and measurement</h1>
+<p class="lede">A qubit holds two complex amplitudes, but reading it gives one bit. Measurement is a random question with odds set by the state, and asking it changes the state. This page builds the qubit, the ket and bra notation, and the Born rule in any basis.</p>
+</header>
+<aside class="revise" aria-label="Revise in five minutes">
+<h2>Revise in 5 minutes</h2>
+<div class="rv-body"><ul><li>A qubit is a unit vector in ℂ²: |ψ⟩ = α|0⟩ + β|1⟩ with |α|² + |β|² = 1. A ket |·⟩ is a name tag for a column.</li><li>Born rule: measuring in the 0/1 basis gives 0 with probability |α|² and 1 with probability |β|²; afterwards the state IS the outcome.</li><li>Bra ⟨ψ| = |ψ⟩†, the conjugated row. ⟨φ|ψ⟩ is the inner product.</li><li>In any orthonormal basis {|x⟩}: P(x) = |⟨x|ψ⟩|², and the state becomes |x⟩. The probabilities add to 1 by Parseval.</li><li>Hardware measures only 0/1. To measure in another basis, apply U† first (H for ±; S† then H for ±i).</li><li>|+⟩ is not a coin flip: same 50/50 odds, but H takes it back to |0⟩ every time.</li><li>Randomness is fundamental: the state was not secretly 0 or 1 before.</li></ul>
+<div class="fx"><div>|ψ⟩ = α|0⟩ + β|1⟩, &nbsp; |α|² + |β|² = 1<small>ket psi is alpha ket zero plus beta ket one</small></div><div>P(x) = |⟨x|ψ⟩|²<small>the probability of outcome x is the size squared of bra x ket psi</small></div><div>⟨ψ| = (ᾱ, β̄)<small>the bra is the conjugated row</small></div></div></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (8)</button><a href="../../revise.html">All topics</a></div>
+<div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
+</aside>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#state">A qubit is a unit vector</a></li><li><a href="#born">Measuring: the Born rule</a></li><li><a href="#bra">Bras: the other half of the bracket</a></li><li><a href="#anybasis">Measuring in any basis</a></li><li><a href="#notcoin">|+⟩ is not a coin flip</a></li><li><a href="#worked">Worked example, every step</a></li><li><a href="#uses">Where this matters</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Check it in code</a></li></ol></nav>
+<section class="hook">
+<p>Put on polarised sunglasses and look at a phone screen. Tilt your head: the screen darkens, and at 90° it can go almost black. The light from the screen is polarised, and your lenses only pass light in one direction.</p>
+<p>A single photon's polarisation is a <b>qubit</b>. A filter asks it one yes/no question. Light at angle a passes a filter at angle b with probability cos²(a − b), and every photon that passes comes out at angle b. Add a third filter between two crossed ones and something surprising happens:</p>
+<div class="w" data-w="filters"><div class="wt">Two crossed filters, and a third one between them</div></div>
+<p>Crossed filters block everything. Slip a third filter between them and light gets through, because each filter <i>resets</i> the photon to its own angle. Measuring changes the state. That is the heart of this page.</p>
+</section>
+
+<section>
+<h2 id="state"><span class="step-h"><span class="n">1</span><span>A qubit is a unit vector</span></span></h2>
+<p class="learn">A classical bit is 0 or 1. A qubit's state is a column of two complex numbers whose sizes squared add to 1. Physicists write the two basis columns as <b>kets</b> <span class="ket">|0⟩</span> = (1, 0) and <span class="ket">|1⟩</span> = (0, 1), so every state reads</p>
+<div class="key"><div class="formula"><span class="ket">|ψ⟩</span> = α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span>, &nbsp;&nbsp; |α|² + |β|² = 1</div><p class="say">ket psi equals alpha ket zero plus beta ket one, where mod alpha squared plus mod beta squared is one</p></div>
+<p class="learn">α and β are <b>amplitudes</b>. A <b>superposition</b> just means both are non-zero. Whatever is written inside | ⟩ is a name, not a number: <span class="ket">|0⟩</span>, <span class="ket">|+⟩</span> and <span class="ket">|ψ⟩</span> are all names for columns. Two names you will see constantly:</p>
+<div class="key learn"><div class="formula"><span class="ket">|+⟩</span> = (<span class="ket">|0⟩</span> + <span class="ket">|1⟩</span>)/√2 &nbsp;&nbsp; <span class="ket">|−⟩</span> = (<span class="ket">|0⟩</span> − <span class="ket">|1⟩</span>)/√2</div></div>
+<p class="learn"><b>Superposition is not "being in two places at once".</b> It is one definite state, just not a classical one. Think of a compass needle that can point in any direction; measuring asks "north or south?", and the direction sets the odds.</p>
+<p class="learn"><b>Real qubits:</b> photon polarisation (vertical = <span class="ket">|0⟩</span>, horizontal = <span class="ket">|1⟩</span>), electron spin, the two lowest energy levels of a superconducting circuit (IBM, Google), the internal levels of a trapped ion (Quantinuum, IonQ), neutral atoms held by lasers.</p>
+</section>
+
+<section>
+<h2 id="born"><span class="step-h"><span class="n">2</span><span>Measuring: the Born rule</span></span></h2>
+<div class="key"><div class="formula">P(0) = |α|², &nbsp;&nbsp; P(1) = |β|²</div><p class="say">the probability of zero is mod alpha squared</p></div>
+<ul class="learn">
+<li><b>The outcome is random</b>, and the odds are set by the state.</li>
+<li><b>Measuring changes the state.</b> After outcome 0 the state <i>is</i> <span class="ket">|0⟩</span>: measure again and you get 0 again. The superposition is gone.</li>
+<li><b>The randomness is fundamental.</b> The state was not secretly 0 or 1 beforehand; no hidden list of answers explains all the experiments (page 17).</li>
+<li><b>One measurement gives one bit.</b> The amplitudes hold infinitely many numbers, but you can never read them off from one copy.</li>
+</ul>
+<div class="w wide" data-w="measure-anim"><div class="wt">Measurement is a shadow on a diameter</div></div>
+</section>
+
+<section>
+<h2 id="bra"><span class="step-h"><span class="n">3</span><span>Bras: the other half of the bracket</span></span></h2>
+<p class="learn">Turn a ket into a row and conjugate every entry: that is a <b>bra</b>. Put a bra in front of a ket and the two click together into the inner product of page 07 ("bra-ket" = bracket).</p>
+<div class="key"><div class="formula"><span class="ket">⟨ψ|</span> = <span class="ket">|ψ⟩</span>† = (ᾱ, β̄) &nbsp;&nbsp; <span class="ket">⟨φ|ψ⟩</span> = φ̄₀ψ₀ + φ̄₁ψ₁</div><p class="say">bra psi is ket psi dagger; bra phi ket psi is their inner product</p></div>
+<p class="learn">Forgetting the conjugate is the most common mistake, and it hides well: for <span class="ket">|0⟩</span>, <span class="ket">|1⟩</span> and <span class="ket">|±⟩</span> every entry is real. It shows the moment an i appears: <span class="ket">⟨+i|</span> = (1, −i)/√2, not (1, i)/√2. A state is normalised exactly when <span class="ket">⟨ψ|ψ⟩</span> = 1, and P(0) = |<span class="ket">⟨0|ψ⟩</span>|² = |α|².</p>
+</section>
+
+<section>
+<h2 id="anybasis"><span class="step-h"><span class="n">4</span><span>Measuring in any basis</span></span></h2>
+<p class="learn">The 0/1 question is not the only one. Any orthonormal basis {<span class="ket">|x⟩</span>} is a possible measurement:</p>
+<div class="key"><div class="formula">P(x) = |<span class="ket">⟨x|ψ⟩</span>|², &nbsp; and afterwards the state is <span class="ket">|x⟩</span></div><p class="say">the probability of outcome x is the size squared of the overlap</p></div>
+<p class="learn">The probabilities add to 1 because of Parseval (page 07). Real hardware only asks the 0/1 question, so to ask another one you first apply a gate that turns your basis onto 0/1:</p>
+<div class="tablewrap"><table><tr><th>To measure in</th><th>apply first</th><th>then read</th></tr>
+<tr><td>Z basis <span class="ket">|0⟩</span>, <span class="ket">|1⟩</span></td><td>nothing</td><td>0 → <span class="ket">|0⟩</span>, 1 → <span class="ket">|1⟩</span></td></tr>
+<tr><td>X basis <span class="ket">|+⟩</span>, <span class="ket">|−⟩</span></td><td>H</td><td>0 → <span class="ket">|+⟩</span>, 1 → <span class="ket">|−⟩</span></td></tr>
+<tr><td>Y basis <span class="ket">|+i⟩</span>, <span class="ket">|−i⟩</span></td><td>S† then H</td><td>0 → <span class="ket">|+i⟩</span>, 1 → <span class="ket">|−i⟩</span></td></tr>
+<tr><td>any basis U<span class="ket">|0⟩</span>, U<span class="ket">|1⟩</span></td><td>U†</td><td>0 → U<span class="ket">|0⟩</span></td></tr></table></div>
+<p class="learn">Same state, different questions, very different odds. 0.6<span class="ket">|0⟩</span> + 0.8<span class="ket">|1⟩</span> gives 0 only 36% of the time, but + 98% of the time. And phase shows up here: (<span class="ket">|0⟩</span> + <span class="ket">|1⟩</span>)/√2 and (<span class="ket">|0⟩</span> − <span class="ket">|1⟩</span>)/√2 look identical in Z but are perfectly told apart in X.</p>
+<div class="w" data-w="basis-lab"><div class="wt">One state, three questions</div></div>
+</section>
+
+<section>
+<h2 id="notcoin"><span class="step-h"><span class="n">5</span><span><span class="ket">|+⟩</span> is not a coin flip</span></span></h2>
+<p class="learn"><span class="ket">|+⟩</span> and a hidden fair coin both give 50/50 when measured in 0/1. The difference appears when you do something before measuring: H turns <span class="ket">|+⟩</span> back into <span class="ket">|0⟩</span> every time, because the two paths to <span class="ket">|1⟩</span> cancel (page 07). A coin you cannot see has no amplitudes to cancel; "flip it again" stays 50/50.</p>
+<div class="w" data-w="coin"><div class="wt">Prepare, maybe apply H, measure 200 times</div></div>
+</section>
+
+<section>
+<h2 id="worked">Worked example, every step</h2>
+<p>Is <span class="ket">|ψ⟩</span> = ((1 − 2i)/3)<span class="ket">|0⟩</span> + (2/3)<span class="ket">|1⟩</span> a valid state? Find P(0), P(1), and P(+).</p>
+<div class="reveal">
+<div class="s"><span class="lab">Bra</span><span class="ket">⟨ψ|</span> = ((1 + 2i)/3, 2/3): the i flips sign, the real 2/3 does not.</div>
+<div class="s"><span class="lab">Normalised?</span><span class="ket">⟨ψ|ψ⟩</span> = |1 − 2i|²/9 + 4/9 = (1 + 4)/9 + 4/9 = 9/9 = 1 ✓</div>
+<div class="s"><span class="lab">Z basis</span>P(0) = 5/9 ≈ 0.556, P(1) = 4/9 ≈ 0.444.</div>
+<div class="s"><span class="lab">X basis</span><span class="ket">⟨+|ψ⟩</span> = (1/√2)((1 − 2i)/3 + 2/3) = (3 − 2i)/(3√2). P(+) = |3 − 2i|²/18 = 13/18 ≈ 0.722, so P(−) = 5/18.</div>
+<div class="s"><span class="lab">Read it</span>Slightly more likely 0 than 1, noticeably more likely + than −. Each answer is a different question about the same state.</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where this matters</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🎲</span><h3>True random numbers</h3><p>Measuring <span class="ket">|+⟩</span> gives a bit that no one, not even the device maker, could have predicted. Quantum random-number generators sold today (some built into phones) use exactly this.</p></div>
+<div class="card app"><span class="ico">🕶️</span><h3>Polarised glasses and LCDs</h3><p>An LCD pixel is two crossed polarisers with a liquid crystal that rotates the light between them: the hook's experiment, switched on and off millions of times a second.</p></div>
+<div class="card app"><span class="ico">🔐</span><h3>Detecting eavesdroppers</h3><p>Because measuring changes the state, anyone who reads a quantum key in transit leaves a trace. Quantum key distribution networks in China and Europe rely on this.</p></div>
+<div class="card app"><span class="ico">📊</span><h3>Reading a quantum computer</h3><p>Every algorithm ends with a measurement, run thousands of times to build a histogram (page 05). Designing the circuit so the answer has high probability is the whole game.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Squaring an amplitude instead of its size: (−2i/3)² is negative; |−2i/3|² = 4/9.</span></div>
+<div class="trap"><span class="x">✗</span><span>Forgetting the conjugate in a bra.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking the state was "really" 0 or 1 all along.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking you can read α and β from one qubit. You get one bit per measurement, and the state is then gone.</span></div>
+<div class="trap"><span class="x">✗</span><span>Measuring in X without the H first on hardware that only measures Z.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"Which is a valid qubit state?","opts":["0.5|0⟩ + 0.5|1⟩","0.8|0⟩ − 0.6i|1⟩","|0⟩ + |1⟩","0.9|0⟩ + 0.9i|1⟩"],"a":1,"why":"0.64 + 0.36 = 1. The others give 0.5, 2 and 1.62.","hint":"Add the sizes squared."},
+{"lvl":"Warm-up","q":"A qubit is measured and gives 1. It is measured again straight away. What is P(1) now?","num":1,"tol":0,"why":"After outcome 1 the state is |1⟩, so the second measurement gives 1 for certain.","hint":"What did the first measurement leave behind?"},
+{"lvl":"Core","q":"Measure (|0⟩ + 3|1⟩)/√10 in the X basis. What is P(−)?","num":0.2,"tol":0.001,"why":"⟨−|ψ⟩ = (1 − 3)/(√2·√10) = −2/√20, so P(−) = 4/20 = 0.2.","hint":"⟨−| = (1, −1)/√2."},
+{"lvl":"Core","q":"Which gate do you apply before a 0/1 measurement to measure in the |±i⟩ basis?","opts":["H","S then H","S† then H","H then S"],"a":2,"why":"You need U† where U = S·H maps |0⟩ to |+i⟩. U† = H·S†, which as a circuit is S† first, then H.","hint":"Undo the gates that would prepare |+i⟩ from |0⟩."},
+{"lvl":"Core","q":"(|0⟩ + i|1⟩)/√2 and (|0⟩ − i|1⟩)/√2 are each measured in the X basis. What is P(+) for each?","opts":["1 and 0","½ and ½","0 and 1","¾ and ¼"],"a":1,"why":"|1 ± i|²/4 = 2/4 = ½ for both. These two states differ only in the Y basis.","hint":"⟨+|ψ⟩ = (α + β)/√2."},
+{"lvl":"Stretch","q":"Light polarised at 0° meets a filter at 20°, then one at 50°. What fraction of the photons pass both filters?","num":0.6623,"tol":0.003,"why":"The first filter passes cos²(20°) = 0.8830 and resets the angle to 20°. The second is 30° further on and passes cos²(30°) = 0.75 of those. 0.8830 × 0.75 ≈ 0.662.","hint":"Each filter passes cos² of the angle change, and resets the angle."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in code</h2>
+<pre>import numpy as np
+psi = np.array([(1-2j)/3, 2/3])
+print(np.vdot(psi, psi).real)                 # 1.0
+print(np.abs(psi)**2)                         # [0.556 0.444]
+plus = np.array([1, 1])/np.sqrt(2)
+print(abs(np.vdot(plus, psi))**2)             # 0.722
+H = np.array([[1, 1], [1, -1]])/np.sqrt(2)
+print(np.abs(H @ psi)**2)                     # same 0.722, 0.278: "apply H, then measure"</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, rad, deg, tween, C} = QL;
+QL.def("filters", (h) => {
+  const f = QL.fig(h, {xmin: 0, xmax: 10, ymin: -1.6, ymax: 1.6, aspect: 0.4});
+  let mid = 45, useMid = true; const out = el("div", {class: "readout"});
+  const drawF = (x, a, col) => { const r = 1.2; f.circle(x, 0, r, col, 2.5); for (let k = -3; k <= 3; k++) { const o = k * 0.3, dx = Math.cos(rad(a)), dy = Math.sin(rad(a)); const px = -dy * o, py = dx * o; const L = Math.sqrt(Math.max(0, r * r - o * o)); f.line(x + px - dx * L, py - dy * L, x + px + dx * L, py + dy * L, col, 1.2); } f.text(a + "°", x, -1.45, col, {size: 12}); };
+  f.onDraw = () => { const I1 = 1, I2 = useMid ? Math.cos(rad(mid)) ** 2 : 1, I3 = useMid ? I2 * Math.cos(rad(90 - mid)) ** 2 : 0;
+    const beam = (x0, x1, I, a) => { f.poly([[x0, -0.5 * Math.sqrt(I)], [x1, -0.5 * Math.sqrt(I)], [x1, 0.5 * Math.sqrt(I)], [x0, 0.5 * Math.sqrt(I)]], null, `rgba(240,176,64,${0.15 + 0.7 * I})`); };
+    beam(0, 1.6, 1); beam(1.6, useMid ? 5 : 8.4, 1); if (useMid) beam(5, 8.4, I2); beam(8.4, 10, I3);
+    drawF(1.6, 0, "--plus"); if (useMid) drawF(5, mid, "--touch"); drawF(8.4, 90, "--im");
+    out.innerHTML = useMid ? `passes filter 1 (0°): all of the polarised light · filter 2 (${mid}°): cos²(${mid}°) = ${num(I2, 3)} · filter 3 (90°): × cos²(${90 - mid}°) → <b>${num(I3, 3)}</b> gets through` : "Crossed filters at 0° and 90°: cos²(90°) = 0. <b>Nothing</b> gets through."; };
+  const sl = el("input", {type: "range", min: 0, max: 90, value: 45}); sl.oninput = () => { mid = +sl.value; f.redraw(); };
+  const tg = el("button", {class: "btn on", onclick: () => { useMid = !useMid; tg.classList.toggle("on"); tg.textContent = useMid ? "Remove the middle filter" : "Insert the middle filter"; f.redraw(); }}, "Remove the middle filter");
+  h.append(el("label", {}, "middle filter angle", sl), tg, out, el("p", {class: "cap"}, "Brightness of the amber beam = fraction of photons. The most light gets through with the middle filter at 45°: ½ × ½ = ¼."));
+  f.redraw();
+});
+
+QL.def("measure-anim", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap); const L = el("div"), R = el("div"); wrap.append(L, R);
+  const b = new QL.Bloch(L, {size: 320});
+  const a0 = 0.6, a1 = 0.8; const v0 = QL.stateToBloch([a0, 0], [a1, 0]);
+  const bars = el("div"), tally = el("div", {class: "readout"}); R.append(bars, tally);
+  let counts = [0, 0], labels = ["0", "1"], probs = [0.36, 0.64];
+  const showBars = (p, lab, cnt) => { QL.probBars(bars, p, lab, {h: 150, max: 1, values: true, fmt: (x) => num(x, 3)}); tally.innerHTML = cnt ? `shots so far: ${lab[0]}: ${cnt[0]} &nbsp; ${lab[1]}: ${cnt[1]}` : "&nbsp;"; };
+  const shots = async (tok, n, p, lab) => { counts = [0, 0]; const rng = QL.rng(42); for (let i = 0; i < n; i++) { if (tok.cancelled) return; counts[rng() < p[0] ? 0 : 1]++; showBars(p, lab, counts); await QL.sleep(70); } };
+  const reset = () => { b.trail = []; b.axis = null; b.shadow = null; b.extra = []; b.setVec(v0); };
+  new QL.Stepper(h, [
+    {cap: "The state |ψ⟩ = 0.6|0⟩ + 0.8|1⟩ is a point on the Bloch sphere (page 11), a little below the equator: closer to |1⟩ than to |0⟩.", show: () => { reset(); showBars([0, 0], labels); }},
+    {cap: "Measuring in the Z basis asks a question along the vertical diameter. The state's shadow on that diameter is z = cos θ = 0.6² − 0.8² = −0.28.", show: () => { reset(); b.shadow = [0, 0, 1]; b.draw(); showBars([0, 0], labels); }},
+    {cap: "The shadow sets the odds: P(0) = (1 + z)/2 = 0.36 and P(1) = (1 − z)/2 = 0.64. Exactly |α|² and |β|².", show: () => { reset(); b.shadow = [0, 0, 1]; b.draw(); showBars(probs, labels); }},
+    {cap: "Each shot gives one random answer. Over many shots the counts follow the odds.", dur: 4200, show: (tok) => { reset(); b.shadow = [0, 0, 1]; b.draw(); return shots(tok, 40, probs, labels); }},
+    {cap: "After a shot the state is no longer |ψ⟩. If the answer was 1, the arrow has jumped to the south pole: the state is now |1⟩, and measuring again gives 1 every time.", show: async (tok, an) => { reset(); b.shadow = [0, 0, 1]; showBars(probs, labels); if (an) await QL.tween(700, (e) => { const t = Math.acos(v0[2]) + (Math.PI - Math.acos(v0[2])) * e; b.setAngles(t, 0); }, tok); else b.setVec([0, 0, -1]); }},
+    {cap: "Now ask a different question about a fresh copy of |ψ⟩: the X basis, the diameter from |+⟩ to |−⟩. The shadow on that diameter is x = 2 × 0.6 × 0.8 = 0.96.", show: () => { reset(); b.shadow = [1, 0, 0]; b.draw(); showBars([0, 0], ["+", "−"]); }},
+    {cap: "So P(+) = (1 + 0.96)/2 = 0.98 and P(−) = 0.02. The same state that gave 1 most of the time gives + almost always.", show: () => { reset(); b.shadow = [1, 0, 0]; b.draw(); showBars([0.98, 0.02], ["+", "−"]); }},
+    {cap: "Hardware can only measure along z. So apply H first: it turns the whole sphere half a turn about the axis between x and z, carrying the x diameter onto the z diameter.", dur: 3600, show: async (tok, an) => { reset(); b.shadow = [1, 0, 0]; showBars([0.98, 0.02], ["+", "−"]); if (an) await b.rotate([Math.SQRT1_2, 0, Math.SQRT1_2], Math.PI, 1800, tok); else { b.setVec(QL.Bloch.rot(v0, [Math.SQRT1_2, 0, Math.SQRT1_2], Math.PI)); } b.shadow = [0, 0, 1]; b.draw(); }},
+    {cap: "Now an ordinary Z measurement gives 0 with probability 0.98: reading 0 means \"+\", reading 1 means \"−\". Same state, different basis, different odds.", dur: 4200, show: (tok) => { reset(); b.setVec(QL.Bloch.rot(v0, [Math.SQRT1_2, 0, Math.SQRT1_2], Math.PI)); b.shadow = [0, 0, 1]; b.draw(); return shots(tok, 40, [0.98, 0.02], ["0 (+)", "1 (−)"]); }},
+  ], {dur: 3600});
+});
+
+QL.def("basis-lab", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap); const L = el("div"), R = el("div"); wrap.append(L, R);
+  const b = new QL.Bloch(L, {size: 300}); const bars = el("div"); R.append(bars);
+  let th = rad(106), ph = 0, basis = "Z";
+  const out = el("div", {class: "readout"});
+  const upd = () => { b.setAngles(th, ph); const v = b.v; const ax = {Z: [0, 0, 1], X: [1, 0, 0], Y: [0, 1, 0]}[basis]; b.shadow = ax; b.draw();
+    const d = v[0] * ax[0] + v[1] * ax[1] + v[2] * ax[2]; const lab = {Z: ["0", "1"], X: ["+", "−"], Y: ["+i", "−i"]}[basis];
+    QL.probBars(bars, [(1 + d) / 2, (1 - d) / 2], lab, {h: 150, max: 1, values: true});
+    const a = Math.cos(th / 2), be = C.scale(C.exp(ph), Math.sin(th / 2));
+    out.innerHTML = `|ψ⟩ = ${num(a, 3)}|0⟩ + (${QL.cnice(be, 3)})|1⟩ &nbsp; measured in ${basis}: P = ${num((1 + d) / 2, 3)} / ${num((1 - d) / 2, 3)}` + (basis !== "Z" ? ` &nbsp;(on hardware: apply ${basis === "X" ? "H" : "S† then H"} first)` : ""); };
+  const st = el("input", {type: "range", min: 0, max: 180, value: 106}), sp = el("input", {type: "range", min: 0, max: 359, value: 0});
+  st.oninput = () => { th = rad(+st.value); upd(); }; sp.oninput = () => { ph = rad(+sp.value); upd(); };
+  const row = el("div", {class: "row"}); ["Z", "X", "Y"].forEach((k) => row.append(el("button", {class: "btn" + (k === basis ? " on" : ""), onclick: (e) => { basis = k; row.querySelectorAll("button").forEach((x) => x.classList.remove("on")); e.target.classList.add("on"); upd(); }}, k + " basis")));
+  h.append(row, el("label", {}, "θ (tilt)", st), el("label", {}, "φ (phase)", sp), out, el("p", {class: "cap"}, "The green diameter is the question being asked. Turn φ with the Z basis selected: nothing changes. Switch to X: now the phase matters."));
+  upd();
+});
+
+QL.def("coin", (h) => {
+  const out = el("div"); let prep = "plus", applyH = false;
+  const run = () => { let p0; if (prep === "plus") p0 = applyH ? 1 : 0.5; else p0 = 0.5; const rng = QL.rng(Math.floor(Math.random() * 1e6)); let c = [0, 0]; for (let i = 0; i < 200; i++) c[rng() < p0 ? 0 : 1]++; QL.probBars(out, [c[0] / 200, c[1] / 200], ["0", "1"], {h: 110, max: 1, values: true, fmt: (p) => Math.round(p * 200) + ""}); };
+  const b1 = el("button", {class: "btn on", onclick: () => { prep = "plus"; b1.classList.add("on"); b2.classList.remove("on"); run(); }}, "Prepare |+⟩");
+  const b2 = el("button", {class: "btn", onclick: () => { prep = "coin"; b2.classList.add("on"); b1.classList.remove("on"); run(); }}, "Hide a fair coin");
+  const bh = el("button", {class: "btn", onclick: () => { applyH = !applyH; bh.classList.toggle("on"); run(); }}, "Apply H before measuring");
+  h.append(el("div", {class: "row"}, b1, b2), bh, out, el("p", {class: "cap"}, "Without H both give about 100/100. With H, |+⟩ gives 0 all 200 times; the coin is still 50/50."));
+  run();
+});
+})();
+</script>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../11-bloch-sphere/"><b>11 · 11-bloch-sphere</b><br>The Bloch sphere: every qubit state as a point on a ball.</a><a href="../12-gates/"><b>12 · 12-gates</b><br>Gates: what you can do to a qubit before measuring.</a><a href="../14-tensor-products/"><b>14 · 14-tensor-products</b><br>Many qubits, and measuring only some of them.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><a href="../09-eigenvalues/"><small>Previous</small>09 Eigenvalues: the directions a matrix leaves alone</a><a href="../11-bloch-sphere/" style="text-align:right"><small>Next</small>11 bloch sphere</a></nav>
+</main>
+<script type="application/json" id="cards">[["Probabilities for (1 − 2i)/3 |0⟩ + (2/3)|1⟩?", "5/9 and 4/9"], ["What happens to the state after measuring outcome 1?", "It becomes |1⟩; measuring again gives 1."], ["Bra of (1, i)/√2?", "(1, −i)/√2 as a row"], ["Born rule in any basis?", "P(x) = |⟨x|ψ⟩|²"], ["How do you measure in the ± basis on hardware?", "Apply H, then measure 0/1."], ["How do you measure in the ±i basis?", "Apply S†, then H, then measure."], ["Is |+⟩ the same as a fair coin?", "No: H|+⟩ = |0⟩ every time; a coin cannot be un-flipped."], ["P(+) for 0.6|0⟩ + 0.8|1⟩?", "(0.6 + 0.8)²/2 = 0.98"]]</script>
+</body>
+</html>

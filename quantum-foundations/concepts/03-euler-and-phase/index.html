@@ -54,9 +54,9 @@
 <div class="tablewrap"><table><tr><th>θ</th><th>e<sup>iθ</sup></th><th>Where it appears</th></tr>
 <tr><td>0</td><td>1</td><td>no phase</td></tr>
 <tr><td>π/4</td><td>(1 + i)/√2</td><td>the T gate</td></tr>
-<tr><td>π/2</td><td>i</td><td>the S gate; |+i⟩ = (|0⟩ + i|1⟩)/√2</td></tr>
-<tr><td>π</td><td>−1</td><td>the Z gate; |−⟩; every (−1)<sup>f(x)</sup> in the algorithms</td></tr>
-<tr><td>3π/2 = −π/2</td><td>−i</td><td>|−i⟩ = (|0⟩ − i|1⟩)/√2</td></tr>
+<tr><td>π/2</td><td>i</td><td>the S gate; <span class="ket">|+i⟩</span> = (<span class="ket">|0⟩</span> + i<span class="ket">|1⟩</span>)/√2</td></tr>
+<tr><td>π</td><td>−1</td><td>the Z gate; <span class="ket">|−⟩</span>; every (−1)<sup>f(x)</sup> in the algorithms</td></tr>
+<tr><td>3π/2 = −π/2</td><td>−i</td><td><span class="ket">|−i⟩</span> = (<span class="ket">|0⟩</span> − i<span class="ket">|1⟩</span>)/√2</td></tr>
 <tr><td>2π</td><td>1</td><td>a full turn: back to the start</td></tr>
 <tr><td>−θ</td><td>e<sup>−iθ</sup></td><td>the conjugate and the inverse of e<sup>iθ</sup>: bras, daggers, undoing a phase</td></tr></table></div>
 <p class="learn">Read the famous line e<sup>iπ</sup> = −1 as "half a turn points the opposite way". <b>A minus sign is a phase of π.</b></p>
@@ -89,30 +89,30 @@
 <p class="learn">Take e<sup>iθ</sup> and its mirror image e<sup>−iθ</sup>. As θ grows they turn in opposite directions. Their sum never leaves the real axis; their difference never leaves the imaginary axis.</p>
 <div class="w" data-w="counter"><div class="wt">Two arrows turning opposite ways</div></div>
 <div class="key"><div class="formula">cos θ = <span class="frac"><span>e<sup>iθ</sup> + e<sup>−iθ</sup></span><span>2</span></span> &nbsp;&nbsp; sin θ = <span class="frac"><span>e<sup>iθ</sup> − e<sup>−iθ</sup></span><span>2i</span></span></div></div>
-<p class="learn">This is interference in miniature. In Deutsch's algorithm (page 20) the final amplitude of |0⟩ is ½((−1)<sup>f(0)</sup> + (−1)<sup>f(1)</sup>): two arrows that either agree (total ±1) or cancel (total 0).</p>
+<p class="learn">This is interference in miniature. In Deutsch's algorithm (page 20) the final amplitude of <span class="ket">|0⟩</span> is ½((−1)<sup>f(0)</sup> + (−1)<sup>f(1)</sup>): two arrows that either agree (total ±1) or cancel (total 0).</p>
 </section>
 
 <section>
 <h2 id="qubit"><span class="step-h"><span class="n">6</span><span>Phase on a qubit: global versus relative</span></span></h2>
-<p class="learn">A qubit (page 10) is α|0⟩ + β|1⟩, with two complex amplitudes α and β. Write each one as size × phase. Only two things can then happen to the phases:</p>
+<p class="learn">A qubit (page 10) is α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span>, with two complex amplitudes α and β. Write each one as size × phase. Only two things can then happen to the phases:</p>
 <div class="grid2 learn">
-<div class="card"><h3>Global phase: invisible</h3><p>e<sup>iγ</sup>(α|0⟩ + β|1⟩). Both arrows turn by the same γ. Every probability, in every kind of measurement, is unchanged. −|ψ⟩ and |ψ⟩ are the same physical state.</p></div>
-<div class="card"><h3>Relative phase: real</h3><p>α|0⟩ + e<sup>iφ</sup>β|1⟩. Only one arrow turns. The 0/1 probabilities stay the same, but measurements that compare the two amplitudes change. |+⟩ and |−⟩ differ only by φ = π.</p></div>
+<div class="card"><h3>Global phase: invisible</h3><p>e<sup>iγ</sup>(α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span>). Both arrows turn by the same γ. Every probability, in every kind of measurement, is unchanged. −<span class="ket">|ψ⟩</span> and <span class="ket">|ψ⟩</span> are the same physical state.</p></div>
+<div class="card"><h3>Relative phase: real</h3><p>α<span class="ket">|0⟩</span> + e<sup>iφ</sup>β<span class="ket">|1⟩</span>. Only one arrow turns. The 0/1 probabilities stay the same, but measurements that compare the two amplitudes change. <span class="ket">|+⟩</span> and <span class="ket">|−⟩</span> differ only by φ = π.</p></div>
 </div>
 <div class="w wide" data-w="phase-qubit"><div class="wt">Turn both arrows, or just one</div></div>
 <p class="learn">On the Bloch sphere (page 11) the relative phase is the longitude. A global phase has no place on the sphere at all, which is why one qubit needs only two angles.</p>
 </section>
 
 <section>
-<h2 id="gates"><span class="step-h"><span class="n">7</span><span>Phase gates: turning the |1⟩ arrow</span></span></h2>
-<p class="learn">A phase gate leaves the |0⟩ amplitude alone and multiplies the |1⟩ amplitude by e<sup>iφ</sup>:</p>
+<h2 id="gates"><span class="step-h"><span class="n">7</span><span>Phase gates: turning the <span class="ket">|1⟩</span> arrow</span></span></h2>
+<p class="learn">A phase gate leaves the <span class="ket">|0⟩</span> amplitude alone and multiplies the <span class="ket">|1⟩</span> amplitude by e<sup>iφ</sup>:</p>
 <div class="key"><div class="formula">P(φ) = <span class="mat c2"><span>1</span><span>0</span><span>0</span><span>e<sup>iφ</sup></span></span></div></div>
 <div class="tablewrap"><table><tr><th>Gate</th><th>φ</th><th>Matrix</th><th>Turn about the z-axis</th></tr>
 <tr><td>Z</td><td>π</td><td>diag(1, −1)</td><td>half turn</td></tr>
 <tr><td>S</td><td>π/2</td><td>diag(1, i)</td><td>quarter turn</td></tr>
 <tr><td>T</td><td>π/4</td><td>diag(1, e<sup>iπ/4</sup>)</td><td>eighth turn</td></tr>
 <tr><td>S† = S⁻¹</td><td>−π/2</td><td>diag(1, −i)</td><td>quarter turn back</td></tr></table></div>
-<div class="w" data-w="t-ladder"><div class="wt">Apply T again and again to (|0⟩ + |1⟩)/√2</div></div>
+<div class="w" data-w="t-ladder"><div class="wt">Apply T again and again to (<span class="ket">|0⟩</span> + <span class="ket">|1⟩</span>)/√2</div></div>
 <p class="learn">Phases add when you repeat a gate: S·S = diag(1, i·i) = Z, T·T = S, and T⁸ = diag(1, e<sup>2πi</sup>) = I.</p>
 </section>
 
@@ -125,12 +125,12 @@
 
 <section>
 <h2 id="worked">Worked example</h2>
-<p>Compute e<sup>i3π/4</sup> · e<sup>−iπ/2</sup> two ways, then find T⁵ applied to |1⟩.</p>
+<p>Compute e<sup>i3π/4</sup> · e<sup>−iπ/2</sup> two ways, then find T⁵ applied to <span class="ket">|1⟩</span>.</p>
 <div class="reveal">
 <div class="s"><span class="lab">Angles</span>3π/4 − π/2 = 3π/4 − 2π/4 = π/4, so the product is e<sup>iπ/4</sup> = (1 + i)/√2.</div>
 <div class="s"><span class="lab">Long way</span>e<sup>i3π/4</sup> = (−1 + i)/√2 and e<sup>−iπ/2</sup> = −i. Product: (−1 + i)(−i)/√2 = (i − i²)/√2 = (1 + i)/√2 ✓</div>
-<div class="s"><span class="lab">T⁵|1⟩</span>Each T multiplies the |1⟩ amplitude by e<sup>iπ/4</sup>, so five of them give e<sup>i5π/4</sup>|1⟩ = −(1 + i)/√2 · |1⟩.</div>
-<div class="s"><span class="lab">Does that matter?</span>Alone, no: e<sup>i5π/4</sup>|1⟩ is |1⟩ with a global phase. Inside a superposition, yes: T⁵ sends |+⟩ to (|0⟩ + e<sup>i5π/4</sup>|1⟩)/√2, five eighths of the way round the equator.</div>
+<div class="s"><span class="lab">T⁵<span class="ket">|1⟩</span></span>Each T multiplies the <span class="ket">|1⟩</span> amplitude by e<sup>iπ/4</sup>, so five of them give e<sup>i5π/4</sup><span class="ket">|1⟩</span> = −(1 + i)/√2 · <span class="ket">|1⟩</span>.</div>
+<div class="s"><span class="lab">Does that matter?</span>Alone, no: e<sup>i5π/4</sup><span class="ket">|1⟩</span> is <span class="ket">|1⟩</span> with a global phase. Inside a superposition, yes: T⁵ sends <span class="ket">|+⟩</span> to (<span class="ket">|0⟩</span> + e<sup>i5π/4</sup><span class="ket">|1⟩</span>)/√2, five eighths of the way round the equator.</div>
 </div>
 </section>
 

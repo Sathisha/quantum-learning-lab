@@ -432,36 +432,184 @@
 "slug": "qubits-and-measurement",
 "part": "C",
 "folder": "10-qubits-and-measurement",
-"title": "qubits and measurement",
-"lede": "",
-"cards": []
+"title": "Qubits and measurement",
+"lede": "A qubit holds two complex amplitudes, but reading it gives one bit. Measurement is a random question with odds set by the state, and asking it changes the state. This page builds the qubit, the ket and bra notation, and the Born rule in any basis.",
+"cards": [
+[
+"Probabilities for (1 − 2i)/3 |0⟩ + (2/3)|1⟩?",
+"5/9 and 4/9"
+],
+[
+"What happens to the state after measuring outcome 1?",
+"It becomes |1⟩; measuring again gives 1."
+],
+[
+"Bra of (1, i)/√2?",
+"(1, −i)/√2 as a row"
+],
+[
+"Born rule in any basis?",
+"P(x) = |⟨x|ψ⟩|²"
+],
+[
+"How do you measure in the ± basis on hardware?",
+"Apply H, then measure 0/1."
+],
+[
+"How do you measure in the ±i basis?",
+"Apply S†, then H, then measure."
+],
+[
+"Is |+⟩ the same as a fair coin?",
+"No: H|+⟩ = |0⟩ every time; a coin cannot be un-flipped."
+],
+[
+"P(+) for 0.6|0⟩ + 0.8|1⟩?",
+"(0.6 + 0.8)²/2 = 0.98"
+]
+]
 },
 {
 "n": "11",
 "slug": "bloch-sphere",
 "part": "C",
 "folder": "11-bloch-sphere",
-"title": "bloch sphere",
-"lede": "",
-"cards": []
+"title": "The Bloch sphere: every qubit is a point on a ball",
+"lede": "Two complex amplitudes look like four numbers, but two of them never matter. What is left is two angles, and two angles are a point on a sphere: latitude sets the odds, longitude is the phase. This one picture makes gates, bases and measurement visible.",
+"cards": [
+[
+"Where is |1⟩ on the Bloch sphere?",
+"The south pole (θ = π)"
+],
+[
+"Where is |−i⟩?",
+"On the −y axis (θ = π/2, φ = 3π/2)"
+],
+[
+"How many real numbers fix a qubit state?",
+"Two angles, θ and φ"
+],
+[
+"What does latitude control?",
+"The 0/1 probabilities: P(0) = cos²(θ/2)"
+],
+[
+"What does longitude control?",
+"The relative phase φ"
+],
+[
+"Why θ/2 in the formula?",
+"So that opposite points are orthogonal states."
+],
+[
+"Overlap of states with Bloch vectors n and m?",
+"(1 + n·m)/2"
+],
+[
+"Bloch vector of (|0⟩ + i|1⟩)/√2?",
+"(0, 1, 0)"
+],
+[
+"Is the inside of the ball used for pure states?",
+"No: pure states are on the surface. (The inside holds mixed, noisy states.)"
+]
+]
 },
 {
 "n": "12",
 "slug": "gates",
 "part": "C",
 "folder": "12-gates",
-"title": "gates",
-"lede": "",
-"cards": []
+"title": "Gates: turning the Bloch sphere",
+"lede": "A one-qubit gate is a 2 × 2 unitary matrix, and every one of them turns the Bloch sphere about some axis. X, Y and Z are half turns; S and T are quarter and eighth turns; H swaps the x and z axes. Learn to see each gate as a turn and circuits become pictures.",
+"cards": [
+[
+"X|0⟩ = ?",
+"|1⟩"
+],
+[
+"Z|+⟩ = ?",
+"|−⟩"
+],
+[
+"H|1⟩ = ?",
+"|−⟩ = (|0⟩ − |1⟩)/√2"
+],
+[
+"S|+⟩ = ?",
+"|+i⟩"
+],
+[
+"T² = ?",
+"S"
+],
+[
+"XY = ?",
+"iZ"
+],
+[
+"HXH = ?",
+"Z"
+],
+[
+"Turn and axis of H?",
+"180° about (x + z)/√2"
+],
+[
+"Ry(θ)|0⟩ = ?",
+"cos(θ/2)|0⟩ + sin(θ/2)|1⟩"
+],
+[
+"Native one-qubit gates on IBM chips?",
+"Rz, SX and X"
+],
+[
+"Is Ry(π/2) the same gate as H?",
+"No: they agree on |0⟩ but differ on |1⟩ by a sign."
+]
+]
 },
 {
 "n": "13",
 "slug": "one-qubit-big-picture",
 "part": "C",
 "folder": "13-one-qubit-big-picture",
-"title": "one qubit big picture",
-"lede": "",
-"cards": []
+"title": "One qubit, the whole picture",
+"lede": "States, bases, measurements, gates, eigenvectors and phases are not separate topics. On the Bloch sphere they are one geometry: points, diameters, shadows and turns. This page joins them into a single dictionary and proves each entry in one line, so you can move freely between the picture and the algebra.",
+"cards": [
+[
+"Picture of an orthonormal basis?",
+"A diameter of the Bloch sphere"
+],
+[
+"Picture of measurement probability?",
+"The shadow on the diameter: (1 + n·m)/2"
+],
+[
+"Picture of a gate's eigenvectors?",
+"The ends of its rotation axis"
+],
+[
+"What does the eigenvalue phase difference tell you?",
+"How far the gate turns the sphere"
+],
+[
+"H X H = ?",
+"Z"
+],
+[
+"S X S† = ?",
+"Y"
+],
+[
+"Axis of the gate n·σ (with n a unit vector)?",
+"n, turn 180°"
+],
+[
+"Why does conjugation keep eigenvalues?",
+"VUV†(V|v⟩) = λ V|v⟩: same λ, moved eigenvector."
+]
+]
 },
 {
 "n": "14",

@@ -35,7 +35,7 @@
 <p>Every colour on your screen is a mix of three ingredients: red, green and blue light. "Orange" is roughly 1.0 red + 0.55 green + 0 blue.</p>
 <p>Those three numbers are the colour's <b>coordinates</b>. Red, green and blue are a <b>basis</b>: you can make every colour, and no ingredient is a mix of the others. Printers use a different basis (cyan, magenta, yellow) for the same colours, so the same colour gets different coordinates.</p>
 <div class="w" data-w="rgb"><div class="wt">A colour as a combination</div></div>
-<p>Quantum states work the same way. |0⟩ and |1⟩ are the ingredients, and a state α|0⟩ + β|1⟩ says how much of each, except that the amounts are complex numbers.</p>
+<p>Quantum states work the same way. <span class="ket">|0⟩</span> and <span class="ket">|1⟩</span> are the ingredients, and a state α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span> says how much of each, except that the amounts are complex numbers.</p>
 </section>
 
 <section>
@@ -91,7 +91,7 @@
 <div class="s"><span class="lab">Top and bottom entries</span>α + β = 2 + i and α − β = 1.</div>
 <div class="s"><span class="lab">Add, then subtract</span>2α = 3 + i, so α = (3 + i)/2. 2β = 1 + i, so β = (1 + i)/2.</div>
 <div class="s"><span class="lab">Check</span>(3 + i)/2·(1, 1) + (1 + i)/2·(1, −1) = ((3 + i + 1 + i)/2, (3 + i − 1 − i)/2) = (2 + i, 1) ✓</div>
-<div class="s"><span class="lab">Read it</span>Same vector, two descriptions: (2 + i, 1) in the standard basis, ((3 + i)/2, (1 + i)/2) in this one. Divided by √2, b₁ and b₂ are |+⟩ and |−⟩: these are the amounts you would see in the ± measurement (page 10).</div>
+<div class="s"><span class="lab">Read it</span>Same vector, two descriptions: (2 + i, 1) in the standard basis, ((3 + i)/2, (1 + i)/2) in this one. Divided by √2, b₁ and b₂ are <span class="ket">|+⟩</span> and <span class="ket">|−⟩</span>: these are the amounts you would see in the ± measurement (page 10).</div>
 </div>
 </section>
 
@@ -101,7 +101,7 @@
 <div class="card app"><span class="ico">🎨</span><h3>Colour</h3><p>Screens use the RGB basis, printers CMY(K), video files YCbCr (brightness plus two colour differences). Converting between them is a change of basis, a 3 × 3 matrix.</p></div>
 <div class="card app"><span class="ico">🧠</span><h3>Embeddings in AI</h3><p>A language model turns each word or document into a vector with hundreds of coordinates. "king − man + woman ≈ queen" is a linear combination. Search and RAG find vectors near your question's vector.</p></div>
 <div class="card app"><span class="ico">🎵</span><h3>Sound</h3><p>A recorded sound is a long vector of samples. An equaliser rewrites it in a basis of pure tones (frequencies), scales some coordinates, and converts back.</p></div>
-<div class="card app"><span class="ico">⚛️</span><h3>Quantum states</h3><p>Every state of n qubits is a combination of the 2ⁿ basis states |00…0⟩ to |11…1⟩. A quantum computer works on all 2ⁿ coordinates at once, which is why classical simulation gets hard.</p></div>
+<div class="card app"><span class="ico">⚛️</span><h3>Quantum states</h3><p>Every state of n qubits is a combination of the 2ⁿ basis states <span class="ket">|00…0⟩</span> to <span class="ket">|11…1⟩</span>. A quantum computer works on all 2ⁿ coordinates at once, which is why classical simulation gets hard.</p></div>
 </div>
 </section>
 

@@ -32,7 +32,7 @@
 </aside>
 <nav class="toc learn" aria-label="On this page"><ol><li><a href="#rule">The one rule behind everything</a></li><li><a href="#table">The translation table</a></li><li><a href="#worked">Worked example: are these two vectors perpendicular?</a></li><li><a href="#notations">Three notations, one set of objects</a></li><li><a href="#counting">Counting traps: 1-based or 0-based, left or right</a></li><li><a href="#conventions">Convention clashes between books</a></li><li><a href="#uses">Where the conjugate does real work</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Check it in code</a></li></ol></nav>
 <section class="hook">
-<p>A real bug: a program decided that the states (|0⟩ + i|1⟩)/√2 and (|0⟩ − i|1⟩)/√2 were <i>the same</i>, with overlap 1. On the Bloch sphere they sit at opposite poles. They should have overlap 0.</p>
+<p>A real bug: a program decided that the states (<span class="ket">|0⟩</span> + i<span class="ket">|1⟩</span>)/√2 and (<span class="ket">|0⟩</span> − i<span class="ket">|1⟩</span>)/√2 were <i>the same</i>, with overlap 1. On the Bloch sphere they sit at opposite poles. They should have overlap 0.</p>
 <p>The cause was one missing conjugate: the code used <code>u @ v</code> where it needed <code>np.vdot(u, v)</code>. Here is the trap, side by side. Pick two states:</p>
 <div class="w" data-w="tester"><div class="wt">Real habit versus complex rule</div></div>
 <p>Real-number habits are silent as long as every number is real. The moment an i appears, they start giving wrong answers. This page lists every habit that changes.</p>
@@ -56,7 +56,7 @@
 <tr><td>swapping the two</td><td>u·v = v·u</td><td>⟨v, u⟩ = conj⟨u, v⟩</td><td>same size, opposite phase</td></tr>
 <tr><td>pulling out a number</td><td>(αu)·v = α(u·v)</td><td>⟨αu, v⟩ = ᾱ⟨u, v⟩, ⟨u, αv⟩ = α⟨u, v⟩</td><td>leaving the first slot conjugates it</td></tr>
 <tr><td>flip a matrix</td><td>Aᵀ</td><td>A† = (Ā)ᵀ</td><td>Y† = Y although Yᵀ = −Y</td></tr>
-<tr><td>row version of a vector</td><td>uᵀ</td><td>u† = ⟨u| (a "bra")</td><td>⟨+i| = (1, −i)/√2</td></tr>
+<tr><td>row version of a vector</td><td>uᵀ</td><td>u† = <span class="ket">⟨u|</span> (a "bra")</td><td><span class="ket">⟨+i|</span> = (1, −i)/√2</td></tr>
 <tr><td>reversing a product</td><td>(AB)ᵀ = BᵀAᵀ</td><td>(AB)† = B†A†</td><td>"socks and shoes" in both worlds</td></tr>
 <tr><td>self-mirror matrices</td><td>symmetric, A = Aᵀ</td><td>Hermitian, A = A†</td><td>[[5, 2−i], [2+i, −1]] is Hermitian</td></tr>
 <tr><td>length-keeping matrices</td><td>orthogonal, QᵀQ = I</td><td>unitary, U†U = I</td><td>S = diag(1, i) is unitary, not orthogonal</td></tr>
@@ -76,7 +76,7 @@
 <div class="s"><span class="lab">Length of v</span>|1|² + |−1 + i|² = 1 + 2 = 3, so 1 after dividing by 3 ✓.</div>
 <div class="s"><span class="lab">Real habit (no conjugate)</span>(1 + i)·1 + 1·(−1 + i) = 1 + i − 1 + i = 2i, then /3: overlap 2i/3, size 2/3. "Not orthogonal."</div>
 <div class="s"><span class="lab">Complex rule (conjugate the first)</span>conj(1 + i)·1 + conj(1)·(−1 + i) = (1 − i) + (−1 + i) = 0. <b>Orthogonal.</b></div>
-<div class="s"><span class="lab">Why the habit went unnoticed until now</span>For |0⟩, |1⟩, |+⟩ and |−⟩ all entries are real, and conjugating a real number does nothing. The mistake only shows once an i appears.</div>
+<div class="s"><span class="lab">Why the habit went unnoticed until now</span>For <span class="ket">|0⟩</span>, <span class="ket">|1⟩</span>, <span class="ket">|+⟩</span> and <span class="ket">|−⟩</span> all entries are real, and conjugating a real number does nothing. The mistake only shows once an i appears.</div>
 </div>
 </section>
 
@@ -85,17 +85,17 @@
 <p class="learn">Linear-algebra books write bold vectors, quantum books write kets, code writes NumPy. They are the same objects:</p>
 <div class="tablewrap"><table>
 <tr><th>Object</th><th>Linear algebra</th><th>Dirac</th><th>NumPy</th></tr>
-<tr><td>standard basis</td><td>e₁, e₂</td><td>|0⟩, |1⟩</td><td><code>[1,0]</code>, <code>[0,1]</code></td></tr>
-<tr><td>Hadamard basis</td><td>h₊, h₋ = (1, ±1)/√2</td><td>|+⟩, |−⟩</td><td><code>np.array([1,±1])/np.sqrt(2)</code></td></tr>
-<tr><td>circular basis</td><td>c₊, c₋ = (1, ±i)/√2</td><td>|+i⟩, |−i⟩</td><td><code>np.array([1,±1j])/np.sqrt(2)</code></td></tr>
-<tr><td>a column vector</td><td>v</td><td>|v⟩ (ket)</td><td><code>v</code></td></tr>
-<tr><td>its conjugate row</td><td>v†</td><td>⟨v| (bra)</td><td><code>v.conj()</code></td></tr>
-<tr><td>inner product</td><td>⟨u, v⟩</td><td>⟨u|v⟩</td><td><code>np.vdot(u, v)</code></td></tr>
-<tr><td>length</td><td>‖v‖</td><td>√⟨v|v⟩</td><td><code>np.linalg.norm(v)</code></td></tr>
-<tr><td>outer product</td><td>u v†</td><td>|u⟩⟨v|</td><td><code>np.outer(u, v.conj())</code></td></tr>
+<tr><td>standard basis</td><td>e₁, e₂</td><td><span class="ket">|0⟩</span>, <span class="ket">|1⟩</span></td><td><code>[1,0]</code>, <code>[0,1]</code></td></tr>
+<tr><td>Hadamard basis</td><td>h₊, h₋ = (1, ±1)/√2</td><td><span class="ket">|+⟩</span>, <span class="ket">|−⟩</span></td><td><code>np.array([1,±1])/np.sqrt(2)</code></td></tr>
+<tr><td>circular basis</td><td>c₊, c₋ = (1, ±i)/√2</td><td><span class="ket">|+i⟩</span>, <span class="ket">|−i⟩</span></td><td><code>np.array([1,±1j])/np.sqrt(2)</code></td></tr>
+<tr><td>a column vector</td><td>v</td><td><span class="ket">|v⟩</span> (ket)</td><td><code>v</code></td></tr>
+<tr><td>its conjugate row</td><td>v†</td><td><span class="ket">⟨v|</span> (bra)</td><td><code>v.conj()</code></td></tr>
+<tr><td>inner product</td><td>⟨u, v⟩</td><td><span class="ket">⟨u|v⟩</span></td><td><code>np.vdot(u, v)</code></td></tr>
+<tr><td>length</td><td>‖v‖</td><td>√<span class="ket">⟨v|v⟩</span></td><td><code>np.linalg.norm(v)</code></td></tr>
+<tr><td>outer product</td><td>u v†</td><td><span class="ket">|u⟩</span><span class="ket">⟨v|</span></td><td><code>np.outer(u, v.conj())</code></td></tr>
 <tr><td>adjoint</td><td>A†</td><td>A†</td><td><code>A.conj().T</code></td></tr>
-<tr><td>matrix entry</td><td>A<sub>ij</sub> = ⟨e<sub>i</sub>, Ae<sub>j</sub>⟩</td><td>⟨i|A|j⟩</td><td><code>A[i, j]</code></td></tr>
-<tr><td>tensor product</td><td>u ⊗ v</td><td>|u⟩|v⟩ = |uv⟩</td><td><code>np.kron(u, v)</code></td></tr>
+<tr><td>matrix entry</td><td>A<sub>ij</sub> = ⟨e<sub>i</sub>, Ae<sub>j</sub>⟩</td><td><span class="ket">⟨i|</span>A<span class="ket">|j⟩</span></td><td><code>A[i, j]</code></td></tr>
+<tr><td>tensor product</td><td>u ⊗ v</td><td><span class="ket">|u⟩</span><span class="ket">|v⟩</span> = <span class="ket">|uv⟩</span></td><td><code>np.kron(u, v)</code></td></tr>
 </table></div>
 <div class="note"><b>NumPy's four "dot" functions, and which one conjugates.</b> <code>np.vdot(u, v)</code> conjugates u: that is ⟨u, v⟩. <code>u @ v</code>, <code>np.dot</code> and <code>np.inner</code> do not. For u = (1, i), <code>u @ u</code> gives 0 while <code>np.vdot(u, u)</code> gives 2. Also: <code>A.T</code> is the transpose, <code>A.conj().T</code> the dagger; <code>z**2</code> is z², <code>abs(z)**2</code> is |z|².</div>
 </section>
@@ -104,11 +104,11 @@
 <h2 id="counting"><span class="step-h"><span class="n">5</span><span>Counting traps: 1-based or 0-based, left or right</span></span></h2>
 <div class="tablewrap"><table>
 <tr><th>Trap</th><th>What to remember</th></tr>
-<tr><td>e₁ = |0⟩</td><td>Linear algebra counts from 1, qubits from 0. e₁ = (1, 0) = |0⟩, e₂ = (0, 1) = |1⟩.</td></tr>
-<tr><td>matrix entries</td><td>A₁₂ (row 1, column 2) in maths is ⟨0|A|1⟩ in Dirac and <code>A[0, 1]</code> in NumPy.</td></tr>
-<tr><td>two-qubit labels</td><td>In |ab⟩ = |a⟩⊗|b⟩ the left label is the first qubit, the top wire of a circuit. In order: |00⟩, |01⟩, |10⟩, |11⟩ = e₁, e₂, e₃, e₄.</td></tr>
+<tr><td>e₁ = <span class="ket">|0⟩</span></td><td>Linear algebra counts from 1, qubits from 0. e₁ = (1, 0) = <span class="ket">|0⟩</span>, e₂ = (0, 1) = <span class="ket">|1⟩</span>.</td></tr>
+<tr><td>matrix entries</td><td>A₁₂ (row 1, column 2) in maths is <span class="ket">⟨0|</span>A<span class="ket">|1⟩</span> in Dirac and <code>A[0, 1]</code> in NumPy.</td></tr>
+<tr><td>two-qubit labels</td><td>In <span class="ket">|ab⟩</span> = <span class="ket">|a⟩</span>⊗<span class="ket">|b⟩</span> the left label is the first qubit, the top wire of a circuit. In order: <span class="ket">|00⟩</span>, <span class="ket">|01⟩</span>, <span class="ket">|10⟩</span>, <span class="ket">|11⟩</span> = e₁, e₂, e₃, e₄.</td></tr>
 <tr><td>Qiskit's printout</td><td>Qiskit prints bit strings the other way round: qubit 0 is the <b>rightmost</b> character.</td></tr>
-<tr><td>"column j"</td><td>Column j of a gate's matrix is where it sends the j-th basis vector: the first column is the image of |0⟩.</td></tr>
+<tr><td>"column j"</td><td>Column j of a gate's matrix is where it sends the j-th basis vector: the first column is the image of <span class="ket">|0⟩</span>.</td></tr>
 </table></div>
 <div class="w" data-w="order"><div class="wt">Same qubits, two ways of writing them</div></div>
 </section>
@@ -118,10 +118,10 @@
 <ul>
 <li><b>Which slot is conjugated.</b> These pages and physics books conjugate the first vector. Many maths books conjugate the second. The two answers are conjugates of each other, so sizes and orthogonality agree; never mix the two in one calculation.</li>
 <li><b>Angles on the Bloch sphere.</b> θ is measured down from the north pole (the z-axis), not up from the x-axis as on the unit circle. φ is measured round the equator, starting from the x-axis.</li>
-<li><b>The half angle.</b> Amplitudes use θ/2: cos(θ/2)|0⟩ + e<sup>iφ</sup>sin(θ/2)|1⟩. Opposite points on the sphere (180° apart) are orthogonal vectors (90° apart).</li>
+<li><b>The half angle.</b> Amplitudes use θ/2: cos(θ/2)<span class="ket">|0⟩</span> + e<sup>iφ</sup>sin(θ/2)<span class="ket">|1⟩</span>. Opposite points on the sphere (180° apart) are orthogonal vectors (90° apart).</li>
 <li><b>i or j.</b> Electrical engineers write j for √−1, and Python writes <code>1j</code>.</li>
 <li><b>"Orthogonal".</b> For vectors it means ⟨u, v⟩ = 0. An "orthogonal matrix" is the real cousin of a unitary one.</li>
-<li><b>ψ versus |ψ⟩.</b> Both name the same state vector; the ket brackets only flag that it is a column you can put a bra in front of.</li>
+<li><b>ψ versus <span class="ket">|ψ⟩</span>.</b> Both name the same state vector; the ket brackets only flag that it is a column you can put a bra in front of.</li>
 </ul>
 </section>
 
@@ -209,7 +209,7 @@ QL.def("order", (h) => {
 });
 })();
 </script>
-<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../07-inner-products-and-bases/"><b>07 · Inner products and orthonormal bases</b><br>Inner products and orthonormal bases, done properly with the conjugate.</a><a href="../08-matrices-and-linear-maps/"><b>08 · Matrices: machines that move vectors</b><br>Adjoint, Hermitian and unitary matrices in full.</a><a href="../10-qubits-and-measurement/"><b>10 · 10-qubits-and-measurement</b><br>Bras and kets: the same objects in Dirac notation.</a></div></section>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../07-inner-products-and-bases/"><b>07 · Inner products and orthonormal bases</b><br>Inner products and orthonormal bases, done properly with the conjugate.</a><a href="../08-matrices-and-linear-maps/"><b>08 · Matrices: machines that move vectors</b><br>Adjoint, Hermitian and unitary matrices in full.</a><a href="../10-qubits-and-measurement/"><b>10 · Qubits and measurement</b><br>Bras and kets: the same objects in Dirac notation.</a></div></section>
 <nav class="pn" aria-label="Previous and next page"><a href="../03-euler-and-phase/"><small>Previous</small>03 e<sup>iθ</sup> and phase: a direction you can multiply</a><a href="../05-probability/" style="text-align:right"><small>Next</small>05 Probability: what measurement gives you</a></nav>
 </main>
 <script type="application/json" id="cards">[["Size squared of a complex number?", "|z|² = z̄z = a² + b²"], ["Complex version of 'symmetric'?", "Hermitian: A = A†"], ["Complex version of 'orthogonal matrix'?", "Unitary: U†U = I"], ["Which slot of ⟨u, v⟩ is conjugated here?", "The first (u)."], ["⟨v, u⟩ in terms of ⟨u, v⟩?", "Its conjugate."], ["Which NumPy function is the inner product?", "np.vdot(u, v)"], ["Qiskit prints '01' for two qubits. What is qubit 0?", "1 (it is the rightmost character)"], ["Bra of (1, −i)/√2?", "(1, +i)/√2 as a row"], ["Is [[0, i], [i, 0]] Hermitian?", "No: its dagger is [[0, −i], [−i, 0]]."]]</script>

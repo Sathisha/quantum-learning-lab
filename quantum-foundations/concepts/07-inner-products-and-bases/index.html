@@ -95,7 +95,7 @@
 <div class="s"><span class="lab">Complex example</span>a₁ = (1, i), a₂ = (0, 1).</div>
 <div class="s"><span class="lab">Step 1</span>‖a₁‖² = 1 + |i|² = 2, so e₁ = (1, i)/√2.</div>
 <div class="s"><span class="lab">Step 2: shadow, with the conjugate</span>⟨e₁, a₂⟩ = conj(i/√2)·1 = −i/√2. Shadow = (−i/√2)(1, i)/√2 = (−i, 1)/2.</div>
-<div class="s"><span class="lab">Step 3: subtract and normalise</span>w = (0, 1) − (−i/2, ½) = (i/2, ½), ‖w‖ = 1/√2, e₂ = (i, 1)/√2 = i·(1, −i)/√2. That is |−i⟩ times a phase: same basis vector.</div>
+<div class="s"><span class="lab">Step 3: subtract and normalise</span>w = (0, 1) − (−i/2, ½) = (i/2, ½), ‖w‖ = 1/√2, e₂ = (i, 1)/√2 = i·(1, −i)/√2. That is <span class="ket">|−i⟩</span> times a phase: same basis vector.</div>
 <div class="s"><span class="lab">What the missing conjugate would do</span>Using (i/√2) instead gives shadow (i, −1)/2 and w = (−i/2, 3/2), which is not perpendicular to e₁. The conjugate is not optional.</div>
 </div>
 </section>
@@ -103,17 +103,17 @@
 <section>
 <h2 id="hadamard"><span class="step-h"><span class="n">7</span><span>The Hadamard basis</span></span></h2>
 <p class="learn">After the standard basis, the one you will meet most (named after Jacques Hadamard, "HAD-a-mar"):</p>
-<div class="key"><div class="formula">h₊ = (1, 1)/√2 = |+⟩ &nbsp;&nbsp; h₋ = (1, −1)/√2 = |−⟩</div></div>
+<div class="key"><div class="formula">h₊ = (1, 1)/√2 = <span class="ket">|+⟩</span> &nbsp;&nbsp; h₋ = (1, −1)/√2 = <span class="ket">|−⟩</span></div></div>
 <p class="learn">Its coordinates are a sum and a difference: for v = (a, b), ⟨h₊, v⟩ = (a + b)/√2 and ⟨h₋, v⟩ = (a − b)/√2. It measures how much the two entries agree and how much they differ. Put h₊ and h₋ in as columns and you get the Hadamard matrix</p>
 <div class="key"><div class="formula">H = <span class="frac"><span>1</span><span>√2</span></span><span class="mat c2"><span>1</span><span>1</span><span>1</span><span>−1</span></span></div></div>
 <p class="learn">H builds the basis (He₁ = h₊, He₂ = h₋) and converts coordinates (H†v = Hv, since H is real and symmetric). It is a <b>reflection</b> in the line at 22.5°, not a 45° rotation: det H = −1, which is why H·H = I.</p>
-<p class="learn"><b>Hadamard twice is interference.</b> H e₁ = (e₁ + e₂)/√2. Apply H again: (h₊ + h₋)/√2 = ½(e₁ + e₂ + e₁ − e₂) = e₁. The two e₂ pieces arrive with +½ and −½ and cancel. A coin that has been flipped cannot be un-flipped; |+⟩ can.</p>
+<p class="learn"><b>Hadamard twice is interference.</b> H e₁ = (e₁ + e₂)/√2. Apply H again: (h₊ + h₋)/√2 = ½(e₁ + e₂ + e₁ − e₂) = e₁. The two e₂ pieces arrive with +½ and −½ and cancel. A coin that has been flipped cannot be un-flipped; <span class="ket">|+⟩</span> can.</p>
 <h3 class="learn">Three bases of ℂ², all mutually unbiased</h3>
 <div class="tablewrap"><table><tr><th>Basis</th><th>Vectors</th><th>Bloch-sphere axis</th></tr>
-<tr><td>standard (Z)</td><td>|0⟩ = (1, 0), |1⟩ = (0, 1)</td><td>z: north and south poles</td></tr>
-<tr><td>Hadamard (X)</td><td>|±⟩ = (1, ±1)/√2</td><td>x</td></tr>
-<tr><td>circular (Y)</td><td>|±i⟩ = (1, ±i)/√2</td><td>y</td></tr></table></div>
-<p class="learn">Every overlap between vectors of two different bases has size squared ½: for example |⟨+|+i⟩|² = |(1 + i)/2|² = ½. Knowing a state is |0⟩ tells you nothing about a ± measurement. Bases like this are <b>mutually unbiased</b>, which is the security idea behind the BB84 key-exchange protocol.</p>
+<tr><td>standard (Z)</td><td><span class="ket">|0⟩</span> = (1, 0), <span class="ket">|1⟩</span> = (0, 1)</td><td>z: north and south poles</td></tr>
+<tr><td>Hadamard (X)</td><td><span class="ket">|±⟩</span> = (1, ±1)/√2</td><td>x</td></tr>
+<tr><td>circular (Y)</td><td><span class="ket">|±i⟩</span> = (1, ±i)/√2</td><td>y</td></tr></table></div>
+<p class="learn">Every overlap between vectors of two different bases has size squared ½: for example |<span class="ket">⟨+|+i⟩</span>|² = |(1 + i)/2|² = ½. Knowing a state is <span class="ket">|0⟩</span> tells you nothing about a ± measurement. Bases like this are <b>mutually unbiased</b>, which is the security idea behind the BB84 key-exchange protocol.</p>
 </section>
 
 <section>
@@ -238,7 +238,7 @@ QL.def("gram", (h) => {
 });
 })();
 </script>
-<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../08-matrices-and-linear-maps/"><b>08 · Matrices: machines that move vectors</b><br>Matrices: unitaries are the length-keeping maps between orthonormal bases.</a><a href="../10-qubits-and-measurement/"><b>10 · 10-qubits-and-measurement</b><br>Measuring a qubit in any basis: probability = |⟨e, ψ⟩|².</a><a href="../13-one-qubit-big-picture/"><b>13 · 13-one-qubit-big-picture</b><br>Bases are diameters of the Bloch sphere.</a></div></section>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../08-matrices-and-linear-maps/"><b>08 · Matrices: machines that move vectors</b><br>Matrices: unitaries are the length-keeping maps between orthonormal bases.</a><a href="../10-qubits-and-measurement/"><b>10 · Qubits and measurement</b><br>Measuring a qubit in any basis: probability = |⟨e, ψ⟩|².</a><a href="../13-one-qubit-big-picture/"><b>13 · 13-one-qubit-big-picture</b><br>Bases are diameters of the Bloch sphere.</a></div></section>
 <nav class="pn" aria-label="Previous and next page"><a href="../06-vector-spaces/"><small>Previous</small>06 Vector spaces: mixing ingredients</a><a href="../08-matrices-and-linear-maps/" style="text-align:right"><small>Next</small>08 Matrices: machines that move vectors</a></nav>
 </main>
 <script type="application/json" id="cards">[["Length of (1, i, 1)?", "√3"], ["What does ⟨e_i, e_j⟩ = δ_ij mean?", "1 if i = j, 0 otherwise: orthonormal."], ["Coordinate of v along unit e_j in an orthonormal basis?", "⟨e_j, v⟩"], ["Parseval?", "‖v‖² = Σ |⟨e_j, v⟩|²"], ["Matrix test for orthonormal columns?", "U†U = I"], ["Projection of v onto unit e?", "⟨e, v⟩ e"], ["Hadamard-basis coordinates of (a, b)?", "(a + b)/√2 and (a − b)/√2"], ["What does 'mutually unbiased' mean?", "Every overlap between the two bases has size squared 1/n."], ["Is H a 45° rotation?", "No, a reflection (det −1), which is why H² = I."]]</script>

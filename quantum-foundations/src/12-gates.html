@@ -1,0 +1,200 @@
+<!--meta
+{"title":"Gates: turning the Bloch sphere",
+"lede":"A one-qubit gate is a 2 × 2 unitary matrix, and every one of them turns the Bloch sphere about some axis. X, Y and Z are half turns; S and T are quarter and eighth turns; H swaps the x and z axes. Learn to see each gate as a turn and circuits become pictures.",
+"revise":{"points":[
+"Gates are linear, unitary (U†U = I) and reversible. Column j is where |j⟩ goes.",
+"X = [[0,1],[1,0]] bit flip, 180° about x. Z = diag(1, −1) phase flip, 180° about z. Y = [[0, −i],[i, 0]], 180° about y.",
+"H = (1/√2)[[1,1],[1,−1]]: 180° about the axis half-way between x and z. H|0⟩ = |+⟩, H|1⟩ = |−⟩, H² = I.",
+"S = diag(1, i) (90° about z), T = diag(1, e^{iπ/4}) (45°). S² = Z, T² = S. S⁻¹ = S†.",
+"Paulis: X² = Y² = Z² = I, XY = iZ (and cyclic), different Paulis anticommute.",
+"HZH = X and HXH = Z: conjugating by H swaps the x and z axes.",
+"Rx, Ry, Rz(θ) = e^{−iθσ/2} turn by θ. Every one-qubit gate is e^{iα}·(a turn by some angle about some axis).",
+"Two gates are the same if their matrices agree up to ONE global phase; agreeing on one input proves nothing."],
+"formulas":[["H = <span class='frac'><span>1</span><span>√2</span></span>[[1, 1], [1, −1]]","h is one over root two, one one, one minus one"],["R<sub>x</sub>(θ) = cos(θ/2) I − i sin(θ/2) X","R x of theta, the turn by theta about x"],["U = e<sup>iα</sup> R<sub>n</sub>(θ)","every one-qubit gate is a global phase times a turn"],["H Z H = X","Hadamard conjugation swaps Z and X"]]},
+"cards":[["X|0⟩ = ?","|1⟩"],["Z|+⟩ = ?","|−⟩"],["H|1⟩ = ?","|−⟩ = (|0⟩ − |1⟩)/√2"],["S|+⟩ = ?","|+i⟩"],["T² = ?","S"],["XY = ?","iZ"],["HXH = ?","Z"],["Turn and axis of H?","180° about (x + z)/√2"],["Ry(θ)|0⟩ = ?","cos(θ/2)|0⟩ + sin(θ/2)|1⟩"],["Native one-qubit gates on IBM chips?","Rz, SX and X"],["Is Ry(π/2) the same gate as H?","No: they agree on |0⟩ but differ on |1⟩ by a sign."]],
+"next":[["13","How eigenvectors, axes, bases and gates fit together."],["16","Two-qubit gates: CNOT, CZ, controlled-U."],["19","Building every gate from a small set (ZYZ, Clifford + T)."]]}
+-->
+<section class="hook">
+<p>A Rubik's cube has a handful of moves, and every scramble is a sequence of them. Do "right face, then top face" and you get a different cube from "top, then right". Order matters, and every move can be undone.</p>
+<p>Quantum gates are the moves of a qubit. Each one turns the Bloch sphere, every one can be undone, and the order matters. Tap gates and watch the arrow move:</p>
+<div class="w wide" data-w="playground"><div class="wt">Gate playground</div></div>
+</section>
+
+<section>
+<h2 id="rules"><span class="step-h"><span class="n">1</span>Three rules every gate obeys</span></h2>
+<div class="grid2">
+<div class="card"><h3>Linear</h3><p>U(α|0⟩ + β|1⟩) = αU|0⟩ + βU|1⟩. So a gate is a matrix, and column j is where |j⟩ goes (page 08).</p></div>
+<div class="card"><h3>Unitary</h3><p>U†U = I: lengths stay 1, so probabilities still add to 1 after the gate.</p></div>
+<div class="card"><h3>Reversible</h3><p>U⁻¹ = U†. Every gate can be undone. Measurement cannot, which is why it is not a gate.</p></div>
+</div>
+</section>
+
+<section>
+<h2 id="basic"><span class="step-h"><span class="n">2</span>X, Z and H: half turns</span></h2>
+<div class="tablewrap"><table><tr><th>Gate</th><th>Matrix</th><th>What it does</th><th>On the sphere</th></tr>
+<tr><td>X</td><td>[[0, 1], [1, 0]]</td><td>|0⟩ ↔ |1⟩, the bit flip (quantum NOT)</td><td>180° about x</td></tr>
+<tr><td>Z</td><td>[[1, 0], [0, −1]]</td><td>|1⟩ → −|1⟩, the phase flip; |+⟩ ↔ |−⟩</td><td>180° about z</td></tr>
+<tr><td>Y</td><td>[[0, −i], [i, 0]]</td><td>|0⟩ → i|1⟩, |1⟩ → −i|0⟩</td><td>180° about y</td></tr>
+<tr><td>H</td><td>(1/√2)[[1, 1], [1, −1]]</td><td>|0⟩ → |+⟩, |1⟩ → |−⟩ and back</td><td>180° about (x + z)/√2</td></tr></table></div>
+<p class="learn">Read a matrix as instructions using outer products (page 08): X = |0⟩⟨1| + |1⟩⟨0| says "send 1 to 0 and 0 to 1"; Z = |0⟩⟨0| − |1⟩⟨1| says "keep 0, put a minus on 1".</p>
+<p class="learn"><b>H twice is interference.</b> H|0⟩ = |+⟩, then H|+⟩ = (H|0⟩ + H|1⟩)/√2 = ½(|0⟩ + |1⟩ + |0⟩ − |1⟩) = |0⟩. The two |1⟩ paths arrive with opposite signs and cancel. On the sphere it is simply two half turns about the same axis.</p>
+</section>
+
+<section>
+<h2 id="rotations"><span class="step-h"><span class="n">3</span>Gates are rotations: the axis is the eigenvectors</span></h2>
+<p class="learn">A turn of the sphere leaves exactly two points where they are: the two ends of its axis. Those are the gate's eigenvectors (page 09). The angle of the turn is the difference between the phases of the two eigenvalues. This animation walks through the standard gates:</p>
+<div class="w wide" data-w="rotations-anim"><div class="wt">Gates are rotations of the sphere</div></div>
+</section>
+
+<section>
+<h2 id="phase"><span class="step-h"><span class="n">4</span>S and T: quarter and eighth turns about z</span></h2>
+<p class="learn">The phase gates of page 03 leave |0⟩ alone and multiply the |1⟩ amplitude by a phase. On the sphere that turns the equator:</p>
+<div class="key"><div class="formula">S = diag(1, i): 90° about z &nbsp;&nbsp; T = diag(1, e<sup>iπ/4</sup>): 45° about z</div></div>
+<p class="learn">S|+⟩ = (|0⟩ + i|1⟩)/√2 = |+i⟩: a quarter of the way round the equator. Two S's make a Z (90° + 90° = 180°), two T's make an S. To undo S you need S† = diag(1, −i), a quarter turn back; applying S again would give Z instead. T is also called the "π/8 gate" because T = e<sup>iπ/8</sup>·diag(e<sup>−iπ/8</sup>, e<sup>iπ/8</sup>).</p>
+</section>
+
+<section>
+<h2 id="pauli"><span class="step-h"><span class="n">5</span>The Pauli algebra, and why order matters</span></h2>
+<div class="key"><div class="formula">X² = Y² = Z² = I &nbsp;&nbsp; XY = iZ, &nbsp;YZ = iX, &nbsp;ZX = iY</div><div class="formula">XY = −YX, &nbsp;YZ = −ZY, &nbsp;ZX = −XZ</div><p class="say">each Pauli squares to the identity; two different Paulis multiply to i times the third, and anticommute</p></div>
+<p class="learn">Order matters even for simple gates. H then S sends |0⟩ to |+i⟩ (on the equator). S then H sends |0⟩ to |+⟩ (S does nothing to |0⟩). Different states, same two gates.</p>
+<h3 class="learn">Conjugation: HZH = X</h3>
+<p class="learn">H swaps the x and z axes of the sphere. So "H, then a turn about z, then H again" is a turn about x: HZH = X, and likewise HXH = Z, while HYH = −Y. Algebraically: Z = |0⟩⟨0| − |1⟩⟨1|, so HZH = H|0⟩⟨0|H − H|1⟩⟨1|H = |+⟩⟨+| − |−⟩⟨−| = X. Conjugating moves the axis and keeps the angle (page 13).</p>
+</section>
+
+<section>
+<h2 id="anyangle"><span class="step-h"><span class="n">6</span>Rotation gates: any angle, any axis</span></h2>
+<p class="learn">X, Y and Z are half turns. The rotation gates turn by any angle θ. They are matrix exponentials (page 09): because X² = I, the series for e<sup>−iθX/2</sup> collapses to a cos part and a sin part.</p>
+<div class="key"><div class="formula">R<sub>x</sub>(θ) = e<sup>−iθX/2</sup> = cos(θ/2) I − i sin(θ/2) X &nbsp;(same for y, z)</div>
+<div class="formula">R<sub>y</sub>(θ) = [[cos θ/2, −sin θ/2], [sin θ/2, cos θ/2]] &nbsp;&nbsp; R<sub>z</sub>(φ) = diag(e<sup>−iφ/2</sup>, e<sup>iφ/2</sup>)</div></div>
+<p class="learn">The θ/2 is there because the sphere angle is twice the angle inside the ket (page 11). A useful consequence: R<sub>y</sub>(θ)|0⟩ = cos(θ/2)|0⟩ + sin(θ/2)|1⟩ reaches every state with real amplitudes.</p>
+<p class="learn"><b>Every one-qubit gate is a rotation:</b> U = e<sup>iα</sup>R<sub>n</sub>(θ), a global phase times a turn by θ about some axis n. Page 19 shows how to build any of them from R<sub>z</sub>, R<sub>y</sub>, R<sub>z</sub>.</p>
+<h3 class="learn">Same gate, up to a global phase?</h3>
+<p class="learn">R<sub>z</sub>(π/2) = e<sup>−iπ/4</sup>S: the same gate as S. R<sub>x</sub>(π) = −iX: the same as X. But R<sub>y</sub>(π/2) is <b>not</b> H, although both send |0⟩ to |+⟩: on |1⟩ they give −|−⟩ and +|−⟩, a <i>relative</i> sign. <b>Agreeing on one input proves nothing</b>; compare whole matrices, allowing one overall phase (Qiskit's <code>Operator.equiv</code> does exactly this).</p>
+<div class="w" data-w="equiv"><div class="wt">Are these the same gate?</div></div>
+</section>
+
+<section>
+<h2 id="list"><span class="step-h"><span class="n">7</span>The complete one-qubit gate list</span></h2>
+<div class="tablewrap"><table><tr><th>Gate</th><th>Matrix</th><th>On the sphere</th><th>Qiskit</th></tr>
+<tr><td>I</td><td>[[1, 0], [0, 1]]</td><td>nothing</td><td><code>id</code></td></tr>
+<tr><td>X, Y, Z</td><td>Paulis</td><td>180° about x, y, z</td><td><code>x y z</code></td></tr>
+<tr><td>H</td><td>(1/√2)[[1, 1], [1, −1]]</td><td>180° about (x + z)/√2</td><td><code>h</code></td></tr>
+<tr><td>S, S†</td><td>diag(1, ±i)</td><td>±90° about z</td><td><code>s sdg</code></td></tr>
+<tr><td>T, T†</td><td>diag(1, e<sup>±iπ/4</sup>)</td><td>±45° about z</td><td><code>t tdg</code></td></tr>
+<tr><td>SX = √X</td><td>½[[1 + i, 1 − i], [1 − i, 1 + i]]</td><td>90° about x (SX·SX = X)</td><td><code>sx</code></td></tr>
+<tr><td>P(φ)</td><td>diag(1, e<sup>iφ</sup>)</td><td>φ about z</td><td><code>p</code></td></tr>
+<tr><td>R<sub>x</sub>, R<sub>y</sub>, R<sub>z</sub></td><td>e<sup>−iθσ/2</sup></td><td>θ about x, y, z</td><td><code>rx ry rz</code></td></tr>
+<tr><td>U(θ, φ, λ)</td><td>[[cos θ/2, −e<sup>iλ</sup>sin θ/2], [e<sup>iφ</sup>sin θ/2, e<sup>i(φ+λ)</sup>cos θ/2]]</td><td>any turn</td><td><code>u</code></td></tr></table></div>
+<p class="learn">U(θ, φ, λ)|0⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup>sin(θ/2)|1⟩: its first column is exactly the Bloch point (θ, φ). For example X = U(π, 0, π), H = U(π/2, 0, π), R<sub>y</sub>(θ) = U(θ, 0, 0). IBM's chips have no H: their native one-qubit gates are R<sub>z</sub> (done for free in software), SX and X, so a transpiled H appears as rz, sx, rz.</p>
+</section>
+
+<section>
+<h2 id="worked">Worked example: H, T, H</h2>
+<p>Apply H, then T, then H to |0⟩. Where does it land, and what is P(0)?</p>
+<div class="reveal">
+<div class="s"><span class="lab">H</span>H|0⟩ = |+⟩ = (|0⟩ + |1⟩)/√2: the arrow moves to +x.</div>
+<div class="s"><span class="lab">T</span>T|+⟩ = (|0⟩ + e<sup>iπ/4</sup>|1⟩)/√2: 45° round the equator.</div>
+<div class="s"><span class="lab">H again, by linearity</span>½[(|0⟩ + |1⟩) + e<sup>iπ/4</sup>(|0⟩ − |1⟩)] = ½[(1 + e<sup>iπ/4</sup>)|0⟩ + (1 − e<sup>iπ/4</sup>)|1⟩]</div>
+<div class="s"><span class="lab">P(0)</span>|1 + e<sup>iπ/4</sup>|²/4 = (2 + 2cos 45°)/4 = (1 + 0.707)/2 ≈ 0.854 (page 02's interference formula).</div>
+<div class="s"><span class="lab">The picture</span>H swaps x and z, so H·T·H is a 45° turn about x (up to a global phase). Starting at the north pole, a 45° tip gives P(0) = cos²(22.5°) ≈ 0.854 ✓. Try it in the playground.</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where gates come from</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">📡</span><h3>Microwave pulses</h3><p>On superconducting chips an X gate is a microwave pulse about 30 nanoseconds long; a half-length pulse is SX. The pulse's phase chooses the axis, which is why Rz costs nothing: software just shifts the phase of later pulses.</p></div>
+<div class="card app"><span class="ico">🔦</span><h3>Lasers on trapped ions</h3><p>For an ion qubit, a laser pulse of the right colour and length performs the rotation. Pulse length sets the angle, laser phase sets the axis.</p></div>
+<div class="card app"><span class="ico">🕶️</span><h3>Wave plates in optics</h3><p>A half-wave plate turns a photon's polarisation like an X or H gate; a quarter-wave plate acts like S. Optical quantum computers are built from these.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3>MRI pulse sequences</h3><p>A 90° or 180° radio pulse in MRI is literally R<sub>x</sub>(π/2) or R<sub>x</sub>(π) applied to billions of nuclear spins at once.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Writing the matrix of a circuit left to right. "H then S" is S·H.</span></div>
+<div class="trap"><span class="x">✗</span><span>Undoing S with S. You need S†.</span></div>
+<div class="trap"><span class="x">✗</span><span>Calling two gates equal because they agree on |0⟩.</span></div>
+<div class="trap"><span class="x">✗</span><span>Forgetting the θ/2 in R<sub>x</sub>, R<sub>y</sub>, R<sub>z</sub>: R<sub>x</sub>(π) is a half turn, not a quarter.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking Z "does nothing" because it leaves 0/1 probabilities unchanged. It turns |+⟩ into |−⟩.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"What is Z|−⟩?","opts":["|−⟩","|+⟩","−|−⟩","|1⟩"],"a":1,"why":"Z(|0⟩ − |1⟩)/√2 = (|0⟩ + |1⟩)/√2 = |+⟩. A half turn about z swaps +x and −x.","hint":"Z flips the sign of |1⟩."},
+{"lvl":"Warm-up","q":"Which gate sequence takes |0⟩ to |−i⟩?","opts":["H then S","H then S†","S then H","X then S"],"a":1,"why":"H gives |+⟩ on +x; S† turns 90° back about z, to −y, which is |−i⟩.","hint":"Get to the equator first, then turn."},
+{"lvl":"Core","q":"YZ = ?","opts":["iX","−iX","X","−X"],"a":0,"why":"XY = iZ, YZ = iX, ZX = iY in cyclic order.","hint":"Cyclic order X → Y → Z → X."},
+{"lvl":"Core","q":"Ry(π/3)|0⟩: what is P(1)?","num":0.25,"tol":0.001,"why":"Ry(θ)|0⟩ = cos(θ/2)|0⟩ + sin(θ/2)|1⟩, so P(1) = sin²(30°) = ¼.","hint":"θ/2 = 30°."},
+{"lvl":"Core","q":"Are S·H and H·S the same gate?","opts":["Yes","No","Only up to a global phase","Only on |0⟩"],"a":1,"why":"S·H|0⟩ = |+i⟩ but H·S|0⟩ = |+⟩. Different on one input is enough to be different gates.","hint":"Try both on |0⟩."},
+{"lvl":"Stretch","q":"How many T gates, applied to |+⟩, bring it to |−⟩?","num":4,"tol":0,"why":"Each T is 45° about z; |+⟩ to |−⟩ is 180°: four T's (T⁴ = Z).","hint":"180° ÷ 45°."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in code</h2>
+<pre>import numpy as np
+H = np.array([[1, 1], [1, -1]])/np.sqrt(2); T = np.diag([1, np.exp(1j*np.pi/4)])
+X = np.array([[0, 1], [1, 0]]); Y = np.array([[0, -1j], [1j, 0]]); Z = np.diag([1, -1])
+print(np.allclose(X @ Y, 1j*Z), np.allclose(H @ Z @ H, X))     # True True
+psi = H @ T @ H @ np.array([1, 0]); print(abs(psi[0])**2)       # 0.854
+Rx = lambda t: np.cos(t/2)*np.eye(2) - 1j*np.sin(t/2)*X
+M = H @ T @ H; ph = M[0, 0]/Rx(np.pi/4)[0, 0]
+print(np.allclose(M, ph*Rx(np.pi/4)))                            # True: HTH is Rx(pi/4) up to phase</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, rad, deg, C} = QL;
+const r2 = Math.SQRT1_2;
+const MATS = {X: [[0, 0], [1, 0], [1, 0], [0, 0]], Y: [[0, 0], [0, -1], [0, 1], [0, 0]], Z: [[1, 0], [0, 0], [0, 0], [-1, 0]], H: [[r2, 0], [r2, 0], [r2, 0], [-r2, 0]], S: [[1, 0], [0, 0], [0, 0], [0, 1]], Sdg: [[1, 0], [0, 0], [0, 0], [0, -1]], T: [[1, 0], [0, 0], [0, 0], [r2, r2]], Tdg: [[1, 0], [0, 0], [0, 0], [r2, -r2]], SX: [[0.5, 0.5], [0.5, -0.5], [0.5, -0.5], [0.5, 0.5]]};
+const AX = Object.assign({}, QL.gateAxis, {Y: [[0, 1, 0], Math.PI]});
+const app = (m, s) => [C.add(C.mul(m[0], s[0]), C.mul(m[1], s[1])), C.add(C.mul(m[2], s[0]), C.mul(m[3], s[1]))];
+const mm = (a, b) => [C.add(C.mul(a[0], b[0]), C.mul(a[1], b[2])), C.add(C.mul(a[0], b[1]), C.mul(a[1], b[3])), C.add(C.mul(a[2], b[0]), C.mul(a[3], b[2])), C.add(C.mul(a[2], b[1]), C.mul(a[3], b[3]))];
+const rot = (ax, t) => { const c = Math.cos(t / 2), s = Math.sin(t / 2); if (ax === "x") return [[c, 0], [0, -s], [0, -s], [c, 0]]; if (ax === "y") return [[c, 0], [-s, 0], [s, 0], [c, 0]]; return [C.exp(-t / 2), [0, 0], [0, 0], C.exp(t / 2)]; };
+QL.def("playground", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap); const L = el("div"), R = el("div"); wrap.append(L, R);
+  const b = new QL.Bloch(L, {size: 330}); const bars = el("div"), out = el("div", {class: "readout"}), hist = el("div", {class: "readout"}); R.append(bars, out, hist);
+  let st = [[1, 0], [0, 0]], seq = [], busy = false, theta = Math.PI / 3;
+  const show = () => { b.setVec(QL.stateToBloch(st[0], st[1])); QL.ampBars(bars, st, {labels: ["|0⟩", "|1⟩"], max: 1, small: true}); out.innerHTML = `state = (${QL.cnice(st[0], 3)})|0⟩ + (${QL.cnice(st[1], 3)})|1⟩<br>P(0) = ${num(C.abs(st[0]) ** 2, 3)}`; hist.innerHTML = seq.length ? "circuit: |0⟩ → " + seq.join(" → ") + "<br>matrix: " + seq.slice().reverse().join("·") + " (first gate on the right)" : "circuit: |0⟩"; };
+  const apply = async (name, m, axis, ang) => { if (busy) return; busy = true; await b.rotate(axis, ang, 900); st = app(m, st); seq.push(name); b.axis = axis; show(); busy = false; };
+  const row = el("div", {class: "row"});
+  ["H", "X", "Y", "Z", "S", "Sdg", "T", "Tdg", "SX"].forEach((g) => row.append(el("button", {class: "btn", onclick: () => apply(g === "Sdg" ? "S†" : g === "Tdg" ? "T†" : g, MATS[g], AX[g][0], AX[g][1])}, g === "Sdg" ? "S†" : g === "Tdg" ? "T†" : g === "SX" ? "√X" : g)));
+  const ts = el("input", {type: "range", min: -180, max: 180, value: 60}), tl = el("output"); ts.oninput = () => { theta = rad(+ts.value); tl.textContent = ts.value + "°"; }; tl.textContent = "60°";
+  const rrow = el("div", {class: "row"}); ["x", "y", "z"].forEach((a) => rrow.append(el("button", {class: "btn", onclick: () => apply(`R${a}(${Math.round(deg(theta))}°)`, rot(a, theta), {x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1]}[a], theta)}, "R" + a)));
+  L.append(row, el("label", {}, "angle", ts, tl), rrow, el("button", {class: "btn", onclick: () => { st = [[1, 0], [0, 0]]; seq = []; b.trail = []; b.axis = null; show(); }}, "Reset to |0⟩"));
+  L.style.cssText = "display:flex;flex-direction:column;gap:8px";
+  h.append(el("p", {class: "cap"}, "The amber line is the axis of the last gate. Try H, S, H; then reset and try S, H: same gates, different order. Try H, T, H for the worked example below."));
+  show();
+});
+QL.def("rotations-anim", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap); const L = el("div"), R = el("div", {class: "readout", style: "align-self:center"}); wrap.append(L, R);
+  const b = new QL.Bloch(L, {size: 320}); const v0 = [Math.sin(rad(55)) * Math.cos(rad(25)), Math.sin(rad(55)) * Math.sin(rad(25)), Math.cos(rad(55))];
+  const scene = (name, mat, axis, ang, eig, extra) => ({cap: `<b>${name}</b>: turn ${Math.round(deg(ang))}° about ${extra}.`, dur: 3400, show: async (tok, an) => {
+    b.trail = []; b.setVec(v0); b.axis = axis; b.extra = [{v: axis, c: "--prob"}, {v: axis.map((c) => -c), c: "--prob"}];
+    R.innerHTML = `<b>${name}</b> = ${mat}<br>eigenvectors: ${eig}<br>axis: ${extra} &nbsp; turn: ${Math.round(deg(ang))}°<br><span class="probc">green dots: on the axis, they do not move</span>`;
+    if (an) await b.rotate(axis, ang, 1700, tok); else b.setVec(QL.Bloch.rot(v0, axis, ang)); }});
+  new QL.Stepper(h, [
+    {cap: "A gate turns the whole sphere. Its eigenvectors are the two ends of the axis: they stay put (up to a phase). The angle of the turn is the phase between its two eigenvalues.", show: () => { b.trail = []; b.axis = null; b.extra = []; b.setVec(v0); R.innerHTML = "The blue arrow is a test state. Watch where each gate sends it."; }},
+    scene("X", "[[0, 1], [1, 0]]", [1, 0, 0], Math.PI, "|+⟩ (λ = +1), |−⟩ (λ = −1)", "the x-axis"),
+    scene("Z", "[[1, 0], [0, −1]]", [0, 0, 1], Math.PI, "|0⟩ (λ = +1), |1⟩ (λ = −1)", "the z-axis"),
+    scene("H", "(1/√2)[[1, 1], [1, −1]]", [r2, 0, r2], Math.PI, "(cos π/8, sin π/8) (λ = +1), the perpendicular one (λ = −1)", "the line half-way between x and z"),
+    scene("S", "diag(1, i)", [0, 0, 1], Math.PI / 2, "|0⟩ (λ = 1), |1⟩ (λ = i)", "the z-axis"),
+    scene("T", "diag(1, e^{iπ/4})", [0, 0, 1], Math.PI / 4, "|0⟩ (λ = 1), |1⟩ (λ = e^{iπ/4})", "the z-axis"),
+    {cap: "<b>HZH = X.</b> H swaps the z and x axes. So H, then a half turn about z, then H again, is a half turn about x. Conjugating moves the axis and keeps the angle.", dur: 4800, show: async (tok, an) => { b.trail = []; b.extra = []; b.setVec(v0); R.innerHTML = "H · Z · H: the z-axis is carried to x, turned about, and carried back."; if (!an) { b.setVec(QL.Bloch.rot(v0, [1, 0, 0], Math.PI)); return; }
+      await b.rotate([r2, 0, r2], Math.PI, 1100, tok); if (tok.cancelled) return; await b.rotate([0, 0, 1], Math.PI, 1100, tok); if (tok.cancelled) return; await b.rotate([r2, 0, r2], Math.PI, 1100, tok); b.axis = [1, 0, 0]; b.draw(); R.innerHTML += "<br><b>Same end point as X alone.</b>"; }},
+  ], {dur: 3400});
+});
+QL.def("equiv", (h) => {
+  const G = {"H": MATS.H, "X·Ry(π/2)": mm(MATS.X, rot("y", Math.PI / 2)), "Ry(π/2)": rot("y", Math.PI / 2), "S": MATS.S, "Rz(π/2)": rot("z", Math.PI / 2), "X": MATS.X, "Rx(π)": rot("x", Math.PI), "H·Z·H": mm(MATS.H, mm(MATS.Z, MATS.H)), "SX·SX": mm(MATS.SX, MATS.SX), "T·T": mm(MATS.T, MATS.T), "Z": MATS.Z, "H·S·H": mm(MATS.H, mm(MATS.S, MATS.H)), "SX": MATS.SX};
+  const mk = (v) => { const s = el("select", {class: "btn"}); Object.keys(G).forEach((k) => s.append(el("option", {value: k, selected: k === v || null}, k))); return s; };
+  const a = mk("H"), b = mk("Ry(π/2)"), out = el("div", {class: "readout"});
+  const fmt = (m) => `[[${QL.cnice(m[0], 2)}, ${QL.cnice(m[1], 2)}], [${QL.cnice(m[2], 2)}, ${QL.cnice(m[3], 2)}]]`;
+  const upd = () => { const A = G[a.value], B = G[b.value]; let k = 0; for (let i = 0; i < 4; i++) if (C.abs(B[i]) > C.abs(B[k])) k = i; const ph = C.div(A[k], B[k]);
+    const same = Math.abs(C.abs(ph) - 1) < 1e-9 && A.every((x, i) => C.abs(C.sub(x, C.mul(ph, B[i]))) < 1e-9); const exact = A.every((x, i) => C.abs(C.sub(x, B[i])) < 1e-9);
+    const on0 = C.abs(C.sub(app(A, [[1, 0], [0, 0]])[0], C.mul(ph, app(B, [[1, 0], [0, 0]])[0]))) < 1e-9 && C.abs(C.sub(app(A, [[1, 0], [0, 0]])[1], C.mul(ph, app(B, [[1, 0], [0, 0]])[1]))) < 1e-9;
+    out.innerHTML = `${a.value} = ${fmt(A)}<br>${b.value} = ${fmt(B)}<br>` + (exact ? "<b class='probc'>Exactly the same matrix.</b>" : same ? `<b class='probc'>The same gate</b>: equal up to the global phase ${QL.cnice(ph, 3)}.` : `<b class='minus'>Different gates.</b>` + (on0 ? " (They agree on |0⟩, which proves nothing.)" : "")); };
+  a.onchange = b.onchange = upd; h.append(el("div", {class: "row"}, a, "vs", b), out); upd();
+});
+})();
+</script>

@@ -42,14 +42,14 @@
 <h2 id="multiply"><span class="step-h"><span class="n">1</span><span>Matrix times vector: row times column</span></span></h2>
 <p class="learn">Entry i of A·v is row i of A times the column v: multiply in pairs and add. You can only do this when A has as many columns as v has entries; an m × n matrix (m rows, n columns) turns an n-vector into an m-vector.</p>
 <div class="key"><div class="formula"><span class="mat c2"><span>a</span><span>b</span><span>c</span><span>d</span></span><span class="mat c1"><span>x</span><span>y</span></span> = <span class="mat c1"><span>ax + by</span><span>cx + dy</span></span></div><p class="say">first row times the column, then second row times the column</p></div>
-<p class="learn">The same rule read the other way is more useful: A·v = x·(first column) + y·(second column). So <b>column j of A is where the j-th basis vector goes</b>: Ae₁ is the first column, Ae₂ the second. That is the fastest way to write down any gate (page 12): ask where |0⟩ and |1⟩ go, and write the answers as columns.</p>
+<p class="learn">The same rule read the other way is more useful: A·v = x·(first column) + y·(second column). So <b>column j of A is where the j-th basis vector goes</b>: Ae₁ is the first column, Ae₂ the second. That is the fastest way to write down any gate (page 12): ask where <span class="ket">|0⟩</span> and <span class="ket">|1⟩</span> go, and write the answers as columns.</p>
 <p class="learn">Three special moves: the <b>identity</b> I (1s on the diagonal) changes nothing; the <b>transpose</b> Aᵀ turns rows into columns; the <b>dagger</b> A† is the transpose with every entry conjugated (page 04).</p>
 </section>
 
 <section>
 <h2 id="linear"><span class="step-h"><span class="n">2</span><span>Linear maps: why a matrix is enough</span></span></h2>
 <p class="learn">A map T is <b>linear</b> if T(u + v) = T(u) + T(v) and T(αv) = αT(v): adding and scaling commute with the map. Then T is completely fixed by what it does to the basis vectors, because every v is a combination of them. Write those images as columns, and you have T's matrix.</p>
-<p class="learn"><b>Quantum link:</b> linearity is why a gate applied to a superposition acts on each term separately. H(α|0⟩ + β|1⟩) = αH|0⟩ + βH|1⟩.</p>
+<p class="learn"><b>Quantum link:</b> linearity is why a gate applied to a superposition acts on each term separately. H(α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span>) = αH<span class="ket">|0⟩</span> + βH<span class="ket">|1⟩</span>.</p>
 <div class="grid2 learn">
 <div class="card"><h3>Not linear: shifting</h3><p>T(v) = v + (1, 0). T(0) = (1, 0) ≠ 0, and every linear map sends 0 to 0.</p></div>
 <div class="card"><h3>Not linear: length</h3><p>T(v) = ‖v‖. ‖v + (−v)‖ = 0, but ‖v‖ + ‖−v‖ = 2‖v‖.</p></div>
@@ -80,9 +80,9 @@
 <section>
 <h2 id="outer"><span class="step-h"><span class="n">5</span><span>Entries as inner products, and outer products</span></span></h2>
 <p class="learn">Entry (i, j) of A is "row i, column j", which is the i-th coordinate of Ae<sub>j</sub>:</p>
-<div class="key"><div class="formula">A<sub>ij</sub> = ⟨e<sub>i</sub>, A e<sub>j</sub>⟩ &nbsp;&nbsp; (Dirac: ⟨i|A|j⟩)</div></div>
+<div class="key"><div class="formula">A<sub>ij</sub> = ⟨e<sub>i</sub>, A e<sub>j</sub>⟩ &nbsp;&nbsp; (Dirac: <span class="ket">⟨i|</span>A<span class="ket">|j⟩</span>)</div></div>
 <p class="learn">A column times a row is a whole matrix, the <b>outer product</b> u v†. For example (1, 0)ᵀ(0, 1) = [[0, 1], [0, 0]]. Its action is easy to read: (u v†)w = ⟨v, w⟩u, "measure how much w points along v, then output that much u". Every matrix is a sum of these:</p>
-<div class="key"><div class="formula">A = Σ<sub>i,j</sub> A<sub>ij</sub> e<sub>i</sub>e<sub>j</sub>† &nbsp;&nbsp; X = e₁e₂† + e₂e₁† = |0⟩⟨1| + |1⟩⟨0|</div><p class="say">X is "zero ket one bra plus one ket zero bra": send one to zero and zero to one</p></div>
+<div class="key"><div class="formula">A = Σ<sub>i,j</sub> A<sub>ij</sub> e<sub>i</sub>e<sub>j</sub>† &nbsp;&nbsp; X = e₁e₂† + e₂e₁† = <span class="ket">|0⟩</span><span class="ket">⟨1|</span> + <span class="ket">|1⟩</span><span class="ket">⟨0|</span></div><p class="say">X is "zero ket one bra plus one ket zero bra": send one to zero and zero to one</p></div>
 <p class="learn">A <b>projector</b> onto a unit vector e is P = e e†. It flattens every vector onto e's line: Pv = ⟨e, v⟩e. Projecting twice changes nothing, so P² = P. Projectors are the matrices of measurement (page 10).</p>
 </section>
 
@@ -109,7 +109,7 @@
 <h2 id="basischange"><span class="step-h"><span class="n">8</span><span>Same map, different basis</span></span></h2>
 <p class="learn">A matrix is a map written in a particular basis. Put a new orthonormal basis in as the columns of U. Then U† converts standard coordinates into new ones, U converts back, and the same map in the new basis is</p>
 <div class="key"><div class="formula">[A]<sub>new</sub> = U† A U</div><p class="say">convert in, apply A, convert out</p></div>
-<p class="learn">Example: X written in the Hadamard basis (U = H) is H X H = Z. In the ± basis, X just puts a minus sign on |−⟩: it is a phase flip there. Finding the basis in which a matrix becomes diagonal is the subject of page 09.</p>
+<p class="learn">Example: X written in the Hadamard basis (U = H) is H X H = Z. In the ± basis, X just puts a minus sign on <span class="ket">|−⟩</span>: it is a phase flip there. Finding the basis in which a matrix becomes diagonal is the subject of page 09.</p>
 <p class="learn">Which matrices commute with X? Writing M = [[a, b], [c, d]]: MX swaps M's columns, XM swaps its rows; they are equal exactly when M = aI + bX. Commuting with X means "diagonal in X's own basis".</p>
 </section>
 

@@ -79,13 +79,13 @@
 <p class="learn">A handful of angles appear again and again. There is a trick for the first five: the sines are √0/2, √1/2, √2/2, √3/2, √4/2, which is 0, ½, 0.707, 0.866, 1. The cosines are the same list read backwards.</p>
 <div class="tablewrap"><table>
 <tr><th>θ</th><th>degrees</th><th>cos θ</th><th>sin θ</th><th>Where you meet it later</th></tr>
-<tr><td>0</td><td>0°</td><td>1</td><td>0</td><td>|0⟩, the north pole of the Bloch sphere</td></tr>
+<tr><td>0</td><td>0°</td><td>1</td><td>0</td><td><span class="ket">|0⟩</span>, the north pole of the Bloch sphere</td></tr>
 <tr><td>π/8</td><td>22.5°</td><td>≈ 0.924</td><td>≈ 0.383</td><td>The mirror line of the Hadamard gate</td></tr>
 <tr><td>π/6</td><td>30°</td><td>√3/2 ≈ 0.866</td><td>½</td><td>Cube roots of unity, 120° steps</td></tr>
-<tr><td>π/4</td><td>45°</td><td>1/√2 ≈ 0.707</td><td>1/√2</td><td>The 1/√2 in |+⟩ and in H</td></tr>
+<tr><td>π/4</td><td>45°</td><td>1/√2 ≈ 0.707</td><td>1/√2</td><td>The 1/√2 in <span class="ket">|+⟩</span> and in H</td></tr>
 <tr><td>π/3</td><td>60°</td><td>½</td><td>√3/2</td><td>Hexagons, sixth roots of unity</td></tr>
 <tr><td>π/2</td><td>90°</td><td>0</td><td>1</td><td>e<sup>iπ/2</sup> = i; the equator of the sphere</td></tr>
-<tr><td>π</td><td>180°</td><td>−1</td><td>0</td><td>e<sup>iπ</sup> = −1; |1⟩; the Z gate</td></tr>
+<tr><td>π</td><td>180°</td><td>−1</td><td>0</td><td>e<sup>iπ</sup> = −1; <span class="ket">|1⟩</span>; the Z gate</td></tr>
 <tr><td>3π/2</td><td>270°</td><td>0</td><td>−1</td><td>e<sup>i3π/2</sup> = −i</td></tr>
 </table></div>
 <p class="learn">√2/2 and 1/√2 are the same number: multiply top and bottom of 1/√2 by √2. Both spellings are common.</p>
@@ -125,7 +125,7 @@
 <h2 id="half"><span class="step-h"><span class="n">7</span><span>The half-angle formulas, and why the Bloch sphere loves them</span></span></h2>
 <p class="learn">Solve the two forms of cos 2a for cos²a and sin²a, then rename 2a as θ:</p>
 <div class="key"><div class="formula">cos²(θ/2) = <span class="frac"><span>1 + cos θ</span><span>2</span></span> &nbsp;&nbsp; sin²(θ/2) = <span class="frac"><span>1 − cos θ</span><span>2</span></span></div><p class="say">cos squared of half theta is one plus cos theta, over two</p></div>
-<p class="learn">Here is why that matters. A qubit tilted by θ from the north pole is cos(θ/2)|0⟩ + e<sup>iφ</sup>sin(θ/2)|1⟩ (page 11). The chance of reading 0 is the square of the first amplitude, and the half-angle formula turns it into something you can read off the height z = cos θ of the point:</p>
+<p class="learn">Here is why that matters. A qubit tilted by θ from the north pole is cos(θ/2)<span class="ket">|0⟩</span> + e<sup>iφ</sup>sin(θ/2)<span class="ket">|1⟩</span> (page 11). The chance of reading 0 is the square of the first amplitude, and the half-angle formula turns it into something you can read off the height z = cos θ of the point:</p>
 <div class="key"><div class="formula">P(0) = cos²(θ/2) = (1 + z)/2 &nbsp;&nbsp; P(1) = (1 − z)/2</div></div>
 <div class="w" data-w="half-angle"><div class="wt">Tilt the arrow: height in, probability out</div></div>
 </section>
@@ -168,7 +168,7 @@
 <div class="trap"><span class="x">✗</span><span>Reading sin²θ as sin(θ²). It means (sin θ)².</span></div>
 <div class="trap"><span class="x">✗</span><span>Reading sin⁻¹x as 1/sin x. sin⁻¹ is the inverse function (arcsin: "which angle has this sine?"). 1/sin x is a different thing.</span></div>
 <div class="trap"><span class="x">✗</span><span>Splitting sums: sin(a + b) ≠ sin a + sin b, and cos 2a ≠ 2 cos a.</span></div>
-<div class="trap"><span class="x">✗</span><span>Dropping the half on the Bloch sphere. The amplitude uses θ/2. Check: |1⟩ is at θ = π and cos(π/2) = 0. ✓</span></div>
+<div class="trap"><span class="x">✗</span><span>Dropping the half on the Bloch sphere. The amplitude uses θ/2. Check: <span class="ket">|1⟩</span> is at θ = π and cos(π/2) = 0. ✓</span></div>
 </section>
 
 <section>

@@ -89,6 +89,17 @@ def strip_tags(s):
     return html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
 
 
+KET = re.compile(r"(⟨[^⟨⟩|<>\n]{1,14}\|[^⟨⟩|<>\n]{1,14}⟩|⟨[^⟨⟩|<>\n]{1,14}\||\|[^⟨⟩|<>\n ]{1,14}⟩)")
+
+
+def nowrap_kets(body):
+    """Keep |0⟩, ⟨+i| and ⟨φ|ψ⟩ on one line (outside scripts and tags)."""
+    parts = re.split(r"(<script.*?</script>)", body, flags=re.S)
+    for k in range(0, len(parts), 2):
+        parts[k] = re.sub(r">([^<]+)<", lambda m: ">" + KET.sub(r'<span class="ket">\1</span>', m.group(1)) + "<", parts[k])
+    return "".join(parts)
+
+
 def build(num, metas):
     meta, body = read_src(num)
     n, slug, part, _ = BY_NUM[num]
@@ -96,6 +107,7 @@ def build(num, metas):
     prev_ = ORDER[idx - 1] if idx else None
     next_ = ORDER[idx + 1] if idx + 1 < len(ORDER) else None
     title = meta["title"]
+    body = nowrap_kets(body)
     for h2 in re.findall(r"<h2[^>]*>.*?</h2>", body, re.S):
         if h2.count("<span") != h2.count("</span>"):
             raise SystemExit(f"{num}: unbalanced span in heading: {h2[:90]}")

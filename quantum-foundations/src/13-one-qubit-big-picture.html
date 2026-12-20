@@ -1,0 +1,169 @@
+<!--meta
+{"title":"One qubit, the whole picture",
+"lede":"States, bases, measurements, gates, eigenvectors and phases are not separate topics. On the Bloch sphere they are one geometry: points, diameters, shadows and turns. This page joins them into a single dictionary and proves each entry in one line, so you can move freely between the picture and the algebra.",
+"revise":{"points":[
+"State = point on the sphere. Orthogonal states = opposite points (that is why θ/2).",
+"Orthonormal basis = diameter = a possible measurement. P(x) = |⟨x|ψ⟩|² = (1 + n·m)/2: the shadow on the diameter.",
+"Gate = turn of the sphere. U = e^{iα}R<sub>n</sub>(θ).",
+"Eigenvectors of a gate = the two ends of its axis. Eigenvalue phases differ by the turn angle θ.",
+"Conjugation VUV† turns the axis by V and keeps the angle: HZH = X, SXS† = Y.",
+"Hermitian 2 × 2 matrices with eigenvalues ±1 (like n·σ) are measurements along diameter n."],
+"formulas":[["U = e<sup>iα</sup>(cos(θ/2) I − i sin(θ/2) n·σ)","any one-qubit gate: a global phase times a turn by theta about n"],["eigenvalues e<sup>iα</sup>e<sup>∓iθ/2</sup>","their phases differ by theta"],["V R<sub>n</sub>(θ) V† = R<sub>Vn</sub>(θ)","conjugating moves the axis, keeps the angle"]]},
+"cards":[["Picture of an orthonormal basis?","A diameter of the Bloch sphere"],["Picture of measurement probability?","The shadow on the diameter: (1 + n·m)/2"],["Picture of a gate's eigenvectors?","The ends of its rotation axis"],["What does the eigenvalue phase difference tell you?","How far the gate turns the sphere"],["H X H = ?","Z"],["S X S† = ?","Y"],["Axis of the gate n·σ (with n a unit vector)?","n, turn 180°"],["Why does conjugation keep eigenvalues?","VUV†(V|v⟩) = λ V|v⟩: same λ, moved eigenvector."]],
+"next":[["14","Two qubits: the sphere picture breaks, and tensor products take over."],["19","Every turn from three: the ZYZ decomposition."],["23","Phase estimation reads the eigenvalue phase of a gate."]]}
+-->
+<section class="hook">
+<p>A language learner gets fluent when they stop translating word by word and start thinking in the new language. One qubit has two languages: pictures (arrows, diameters, turns) and symbols (kets, matrices, eigenvalues).</p>
+<p>This page is the dictionary between them. Pick a gate and a state below: everything on the page is happening in that one picture at once.</p>
+<div class="w wide" data-w="explorer"><div class="wt">One sphere, every idea</div></div>
+</section>
+
+<section>
+<h2 id="dictionary"><span class="step-h"><span class="n">1</span>The dictionary</span></h2>
+<div class="tablewrap"><table><tr><th>Picture</th><th>Symbol</th><th>One-line reason</th></tr>
+<tr><td>an arrow on the sphere</td><td>cos(θ/2)|0⟩ + e<sup>iφ</sup>sin(θ/2)|1⟩</td><td>4 real numbers − normalisation − global phase = 2 angles (page 11)</td></tr>
+<tr><td>opposite points</td><td>orthogonal vectors, ⟨ψ|ψ<sup>⊥</sup>⟩ = 0</td><td>γ apart on the sphere ⇒ overlap cos²(γ/2); γ = 180° gives 0</td></tr>
+<tr><td>a diameter</td><td>an orthonormal basis = a measurement</td><td>two opposite points are an orthonormal pair</td></tr>
+<tr><td>the shadow on the diameter</td><td>P(x) = |⟨x|ψ⟩|² = (1 + n·m)/2</td><td>the half-angle formula (page 01)</td></tr>
+<tr><td>a turn that can be undone</td><td>a unitary U, U†U = I</td><td>unitaries keep inner products, so they keep angles on the sphere</td></tr>
+<tr><td>the axis a gate leaves alone</td><td>its eigenvectors, U|v⟩ = λ|v⟩</td><td>a phase λ does not move the point</td></tr>
+<tr><td>how far it turns</td><td>the phase between its eigenvalues</td><td>section 3 below</td></tr>
+<tr><td>moving a gate's axis</td><td>conjugation VUV†</td><td>section 4 below</td></tr>
+<tr><td>two wires</td><td>the tensor product ⊗</td><td>no longer one arrow per qubit (page 14)</td></tr></table></div>
+</section>
+
+<section>
+<h2 id="state-basis"><span class="step-h"><span class="n">2</span>States, bases and shadows</span></h2>
+<p class="learn">Two Bloch arrows n and m an angle γ apart have overlap |⟨χ|ψ⟩|² = cos²(γ/2) = (1 + cos γ)/2 = (1 + n·m)/2. Three consequences follow at once:</p>
+<ul class="learn">
+<li>γ = 180° gives 0: <b>opposite points are orthogonal</b>, so every diameter is an orthonormal basis.</li>
+<li>A measurement along diameter m gives "+" with probability (1 + n·m)/2: <b>the shadow</b> of the state on the diameter, rescaled from [−1, 1] to [0, 1].</li>
+<li>The three axes are perpendicular, so a state on one axis gives ½ along the others: the Z, X and Y bases are <b>mutually unbiased</b>.</li>
+</ul>
+<p class="learn">The matrix that "asks the question along m" is n·σ = m<sub>x</sub>X + m<sub>y</sub>Y + m<sub>z</sub>Z. It is Hermitian, its eigenvalues are ±1, and its eigenvectors are the two ends of the diameter. Its expected value in state ψ is ⟨ψ|m·σ|ψ⟩ = n·m: the shadow itself.</p>
+</section>
+
+<section>
+<h2 id="eigen-angle"><span class="step-h"><span class="n">3</span>A gate's eigenvectors are its axis, its eigenvalues its angle</span></h2>
+<p class="learn">Every one-qubit gate can be written</p>
+<div class="key"><div class="formula">U = e<sup>iα</sup>(cos(θ/2) I − i sin(θ/2) n·σ)</div></div>
+<p class="learn">n·σ has eigenvalues +1 and −1, on the two ends of the n diameter. Put each into U:</p>
+<div class="reveal">
+<div class="s"><span class="lab">On the +n end</span>U|+n⟩ = e<sup>iα</sup>(cos(θ/2) − i sin(θ/2))|+n⟩ = e<sup>iα</sup>e<sup>−iθ/2</sup>|+n⟩</div>
+<div class="s"><span class="lab">On the −n end</span>U|−n⟩ = e<sup>iα</sup>(cos(θ/2) + i sin(θ/2))|−n⟩ = e<sup>iα</sup>e<sup>+iθ/2</sup>|−n⟩</div>
+<div class="s"><span class="lab">Read it</span>Both ends are eigenvectors (they only pick up a phase, so the points do not move): they are the axis. The two eigenvalue angles differ by exactly θ: the turn angle. The common factor e<sup>iα</sup> is the global phase.</div>
+<div class="s"><span class="lab">Check with S</span>S = diag(1, i): eigenvectors |0⟩, |1⟩ (the z-axis), eigenvalue angles 0 and 90°: a 90° turn about z ✓.</div>
+<div class="s"><span class="lab">Check with H</span>H has eigenvalues +1 and −1 (angles 0 and 180°): a half turn. Its +1 eigenvector points at 22.5° in the real plane, which is 45° on the sphere: the axis half-way between x and z ✓ (page 09).</div>
+</div>
+</section>
+
+<section>
+<h2 id="conjugation"><span class="step-h"><span class="n">4</span>Conjugation moves the axis</span></h2>
+<p class="learn">If U|v⟩ = λ|v⟩, then (VUV†)(V|v⟩) = VU|v⟩ = λV|v⟩. So VUV† has the <b>same eigenvalues</b> (same angle) on <b>moved eigenvectors</b> (V turns the axis). In pictures: carry the axis with V, turn about it, carry back.</p>
+<div class="w wide" data-w="conj"><div class="wt">Move a gate's axis with V</div></div>
+<div class="tablewrap learn"><table><tr><th>V</th><th>VXV†</th><th>VYV†</th><th>VZV†</th><th>Why</th></tr>
+<tr><td>H</td><td>Z</td><td>−Y</td><td>X</td><td>H swaps x and z and flips y</td></tr>
+<tr><td>S</td><td>Y</td><td>−X</td><td>Z</td><td>S turns x to y about z</td></tr>
+<tr><td>X</td><td>X</td><td>−Y</td><td>−Z</td><td>a half turn about x flips y and z</td></tr></table></div>
+<p class="learn">This is why HZH = X needs no matrix multiplication at all: H carries z to x.</p>
+</section>
+
+<section>
+<h2 id="films"><span class="step-h"><span class="n">5</span>Watch the four short films</span></h2>
+<p class="learn">These four films show the main pictures in motion. Interactive versions you can step through and change are on pages 10 (measurement), 11 (bases are diameters), 12 (gates are rotations) and 15 (entanglement).</p>
+<div class="grid2">
+<figure class="card" style="margin:0"><video controls playsinline preload="none" poster="../../videos/bases-are-diameters.jpg" style="width:100%;border-radius:8px;background:#0f141b"><source src="../../videos/bases-are-diameters.mp4" type="video/mp4"></video><figcaption>Bases are diameters: why θ/2, the Z, X and Y bases (39 s)</figcaption></figure>
+<figure class="card" style="margin:0"><video controls playsinline preload="none" poster="../../videos/gates-are-rotations.jpg" style="width:100%;border-radius:8px;background:#0f141b"><source src="../../videos/gates-are-rotations.mp4" type="video/mp4"></video><figcaption>Gates are rotations about their eigenvector axes; HZH = X (51 s)</figcaption></figure>
+<figure class="card" style="margin:0"><video controls playsinline preload="none" poster="../../videos/measurement.jpg" style="width:100%;border-radius:8px;background:#0f141b"><source src="../../videos/measurement.mp4" type="video/mp4"></video><figcaption>Measurement: the shadow on a diameter, shots, collapse (35 s)</figcaption></figure>
+<figure class="card" style="margin:0"><video controls playsinline preload="none" poster="../../videos/entanglement.jpg" style="width:100%;border-radius:8px;background:#0f141b"><source src="../../videos/entanglement.mp4" type="video/mp4"></video><figcaption>Entanglement: building a Bell pair and measuring it (43 s)</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2 id="trace"><span class="step-h"><span class="n">6</span>One trace that uses every idea</span></h2>
+<p>Start at |0⟩. Apply R<sub>y</sub>(3π/4), then S. Then ask: "is the qubit in H's +1 eigenstate?" Do it in pictures, then in symbols.</p>
+<div class="reveal">
+<div class="s"><span class="lab">Picture: R<sub>y</sub>(3π/4)</span>A 135° tip about y: the arrow goes from the north pole to θ = 135°, φ = 0. Bloch vector (sin 135°, 0, cos 135°) = (0.707, 0, −0.707).</div>
+<div class="s"><span class="lab">Picture: S</span>90° about z: x becomes y. New vector n = (0, 0.707, −0.707).</div>
+<div class="s"><span class="lab">Picture: the question</span>H's +1 eigenstate is the +end of its axis, m = (0.707, 0, 0.707). n·m = 0 + 0 − 0.5 = −0.5, so P = (1 − 0.5)/2 = <b>0.25</b>.</div>
+<div class="s"><span class="lab">Symbols: the state</span>R<sub>y</sub>(3π/4)|0⟩ = cos(67.5°)|0⟩ + sin(67.5°)|1⟩ = 0.383|0⟩ + 0.924|1⟩. S multiplies the |1⟩ amplitude by i: 0.383|0⟩ + 0.924i|1⟩.</div>
+<div class="s"><span class="lab">Symbols: the overlap</span>H's +1 eigenvector is (cos 22.5°, sin 22.5°) = (0.924, 0.383). Overlap: 0.924 × 0.383 + 0.383 × 0.924i = 0.354(1 + i).</div>
+<div class="s"><span class="lab">Symbols: the probability</span>|0.354(1 + i)|² = 0.354² × 2 = 0.25 ✓. Same answer, no matrices multiplied in the picture version.</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Why engineers think in this picture</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🎛️</span><h3>Pulse design</h3><p>Control engineers design a pulse by asking "which axis, which angle?", not "which matrix?". Error budgets are quoted as over- or under-rotation angles.</p></div>
+<div class="card app"><span class="ico">🧭</span><h3>Debugging circuits</h3><p>Plotting each qubit's Bloch vector after each gate (Qiskit's <code>plot_bloch_multivector</code>) is the quickest way to spot a wrong gate, as long as the qubits are not entangled.</p></div>
+<div class="card app"><span class="ico">🩻</span><h3>MRI sequences</h3><p>"Spin echo" sequences use exactly the conjugation trick: a 180° pulse in the middle reverses the drift of the spins, so they line up again. The same idea, "dynamical decoupling", protects idle qubits from noise.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Forgetting the halving: 180° on the sphere, 90° between vectors.</span></div>
+<div class="trap"><span class="x">✗</span><span>Reading the turn angle from one eigenvalue alone. Only the difference of the two phases matters; the common part is global phase.</span></div>
+<div class="trap"><span class="x">✗</span><span>Expecting the picture to work for entangled qubits. One qubit of an entangled pair has no arrow on the surface.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"A gate has eigenvalues e^{i0.3} and e^{i1.1}. By how much does it turn the sphere (in radians)?","num":0.8,"tol":0.001,"why":"The turn is the difference of the eigenvalue phases: 1.1 − 0.3 = 0.8 rad.","hint":"Difference of the two angles."},
+{"lvl":"Warm-up","q":"What is S Y S†?","opts":["X","−X","Y","−Y"],"a":1,"why":"S turns the sphere 90° about z, which carries the y-axis to −x. So SYS† = −X.","hint":"Where does the y-axis go after a 90° turn about z?"},
+{"lvl":"Core","q":"A state has Bloch vector (0.8, 0, 0.6). It is measured with the observable Y. What is the expected value?","num":0,"tol":0.001,"why":"The expected value of m·σ is n·m. For Y, m = (0, 1, 0), so n·m = 0.","hint":"Expected value = n·m."},
+{"lvl":"Core","q":"Which matrix measures along the diameter through (0.6, 0, 0.8)?","opts":["0.6X + 0.8Z","0.6Z + 0.8X","0.6X + 0.8Y","X + Z"],"a":0,"why":"m·σ = m_x X + m_y Y + m_z Z = 0.6X + 0.8Z. It is Hermitian with eigenvalues ±1 because m has length 1.","hint":"m·σ."},
+{"lvl":"Stretch","q":"Start at |+⟩, apply T, then measure along H's axis (+end (0.707, 0, 0.707)). What is P(+end)?","num":0.75,"tol":0.002,"why":"T turns |+⟩ by 45° about z: n = (0.707, 0.707, 0). n·m = 0.5, P = (1 + 0.5)/2 = 0.75.","hint":"Turn the Bloch vector first, then use (1 + n·m)/2."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in code</h2>
+<pre>import numpy as np
+X = np.array([[0, 1], [1, 0]]); Y = np.array([[0, -1j], [1j, 0]]); Z = np.diag([1, -1])
+S = np.diag([1, 1j]); H = np.array([[1, 1], [1, -1]])/np.sqrt(2)
+print(np.allclose(S @ Y @ S.conj().T, -X))                 # True
+Ry = lambda t: np.array([[np.cos(t/2), -np.sin(t/2)], [np.sin(t/2), np.cos(t/2)]])
+psi = S @ Ry(3*np.pi/4) @ np.array([1, 0])
+w, V = np.linalg.eigh(H); v_plus = V[:, np.argmax(w)]
+print(abs(np.vdot(v_plus, psi))**2)                          # 0.25</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, rad, deg, C} = QL;
+const r2 = Math.SQRT1_2;
+const GATES = {X: [[1, 0, 0], 180], Y: [[0, 1, 0], 180], Z: [[0, 0, 1], 180], H: [[r2, 0, r2], 180], S: [[0, 0, 1], 90], T: [[0, 0, 1], 45], "√X": [[1, 0, 0], 90], "custom": null};
+QL.def("explorer", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap); const L = el("div"), R = el("div"); wrap.append(L, R);
+  const b = new QL.Bloch(L, {size: 330}); const out = el("div", {class: "readout"}), bars = el("div"); R.append(out, bars);
+  let st = [rad(60), rad(30)], gate = "H", cust = [rad(60), rad(0), 120], meas = [rad(90), 0], applied = false;
+  const axisOf = () => { if (gate !== "custom") return GATES[gate]; const [t, p, a] = cust; return [[Math.sin(t) * Math.cos(p), Math.sin(t) * Math.sin(p), Math.cos(t)], a]; };
+  const upd = () => { const [ax, ang] = axisOf(); let v = [Math.sin(st[0]) * Math.cos(st[1]), Math.sin(st[0]) * Math.sin(st[1]), Math.cos(st[0])]; if (applied) v = QL.Bloch.rot(v, ax, rad(ang));
+    b.trail = []; b.axis = ax; b.setVec(v); const m = [Math.sin(meas[0]) * Math.cos(meas[1]), Math.sin(meas[0]) * Math.sin(meas[1]), Math.cos(meas[0])]; b.shadow = m; b.extra = [{v: ax, c: "--minus", r: 6}, {v: ax.map((c) => -c), c: "--minus", r: 6}]; b.draw();
+    const d = v[0] * m[0] + v[1] * m[1] + v[2] * m[2];
+    QL.probBars(bars, [(1 + d) / 2, (1 - d) / 2], ["+ end", "− end"], {h: 100, max: 1, values: true});
+    out.innerHTML = `<b>gate ${gate}</b>: axis (${ax.map((c) => num(c, 2)).join(", ")}), turn ${num(ang, 0)}°<br>eigenvectors = the amber dots (axis ends); eigenvalue phases differ by ${num(ang, 0)}°<br><b>state</b> (${v.map((c) => num(c, 2)).join(", ")})${applied ? " after the gate" : " before the gate"}<br><b>measurement</b> along the green diameter: shadow n·m = ${num(d, 3)}`; };
+  const gsel = el("select", {class: "btn"}); Object.keys(GATES).forEach((k) => gsel.append(el("option", {value: k, selected: k === gate || null}, k))); gsel.onchange = () => { gate = gsel.value; applied = false; upd(); };
+  const mk = (arr, i, max, lab) => { const s = el("input", {type: "range", min: 0, max, value: Math.round(i === 2 ? arr[i] : deg(arr[i]))}); s.oninput = () => { arr[i] = i === 2 ? +s.value : rad(+s.value); applied = false; upd(); }; return el("label", {}, lab, s); };
+  const apply = el("button", {class: "btn primary", onclick: async () => { applied = false; upd(); const [ax, ang] = axisOf(); await b.rotate(ax, rad(ang), 1200); applied = true; upd(); }}, "Apply the gate");
+  const details = el("details", {}, el("summary", {}, "More controls: custom gate and measurement direction"), mk(cust, 0, 180, "axis θ"), mk(cust, 1, 359, "axis φ"), mk(cust, 2, 360, "turn (°)"), mk(meas, 0, 180, "measure θ"), mk(meas, 1, 359, "measure φ"));
+  h.append(el("div", {class: "row"}, "gate", gsel, apply), mk(st, 0, 180, "state θ"), mk(st, 1, 359, "state φ"), details);
+  upd();
+});
+QL.def("conj", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap); const L = el("div"), R = el("div", {class: "readout", style: "align-self:center"}); wrap.append(L, R);
+  const b = new QL.Bloch(L, {size: 320}); const Vs = {H: [[r2, 0, r2], Math.PI], S: [[0, 0, 1], Math.PI / 2], X: [[1, 0, 0], Math.PI], "Ry(90°)": [[0, 1, 0], Math.PI / 2]}; const Us = {Z: [0, 0, 1], X: [1, 0, 0], Y: [0, 1, 0]};
+  let v = "H", u = "Z";
+  const run = async () => { const [vax, vang] = Vs[v]; const uax = Us[u]; const moved = QL.Bloch.rot(uax, vax, vang); const names = {"1,0,0": "X", "-1,0,0": "−X", "0,1,0": "Y", "0,-1,0": "−Y", "0,0,1": "Z", "0,0,-1": "−Z"}; const key = moved.map((c) => Math.round(c)).join(",");
+    R.innerHTML = `${v}·${u}·${v}†: the ${u} axis (${uax.join(", ")}) is carried by ${v} to (${moved.map((c) => num(c, 2)).join(", ")}).<br>So ${v}${u}${v}† = <b>${names[key] || "a half turn about that axis"}</b>.`;
+    b.trail = []; b.extra = [{v: uax, c: "--muted", l: u}]; b.axis = null; b.setVec(uax); await b.rotate(vax, vang, 1300); b.axis = moved; b.extra.push({v: moved, c: "--minus", l: "new axis"}); b.draw(); };
+  const s1 = el("select", {class: "btn"}), s2 = el("select", {class: "btn"}); Object.keys(Vs).forEach((k) => s1.append(el("option", {value: k}, k))); Object.keys(Us).forEach((k) => s2.append(el("option", {value: k}, k)));
+  s1.onchange = () => { v = s1.value; run(); }; s2.onchange = () => { u = s2.value; run(); };
+  h.append(el("div", {class: "row"}, "V =", s1, "U =", s2, el("button", {class: "btn primary", onclick: run}, "Carry the axis")));
+  run();
+});
+})();
+</script>

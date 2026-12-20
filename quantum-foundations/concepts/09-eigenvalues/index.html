@@ -108,11 +108,11 @@
 <div class="card"><h3>Unitary (U†U = I)</h3><p><b>Eigenvalues are phases, eigenvectors orthogonal.</b> A gate leaves its eigenvectors in place up to a phase. The difference between the two phases is how far it turns the Bloch sphere (page 13).</p></div>
 </div>
 <div class="tablewrap"><table><tr><th>Gate</th><th>Eigenvalues</th><th>Eigenvectors</th></tr>
-<tr><td>Z</td><td>+1, −1</td><td>|0⟩, |1⟩</td></tr>
-<tr><td>X</td><td>+1, −1</td><td>|+⟩, |−⟩</td></tr>
-<tr><td>Y</td><td>+1, −1</td><td>|+i⟩, |−i⟩</td></tr>
-<tr><td>S</td><td>1, i</td><td>|0⟩, |1⟩</td></tr>
-<tr><td>T</td><td>1, e<sup>iπ/4</sup></td><td>|0⟩, |1⟩</td></tr>
+<tr><td>Z</td><td>+1, −1</td><td><span class="ket">|0⟩</span>, <span class="ket">|1⟩</span></td></tr>
+<tr><td>X</td><td>+1, −1</td><td><span class="ket">|+⟩</span>, <span class="ket">|−⟩</span></td></tr>
+<tr><td>Y</td><td>+1, −1</td><td><span class="ket">|+i⟩</span>, <span class="ket">|−i⟩</span></td></tr>
+<tr><td>S</td><td>1, i</td><td><span class="ket">|0⟩</span>, <span class="ket">|1⟩</span></td></tr>
+<tr><td>T</td><td>1, e<sup>iπ/4</sup></td><td><span class="ket">|0⟩</span>, <span class="ket">|1⟩</span></td></tr>
 <tr><td>H</td><td>+1, −1</td><td>(cos π/8, sin π/8), (−sin π/8, cos π/8)</td></tr></table></div>
 <p class="learn"><b>Hadamard's eigenvector points at 22.5°.</b> Solving (H − I)v = 0 gives v₂ = (√2 − 1)v₁, and √2 − 1 ≈ 0.414 = tan 22.5°. So in the real plane H is a mirror across the line at 22.5°: that line stays (λ = +1), the perpendicular line flips (λ = −1). On the Bloch sphere angles double, so H's axis is at 45°, half-way between x and z.</p>
 </section>
@@ -211,8 +211,8 @@ QL.def("diag", (h) => {
 });
 })();
 </script>
-<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../10-qubits-and-measurement/"><b>10 · 10-qubits-and-measurement</b><br>Measurement: the outcomes are eigenvalues, the states left behind are eigenvectors.</a><a href="../13-one-qubit-big-picture/"><b>13 · 13-one-qubit-big-picture</b><br>A gate's eigenvectors are its axis on the Bloch sphere; its eigenvalues give the angle.</a><a href="../23-phase-estimation/"><b>23 · 23-phase-estimation</b><br>Phase estimation reads off an unknown eigenvalue e^{2πiφ}.</a></div></section>
-<nav class="pn" aria-label="Previous and next page"><a href="../08-matrices-and-linear-maps/"><small>Previous</small>08 Matrices: machines that move vectors</a><a href="../10-qubits-and-measurement/" style="text-align:right"><small>Next</small>10 qubits and measurement</a></nav>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../10-qubits-and-measurement/"><b>10 · Qubits and measurement</b><br>Measurement: the outcomes are eigenvalues, the states left behind are eigenvectors.</a><a href="../13-one-qubit-big-picture/"><b>13 · 13-one-qubit-big-picture</b><br>A gate's eigenvectors are its axis on the Bloch sphere; its eigenvalues give the angle.</a><a href="../23-phase-estimation/"><b>23 · 23-phase-estimation</b><br>Phase estimation reads off an unknown eigenvalue e^{2πiφ}.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><a href="../08-matrices-and-linear-maps/"><small>Previous</small>08 Matrices: machines that move vectors</a><a href="../10-qubits-and-measurement/" style="text-align:right"><small>Next</small>10 Qubits and measurement</a></nav>
 </main>
 <script type="application/json" id="cards">[["Define eigenvector.", "A non-zero v with Av = λv"], ["Eigenvalues of [[a, b], [c, d]]?", "Roots of λ² − (a+d)λ + (ad − bc)"], ["Eigenvalues of Z, and eigenvectors?", "+1 on |0⟩, −1 on |1⟩"], ["Eigenvalues of X?", "+1 on |+⟩, −1 on |−⟩"], ["If M² = I, eigenvalues?", "±1"], ["Hermitian matrix: eigenvalues are?", "Real, with orthogonal eigenvectors"], ["Unitary matrix: eigenvalues are?", "Phases e^{iα}, size 1"], ["Eigenvalues of a turn by θ?", "e^{±iθ}"], ["Can a matrix with eigenvalue 0 be inverted?", "No"], ["Which direction does H leave alone?", "The line at 22.5° (π/8)"]]</script>
 </body>

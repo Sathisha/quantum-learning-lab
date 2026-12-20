@@ -1,0 +1,190 @@
+<!--meta
+{"title":"The Bloch sphere: every qubit is a point on a ball",
+"lede":"Two complex amplitudes look like four numbers, but two of them never matter. What is left is two angles, and two angles are a point on a sphere: latitude sets the odds, longitude is the phase. This one picture makes gates, bases and measurement visible.",
+"revise":{"points":[
+"|ψ⟩ = cos(θ/2)|0⟩ + e^{iφ}sin(θ/2)|1⟩: θ (0 to π) down from the north pole, φ (0 to 2π) round the equator.",
+"4 real numbers → 3 (normalisation) → 2 (global phase is invisible). So one qubit = one point on a sphere.",
+"Bloch vector (x, y, z) = (sin θ cos φ, sin θ sin φ, cos θ). P(0) = (1 + z)/2.",
+"Six key states: |0⟩ top, |1⟩ bottom, |±⟩ on ±x, |±i⟩ on ±y.",
+"Why θ/2: opposite points on the sphere (180°) are orthogonal states (90° in ℂ²). Two arrows γ apart overlap |⟨χ|ψ⟩|² = cos²(γ/2) = (1 + n·m)/2.",
+"Every orthonormal basis is a diameter; every measurement asks 'which end of this diameter?'.",
+"A global phase has no place on the sphere. The relative phase φ is the longitude."],
+"formulas":[["|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩","cos half theta ket zero plus e to the i phi sine half theta ket one"],["(x, y, z) = (sin θ cos φ, sin θ sin φ, cos θ)","the Bloch vector"],["|⟨χ|ψ⟩|² = (1 + n·m)/2","overlap from the two Bloch vectors"]]},
+"cards":[["Where is |1⟩ on the Bloch sphere?","The south pole (θ = π)"],["Where is |−i⟩?","On the −y axis (θ = π/2, φ = 3π/2)"],["How many real numbers fix a qubit state?","Two angles, θ and φ"],["What does latitude control?","The 0/1 probabilities: P(0) = cos²(θ/2)"],["What does longitude control?","The relative phase φ"],["Why θ/2 in the formula?","So that opposite points are orthogonal states."],["Overlap of states with Bloch vectors n and m?","(1 + n·m)/2"],["Bloch vector of (|0⟩ + i|1⟩)/√2?","(0, 1, 0)"],["Is the inside of the ball used for pure states?","No: pure states are on the surface. (The inside holds mixed, noisy states.)"]],
+"next":[["12","Gates turn the sphere."],["13","Bases, gates and eigenvectors on one sphere."],["28","Noise shrinks the arrow inside the ball."]]}
+-->
+<section class="hook">
+<p>Inside an MRI scanner, the hydrogen nuclei in your body each carry a tiny spin. A radio pulse tips each spin away from the scanner's magnetic field, and then it wobbles round that field, about 64 to 128 million times a second in a typical scanner, like a tilted spinning top.</p>
+<p>The direction of one such spin is <i>exactly</i> a point on the Bloch sphere: how far it is tipped (θ) and how far round it has turned (φ). The MRI machine listens to that turning. Tip the spin and let it precess:</p>
+<div class="w wide" data-w="precess"><div class="wt">A spin in a magnetic field</div></div>
+<p>Every qubit, whatever it is made of, lives on this same sphere.</p>
+</section>
+
+<section>
+<h2 id="count"><span class="step-h"><span class="n">1</span>Why two angles are enough: 4 → 3 → 2</span></h2>
+<div class="reveal">
+<div class="s"><span class="lab">Start</span>|ψ⟩ = α|0⟩ + β|1⟩ with α, β complex: 2 + 2 = <b>4</b> real numbers.</div>
+<div class="s"><span class="lab">Normalisation removes one</span>|α|² + |β|² = 1 is one equation, so <b>3</b> numbers are free.</div>
+<div class="s"><span class="lab">Global phase removes another</span>Multiplying the whole state by e<sup>iγ</sup> changes nothing measurable (page 03). Turn α back onto the positive real axis: now α is real and ≥ 0, and <b>2</b> numbers are left.</div>
+<div class="s"><span class="lab">Name them</span>Write α = cos(θ/2) with θ between 0 and π. Then |β| = sin(θ/2), and β's phase is the only phase left:</div>
+</div>
+<div class="key"><div class="formula">|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩</div><p class="say">cos half theta ket zero, plus e to the i phi times sine half theta ket one</p></div>
+<p class="learn">θ ("theta") is the <b>latitude</b>, measured down from the north pole. φ ("phi") is the <b>longitude</b>, the relative phase. Two angles: one point on a sphere. Its position as an arrow from the centre is the <b>Bloch vector</b>:</p>
+<div class="key"><div class="formula">(x, y, z) = (sin θ cos φ, &nbsp;sin θ sin φ, &nbsp;cos θ)</div></div>
+</section>
+
+<section>
+<h2 id="explore"><span class="step-h"><span class="n">2</span>Latitude sets the odds, longitude sets the phase</span></h2>
+<div class="w wide" data-w="explore"><div class="wt">Move the state around</div></div>
+<p class="learn">From page 01's half-angle formula, P(0) = cos²(θ/2) = (1 + z)/2. So the odds of 0 versus 1 depend only on the height z. Every point on the equator is a 50/50 state; they differ only in their phase, which you can see only by measuring in another basis (page 10).</p>
+<div class="tablewrap"><table><tr><th>State</th><th>θ, φ</th><th>Bloch vector</th><th>Where</th></tr>
+<tr><td>|0⟩</td><td>0, any</td><td>(0, 0, 1)</td><td>north pole</td></tr>
+<tr><td>|1⟩</td><td>π, any</td><td>(0, 0, −1)</td><td>south pole</td></tr>
+<tr><td>|+⟩ = (|0⟩ + |1⟩)/√2</td><td>π/2, 0</td><td>(1, 0, 0)</td><td>equator, +x</td></tr>
+<tr><td>|−⟩ = (|0⟩ − |1⟩)/√2</td><td>π/2, π</td><td>(−1, 0, 0)</td><td>equator, −x</td></tr>
+<tr><td>|+i⟩ = (|0⟩ + i|1⟩)/√2</td><td>π/2, π/2</td><td>(0, 1, 0)</td><td>equator, +y</td></tr>
+<tr><td>|−i⟩ = (|0⟩ − i|1⟩)/√2</td><td>π/2, 3π/2</td><td>(0, −1, 0)</td><td>equator, −y</td></tr></table></div>
+<div class="w" data-w="find"><div class="wt">Drill: put the arrow on the named state</div></div>
+</section>
+
+<section>
+<h2 id="half"><span class="step-h"><span class="n">3</span>Why θ/2? Opposite points are orthogonal</span></h2>
+<p class="learn">|0⟩ and |1⟩ are orthogonal vectors, 90° apart in ℂ², but they sit at opposite poles, 180° apart on the sphere. Halving the angle in the formula is exactly what makes those two facts agree, for every pair of opposite points. This animation shows both pictures side by side:</p>
+<div class="w wide" data-w="halfangle"><div class="wt">90° in ℂ² is 180° on the sphere</div></div>
+<p class="learn">Check one pair with the conjugate: ⟨+i|−i⟩ = ½[conj(1)·1 + conj(i)·(−i)] = ½[1 + (−i)(−i)] = ½[1 − 1] = 0 ✓. More generally, if two Bloch arrows n and m are an angle γ apart,</p>
+<div class="key"><div class="formula">|⟨χ|ψ⟩|² = cos²(γ/2) = (1 + n·m)/2</div><p class="say">the overlap squared is one plus the dot product of the Bloch vectors, over two</p></div>
+</section>
+
+<section>
+<h2 id="bases"><span class="step-h"><span class="n">4</span>Bases are diameters</span></h2>
+<p class="learn">Because opposite points are orthogonal, <b>every orthonormal basis of one qubit is a pair of opposite points: a diameter</b>. The standard basis is the z-diameter, the Hadamard basis the x-diameter, the circular basis the y-diameter. Every measurement asks "which end of this diameter?", and the odds come from the formula above.</p>
+<div class="w wide" data-w="diameters"><div class="wt">Any diameter is a measurement</div></div>
+<p class="learn">The three axes are at right angles, so n·m = 0 for any state on one axis measured along another: probability ½. That is the "mutually unbiased" property of page 07, seen as geometry.</p>
+</section>
+
+<section>
+<h2 id="phase"><span class="step-h"><span class="n">5</span>Relative phase is real; global phase is not</span></h2>
+<p class="learn">A global phase multiplies both amplitudes by the same e<sup>iγ</sup>. It vanished in step 1 when we made α real, so it has no place on the sphere at all: −|ψ⟩ and |ψ⟩ are the same point. The relative phase φ is the longitude: changing it moves the point round the equator, and it changes every measurement except the z one. This is why one qubit needs two angles, not three.</p>
+<p class="note learn"><b>Inside the ball.</b> Pure states live on the surface. Noise (page 28) shrinks the arrow towards the centre, and a point inside describes a "mixed" state: partly random in a way that no basis can undo.</p>
+</section>
+
+<section>
+<h2 id="worked">Worked example: from amplitudes to angles and back</h2>
+<p>Place |ψ⟩ = ((1 + i)/2)|0⟩ + (1/√2)|1⟩ on the sphere.</p>
+<div class="reveal">
+<div class="s"><span class="lab">Normalised?</span>|1 + i|²/4 + ½ = 2/4 + ½ = 1 ✓</div>
+<div class="s"><span class="lab">Remove the global phase</span>α = (1 + i)/2 = (1/√2)e<sup>iπ/4</sup>. Multiply the whole state by e<sup>−iπ/4</sup>: α becomes 1/√2, β becomes e<sup>−iπ/4</sup>/√2.</div>
+<div class="s"><span class="lab">Read θ</span>cos(θ/2) = 1/√2, so θ/2 = 45° and θ = 90°: on the equator, P(0) = ½.</div>
+<div class="s"><span class="lab">Read φ</span>β = e<sup>iφ</sup>sin(θ/2) with φ = −π/4 (or 7π/4): 45° clockwise from |+⟩, half-way to |−i⟩.</div>
+<div class="s"><span class="lab">Bloch vector</span>(sin 90° cos(−45°), sin 90° sin(−45°), cos 90°) = (0.707, −0.707, 0).</div>
+<div class="s"><span class="lab">Use it</span>Measured in X: P(+) = (1 + 0.707)/2 ≈ 0.854. In Y: P(+i) = (1 − 0.707)/2 ≈ 0.146. In Z: ½.</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where the sphere shows up</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🩻</span><h3>MRI</h3><p>MRI physics is written on this sphere (there it is called the magnetisation vector). A "90° pulse" tips spins from the pole to the equator; a "180° pulse" flips them to the south pole: the same rotations as quantum gates.</p></div>
+<div class="card app"><span class="ico">🌍</span><h3>Maps and globes</h3><p>Latitude and longitude are θ and φ with θ measured from the equator instead of the pole. Spotting this makes the formula easy to remember.</p></div>
+<div class="card app"><span class="ico">🕶️</span><h3>Polarisation of light</h3><p>Optics calls it the Poincaré sphere: horizontal and vertical at the poles, ±45° on one equator axis, left and right circular on the other. Wave plates are gates that turn it.</p></div>
+<div class="card app"><span class="ico">⚛️</span><h3>Calibrating qubits</h3><p>Engineers tune a superconducting qubit by sweeping a pulse and watching where the Bloch vector lands (a "Rabi" experiment): the arrow swings pole to pole as the pulse gets longer.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Using θ instead of θ/2 in the amplitudes.</span></div>
+<div class="trap"><span class="x">✗</span><span>Measuring θ up from the equator (map habit). Here it starts at the north pole.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking |0⟩ and |1⟩ are "90° apart" on the sphere. They are 180° apart.</span></div>
+<div class="trap"><span class="x">✗</span><span>Trying to draw two qubits as two independent arrows. Entangled states (page 15) cannot be drawn that way.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"Which state sits on the −y axis?","opts":["(|0⟩ − |1⟩)/√2","(|0⟩ − i|1⟩)/√2","(|0⟩ + i|1⟩)/√2","|1⟩"],"a":1,"why":"φ = 3π/2 gives e^{iφ} = −i: (|0⟩ − i|1⟩)/√2 = |−i⟩.","hint":"φ = 270°."},
+{"lvl":"Warm-up","q":"A state is at θ = 60°. What is P(0)?","num":0.75,"tol":0.001,"why":"P(0) = (1 + cos 60°)/2 = (1 + ½)/2 = ¾.","hint":"(1 + z)/2."},
+{"lvl":"Core","q":"Two states have Bloch vectors 120° apart. What is the probability that one passes a measurement asking 'is it the other?'","num":0.25,"tol":0.001,"why":"cos²(60°) = ¼.","hint":"cos²(γ/2)."},
+{"lvl":"Core","q":"What are θ and φ for (|0⟩ − |1⟩)/√2 multiplied by i?","opts":["θ = π/2, φ = π","θ = π/2, φ = π/2","θ = π, φ = 0","θ = π/2, φ = 3π/2"],"a":0,"why":"Multiplying by i is a global phase: the state is still |−⟩, on the −x axis.","hint":"Global phase does not move the point."},
+{"lvl":"Core","q":"cos(θ/2)|0⟩ + e^{iφ}sin(θ/2)|1⟩ has Bloch vector (0.6, 0, 0.8). What is P(1)?","num":0.1,"tol":0.001,"why":"P(1) = (1 − z)/2 = (1 − 0.8)/2 = 0.1.","hint":"(1 − z)/2."},
+{"lvl":"Stretch","q":"A state with Bloch vector (0, 0.8, 0.6) is measured in the basis whose '+' end points along (0.6, 0.8, 0). What is the probability of '+'?","num":0.82,"tol":0.001,"why":"n·m = 0·0.6 + 0.8·0.8 + 0.6·0 = 0.64. P = (1 + 0.64)/2 = 0.82.","hint":"(1 + n·m)/2."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in code</h2>
+<pre>import numpy as np
+def bloch(psi):
+    a, b = psi / np.linalg.norm(psi)
+    return np.array([2*(np.conj(a)*b).real, 2*(np.conj(a)*b).imag, abs(a)**2 - abs(b)**2])
+psi = np.array([(1+1j)/2, 1/np.sqrt(2)])
+n = bloch(psi); print(np.round(n, 3))                 # [ 0.707 -0.707  0.   ]
+plus = np.array([1, 1])/np.sqrt(2)
+print(abs(np.vdot(plus, psi))**2, (1 + n @ [1, 0, 0])/2)   # both 0.854</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, rad, deg, tween, C} = QL;
+QL.def("precess", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap); const L = el("div"), R = el("div"); wrap.append(L, R);
+  const b = new QL.Bloch(L, {size: 320, trail: false}); const g = QL.fig(R, {xmin: 0, xmax: 12, ymin: -1.2, ymax: 1.2, aspect: 0.6});
+  let th = rad(70), ph = 0, run = true, hist = [];
+  const out = el("div", {class: "readout"});
+  g.onDraw = () => { g.axes("time", "signal x"); if (hist.length > 1) g.poly(hist.map((v, i) => [i * 0.05, v]), "--touch", null, 2, false); };
+  const tick = () => { if (run && !QL.reduced()) { ph += 0.06; hist.push(Math.sin(th) * Math.cos(ph)); if (hist.length > 240) hist.shift(); b.trail.push(b.v); if (b.trail.length > 90) b.trail.shift(); } b.setAngles(th, ph); g.redraw(); out.innerHTML = `tip θ = ${Math.round(deg(th))}°, phase φ = ${Math.round(((deg(ph) % 360) + 360) % 360)}° &nbsp; P(0) = ${num(Math.cos(th / 2) ** 2, 3)} stays fixed while φ turns`; requestAnimationFrame(tick); };
+  const st = el("input", {type: "range", min: 0, max: 180, value: 70}); st.oninput = () => { th = rad(+st.value); b.trail = []; };
+  h.append(el("label", {}, "tip angle θ", st), el("div", {class: "row"}, el("button", {class: "btn", onclick: (e) => { run = !run; e.target.textContent = run ? "Pause" : "Precess"; }}, "Pause"), el("button", {class: "btn", onclick: () => { st.value = 90; th = Math.PI / 2; b.trail = []; }}, "90° pulse"), el("button", {class: "btn", onclick: () => { st.value = 180; th = Math.PI; b.trail = []; }}, "180° pulse")), out,
+    el("p", {class: "cap"}, "The arrow keeps its latitude and turns in longitude. The scanner picks up the sideways part (right): a wave whose size is sin θ. Drag the sphere to look from another side."));
+  tick();
+});
+QL.def("explore", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap); const L = el("div"), R = el("div"); wrap.append(L, R);
+  const b = new QL.Bloch(L, {size: 320}); const bars = el("div"), out = el("div", {class: "readout"}); R.append(bars, out);
+  let th = rad(70), ph = rad(40);
+  const upd = () => { b.setAngles(th, ph); const v = b.v; QL.probBars(bars, [(1 + v[2]) / 2, (1 - v[2]) / 2], ["0", "1"], {h: 120, max: 1, values: true});
+    out.innerHTML = `θ = ${Math.round(deg(th))}°, φ = ${Math.round(deg(ph))}°<br>|ψ⟩ = ${num(Math.cos(th / 2), 3)}|0⟩ + ${QL.cnice(C.scale(C.exp(ph), Math.sin(th / 2)), 3)}|1⟩<br>Bloch vector (${num(v[0], 2)}, ${num(v[1], 2)}, ${num(v[2], 2)})`; };
+  const st = el("input", {type: "range", min: 0, max: 180, value: 70}), sp = el("input", {type: "range", min: 0, max: 359, value: 40});
+  st.oninput = () => { th = rad(+st.value); upd(); }; sp.oninput = () => { ph = rad(+sp.value); upd(); };
+  h.append(el("label", {}, "θ latitude", st), el("label", {}, "φ longitude", sp), el("p", {class: "cap"}, "Move φ: the bars never change. Move θ: they do. Drag the sphere itself to turn your view."));
+  upd();
+});
+QL.def("find", (h) => {
+  const targets = {"|0⟩": [0, 0], "|1⟩": [180, 0], "|+⟩": [90, 0], "|−⟩": [90, 180], "|+i⟩": [90, 90], "|−i⟩": [90, 270], "(|0⟩ + e^{iπ/4}|1⟩)/√2": [90, 45], "cos(π/8)|0⟩ + sin(π/8)|1⟩": [45, 0]};
+  const b = new QL.Bloch(h, {size: 280}); let th = 60, ph = 200, cur = "|−i⟩";
+  const q = el("p", {class: "cap"}); const fb = el("div", {class: "readout"});
+  const st = el("input", {type: "range", min: 0, max: 180, value: th}), sp = el("input", {type: "range", min: 0, max: 359, value: ph});
+  const upd = () => { b.setAngles(rad(th), rad(ph)); const t = targets[cur]; const want = [Math.sin(rad(t[0])) * Math.cos(rad(t[1])), Math.sin(rad(t[0])) * Math.sin(rad(t[1])), Math.cos(rad(t[0]))]; const d = b.v[0] * want[0] + b.v[1] * want[1] + b.v[2] * want[2];
+    fb.innerHTML = d > 0.995 ? "<b class='probc'>Found it.</b>" : `overlap with the target: ${num((1 + d) / 2, 3)}`; };
+  st.oninput = () => { th = +st.value; upd(); }; sp.oninput = () => { ph = +sp.value; upd(); };
+  const next = () => { const keys = Object.keys(targets); cur = keys[Math.floor(Math.random() * keys.length)]; q.innerHTML = "Target: <b>" + cur + "</b>"; upd(); };
+  h.append(q, el("label", {}, "θ", st), el("label", {}, "φ", sp), fb, el("button", {class: "btn primary", onclick: next}, "New target")); next();
+});
+QL.def("halfangle", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap); const L = el("div"), R = el("div"); wrap.append(L, R);
+  const f = QL.fig(L, {xmin: -0.2, xmax: 1.25, ymin: -0.2, ymax: 1.25, maxH: 280}); const b = new QL.Bloch(R, {size: 280});
+  let th = 0; const out = el("div", {class: "readout"}); h.append(out);
+  f.onDraw = () => { f.axes("amplitude of |0⟩", "amplitude of |1⟩"); f.arc(0, 0, 1, 0, Math.PI / 2, "--rule", 1.5); const a = th / 2; f.arc(0, 0, 0.25, 0, a, "--minus", 2.5); f.arrow(0, 0, Math.cos(a), Math.sin(a), "--touch", 3); f.text("|0⟩", 1.1, -0.08, "--ink", {size: 12}); f.text("|1⟩", -0.1, 1.08, "--ink", {size: 12}); };
+  const set = (t) => { th = t; f.redraw(); b.setAngles(th, 0); out.innerHTML = `the vector in ℂ²: θ/2 = <b>${num(deg(th / 2), 1)}°</b> &nbsp;·&nbsp; the point on the sphere: θ = <b>${num(deg(th), 1)}°</b><br>cos(θ/2)|0⟩ + sin(θ/2)|1⟩ → P(0) = cos²(θ/2) = ${num(Math.cos(th / 2) ** 2, 3)}`; };
+  const go = (a, z) => (tok, an) => (an ? QL.tween(1400, (e) => set(a + (z - a) * e), tok) : set(z));
+  new QL.Stepper(h, [
+    {cap: "Left: the state as an arrow in the plane of real amplitudes. Right: the same state on the sphere. Start at |0⟩: both arrows point 'up' their own way.", show: () => set(0)},
+    {cap: "Tilt half-way: 45° in the amplitude plane is 90° on the sphere. The state is |+⟩, on the equator, with P(0) = ½.", show: go(0, Math.PI / 2)},
+    {cap: "Tilt all the way to |1⟩: the vector has turned 90° (|1⟩ is perpendicular to |0⟩), but the point on the sphere has gone 180°, to the south pole.", show: go(Math.PI / 2, Math.PI)},
+    {cap: "That is the rule: 180° on the sphere is 90° in ℂ². Opposite points are orthogonal states, which is why the formula uses θ/2.", show: () => set(Math.PI)},
+  ], {dur: 3400});
+});
+QL.def("diameters", (h) => {
+  const wrap = el("div", {class: "grid2"}); h.append(wrap); const L = el("div"), R = el("div"); wrap.append(L, R);
+  const b = new QL.Bloch(L, {size: 320}); const bars = el("div"), out = el("div", {class: "readout"}); R.append(bars, out);
+  let st = [rad(110), rad(30)], ax = [rad(50), rad(300)];
+  const upd = () => { b.setAngles(...st); const m = [Math.sin(ax[0]) * Math.cos(ax[1]), Math.sin(ax[0]) * Math.sin(ax[1]), Math.cos(ax[0])]; b.shadow = m; b.extra = [{v: m, c: "--prob", l: "+"}, {v: m.map((c) => -c), c: "--prob", l: "−"}]; b.draw();
+    const d = b.v[0] * m[0] + b.v[1] * m[1] + b.v[2] * m[2]; QL.probBars(bars, [(1 + d) / 2, (1 - d) / 2], ["+ end", "− end"], {h: 120, max: 1, values: true});
+    out.innerHTML = `n·m = ${num(d, 3)} → P(+ end) = (1 + n·m)/2 = <b>${num((1 + d) / 2, 3)}</b>`; };
+  const mk = (arr, i, max, lab) => { const s = el("input", {type: "range", min: 0, max, value: Math.round(deg(arr[i]))}); s.oninput = () => { arr[i] = rad(+s.value); upd(); }; return el("label", {}, lab, s); };
+  const presets = el("div", {class: "row"}); [["Z", 0, 0], ["X", 90, 0], ["Y", 90, 90]].forEach(([n, t, p]) => presets.append(el("button", {class: "btn", onclick: () => { ax = [rad(t), rad(p)]; upd(); }}, n + " diameter")));
+  h.append(mk(st, 0, 180, "state θ"), mk(st, 1, 359, "state φ"), mk(ax, 0, 180, "diameter θ"), mk(ax, 1, 359, "diameter φ"), presets, el("p", {class: "cap"}, "Green: the diameter being measured. Its two ends are an orthonormal basis. The probability depends only on the angle between the state and the '+' end."));
+  upd();
+});
+})();
+</script>
