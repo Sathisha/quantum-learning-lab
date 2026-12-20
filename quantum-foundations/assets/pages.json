@@ -884,9 +884,42 @@
 "slug": "deutsch-jozsa",
 "part": "F",
 "folder": "20-deutsch-jozsa",
-"title": "deutsch jozsa",
-"lede": "",
-"cards": []
+"title": "Deutsch–Jozsa: one question instead of many",
+"lede": "The first quantum speed-up. A black box computes some function; you are promised it is either constant or balanced. A classical tester that must be certain may need to try more than half of all inputs. A quantum computer asks once. The three moves it uses, spread, mark and interfere, are the moves of every algorithm that follows.",
+"cards": [
+[
+"What promise does Deutsch–Jozsa need?",
+"f is either constant or balanced (exactly half the inputs give 1)."
+],
+[
+"Classical worst case for n bits, with certainty?",
+"2ⁿ⁻¹ + 1 queries"
+],
+[
+"Quantum queries?",
+"1"
+],
+[
+"Why put the helper in |−⟩?",
+"So the oracle's answer becomes a sign on |x⟩."
+],
+[
+"Final reading for a constant f?",
+"All zeros, every time"
+],
+[
+"Final reading for a balanced f?",
+"Never all zeros"
+],
+[
+"What does H⊗n do at the start?",
+"Spreads the input over all 2ⁿ strings equally."
+],
+[
+"Three moves of the algorithm?",
+"Spread, mark (signs), interfere"
+]
+]
 },
 {
 "n": "21",

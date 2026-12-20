@@ -158,6 +158,7 @@ select.btn{padding-right:28px}
 .amps.signed .b .dn{height:50%;display:flex;align-items:flex-start;width:100%;justify-content:center}
 .amplabels{display:flex;gap:4px;padding:0 2px}
 .amplabels span{flex:1;text-align:center;font:500 .7rem var(--f-mono);color:var(--muted);min-width:0;overflow:hidden}
+.amplabels.vert span{writing-mode:vertical-rl;transform:rotate(180deg);height:3.6em;font-size:.64rem;text-align:left}
 .legend{font-size:.82rem;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .wheel{width:16px;height:16px;border-radius:50%;background:conic-gradient(from 90deg,hsl(222 75% 52%),hsl(312 70% 52%),hsl(42 90% 48%),hsl(132 60% 42%),hsl(222 75% 52%));display:inline-block;vertical-align:-3px}
 

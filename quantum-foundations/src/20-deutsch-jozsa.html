@@ -1,0 +1,159 @@
+<!--meta
+{"title":"Deutsch–Jozsa: one question instead of many",
+"lede":"The first quantum speed-up. A black box computes some function; you are promised it is either constant or balanced. A classical tester that must be certain may need to try more than half of all inputs. A quantum computer asks once. The three moves it uses, spread, mark and interfere, are the moves of every algorithm that follows.",
+"revise":{"points":[
+"Problem: f from n bits to 1 bit is promised constant or balanced. Classical certainty needs up to 2ⁿ⁻¹ + 1 queries; quantum needs 1.",
+"Oracle U<sub>f</sub>|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩. With y = |−⟩ it becomes a phase: |x⟩ → (−1)<sup>f(x)</sup>|x⟩ (phase kickback).",
+"Quantum parallelism alone is useless: measuring gives one random f(x).",
+"Circuit: H on every input, oracle with helper |−⟩, H on every input, measure. All zeros ⇔ constant.",
+"Amplitude of |0…0⟩ at the end = (1/2ⁿ) Σ<sub>x</sub> (−1)<sup>f(x)</sup>: ±1 if constant, 0 if balanced.",
+"For n = 1 (Deutsch): the two arrows (−1)<sup>f(0)</sup> and (−1)<sup>f(1)</sup> either add or cancel.",
+"Honest limit: a randomised classical tester with a tiny error allowance needs only a few queries."],
+"formulas":[["U<sub>f</sub>|x⟩|−⟩ = (−1)<sup>f(x)</sup>|x⟩|−⟩","the phase kickback lemma"],["⟨0…0| H<sup>⊗n</sup> O<sub>f</sub> H<sup>⊗n</sup> |0…0⟩ = 2<sup>−n</sup> Σ<sub>x</sub> (−1)<sup>f(x)</sup>","the amplitude that decides the answer"]]},
+"cards":[["What promise does Deutsch–Jozsa need?","f is either constant or balanced (exactly half the inputs give 1)."],["Classical worst case for n bits, with certainty?","2ⁿ⁻¹ + 1 queries"],["Quantum queries?","1"],["Why put the helper in |−⟩?","So the oracle's answer becomes a sign on |x⟩."],["Final reading for a constant f?","All zeros, every time"],["Final reading for a balanced f?","Never all zeros"],["What does H⊗n do at the start?","Spreads the input over all 2ⁿ strings equally."],["Three moves of the algorithm?","Spread, mark (signs), interfere"]],
+"next":[["21","Same circuit, harder questions: a hidden string (BV) and a hidden period (Simon)."],["25","Grover uses the same phase oracle, many times over."],["18","How oracles are built from gates."]]}
+-->
+<section class="hook">
+<p>A factory's automatic checker looks at a part with three yes/no features (8 possible combinations) and says pass or fail. Either it is a <b>rubber stamp</b> (it passes everything, or fails everything), or it is a <b>real filter</b> that passes exactly half of the combinations. You may test one combination at a time. How many tests until you are certain which it is?</p>
+<p>Four equal answers in a row could still be a filter that has not shown its other half yet, so a careful engineer may need 5 tests. Run the race:</p>
+<div class="w wide" data-w="race"><div class="wt">Classical tester versus one quantum query</div></div>
+</section>
+
+<section>
+<h2 id="problem"><span class="step-h"><span class="n">1</span>The problem</span></h2>
+<p class="learn">A black box computes a function f that takes n bits and returns one bit. You are <b>promised</b> one of two things:</p>
+<div class="grid2"><div class="card"><h3>Constant</h3><p>f gives the same answer for every input (all 0s, or all 1s).</p></div><div class="card"><h3>Balanced</h3><p>f gives 0 for exactly half the inputs and 1 for the other half.</p></div></div>
+<p class="learn">Decide which. Classically, to be <i>certain</i>, you may need 2ⁿ⁻¹ + 1 queries: after half the inputs plus one, a constant box would have to have repeated itself, and a balanced one could not have. For n = 1 (David Deutsch, 1985) that is 2 queries; for n = 100 it is more than 10²⁹. The quantum algorithm (Deutsch and Jozsa, 1992) uses <b>one</b>.</p>
+</section>
+
+<section>
+<h2 id="moves"><span class="step-h"><span class="n">2</span>Three moves, one at a time</span></h2>
+<h3 class="learn">Move 1: make the box reversible</h3>
+<p class="learn">A gate cannot throw away its input, so the box becomes the bit oracle of page 18: U<sub>f</sub>|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩, with a helper qubit y.</p>
+<h3 class="learn">Move 2 (a dead end): quantum parallelism</h3>
+<p class="learn">Feed it |+⟩ and the helper |0⟩. One call acts on both inputs at once: (|0⟩|f(0)⟩ + |1⟩|f(1)⟩)/√2. Both answers are "in the state". But measuring gives one lane at random and one value of f: worse than a classical query, since you did not even choose the input. Parallelism alone is useless; the lanes must interfere.</p>
+<h3 class="learn">Move 3: phase kickback</h3>
+<p class="learn">Park the helper at |−⟩ instead. "Flip the helper if f(x) = 1" then does not change the helper at all; it leaves a minus sign on |x⟩ (page 16):</p>
+<div class="key"><div class="formula">U<sub>f</sub>|x⟩|−⟩ = (−1)<sup>f(x)</sup>|x⟩|−⟩</div><p class="say">U f on ket x ket minus is minus one to the f of x, times ket x ket minus</p></div>
+<div class="reveal learn">
+<div class="s"><span class="lab">Proof, case f(x) = 0</span>|x⟩(|0⟩ − |1⟩)/√2 → |x⟩(|0⟩ − |1⟩)/√2. No change.</div>
+<div class="s"><span class="lab">Case f(x) = 1</span>|x⟩(|0⟩ − |1⟩)/√2 → |x⟩(|1⟩ − |0⟩)/√2 = −|x⟩|−⟩. The helper is unchanged; the sign moved to the front.</div>
+</div>
+<p class="learn">Now the answers are written into <b>signs</b>, and signs can interfere.</p>
+</section>
+
+<section>
+<h2 id="deutsch"><span class="step-h"><span class="n">3</span>Deutsch's circuit (n = 1)</span></h2>
+<p class="learn">H on the input, oracle with the helper at |−⟩, H again, measure the input. Pick one of the four possible one-bit boxes:</p>
+<div class="w wide" data-w="deutsch"><div class="wt">Deutsch's algorithm, step by step</div></div>
+<p class="learn"><b>Why it works, with arrows.</b> After the oracle the input is ((−1)<sup>f(0)</sup>|0⟩ + (−1)<sup>f(1)</sup>|1⟩)/√2. The final H sends both lanes to the readout 0 with amplitude +½ each, so the amplitude of 0 is ½[(−1)<sup>f(0)</sup> + (−1)<sup>f(1)</sup>]: two arrows that either point the same way (constant: size 1) or opposite ways (balanced: 0). Page 03's interference in its smallest form.</p>
+<div class="tablewrap learn"><table><tr><th>box</th><th>f(0), f(1)</th><th>as a 4 × 4 matrix</th><th>input ends at</th></tr>
+<tr><td>always 0</td><td>0, 0</td><td>I⊗I</td><td>|+⟩ → reads 0</td></tr>
+<tr><td>always 1</td><td>1, 1</td><td>I⊗X</td><td>−|+⟩ → reads 0</td></tr>
+<tr><td>copy</td><td>0, 1</td><td>CNOT</td><td>|−⟩ → reads 1</td></tr>
+<tr><td>flip</td><td>1, 0</td><td>CNOT then I⊗X</td><td>−|−⟩ → reads 1</td></tr></table></div>
+</section>
+
+<section>
+<h2 id="dj"><span class="step-h"><span class="n">4</span>From 1 bit to n bits: Deutsch–Jozsa</span></h2>
+<p class="learn">Same circuit, with H on every input qubit. Here n = 3 with a helper; pick a box, including one that breaks the promise:</p>
+<div class="w wide" data-w="dj"><div class="wt">Deutsch–Jozsa with 3 input bits</div></div>
+<h3 class="learn">The algebra in four lines</h3>
+<div class="reveal">
+<div class="s"><span class="lab">Spread</span>H<sup>⊗n</sup>|0…0⟩ = 2<sup>−n/2</sup> Σ<sub>x</sub> |x⟩</div>
+<div class="s"><span class="lab">Mark</span>oracle with |−⟩: 2<sup>−n/2</sup> Σ<sub>x</sub> (−1)<sup>f(x)</sup>|x⟩</div>
+<div class="s"><span class="lab">Interfere</span>H<sup>⊗n</sup> again, using the sign formula of page 14: 2<sup>−n</sup> Σ<sub>z</sub> [Σ<sub>x</sub> (−1)<sup>f(x) + x·z</sup>] |z⟩</div>
+<div class="s"><span class="lab">Read the all-zeros amplitude</span>For z = 0…0 the bracket is Σ<sub>x</sub> (−1)<sup>f(x)</sup>. Constant: ±2ⁿ, so the amplitude is ±1 and you always read 0…0. Balanced: half +1, half −1, total 0, so you never read 0…0.</div>
+</div>
+</section>
+
+<section>
+<h2 id="worked">Worked example: n = 2, f(x) = x₁ ⊕ x₂</h2>
+<div class="reveal">
+<div class="s"><span class="lab">Balanced?</span>f(00) = 0, f(01) = 1, f(10) = 1, f(11) = 0: two 0s and two 1s ✓.</div>
+<div class="s"><span class="lab">After spread and mark</span>½(|00⟩ − |01⟩ − |10⟩ + |11⟩) = |−⟩|−⟩: a product state.</div>
+<div class="s"><span class="lab">Interfere</span>H⊗H turns |−⟩|−⟩ into |1⟩|1⟩. You read 11 with certainty.</div>
+<div class="s"><span class="lab">Read the answer</span>Not 00, so balanced ✓. And more: 11 is exactly the pattern s in f(x) = s·x. That bonus is the next algorithm, Bernstein–Vazirani (page 21).</div>
+</div>
+</section>
+
+<section>
+<h2 id="honest">An honest view</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">⚖️</span><h3>Exact versus "almost sure"</h3><p>If a classical tester may be wrong with probability 1 in a million, about 21 random queries suffice for any n (two different answers prove "balanced"; 21 equal ones make "constant" overwhelmingly likely). The quantum win is over exact certainty, not over practice.</p></div>
+<div class="card app"><span class="ico">🧭</span><h3>Why learn it anyway</h3><p>Its three moves are the skeleton of everything in part F: spread with H, mark with a phase oracle, interfere with H or the QFT. Bernstein–Vazirani, Simon, Shor and Grover are this circuit with harder oracles and smarter interference.</p></div>
+<div class="card app"><span class="ico">🧪</span><h3>A hardware benchmark</h3><p>Small Deutsch–Jozsa instances were among the first algorithms run on NMR, ion-trap and superconducting machines, and are still used to check that a new device's oracles and interference work.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Thinking the speed-up comes from "trying every input at once". Parallelism alone gives one random answer; interference does the work.</span></div>
+<div class="trap"><span class="x">✗</span><span>Forgetting the promise. For a function that is neither, the result is not a reliable answer.</span></div>
+<div class="trap"><span class="x">✗</span><span>Putting the helper in |0⟩. Then nothing kicks back and the input reads 0/1 at random.</span></div>
+<div class="trap"><span class="x">✗</span><span>Measuring the helper. It is |−⟩ throughout and carries no information.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"How many classical queries guarantee the answer for n = 4?","num":9,"tol":0,"why":"2ⁿ⁻¹ + 1 = 8 + 1 = 9.","hint":"Half the inputs, plus one."},
+{"lvl":"Warm-up","q":"After the final H's, a run reads 000. What do you conclude (assuming the promise)?","opts":["Constant","Balanced","Nothing"],"a":0,"why":"Only a constant f puts all the amplitude on 0…0.","hint":"Which kind leaves amplitude on all zeros?"},
+{"lvl":"Core","q":"For f(x) = x₁ (n = 2), which string is read?","opts":["00","10","01","11"],"a":1,"why":"f(x) = s·x with s = 10, and the circuit outputs s exactly.","hint":"Write f as s·x."},
+{"lvl":"Core","q":"A box violates the promise: f = 1 only on input 111 (n = 3). What is P(read 000)?","num":0.5625,"tol":0.002,"why":"Amplitude = (1/8)Σ(−1)^{f(x)} = (7 − 1)/8 = ¾; probability 9/16 = 0.5625.","hint":"Sum the signs, divide by 8, square."},
+{"lvl":"Core","q":"With the helper wrongly prepared in |0⟩, what does the input register read for a balanced f?","opts":["Always 0…0","Never 0…0","A random string","The pattern s"],"a":2,"why":"No phase kicks back. The helper now records f(x), which labels the branches and spoils the interference. For f = parity, for example, you read 000 half the time and 111 half the time, even though f is balanced: the answer is no longer reliable.","hint":"Garbage on the helper."},
+{"lvl":"Stretch","q":"In Deutsch's circuit, the box is 'always 1'. What global phase does the input qubit pick up?","opts":["none","−1","i","−i"],"a":1,"why":"Every x gets (−1)^1 = −1: a global sign, invisible, which is why it reads the same as 'always 0'.","hint":"(−1)^{f(x)} with f ≡ 1."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Run it in Qiskit</h2>
+<pre>from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+n = 3
+def dj(oracle):
+    qc = QuantumCircuit(n + 1, n)
+    qc.x(n); qc.h(range(n + 1))        # inputs to |+>, helper to |->
+    oracle(qc)
+    qc.h(range(n)); qc.measure(range(n), range(n))
+    return qc
+balanced = lambda qc: [qc.cx(i, n) for i in range(n)]      # f(x) = x1 xor x2 xor x3
+print(AerSimulator().run(dj(balanced), shots=500).result().get_counts())   # {'111': 500}</pre>
+</section>
+
+<script>
+(() => {
+const {el, num} = QL;
+QL.def("race", (h) => {
+  let n = 3; const out = el("div", {class: "readout"}), bars = el("div");
+  const upd = () => { const ns = [1, 2, 3, 4, 6, 8, 10]; QL.probBars(bars, ns.map((k) => Math.log2(Math.pow(2, k - 1) + 1)), ns.map((k) => "n=" + k), {h: 110, max: Math.log2(513), values: true, fmt: (v) => Math.round(Math.pow(2, v)).toLocaleString(), color: () => "var(--minus)"});
+    out.innerHTML = `n = ${n} bits (${Math.pow(2, n)} inputs): classical certainty needs up to <b>${(Math.pow(2, n - 1) + 1).toLocaleString()}</b> queries; quantum needs <b>1</b>.`; };
+  const sl = el("input", {type: "range", min: 1, max: 60, value: 3}); sl.oninput = () => { n = +sl.value; upd(); };
+  const play = el("button", {class: "btn primary", onclick: () => { const bal = Math.random() < 0.5; const N = 8; const vals = bal ? [...Array(N)].map((_, i) => (i < 4 ? 0 : 1)).sort(() => Math.random() - 0.5) : Array(N).fill(Math.random() < 0.5 ? 0 : 1); let k = 0, seen = new Set(), log = [];
+      const order = [...Array(N).keys()].sort(() => Math.random() - 0.5); for (const x of order) { k++; seen.add(vals[x]); log.push(`${QL.bits(x, 3)}→${vals[x]}`); if (seen.size === 2 || k === 5) break; }
+      out.innerHTML = `A random box (${bal ? "balanced" : "constant"}). Classical tests: ${log.join(", ")} → certain after <b>${k}</b>. The quantum circuit: <b>1</b> query, and it reads ${bal ? "a non-zero string" : "000"}.`; }}, "Test a random 3-bit box");
+  h.append(el("label", {}, "input bits n", sl), out, bars, play, el("p", {class: "cap"}, "Bars: worst-case classical queries for each n (log scale). The quantum count is 1 for every n."));
+  upd();
+});
+const boxes1 = {"always 0": [0, 0], "always 1": [1, 1], "copy": [0, 1], "flip": [1, 0]};
+QL.def("deutsch", (h) => {
+  const host = el("div"); let box = "copy";
+  const build = () => { host.innerHTML = ""; const f = boxes1[box];
+    const cols = [{g: "X", q: 1}, [{g: "H", q: 0}, {g: "H", q: 1}], {g: "PERM", q: [0, 1], label: "U_f", f: (i) => i ^ f[i >> 1]}, {g: "H", q: 0}];
+    const caps = ["Input |0⟩, helper |0⟩.", "X on the helper: it is now |1⟩.", "H on both: input |+⟩, helper |−⟩.", `The box (${box}). The helper stays |−⟩; the input's lanes pick up the signs (−1)^f(0) = ${f[0] ? "−" : "+"}, (−1)^f(1) = ${f[1] ? "−" : "+"}.`, `H on the input: the two lanes interfere. ${f[0] === f[1] ? "Constant: the arrows add on 0. It reads 0." : "Balanced: they cancel on 0. It reads 1."}`];
+    QL.circuitStepper(host, {n: 2, cols, caps, labels: ["input", "helper"], measure: [0]}); };
+  const row = el("div", {class: "row"}); Object.keys(boxes1).forEach((k) => row.append(el("button", {class: "btn" + (k === box ? " on" : ""), onclick: (e) => { box = k; row.querySelectorAll("button").forEach((x) => x.classList.remove("on")); e.target.classList.add("on"); build(); }}, k)));
+  h.append(row, host); build();
+});
+QL.def("dj", (h) => {
+  const fs = {"constant 0": () => 0, "constant 1": () => 1, "x₁ (balanced)": (x) => (x >> 2) & 1, "x₁ ⊕ x₃ (balanced)": (x) => ((x >> 2) ^ x) & 1, "parity (balanced)": (x) => ((x >> 2) ^ (x >> 1) ^ x) & 1, "a scrambled balanced box": (x) => [1, 0, 1, 1, 0, 0, 1, 0][x], "x₁ AND x₂ (breaks the promise)": (x) => ((x >> 2) & (x >> 1)) & 1};
+  let key = "x₁ ⊕ x₃ (balanced)"; const host = el("div");
+  const build = () => { host.innerHTML = ""; const f = fs[key]; const cols = [{g: "X", q: 3}, [0, 1, 2, 3].map((q) => ({g: "H", q})), {g: "PERM", q: [0, 1, 2, 3], label: "U_f", f: (i) => i ^ f(i >> 1)}, [0, 1, 2].map((q) => ({g: "H", q}))];
+    const tbl = [...Array(8).keys()].map((x) => f(x)).join(""); const sum = [...tbl].reduce((s, b) => s + (b === "1" ? -1 : 1), 0);
+    const caps = ["Three inputs and a helper, all |0⟩.", "X on the helper.", "H on everything: the inputs are spread evenly over all 8 strings; the helper is |−⟩.", `Oracle: f's table over 000…111 is ${tbl}. Each string x picks up (−1)^f(x). Look at the bars of the input part: signs only, sizes unchanged.`, `H on the inputs: amplitude of 000 = (1/8) × (sum of signs) = ${sum}/8 = ${num(sum / 8, 3)}. ` + (Math.abs(sum) === 8 ? "Constant: 000 every time." : sum === 0 ? "Balanced: never 000." : "Neither: one run cannot decide.")];
+    QL.circuitStepper(host, {n: 4, cols, caps, labels: ["x₁", "x₂", "x₃", "helper"], measure: [0, 1, 2], small: true}); };
+  const sel = el("select", {class: "btn"}); Object.keys(fs).forEach((k) => sel.append(el("option", {value: k, selected: k === key || null}, k))); sel.onchange = () => { key = sel.value; build(); };
+  h.append(sel, host); build();
+});
+})();
+</script>

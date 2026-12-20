@@ -405,7 +405,7 @@
     const max = o.max || Math.max(1e-9, ...amps.map((a) => C.abs(a)));
     let bars = host.querySelector(".amps"), labs = host.querySelector(".amplabels");
     if (!bars || bars.children.length !== amps.length || bars.classList.contains("signed") !== real || o.rebuild) {
-      host.innerHTML = ""; bars = el("div", { class: "amps" + (real ? " signed" : ""), role: "img" }); labs = el("div", { class: "amplabels" });
+      host.innerHTML = ""; bars = el("div", { class: "amps" + (real ? " signed" : ""), role: "img" }); labs = el("div", { class: "amplabels" + (amps.length > 8 ? " vert" : "") });
       amps.forEach((a, i) => {
         const b = el("div", { class: "b" });
         if (real) b.append(el("div", { class: "up" }, el("i")), el("div", { class: "dn" }, el("i")));
@@ -427,7 +427,7 @@
     bars.setAttribute("aria-label", "Amplitudes. " + desc.join("; "));
   };
   QL.probBars = function (host, probs, labels, o = {}) {
-    host.innerHTML = ""; const bars = el("div", { class: "amps", style: `height:${o.h || 120}px` }), labs = el("div", { class: "amplabels" });
+    host.innerHTML = ""; const bars = el("div", { class: "amps", style: `height:${o.h || 120}px` }), labs = el("div", { class: "amplabels" + (probs.length > 8 ? " vert" : "") });
     const max = o.max || Math.max(1e-9, ...probs);
     probs.forEach((p, i) => { const b = el("div", { class: "b" }, el("i", { style: `height:${(100 * p) / max}%;background:${o.color ? o.color(i) : "var(--prob)"}` })); b.title = labels[i] + ": " + (o.fmt ? o.fmt(p) : QL.num(p, 3)); bars.append(b); labs.append(el("span", {}, labels[i])); });
     bars.setAttribute("role", "img"); bars.setAttribute("aria-label", probs.map((p, i) => labels[i] + " " + (o.fmt ? o.fmt(p) : QL.num(p, 3))).join(", "));
