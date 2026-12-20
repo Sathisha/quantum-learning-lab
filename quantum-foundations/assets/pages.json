@@ -1064,9 +1064,46 @@
 "slug": "shors-algorithm",
 "part": "F",
 "folder": "24-shors-algorithm",
-"title": "shors algorithm",
-"lede": "",
-"cards": []
+"title": "Shor's algorithm: factoring by finding a rhythm",
+"lede": "Multiplying two primes is easy; splitting the product back into them seems hopeless for big numbers, and internet security rests on that. Shor's algorithm turns factoring into finding the repeat length of the sequence a, a², a³, … mod N, and finds that repeat length with phase estimation. Everything except one step is ordinary arithmetic.",
+"cards": [
+[
+"What does Shor's algorithm actually compute quantumly?",
+"The order r of a mod N"
+],
+[
+"Recipe after finding r?",
+"If r even and a^{r/2} ≠ −1 mod N: gcd(a^{r/2} ± 1, N)"
+],
+[
+"Order of 2 mod 15?",
+"4 (2, 4, 8, 1)"
+],
+[
+"Eigenphases of U_a?",
+"k/r for k = 0 … r − 1"
+],
+[
+"Why start the work register in |1⟩?",
+"It is an equal mix of all the eigenvectors."
+],
+[
+"How is k/r read from the measured number?",
+"Continued fractions"
+],
+[
+"How many counting qubits for an n-bit N?",
+"About 2n"
+],
+[
+"2025 estimate for RSA-2048?",
+"Under a million noisy qubits, under a week"
+],
+[
+"What replaces RSA?",
+"Post-quantum cryptography (for example ML-KEM, ML-DSA)"
+]
+]
 },
 {
 "n": "25",
