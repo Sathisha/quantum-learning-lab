@@ -1110,18 +1110,88 @@
 "slug": "grover-search",
 "part": "F",
 "folder": "25-grover-search",
-"title": "grover search",
-"lede": "",
-"cards": []
+"title": "Grover's search: finding a needle with √N looks",
+"lede": "You have N possibilities and a checker that says yes or no to each. Classically you check about half of them. Grover's algorithm needs about (π/4)√N checks: it nudges amplitude towards the answer a little each round, with two reflections that together make a rotation. Quadratic, not exponential, but it works for almost any search.",
+"cards": [
+[
+"Classical average checks for N items, one answer?",
+"About N/2"
+],
+[
+"Grover checks?",
+"About (π/4)√N"
+],
+[
+"What does the oracle do?",
+"Flips the sign of good items"
+],
+[
+"What does diffusion do?",
+"Reflects every amplitude about the mean"
+],
+[
+"Angle θ for one answer in N?",
+"sin θ = 1/√N"
+],
+[
+"Success after k rounds?",
+"sin²((2k+1)θ)"
+],
+[
+"N = 4, one answer: rounds needed?",
+"1, and it succeeds with certainty"
+],
+[
+"What happens with too many rounds?",
+"You overshoot; success drops."
+],
+[
+"Effect on AES-128?",
+"About 2⁶⁴ sequential quantum evaluations: 64-bit security"
+]
+]
 },
 {
 "n": "26",
 "slug": "amplitude-amplification",
 "part": "F",
 "folder": "26-amplitude-amplification",
-"title": "amplitude amplification",
-"lede": "",
-"cards": []
+"title": "Amplitude amplification and estimation",
+"lede": "Grover's trick works for far more than search. Any procedure that succeeds with probability p can be boosted to near-certainty in about 1/√p rounds instead of 1/p repeats, even when you do not know p. Run it backwards and it estimates p with quadratically fewer samples, which is why finance and science care.",
+"cards": [
+[
+"Why does a fixed number of Grover rounds fail with unknown t?",
+"sin²((2k+1)θ) swings; a k good for one t can be terrible for another."
+],
+[
+"Random-k lemma?",
+"If M ≥ 1/sin 2θ, a random k in 0…M−1 succeeds with probability ≥ ¼."
+],
+[
+"How fast does M grow in the unknown-t algorithm?",
+"By a factor 6/5 after each failure"
+],
+[
+"Rounds to amplify p = 1/100?",
+"About π/(4·0.1) ≈ 8"
+],
+[
+"Classical repeats for 99% with p = 1/100?",
+"About 459"
+],
+[
+"What does amplitude estimation estimate?",
+"The success probability p of an algorithm"
+],
+[
+"Its error after M queries?",
+"About 1/M (versus 1/√M for sampling)"
+],
+[
+"Lower bound for quantum search?",
+"About √N/12 queries (BBBV)"
+]
+]
 },
 {
 "n": "27",

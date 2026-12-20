@@ -1,0 +1,174 @@
+<!--meta
+{"title":"Grover's search: finding a needle with √N looks",
+"lede":"You have N possibilities and a checker that says yes or no to each. Classically you check about half of them. Grover's algorithm needs about (π/4)√N checks: it nudges amplitude towards the answer a little each round, with two reflections that together make a rotation. Quadratic, not exponential, but it works for almost any search.",
+"revise":{"points":[
+"Problem: find x with f(x) = 1 among N = 2ⁿ, using a checker f. Classically about N/2 checks on average (N in the worst case).",
+"Oracle: O|x⟩ = (−1)^{f(x)}|x⟩. Diffusion: D = 2|s⟩⟨s| − I with |s⟩ = H⊗n|0…0⟩: 'inversion about the mean'. As gates: H⊗n, X⊗n, multi-controlled Z, X⊗n, H⊗n.",
+"One round G = D·O is a rotation by 2θ in the plane of |good⟩ and |bad⟩, where sin θ = √(t/N).",
+"After k rounds P(success) = sin²((2k + 1)θ). Best k ≈ π/(4θ) − ½ ≈ (π/4)√(N/t).",
+"Too many rounds overshoot: the success probability goes down again.",
+"For t = N/4 one round finds an answer with certainty. If t is unknown, see amplitude amplification (page 26).",
+"Speed-up is quadratic: AES-128 keys drop to about 64-bit security (hence AES-256 for the long term); NP-hard problems stay exponential."],
+"formulas":[["G = (2|s⟩⟨s| − I)·O","one Grover round: oracle, then inversion about the mean"],["sin θ = √(t/N), &nbsp; P<sub>k</sub> = sin²((2k + 1)θ)","angle per half-round, success after k rounds"],["k ≈ (π/4)√(N/t)","how many rounds"]]},
+"cards":[["Classical average checks for N items, one answer?","About N/2"],["Grover checks?","About (π/4)√N"],["What does the oracle do?","Flips the sign of good items"],["What does diffusion do?","Reflects every amplitude about the mean"],["Angle θ for one answer in N?","sin θ = 1/√N"],["Success after k rounds?","sin²((2k+1)θ)"],["N = 4, one answer: rounds needed?","1, and it succeeds with certainty"],["What happens with too many rounds?","You overshoot; success drops."],["Effect on AES-128?","About 2⁶⁴ sequential quantum evaluations: 64-bit security"]],
+"next":[["26","Unknown number of answers, and amplitude amplification."],["18","Building the oracle as a reversible circuit."],["13","Two reflections make a rotation: the geometry behind it."]]}
+-->
+<section class="hook">
+<p>A paper phone book is sorted by name. Given a <i>number</i>, finding whose it is means reading entries until you hit it: about half the book on average. With a million entries, half a million looks.</p>
+<p>A quantum computer with a "is this the one?" checker needs about 785 looks. Slide N and compare:</p>
+<div class="w wide" data-w="race"><div class="wt">Looks needed: classical versus Grover</div></div>
+<p>The trick is not to check everything at once. It is to make the right answer's amplitude grow, round by round, until a measurement almost surely lands on it.</p>
+</section>
+
+<section>
+<h2 id="problem"><span class="step-h"><span class="n">1</span>The problem: unstructured search</span></h2>
+<p class="learn">A checker f(x) returns 1 for "good" items and 0 otherwise, over N = 2ⁿ candidates; t of them are good. There is no structure to exploit (no sorting, no pattern): all you can do is ask f. Classically, with q checks you find a good item with probability at most about qt/N, so you need about N/t checks.</p>
+<p class="learn">Examples: which key decrypts this message? Which assignment satisfies all these rules (SAT)? Which schedule meets every constraint? Checking a candidate is easy; finding one is the problem.</p>
+</section>
+
+<section>
+<h2 id="oracle"><span class="step-h"><span class="n">2</span>Step 1: the oracle marks the answer with a sign</span></h2>
+<p class="learn">Start in the uniform superposition |s⟩ = H<sup>⊗n</sup>|0…0⟩, every amplitude 1/√N. The phase oracle (page 18) flips the sign of every good item:</p>
+<div class="key"><div class="formula">O|x⟩ = (−1)<sup>f(x)</sup>|x⟩</div></div>
+<p class="learn">A sign is invisible to measurement: the probabilities are still 1/N each. Something must turn that sign into a bigger size. That is the job of the second step.</p>
+</section>
+
+<section>
+<h2 id="diffusion"><span class="step-h"><span class="n">3</span>Step 2: diffusion, or inversion about the mean</span></h2>
+<p class="learn">Take the average amplitude μ, and replace each amplitude a by 2μ − a: reflect every bar about the mean line. The good bar, pushed below zero by the oracle, sits far below the mean, so it is thrown far above it; all the other bars, just above the mean, drop a little.</p>
+<div class="key"><div class="formula">D = 2|s⟩⟨s| − I: &nbsp; a<sub>x</sub> → 2μ − a<sub>x</sub></div><p class="say">reflect every amplitude about the mean</p></div>
+<div class="w wide" data-w="mean"><div class="wt">Oracle, then reflect about the mean</div></div>
+<p class="learn">As gates, D = H<sup>⊗n</sup>(2|0⟩⟨0| − I)H<sup>⊗n</sup>: Hadamards, then a sign flip on everything except |0…0⟩ (X on every qubit, a multi-controlled Z, X again; up to a global sign), then Hadamards.</p>
+</section>
+
+<section>
+<h2 id="rotation"><span class="step-h"><span class="n">4</span>The picture: two reflections make a rotation</span></h2>
+<p class="learn">Every state in the algorithm stays in a flat plane spanned by |good⟩ (equal mix of good items) and |bad⟩ (equal mix of the rest). The start |s⟩ is tilted from |bad⟩ by an angle θ with sin θ = √(t/N). The oracle reflects about |bad⟩; diffusion reflects about |s⟩. Two reflections make a rotation by twice the angle between their mirrors: <b>each round turns the state 2θ towards |good⟩</b> (page 13's geometry).</p>
+<div class="key"><div class="formula">after k rounds: angle (2k + 1)θ, &nbsp; P(success) = sin²((2k + 1)θ)</div></div>
+<div class="w wide" data-w="rotate"><div class="wt">The state turns by 2θ every round</div></div>
+<p class="learn">Stop when the angle is closest to 90°: k = round(π/(4θ) − ½) ≈ (π/4)√(N/t). Then P(success) ≥ 1 − t/N. Going further overshoots and the probability falls again: Grover is a rotation, not a ratchet.</p>
+</section>
+
+<section>
+<h2 id="circuit"><span class="step-h"><span class="n">5</span>The whole circuit, for three qubits</span></h2>
+<p class="learn">N = 8, one good item. θ = arcsin(1/√8) ≈ 20.7°, so the best k is 2, with success sin²(5θ) ≈ 0.945. Choose the marked string and step through the real gates:</p>
+<div class="w wide" data-w="grover3"><div class="wt">Grover on 3 qubits, gate by gate</div></div>
+</section>
+
+<section>
+<h2 id="special"><span class="step-h"><span class="n">6</span>Special cases worth knowing</span></h2>
+<ul class="learn">
+<li><b>t = N/4:</b> θ = 30°, one round gives 3θ = 90°: certainty. With N = 4 and one answer, one round always finds it.</li>
+<li><b>t = N/2:</b> θ = 45°, a round gives 135°, success ½: no better than guessing. Just guess.</li>
+<li><b>t > N/2:</b> guessing already beats ½; Grover is not needed.</li>
+<li><b>Several answers:</b> you get a random one of them. To find all t, repeat: about √(Nt) checks in total, not √N.</li>
+<li><b>Unknown t:</b> the right k depends on t, and a wrong k can fail badly. Page 26 fixes this with randomised k.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="worked">Worked example: N = 32, one answer</h2>
+<div class="reveal">
+<div class="s"><span class="lab">Angle</span>sin θ = 1/√32 ≈ 0.177, so θ ≈ 10.18°.</div>
+<div class="s"><span class="lab">Rounds</span>π/(4θ) − ½ = 45°/10.18° − 0.5 ≈ 3.92 → k = 4.</div>
+<div class="s"><span class="lab">Success</span>sin²(9θ) = sin²(91.6°) ≈ 0.999.</div>
+<div class="s"><span class="lab">Compare</span>4 checks against about 16 classically on average. Small here; for N = 2⁴⁰ it is about 800,000 against about 550 billion.</div>
+<div class="s"><span class="lab">Overshoot</span>k = 5: sin²(11θ) = sin²(112°) ≈ 0.86; k = 8: sin²(17θ) ≈ 0.01. More is not better.</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">In real life: schedules and keys</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🗓️</span><h3>Scheduling three jobs</h3><p>Jobs A, B, C run morning (0) or afternoon (1). Rules: A ≠ B, B ≠ C, C = 1. Only 101 works. The oracle computes h₁ = A ⊕ B and h₂ = B ⊕ C with CNOTs, marks with a CCZ on (h₁, h₂, C), then uncomputes. Two rounds: 94.5%. Timetabling, chip-layout checks and planning have the same shape at larger sizes.</p></div>
+<div class="card app"><span class="ico">🔑</span><h3>Searching for an AES key</h3><p>Brute-forcing AES-128 takes about 2¹²⁷ trial encryptions classically. Grover needs about 2⁶⁴ sequential quantum AES evaluations, so a k-bit key gives about k/2 bits of security. Because Grover parallelises badly and each evaluation is a huge reversible circuit, real attacks cost far more than 2⁶⁴ suggests; still, AES-256 is the recommended choice for long-term secrets.</p></div>
+<div class="card app"><span class="ico">🧩</span><h3>Speeding up other algorithms</h3><p>Grover (and its generalisation, page 26) is used as a subroutine: finding the minimum of a list in about √N checks, collision finding, and quadratic speed-ups for some backtracking searches.</p></div>
+<div class="card app"><span class="ico">⚖️</span><h3>Honest limits</h3><p>Quadratic only; the oracle's cost multiplies every round; error correction makes each check slow. NP-hard problems stay exponential, with a smaller base (2ⁿ becomes 2<sup>n/2</sup>). And √N is optimal: no quantum algorithm can search an unstructured list faster (page 26).</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Running "as many rounds as possible". Past the optimum the success probability falls.</span></div>
+<div class="trap"><span class="x">✗</span><span>Forgetting to uncompute the oracle's helper qubits (page 18).</span></div>
+<div class="trap"><span class="x">✗</span><span>Claiming Grover makes NP-hard problems easy.</span></div>
+<div class="trap"><span class="x">✗</span><span>Using the one-answer round count when there are several answers.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"About how many Grover rounds for N = 10⁶, one answer?","opts":["about 785","about 1,000","about 500,000","about 20"],"a":0,"why":"(π/4)√10⁶ = 0.785 × 1000 ≈ 785.","hint":"(π/4)√N."},
+{"lvl":"Warm-up","q":"Amplitudes after the oracle: (0.5, 0.5, −0.5, 0.5). What is the mean?","num":0.25,"tol":0.001,"why":"(0.5 + 0.5 − 0.5 + 0.5)/4 = 0.25.","hint":"Add and divide by 4."},
+{"lvl":"Core","q":"Reflect the amplitudes above about their mean 0.25. What is the marked one now?","num":1,"tol":0.001,"why":"2μ − a = 0.5 − (−0.5) = 1. The others become 0.5 − 0.5 = 0: one round, certainty (N = 4).","hint":"2μ − a."},
+{"lvl":"Core","q":"N = 64, t = 1. Best number of rounds?","num":6,"tol":0,"why":"θ = arcsin(1/8) ≈ 7.18°, π/(4θ) − ½ ≈ 6.27 − 0.5 ≈ 5.77 → 6. Success sin²(13θ) ≈ 0.997.","hint":"k = round(π/(4θ) − ½)."},
+{"lvl":"Core","q":"N = 16 with t = 4 good items. How many rounds give certainty?","num":1,"tol":0,"why":"t = N/4 gives θ = 30°, and one round reaches 90°.","hint":"t/N = ¼."},
+{"lvl":"Stretch","q":"A 256-bit key under Grover offers roughly how many bits of security?","num":128,"tol":0,"why":"Quadratic speed-up halves the exponent: 2²⁵⁶ becomes about 2¹²⁸.","hint":"Square root of 2²⁵⁶."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Run it in Qiskit</h2>
+<pre>from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+def mark(qc, s):                         # phase oracle for bit string s (q0 = leftmost)
+    zeros = [i for i, b in enumerate(s) if b == "0"]
+    if zeros: qc.x(zeros)
+    qc.h(2); qc.ccx(0, 1, 2); qc.h(2)    # CCZ
+    if zeros: qc.x(zeros)
+def diffuse(qc):
+    qc.h(range(3)); qc.x(range(3)); qc.h(2); qc.ccx(0, 1, 2); qc.h(2); qc.x(range(3)); qc.h(range(3))
+qc = QuantumCircuit(3); qc.h(range(3))
+for _ in range(2): mark(qc, "101"); diffuse(qc)
+qc.measure_all()
+print(AerSimulator().run(qc, shots=1000).result().get_counts())   # '101' about 945 times</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, rad, deg} = QL;
+QL.def("race", (h) => {
+  let e = 6; const out = el("div", {class: "readout"}), bars = el("div");
+  const upd = () => { const N = Math.pow(10, e); QL.probBars(bars, [Math.log10(N / 2), Math.log10((Math.PI / 4) * Math.sqrt(N))], ["classical (N/2)", "Grover ((π/4)√N)"], {h: 120, max: Math.log10(N / 2) || 1, values: true, fmt: (v) => Math.round(Math.pow(10, v)).toLocaleString(), color: (i) => (i ? "var(--touch)" : "var(--minus)")});
+    out.innerHTML = `N = 10<sup>${e}</sup>: classical about <b>${Math.round(N / 2).toLocaleString()}</b> checks on average; Grover about <b>${Math.round((Math.PI / 4) * Math.sqrt(N)).toLocaleString()}</b>.`; };
+  const sl = el("input", {type: "range", min: 1, max: 15, value: e}); sl.oninput = () => { e = +sl.value; upd(); };
+  h.append(el("label", {}, "N = 10^", sl), bars, out, el("p", {class: "cap"}, "Bar heights are on a log scale (each step up is ×10)."));
+  upd();
+});
+QL.def("mean", (h) => {
+  let n = 3, target = 5, amps, k = 0, phase = 0; const bars = el("div"), out = el("div", {class: "readout"}), f = el("div");
+  const reset = () => { const N = 1 << n; amps = Array(N).fill(1 / Math.sqrt(N)); k = 0; phase = 0; draw(); };
+  const draw = () => { const N = amps.length, mu = amps.reduce((s, a) => s + a, 0) / N; QL.ampBars(bars, amps.map((a) => [a, 0]), {n, max: 1, rebuild: true});
+    const line = el("div", {style: `position:absolute;left:0;right:0;border-top:2px dashed var(--minus);top:${50 - mu * 50}%`}); bars.querySelector(".amps").append(line);
+    out.innerHTML = `round ${k}${phase ? " (oracle applied, diffusion next)" : ""} · mean μ = ${num(mu, 3)} (amber dashed line) · P(marked) = <b>${num(amps[target] ** 2, 3)}</b>` + (k === Math.round(Math.PI / (4 * Math.asin(1 / Math.sqrt(N))) - 0.5) && !phase ? " ← the best number of rounds" : ""); };
+  const oracle = () => { if (phase) return; amps[target] *= -1; phase = 1; draw(); };
+  const diffuse = () => { if (!phase) oracle(); const mu = amps.reduce((s, a) => s + a, 0) / amps.length; amps = amps.map((a) => 2 * mu - a); phase = 0; k++; draw(); };
+  const sn = el("select", {class: "btn"}); [2, 3, 4, 5].forEach((v) => sn.append(el("option", {value: v, selected: v === n || null}, "N = " + (1 << v)))); sn.onchange = () => { n = +sn.value; target = Math.min(target, (1 << n) - 1); reset(); };
+  h.append(el("div", {class: "row"}, sn, el("button", {class: "btn", onclick: oracle}, "Oracle (flip sign)"), el("button", {class: "btn primary", onclick: diffuse}, "Reflect about mean"), el("button", {class: "btn", onclick: reset}, "Restart")), bars, out, el("p", {class: "cap"}, "The marked item is the one that goes negative. Keep pressing past the best round and watch it shrink again."));
+  reset();
+});
+QL.def("rotate", (h) => {
+  let N = 16, t = 1, k = 0, anim = null; const f = QL.fig(h, {xmin: -0.25, xmax: 1.2, ymin: -0.35, ymax: 1.2, maxH: 330}); const out = el("div", {class: "readout"});
+  f.onDraw = () => { const th = Math.asin(Math.sqrt(t / N)); f.axes("|bad⟩", "|good⟩"); f.arc(0, 0, 1, -0.2, Math.PI / 2 + 0.1, "--rule", 1);
+    f.line(-0.2 * Math.cos(th), -0.2 * Math.sin(th), 1.15 * Math.cos(th), 1.15 * Math.sin(th), "--prob", 1.4, [5, 4]); f.text("|s⟩ mirror", 1.12 * Math.cos(th), 1.12 * Math.sin(th) + 0.06, "--prob", {size: 11});
+    const a = anim !== null ? anim : (2 * k + 1) * th; f.arc(0, 0, 0.25, 0, a, "--touch", 2); f.arrow(0, 0, Math.cos(a), Math.sin(a), "--touch", 3.2); f.dot(Math.cos(a), Math.sin(a), "--touch", 6, true);
+    out.innerHTML = `N = ${N}, t = ${t}: θ = ${num(deg(th), 2)}° · after ${k} round${k === 1 ? "" : "s"} the angle is ${num(deg((2 * k + 1) * th), 1)}° · P(success) = sin² = <b>${num(Math.sin((2 * k + 1) * th) ** 2, 3)}</b> · best k = ${Math.max(0, Math.round(Math.PI / (4 * th) - 0.5))}`; };
+  const step = () => { const th = Math.asin(Math.sqrt(t / N)), a0 = (2 * k + 1) * th; k++; QL.tween(700, (e) => { anim = a0 + 2 * th * e; f.redraw(); }).then(() => { anim = null; f.redraw(); }); };
+  const sN = el("input", {type: "range", min: 2, max: 10, value: 4}), sT = el("input", {type: "range", min: 1, max: 8, value: 1});
+  sN.oninput = () => { N = 1 << +sN.value; t = Math.min(t, N); k = 0; f.redraw(); }; sT.oninput = () => { t = Math.min(+sT.value, N); k = 0; f.redraw(); };
+  h.append(el("label", {}, "N = 2^", sN), el("label", {}, "good items t", sT), el("div", {class: "row"}, el("button", {class: "btn primary", onclick: step}, "One round (turn 2θ)"), el("button", {class: "btn", onclick: () => { k = 0; f.redraw(); }}, "Restart")), out);
+  f.redraw();
+});
+QL.def("grover3", (h) => {
+  let s = "101"; const host = el("div");
+  const build = () => { host.innerHTML = ""; const zeros = [...s].map((b, i) => (b === "0" ? i : -1)).filter((i) => i >= 0);
+    const orc = []; if (zeros.length) orc.push(zeros.map((q) => ({g: "X", q}))); orc.push({g: "MCZ", c: [0, 1], t: 2, label: ""}); if (zeros.length) orc.push(zeros.map((q) => ({g: "X", q})));
+    const dif = [[0, 1, 2].map((q) => ({g: "H", q})), [0, 1, 2].map((q) => ({g: "X", q})), {g: "MCZ", c: [0, 1], t: 2, label: ""}, [0, 1, 2].map((q) => ({g: "X", q})), [0, 1, 2].map((q) => ({g: "H", q}))];
+    const cols = [[0, 1, 2].map((q) => ({g: "H", q}))], caps = ["Three qubits at |000⟩.", "H on all: every amplitude 1/√8 ≈ 0.354."];
+    for (let r = 1; r <= 2; r++) { orc.forEach((c, i) => { cols.push(c); caps.push(i === Math.floor(orc.length / 2) ? `Round ${r} oracle: the CCZ flips the sign of |${s}⟩ (X's turn ${s} into 111 and back).` : `Round ${r} oracle: X on the wires that should be 0.`); }); dif.forEach((c, i) => { cols.push(c); caps.push([`Round ${r} diffusion: H…`, "…X…", "…CCZ (flips |111⟩, which after H and X means 'everything except the mean direction')…", "…X…", `…H. Inversion about the mean done. ${r === 1 ? "P(marked) is now about 0.781." : "P(marked) ≈ 0.945: measure now."}`][i]); }); }
+    QL.circuitStepper(host, {n: 3, cols, caps, small: true, dur: 1800}); };
+  const sel = el("select", {class: "btn"}); for (let i = 0; i < 8; i++) sel.append(el("option", {value: QL.bits(i, 3), selected: QL.bits(i, 3) === s || null}, "marked: " + QL.bits(i, 3)));
+  sel.onchange = () => { s = sel.value; build(); }; h.append(sel, host); build();
+});
+})();
+</script>
