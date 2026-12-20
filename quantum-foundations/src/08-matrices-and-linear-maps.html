@@ -50,12 +50,12 @@
 
 <section>
 <h2 id="worked"><span class="step-h"><span class="n">4</span>Worked example: AB, then BA</span></h2>
-<p>A = [[2, −1], [1, 3]] and B = X = [[0, 1], [1, 0]]. Compute both products.</p>
+<p>A = [[2, −1], [1, 3]] and B = Z = [[1, 0], [0, −1]]. Compute both products.</p>
 <div class="reveal">
-<div class="s"><span class="lab">AB, entry by entry</span>row 1 of A · columns of B: (2·0 + (−1)·1, 2·1 + (−1)·0) = (−1, 2). Row 2: (1·0 + 3·1, 1·1 + 3·0) = (3, 1). So AB = [[−1, 2], [3, 1]].</div>
-<div class="s"><span class="lab">Read it</span>AB is A with its two <i>columns</i> swapped. Makes sense: B = X acts first and swaps e₁ and e₂ before A sees them.</div>
-<div class="s"><span class="lab">BA</span>rows of X times A: row 1 of X picks row 2 of A, row 2 picks row 1. BA = [[1, 3], [2, −1]]: A with its <i>rows</i> swapped.</div>
-<div class="s"><span class="lab">Conclusion</span>AB ≠ BA. Multiplying by X on the right swaps columns; on the left it swaps rows.</div>
+<div class="s"><span class="lab">AB, entry by entry</span>row 1 of A · columns of B: (2·1 + (−1)·0, 2·0 + (−1)·(−1)) = (2, 1). Row 2: (1·1 + 3·0, 1·0 + 3·(−1)) = (1, −3). So AB = [[2, 1], [1, −3]].</div>
+<div class="s"><span class="lab">Read it</span>AB is A with its second <i>column</i> negated. Makes sense: B = Z acts first and flips the sign of e₂ before A sees it.</div>
+<div class="s"><span class="lab">BA</span>Z times A negates the second <i>row</i> of A: BA = [[2, −1], [−1, −3]].</div>
+<div class="s"><span class="lab">Conclusion</span>AB ≠ BA (the off-diagonal signs differ). A diagonal matrix on the right scales columns; on the left it scales rows. They agree only when A is itself diagonal.</div>
 </div>
 </section>
 

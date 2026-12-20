@@ -30,7 +30,7 @@
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (8)</button><a href="../../revise.html">All topics</a></div>
 <div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
 </aside>
-<nav class="toc learn" aria-label="On this page"><ol><li><a href="#problem">The problem</a></li><li><a href="#moves">Three moves, one at a time</a></li><li><a href="#deutsch">Deutsch's circuit (n = 1)</a></li><li><a href="#dj">From 1 bit to n bits: Deutsch–Jozsa</a></li><li><a href="#worked">Worked example: n = 2, f(x) = x₁ ⊕ x₂</a></li><li><a href="#honest">An honest view</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Run it in Qiskit</a></li></ol></nav>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#problem">The problem</a></li><li><a href="#moves">Three moves, one at a time</a></li><li><a href="#deutsch">Deutsch's circuit (n = 1)</a></li><li><a href="#dj">From 1 bit to n bits: Deutsch–Jozsa</a></li><li><a href="#worked">Worked example: n = 3, f(x) = x₁ ⊕ x₃</a></li><li><a href="#honest">An honest view</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Run it in Qiskit</a></li></ol></nav>
 <section class="hook">
 <p>A factory's automatic checker looks at a part with three yes/no features (8 possible combinations) and says pass or fail. Either it is a <b>rubber stamp</b> (it passes everything, or fails everything), or it is a <b>real filter</b> that passes exactly half of the combinations. You may test one combination at a time. How many tests until you are certain which it is?</p>
 <p>Four equal answers in a row could still be a filter that has not shown its other half yet, so a careful engineer may need 5 tests. Run the race:</p>
@@ -86,12 +86,12 @@
 </section>
 
 <section>
-<h2 id="worked">Worked example: n = 2, f(x) = x₁ ⊕ x₂</h2>
+<h2 id="worked">Worked example: n = 3, f(x) = x₁ ⊕ x₃</h2>
 <div class="reveal">
-<div class="s"><span class="lab">Balanced?</span>f(00) = 0, f(01) = 1, f(10) = 1, f(11) = 0: two 0s and two 1s ✓.</div>
-<div class="s"><span class="lab">After spread and mark</span>½(<span class="ket">|00⟩</span> − <span class="ket">|01⟩</span> − <span class="ket">|10⟩</span> + <span class="ket">|11⟩</span>) = <span class="ket">|−⟩</span><span class="ket">|−⟩</span>: a product state.</div>
-<div class="s"><span class="lab">Interfere</span>H⊗H turns <span class="ket">|−⟩</span><span class="ket">|−⟩</span> into <span class="ket">|1⟩</span><span class="ket">|1⟩</span>. You read 11 with certainty.</div>
-<div class="s"><span class="lab">Read the answer</span>Not 00, so balanced ✓. And more: 11 is exactly the pattern s in f(x) = s·x. That bonus is the next algorithm, Bernstein–Vazirani (page 21).</div>
+<div class="s"><span class="lab">Balanced?</span>f is 1 when exactly one of x₁, x₃ is 1: 001, 011, 100, 110. Four 1s and four 0s ✓.</div>
+<div class="s"><span class="lab">After spread and mark</span>(1/√8) Σ (−1)<sup>x₁ ⊕ x₃</sup><span class="ket">|x⟩</span>. The sign depends on x₁ and x₃ separately and not at all on x₂, so it factors: <span class="ket">|−⟩</span><span class="ket">|+⟩</span><span class="ket">|−⟩</span>.</div>
+<div class="s"><span class="lab">Interfere</span>H⊗H⊗H turns <span class="ket">|−⟩</span><span class="ket">|+⟩</span><span class="ket">|−⟩</span> into <span class="ket">|1⟩</span><span class="ket">|0⟩</span><span class="ket">|1⟩</span>. You read 101 with certainty.</div>
+<div class="s"><span class="lab">Read the answer</span>Not 000, so balanced ✓. And more: 101 is exactly the pattern s in f(x) = s·x. That bonus is the next algorithm, Bernstein–Vazirani (page 21).</div>
 </div>
 </section>
 
@@ -115,12 +115,12 @@
 <section>
 <h2 id="check">Check yourself</h2>
 <div class="quiz"><script type="application/json" class="quizdata">[
-{"lvl":"Warm-up","q":"How many classical queries guarantee the answer for n = 4?","num":9,"tol":0,"why":"2ⁿ⁻¹ + 1 = 8 + 1 = 9.","hint":"Half the inputs, plus one."},
-{"lvl":"Warm-up","q":"After the final H's, a run reads 000. What do you conclude (assuming the promise)?","opts":["Constant","Balanced","Nothing"],"a":0,"why":"Only a constant f puts all the amplitude on 0…0.","hint":"Which kind leaves amplitude on all zeros?"},
-{"lvl":"Core","q":"For f(x) = x₁ (n = 2), which string is read?","opts":["00","10","01","11"],"a":1,"why":"f(x) = s·x with s = 10, and the circuit outputs s exactly.","hint":"Write f as s·x."},
-{"lvl":"Core","q":"A box violates the promise: f = 1 only on input 111 (n = 3). What is P(read 000)?","num":0.5625,"tol":0.002,"why":"Amplitude = (1/8)Σ(−1)^{f(x)} = (7 − 1)/8 = ¾; probability 9/16 = 0.5625.","hint":"Sum the signs, divide by 8, square."},
-{"lvl":"Core","q":"With the helper wrongly prepared in |0⟩, what does the input register read for a balanced f?","opts":["Always 0…0","Never 0…0","A random string","The pattern s"],"a":2,"why":"No phase kicks back. The helper now records f(x), which labels the branches and spoils the interference. For f = parity, for example, you read 000 half the time and 111 half the time, even though f is balanced: the answer is no longer reliable.","hint":"Garbage on the helper."},
-{"lvl":"Stretch","q":"In Deutsch's circuit, the box is 'always 1'. What global phase does the input qubit pick up?","opts":["none","−1","i","−i"],"a":1,"why":"Every x gets (−1)^1 = −1: a global sign, invisible, which is why it reads the same as 'always 0'.","hint":"(−1)^{f(x)} with f ≡ 1."}
+{"lvl": "Warm-up", "q": "How many classical queries guarantee the answer for n = 4?", "num": 9, "tol": 0, "why": "2ⁿ⁻¹ + 1 = 8 + 1 = 9.", "hint": "Half the inputs, plus one."},
+{"lvl": "Warm-up", "q": "After the final H's, a run reads 000. What do you conclude (assuming the promise)?", "opts": ["Constant", "Balanced", "Nothing"], "a": 0, "why": "Only a constant f puts all the amplitude on 0…0.", "hint": "Which kind leaves amplitude on all zeros?"},
+{"lvl": "Core", "q": "For f(x) = x₂ ⊕ x₃ (n = 3), which string is read?", "opts": ["000", "011", "110", "111"], "a": 1, "why": "f(x) = s·x with s = 011, and the circuit outputs s exactly.", "hint": "Write f as s·x."},
+{"lvl": "Core", "q": "A box breaks the promise: f = 1 on exactly 3 of the 8 inputs (n = 3). What is P(read 000)?", "num": 0.0625, "tol": 0.002, "why": "Amplitude of 000 = (1/8)Σ(−1)^{f(x)} = (5 − 3)/8 = ¼; probability 1/16.", "hint": "Sum the signs, divide by 8, square."},
+{"lvl": "Core", "q": "With the helper wrongly prepared in |0⟩, what does the input register read for a balanced f?", "opts": ["Always 0…0", "Never 0…0", "A random string", "The pattern s"], "a": 2, "why": "No phase kicks back. The helper now records f(x), which labels the branches and spoils the interference. For f = parity, for example, you read 000 half the time and 111 half the time, even though f is balanced: the answer is no longer reliable.", "hint": "Garbage on the helper."},
+{"lvl": "Stretch", "q": "In Deutsch's circuit, the box is 'always 1'. What global phase does the input qubit pick up?", "opts": ["none", "−1", "i", "−i"], "a": 1, "why": "Every x gets (−1)^1 = −1: a global sign, invisible, which is why it reads the same as 'always 0'.", "hint": "(−1)^{f(x)} with f ≡ 1."}
 ]</script></div>
 </section>
 

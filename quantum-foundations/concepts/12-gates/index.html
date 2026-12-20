@@ -30,7 +30,7 @@
 <div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (11)</button><a href="../../revise.html">All topics</a></div>
 <div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
 </aside>
-<nav class="toc learn" aria-label="On this page"><ol><li><a href="#rules">Three rules every gate obeys</a></li><li><a href="#basic">X, Z and H: half turns</a></li><li><a href="#rotations">Gates are rotations: the axis is the eigenvectors</a></li><li><a href="#phase">S and T: quarter and eighth turns about z</a></li><li><a href="#pauli">The Pauli algebra, and why order matters</a></li><li><a href="#anyangle">Rotation gates: any angle, any axis</a></li><li><a href="#list">The complete one-qubit gate list</a></li><li><a href="#worked">Worked example: H, T, H</a></li><li><a href="#uses">Where gates come from</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Check it in code</a></li></ol></nav>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#rules">Three rules every gate obeys</a></li><li><a href="#basic">X, Z and H: half turns</a></li><li><a href="#rotations">Gates are rotations: the axis is the eigenvectors</a></li><li><a href="#phase">S and T: quarter and eighth turns about z</a></li><li><a href="#pauli">The Pauli algebra, and why order matters</a></li><li><a href="#anyangle">Rotation gates: any angle, any axis</a></li><li><a href="#list">The complete one-qubit gate list</a></li><li><a href="#worked">Worked example: Ry(π/3), then Z, then Ry(−π/3)</a></li><li><a href="#uses">Where gates come from</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Check it in code</a></li></ol></nav>
 <section class="hook">
 <p>A Rubik's cube has a handful of moves, and every scramble is a sequence of them. Do "right face, then top face" and you get a different cube from "top, then right". Order matters, and every move can be undone.</p>
 <p>Quantum gates are the moves of a qubit. Each one turns the Bloch sphere, every one can be undone, and the order matters. Tap gates and watch the arrow move:</p>
@@ -106,14 +106,14 @@
 </section>
 
 <section>
-<h2 id="worked">Worked example: H, T, H</h2>
-<p>Apply H, then T, then H to <span class="ket">|0⟩</span>. Where does it land, and what is P(0)?</p>
+<h2 id="worked">Worked example: Ry(π/3), then Z, then Ry(−π/3)</h2>
+<p>Apply Ry(π/3), then Z, then Ry(−π/3) to <span class="ket">|0⟩</span>. Does the last turn undo the first? Where does it land, and what is P(0)?</p>
 <div class="reveal">
-<div class="s"><span class="lab">H</span>H<span class="ket">|0⟩</span> = <span class="ket">|+⟩</span> = (<span class="ket">|0⟩</span> + <span class="ket">|1⟩</span>)/√2: the arrow moves to +x.</div>
-<div class="s"><span class="lab">T</span>T<span class="ket">|+⟩</span> = (<span class="ket">|0⟩</span> + e<sup>iπ/4</sup><span class="ket">|1⟩</span>)/√2: 45° round the equator.</div>
-<div class="s"><span class="lab">H again, by linearity</span>½[(<span class="ket">|0⟩</span> + <span class="ket">|1⟩</span>) + e<sup>iπ/4</sup>(<span class="ket">|0⟩</span> − <span class="ket">|1⟩</span>)] = ½[(1 + e<sup>iπ/4</sup>)<span class="ket">|0⟩</span> + (1 − e<sup>iπ/4</sup>)<span class="ket">|1⟩</span>]</div>
-<div class="s"><span class="lab">P(0)</span>|1 + e<sup>iπ/4</sup>|²/4 = (2 + 2cos 45°)/4 = (1 + 0.707)/2 ≈ 0.854 (page 02's interference formula).</div>
-<div class="s"><span class="lab">The picture</span>H swaps x and z, so H·T·H is a 45° turn about x (up to a global phase). Starting at the north pole, a 45° tip gives P(0) = cos²(22.5°) ≈ 0.854 ✓. Try it in the playground.</div>
+<div class="s"><span class="lab">Ry(π/3)</span>Ry(θ)<span class="ket">|0⟩</span> = cos(θ/2)<span class="ket">|0⟩</span> + sin(θ/2)<span class="ket">|1⟩</span>, so Ry(π/3)<span class="ket">|0⟩</span> = (√3/2)<span class="ket">|0⟩</span> + ½<span class="ket">|1⟩</span>: tipped 60° from the north pole towards +x.</div>
+<div class="s"><span class="lab">Z</span>(√3/2)<span class="ket">|0⟩</span> − ½<span class="ket">|1⟩</span>: a half turn about z moves the arrow to the −x side, still 60° from north. This is exactly Ry(−π/3)<span class="ket">|0⟩</span>.</div>
+<div class="s"><span class="lab">Ry(−π/3)</span>Two turns of −π/3 make Ry(−2π/3)<span class="ket">|0⟩</span> = cos(π/3)<span class="ket">|0⟩</span> − sin(π/3)<span class="ket">|1⟩</span> = ½<span class="ket">|0⟩</span> − (√3/2)<span class="ket">|1⟩</span>.</div>
+<div class="s"><span class="lab">P(0)</span>(½)² = ¼. The arrow sits 120° from the north pole on the −x side: cos²(60°) = ¼ ✓.</div>
+<div class="s"><span class="lab">The lesson</span>"Turn, flip, turn back" did not undo anything: Z reversed the direction of the y-turn, so the two turns added instead of cancelling. In symbols, Z·Ry(θ)·Z = Ry(−θ).</div>
 </div>
 </section>
 

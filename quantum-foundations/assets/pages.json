@@ -682,7 +682,7 @@
 "No: Bob's qubit alone is 50/50 whatever she does."
 ],
 [
-"Which Bell state does H + CNOT make from |11⟩?",
+"Which Bell state gives opposite answers along every axis?",
 "Ψ⁻ = (|01⟩ − |10⟩)/√2"
 ],
 [

@@ -74,13 +74,13 @@
 </section>
 
 <section>
-<h2 id="worked">Worked example: Simon with n = 3, s = 011</h2>
+<h2 id="worked">Worked example: Simon with n = 3, s = 101</h2>
 <div class="reveal">
-<div class="s"><span class="lab">Which y can appear?</span>y·011 = y₂ ⊕ y₃ = 0: y ∈ {000, 011, 100, 111}, each with probability ¼.</div>
-<div class="s"><span class="lab">Suppose two runs give 100 and 111</span>Equations: s₁ = 0 and s₁ ⊕ s₂ ⊕ s₃ = 0.</div>
-<div class="s"><span class="lab">Solve mod 2</span>s₁ = 0, so s₂ ⊕ s₃ = 0: s₂ = s₃. Non-zero solution: s = 011 ✓.</div>
+<div class="s"><span class="lab">Which y can appear?</span>y·101 = y₁ ⊕ y₃ = 0: y ∈ {000, 010, 101, 111}, each with probability ¼.</div>
+<div class="s"><span class="lab">Suppose two runs give 010 and 111</span>Equations: s₂ = 0 and s₁ ⊕ s₂ ⊕ s₃ = 0.</div>
+<div class="s"><span class="lab">Solve mod 2</span>s₂ = 0, so s₁ ⊕ s₃ = 0: s₁ = s₃. Non-zero solution: s = 101 ✓.</div>
 <div class="s"><span class="lab">Unlucky runs</span>000 gives no information, and a repeat gives nothing new. That is why the expected count is a little above n − 1.</div>
-<div class="s"><span class="lab">Check against the oracle</span>Query f(000) and f(011): they must be equal. One classical query confirms the answer.</div>
+<div class="s"><span class="lab">Check against the oracle</span>Query f(000) and f(101): they must be equal. One classical query confirms the answer.</div>
 </div>
 </section>
 
@@ -95,12 +95,12 @@
 <section>
 <h2 id="check">Check yourself</h2>
 <div class="quiz"><script type="application/json" class="quizdata">[
-{"lvl":"Warm-up","q":"1101·1011 (bitwise, mod 2) = ?","opts":["0","1"],"a":0,"why":"Overlaps at positions 1 and 4: count 2, even → 0.","hint":"Count positions where both are 1."},
-{"lvl":"Warm-up","q":"BV with n = 20: classical queries vs quantum?","opts":["20 vs 1","2²⁰ vs 1","10 vs 1","20 vs 20"],"a":0,"why":"Each classical query gives one bit of s.","hint":"One bit per classical query."},
-{"lvl":"Core","q":"Simon, n = 4, s = 1010. Which y can NOT be an output?","opts":["0101","1010","1000","1111"],"a":2,"why":"1000·1010 = 1 ≠ 0. The others give 0: 0101·1010 = 0, 1010·1010 = 1⊕1 = 0, 1111·1010 = 0.","hint":"Check y·s."},
-{"lvl":"Core","q":"Roughly how many classical queries does Simon need for n = 40 (birthday bound)?","opts":["40","about 1 million","about 10¹²","about 10²⁴"],"a":1,"why":"2^{n/2} = 2²⁰ ≈ 10⁶.","hint":"2^{n/2}."},
-{"lvl":"Core","q":"Runs of Simon (n = 3) gave 110 and 011. What is s?","opts":["111","101","001","110"],"a":0,"why":"s₁ ⊕ s₂ = 0 and s₂ ⊕ s₃ = 0, so s₁ = s₂ = s₃: s = 111.","hint":"Write the two equations mod 2."},
-{"lvl":"Stretch","q":"In Simon's circuit, why does the random x₀ (from measuring f) not affect which y appear?","opts":["Because x₀ is always 0","Because shifting by x₀ only multiplies each wave by a sign (−1)^{y·x₀}","Because H cancels x₀","It does affect them"],"a":1,"why":"The shift rule: a shift changes phases, not probabilities.","hint":"The shift rule."}
+{"lvl": "Warm-up", "q": "1101·1011 (bitwise, mod 2) = ?", "opts": ["0", "1"], "a": 0, "why": "Overlaps at positions 1 and 4: count 2, even → 0.", "hint": "Count positions where both are 1."},
+{"lvl": "Warm-up", "q": "BV with n = 20: classical queries vs quantum?", "opts": ["20 vs 1", "2²⁰ vs 1", "10 vs 1", "20 vs 20"], "a": 0, "why": "Each classical query gives one bit of s.", "hint": "One bit per classical query."},
+{"lvl": "Core", "q": "Simon, n = 4, s = 0110. Which y can NOT be an output?", "opts": ["1001", "0110", "0100", "1111"], "a": 2, "why": "0100·0110 = 1 ≠ 0. The others give 0: 1001·0110 = 0, 0110·0110 = 1⊕1 = 0, 1111·0110 = 1⊕1 = 0.", "hint": "Check y·s."},
+{"lvl": "Core", "q": "Roughly how many classical queries does Simon need for n = 40 (birthday bound)?", "opts": ["40", "about 1 million", "about 10¹²", "about 10²⁴"], "a": 1, "why": "2^{n/2} = 2²⁰ ≈ 10⁶.", "hint": "2^{n/2}."},
+{"lvl": "Core", "q": "Runs of Simon (n = 3) gave 110 and 011. What is s?", "opts": ["111", "101", "001", "110"], "a": 0, "why": "s₁ ⊕ s₂ = 0 and s₂ ⊕ s₃ = 0, so s₁ = s₂ = s₃: s = 111.", "hint": "Write the two equations mod 2."},
+{"lvl": "Stretch", "q": "In Simon's circuit, why does the random x₀ (from measuring f) not affect which y appear?", "opts": ["Because x₀ is always 0", "Because shifting by x₀ only multiplies each wave by a sign (−1)^{y·x₀}", "Because H cancels x₀", "It does affect them"], "a": 1, "why": "The shift rule: a shift changes phases, not probabilities.", "hint": "The shift rule."}
 ]</script></div>
 </section>
 

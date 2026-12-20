@@ -10,7 +10,7 @@
 "Bell states from H + CNOT on |00⟩, |01⟩, |10⟩, |11⟩: Φ⁺, Ψ⁺, Φ⁻, Ψ⁻.",
 "Three qubits: GHZ (|000⟩ + |111⟩)/√2 and W (|001⟩ + |010⟩ + |100⟩)/√3."],
 "formulas":[["CNOT|c, t⟩ = |c, t ⊕ c⟩","CNOT flips the target if the control is one"],["|Φ<sup>±</sup>⟩ = (|00⟩ ± |11⟩)/√2, &nbsp;|Ψ<sup>±</sup>⟩ = (|01⟩ ± |10⟩)/√2","the four Bell states"]]},
-"cards":[["CNOT|10⟩ = ?","|11⟩"],["H then CNOT on |00⟩ gives?","(|00⟩ + |11⟩)/√2"],["Possible outcomes when measuring |Φ⁺⟩ in Z?","00 or 11, each ½"],["Do the qubits of |Φ⁺⟩ agree in the X basis too?","Yes, always."],["Can Alice signal Bob by measuring her half?","No: Bob's qubit alone is 50/50 whatever she does."],["Which Bell state does H + CNOT make from |11⟩?","Ψ⁻ = (|01⟩ − |10⟩)/√2"],["GHZ state?","(|000⟩ + |111⟩)/√2"],["W state?","(|001⟩ + |010⟩ + |100⟩)/√3"],["Can a gate of the form A⊗B create entanglement?","No."]],
+"cards":[["CNOT|10⟩ = ?","|11⟩"],["H then CNOT on |00⟩ gives?","(|00⟩ + |11⟩)/√2"],["Possible outcomes when measuring |Φ⁺⟩ in Z?","00 or 11, each ½"],["Do the qubits of |Φ⁺⟩ agree in the X basis too?","Yes, always."],["Can Alice signal Bob by measuring her half?","No: Bob's qubit alone is 50/50 whatever she does."],["Which Bell state gives opposite answers along every axis?","Ψ⁻ = (|01⟩ − |10⟩)/√2"],["GHZ state?","(|000⟩ + |111⟩)/√2"],["W state?","(|001⟩ + |010⟩ + |100⟩)/√3"],["Can a gate of the form A⊗B create entanglement?","No."]],
 "next":[["16","CNOT, CZ, Toffoli and controlled-U in full."],["17","Spend entanglement: teleportation, superdense coding, the CHSH game."],["28","Why entanglement is fragile on real hardware."]]}
 -->
 <section class="hook">
@@ -79,13 +79,14 @@
 </section>
 
 <section>
-<h2 id="worked">Worked example: H and CNOT on |11⟩</h2>
+<h2 id="worked">Worked example: a partly entangled pair</h2>
+<p>Replace the H by Ry(π/3) on the top qubit, then CNOT. How entangled is the result, and what do the two qubits show?</p>
 <div class="reveal">
-<div class="s"><span class="lab">H on the top qubit</span>H|1⟩ = (|0⟩ − |1⟩)/√2, so the state is (|01⟩ − |11⟩)/√2.</div>
-<div class="s"><span class="lab">CNOT, branch by branch</span>|01⟩: control 0, unchanged. |11⟩: control 1, flip target → |10⟩.</div>
-<div class="s"><span class="lab">Result</span>(|01⟩ − |10⟩)/√2 = Ψ⁻, the "singlet".</div>
-<div class="s"><span class="lab">Product test</span>(a, b, c, d) = (0, 1, −1, 0)/√2: ad − bc = 0 − (1)(−1)/2 = ½ ≠ 0. Entangled.</div>
-<div class="s"><span class="lab">What you would see</span>Z basis: always opposite (01 or 10). X basis: also always opposite. Ψ⁻ is the one Bell state that gives opposite answers along every axis, which is why it models two spins with zero total spin.</div>
+<div class="s"><span class="lab">Ry(π/3) on the top qubit</span>(√3/2)|0⟩ + ½|1⟩, so the pair is (√3/2)|00⟩ + ½|10⟩.</div>
+<div class="s"><span class="lab">CNOT, branch by branch</span>|00⟩: control 0, unchanged. |10⟩: control 1, flip target → |11⟩. Result: (√3/2)|00⟩ + ½|11⟩.</div>
+<div class="s"><span class="lab">Product test</span>(a, b, c, d) = (√3/2, 0, 0, ½): ad − bc = √3/4 ≈ 0.433 ≠ 0. Entangled, but less than a Bell state (which reaches ½, the largest possible).</div>
+<div class="s"><span class="lab">Z basis</span>00 with probability ¾, 11 with ¼: the qubits always agree, but the outcome is no longer a fair coin.</div>
+<div class="s"><span class="lab">X basis</span>Agreement drops: ⟨X⊗X⟩ = 2ad = √3/2, so P(agree) = (1 + √3/2)/2 ≈ 0.93. A Bell state agrees 100% in both bases; weaker entanglement shows up as imperfect agreement in the second basis.</div>
 </div>
 </section>
 
@@ -123,12 +124,12 @@ print(AerSimulator().run(qc, shots=1000).result().get_counts())   # {'00': ~500,
 <section>
 <h2 id="check">Check yourself</h2>
 <div class="quiz"><script type="application/json" class="quizdata">[
-{"lvl":"Warm-up","q":"CNOT (control top) on |+⟩|1⟩ gives?","opts":["|+⟩|1⟩","(|01⟩ + |10⟩)/√2","(|00⟩ + |11⟩)/√2","|−⟩|1⟩"],"a":1,"why":"(|0⟩ + |1⟩)|1⟩/√2 = (|01⟩ + |11⟩)/√2. The |11⟩ branch flips to |10⟩: (|01⟩ + |10⟩)/√2 = Ψ⁺.","hint":"Treat each branch separately."},
-{"lvl":"Warm-up","q":"Measuring |Φ⁻⟩ = (|00⟩ − |11⟩)/√2 in Z: what is P(01)?","num":0,"tol":0,"why":"|01⟩ has amplitude 0.","hint":"Which labels appear?"},
-{"lvl":"Core","q":"Alice measures her half of |Φ⁺⟩ in X. What is Bob's probability of reading 0 if he measures in Z without hearing from her?","num":0.5,"tol":0.001,"why":"Bob's qubit alone is always 50/50, whatever Alice does. That is no signalling.","hint":"Without a message from Alice, Bob sees only his own qubit."},
-{"lvl":"Core","q":"Which state is entangled?","opts":["(|00⟩ + |01⟩)/√2","(|00⟩ + |01⟩ + |10⟩ + |11⟩)/2","(|00⟩ + |01⟩ + |10⟩ − |11⟩)/2","|1⟩|0⟩"],"a":2,"why":"ad − bc = (1)(−1) − (1)(1) = −2 ≠ 0 (all over 4). The others pass the test: the first is |0⟩|+⟩, the second |+⟩|+⟩.","hint":"Use ad − bc."},
-{"lvl":"Core","q":"In the GHZ state, the first qubit reads 1. What is the probability the third reads 1?","num":1,"tol":0,"why":"Only |000⟩ and |111⟩ appear, so all three agree.","hint":"Look at the two labels."},
-{"lvl":"Stretch","q":"The W state (|001⟩ + |010⟩ + |100⟩)/√3: the first qubit reads 0. What is the state of the other two?","opts":["(|01⟩ + |10⟩)/√2","|00⟩","(|00⟩ + |11⟩)/√2","(|01⟩ + |10⟩ + |00⟩)/√3"],"a":0,"why":"Keep labels starting with 0: |001⟩ and |010⟩, renormalise: (|01⟩ + |10⟩)/√2, still entangled. That robustness is W's signature.","hint":"Keep the matching labels and rescale."}
+{"lvl": "Warm-up", "q": "CNOT (control top) on (0.6|0⟩ + 0.8|1⟩)|1⟩ gives?", "opts": ["0.6|01⟩ + 0.8|10⟩", "0.6|00⟩ + 0.8|11⟩", "0.6|01⟩ + 0.8|11⟩", "0.8|01⟩ + 0.6|10⟩"], "a": 0, "why": "The state is 0.6|01⟩ + 0.8|11⟩. The |11⟩ branch flips its target: 0.8|10⟩. Result 0.6|01⟩ + 0.8|10⟩, entangled (ad − bc = −0.48).", "hint": "Treat each branch separately."},
+{"lvl": "Warm-up", "q": "Measuring |Φ⁻⟩ = (|00⟩ − |11⟩)/√2 in Z: what is P(01)?", "num": 0, "tol": 0, "why": "|01⟩ has amplitude 0.", "hint": "Which labels appear?"},
+{"lvl": "Core", "q": "Alice measures her half of |Φ⁺⟩ in X. What is Bob's probability of reading 0 if he measures in Z without hearing from her?", "num": 0.5, "tol": 0.001, "why": "Bob's qubit alone is always 50/50, whatever Alice does. That is no signalling.", "hint": "Without a message from Alice, Bob sees only his own qubit."},
+{"lvl": "Core", "q": "Which state is entangled?", "opts": ["(|00⟩ + |01⟩)/√2", "(|00⟩ + |01⟩ + |10⟩ + |11⟩)/2", "(|00⟩ + |01⟩ + |10⟩ − |11⟩)/2", "|1⟩|0⟩"], "a": 2, "why": "ad − bc = (1)(−1) − (1)(1) = −2 ≠ 0 (all over 4). The others pass the test: the first is |0⟩|+⟩, the second |+⟩|+⟩.", "hint": "Use ad − bc."},
+{"lvl": "Core", "q": "In the GHZ state, the first qubit reads 1. What is the probability the third reads 1?", "num": 1, "tol": 0, "why": "Only |000⟩ and |111⟩ appear, so all three agree.", "hint": "Look at the two labels."},
+{"lvl": "Stretch", "q": "The W state (|001⟩ + |010⟩ + |100⟩)/√3: the first qubit reads 0. What is the state of the other two?", "opts": ["(|01⟩ + |10⟩)/√2", "|00⟩", "(|00⟩ + |11⟩)/√2", "(|01⟩ + |10⟩ + |00⟩)/√3"], "a": 0, "why": "Keep labels starting with 0: |001⟩ and |010⟩, renormalise: (|01⟩ + |10⟩)/√2, still entangled. That robustness is W's signature.", "hint": "Keep the matching labels and rescale."}
 ]</script></div>
 </section>
 

@@ -4,15 +4,16 @@ My workspace for learning quantum computing: study notes, notebooks and experime
 
 **Read on a phone:** https://sathisha.github.io/quantum-learning-lab/ (the HTML pages rendered, via GitHub Pages)
 
-**Mind map:** [the whole road map as an interactive tree](https://sathisha.github.io/quantum-learning-lab/quantum-foundations/course-map.html)  
-**Exercises:** [all 150, with worked answers](https://sathisha.github.io/quantum-learning-lab/quantum-foundations/exercises.html)  
+**Revision hub:** [flashcards with spaced repetition, mixed quizzes, formula sheet](https://sathisha.github.io/quantum-learning-lab/quantum-foundations/revise.html)  
+**Question bank:** [all 180 questions, page by page](https://sathisha.github.io/quantum-learning-lab/quantum-foundations/exercises.html)  
+**Topic map:** [what each page builds on](https://sathisha.github.io/quantum-learning-lab/quantum-foundations/course-map.html)  
 **Python practice:** [every gate and algorithm, built in NumPy](https://sathisha.github.io/quantum-learning-lab/quantum-foundations/practice/gates-and-algorithms.html) ([.ipynb](quantum-foundations/practice/gates-and-algorithms.ipynb))
 
 ## Projects
 
 | Folder | What it is | Status |
 | --- | --- | --- |
-| [quantum-foundations](quantum-foundations/) | Maths and quantum computing foundations, organised by concept | In progress |
+| [quantum-foundations](quantum-foundations/) | Thirty interactive pages: maths foundations through quantum algorithms, hardware and applications | Rebuilt Dec 2026 |
 
 New projects get their own top-level folder.
 

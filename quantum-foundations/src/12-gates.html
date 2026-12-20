@@ -89,14 +89,14 @@
 </section>
 
 <section>
-<h2 id="worked">Worked example: H, T, H</h2>
-<p>Apply H, then T, then H to |0⟩. Where does it land, and what is P(0)?</p>
+<h2 id="worked">Worked example: Ry(π/3), then Z, then Ry(−π/3)</h2>
+<p>Apply Ry(π/3), then Z, then Ry(−π/3) to |0⟩. Does the last turn undo the first? Where does it land, and what is P(0)?</p>
 <div class="reveal">
-<div class="s"><span class="lab">H</span>H|0⟩ = |+⟩ = (|0⟩ + |1⟩)/√2: the arrow moves to +x.</div>
-<div class="s"><span class="lab">T</span>T|+⟩ = (|0⟩ + e<sup>iπ/4</sup>|1⟩)/√2: 45° round the equator.</div>
-<div class="s"><span class="lab">H again, by linearity</span>½[(|0⟩ + |1⟩) + e<sup>iπ/4</sup>(|0⟩ − |1⟩)] = ½[(1 + e<sup>iπ/4</sup>)|0⟩ + (1 − e<sup>iπ/4</sup>)|1⟩]</div>
-<div class="s"><span class="lab">P(0)</span>|1 + e<sup>iπ/4</sup>|²/4 = (2 + 2cos 45°)/4 = (1 + 0.707)/2 ≈ 0.854 (page 02's interference formula).</div>
-<div class="s"><span class="lab">The picture</span>H swaps x and z, so H·T·H is a 45° turn about x (up to a global phase). Starting at the north pole, a 45° tip gives P(0) = cos²(22.5°) ≈ 0.854 ✓. Try it in the playground.</div>
+<div class="s"><span class="lab">Ry(π/3)</span>Ry(θ)|0⟩ = cos(θ/2)|0⟩ + sin(θ/2)|1⟩, so Ry(π/3)|0⟩ = (√3/2)|0⟩ + ½|1⟩: tipped 60° from the north pole towards +x.</div>
+<div class="s"><span class="lab">Z</span>(√3/2)|0⟩ − ½|1⟩: a half turn about z moves the arrow to the −x side, still 60° from north. This is exactly Ry(−π/3)|0⟩.</div>
+<div class="s"><span class="lab">Ry(−π/3)</span>Two turns of −π/3 make Ry(−2π/3)|0⟩ = cos(π/3)|0⟩ − sin(π/3)|1⟩ = ½|0⟩ − (√3/2)|1⟩.</div>
+<div class="s"><span class="lab">P(0)</span>(½)² = ¼. The arrow sits 120° from the north pole on the −x side: cos²(60°) = ¼ ✓.</div>
+<div class="s"><span class="lab">The lesson</span>"Turn, flip, turn back" did not undo anything: Z reversed the direction of the y-turn, so the two turns added instead of cancelling. In symbols, Z·Ry(θ)·Z = Ry(−θ).</div>
 </div>
 </section>
 
