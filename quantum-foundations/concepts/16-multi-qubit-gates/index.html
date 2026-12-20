@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>16 Multi-qubit gates and circuit identities · Quantum Learning Lab</title>
+<meta name="description" content="Controlled gates are where qubits talk to each other: &#x27;if this qubit is 1, do U to that one&#x27;. CNOT, CZ, controlled-U and Toffoli build every algorithm, and a short list of identities lets you move gates around, cancel them and see how errors spread.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22none%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3Cpath d=%22M8 8L12 3%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/ql.css">
+<script src="../../assets/ql.js"></script>
+</head>
+<body data-page="16">
+<div class="bar">
+<a class="home" href="../../../">QLL</a>
+<span class="where">16 · Multi-qubit gates and circuit identities</span>
+<a class="iconbtn" href="../../../search.html" aria-label="Search" style="display:grid;place-items:center;text-decoration:none">⌕</a>
+<div class="mode" role="group" aria-label="Reading mode"><button data-mode="learn">Learn</button><button data-mode="revise">Revise</button></div>
+<button class="iconbtn" data-theme-toggle aria-label="Colour theme"></button>
+</div>
+<main>
+<header class="page">
+<span class="part">Part D: Many qubits · page 16 of 30</span>
+<h1>Multi-qubit gates and circuit identities</h1>
+<p class="lede">Controlled gates are where qubits talk to each other: 'if this qubit is 1, do U to that one'. CNOT, CZ, controlled-U and Toffoli build every algorithm, and a short list of identities lets you move gates around, cancel them and see how errors spread.</p>
+</header>
+<aside class="revise" aria-label="Revise in five minutes">
+<h2>Revise in 5 minutes</h2>
+<div class="rv-body"><ul><li>Circuits: read left to right, multiply right to left. Cost = number of gates, depth (layers) and qubits.</li><li>CU = |0⟩⟨0|⊗I + |1⟩⟨1|⊗U. CZ = diag(1, 1, 1, −1) is symmetric: no control and target.</li><li>CNOT = (I⊗H) CZ (I⊗H). Several chips have CZ as their native two-qubit gate.</li><li>Phase kickback: if U|u⟩ = e^{iφ}|u⟩, then CU(α|0⟩ + β|1⟩)|u⟩ = (α|0⟩ + βe^{iφ}|1⟩)|u⟩. The phase lands on the control.</li><li>Toffoli (CCX) flips the target when both controls are 1. Open controls fire on 0 (X before and after).</li><li>SWAP = three CNOTs. (H⊗H) CNOT (H⊗H) = CNOT turned round.</li><li>Through a CNOT, X spreads control → target and Z spreads target → control.</li><li>Deferred measurement: measure-then-classically-control = quantum-control-then-measure.</li></ul>
+<div class="fx"><div>CU = |0⟩⟨0| ⊗ I + |1⟩⟨1| ⊗ U<small>controlled U: do nothing on 0, do U on 1</small></div><div>CNOT (X⊗I) CNOT = X⊗X, &nbsp;CNOT (I⊗Z) CNOT = Z⊗Z<small>Paulis spreading through a CNOT</small></div><div>P(c = 0) = (1 + |⟨a|b⟩|²)/2<small>the swap test</small></div></div></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
+<div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
+</aside>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#read">Reading a circuit</a></li><li><a href="#cz">CZ: a sign on |11⟩</a></li><li><a href="#kickback">Controlled-U, and phase kickback</a></li><li><a href="#toffoli">Toffoli and multi-controlled gates</a></li><li><a href="#identities">Circuit identities</a></li><li><a href="#measure">Measuring mid-circuit, and deferred measurement</a></li><li><a href="#more">More gates you will meet</a></li><li><a href="#uses">Where controlled gates matter</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Check it in code</a></li></ol></nav>
+<section class="hook">
+<p>A staircase light has a switch at the top and one at the bottom. Flip either and the light changes. The light is on exactly when the two switches differ: it computes XOR.</p>
+<p>A CNOT gate does the same: it flips the "light" qubit when the "switch" qubit is 1. The quantum twist is that the switch can be in a superposition of up and down:</p>
+<div class="w wide" data-w="switch"><div class="wt">A switch that is both up and down</div></div>
+</section>
+
+<section>
+<h2 id="read"><span class="step-h"><span class="n">1</span><span>Reading a circuit</span></span></h2>
+<ul class="learn">
+<li>Each wire is one qubit, starting in <span class="ket">|0⟩</span>. The top wire is the left label in <span class="ket">|ab⟩</span>.</li>
+<li>Time runs left to right. A box is a gate; a meter is a Z measurement whose result is a classical bit.</li>
+<li><b>Read left to right, multiply right to left:</b> A, then B, then C gives CBA<span class="ket">|ψ⟩</span>.</li>
+<li>A dot on a wire joined to a gate means "only if this qubit is 1" (a control). An open circle means "only if it is 0".</li>
+<li>Cost is counted in gates, <b>depth</b> (layers of gates that can run at the same time) and qubits.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="cz"><span class="step-h"><span class="n">2</span><span>CZ: a sign on <span class="ket">|11⟩</span></span></span></h2>
+<div class="key"><div class="formula">CZ = diag(1, 1, 1, −1) = <span class="ket">|0⟩</span><span class="ket">⟨0|</span>⊗I + <span class="ket">|1⟩</span><span class="ket">⟨1|</span>⊗Z = I⊗<span class="ket">|0⟩</span><span class="ket">⟨0|</span> + Z⊗<span class="ket">|1⟩</span><span class="ket">⟨1|</span></div></div>
+<p class="learn">The two forms say "if the first qubit is 1, apply Z to the second" and "if the second is 1, apply Z to the first". They are the same matrix, so CZ has no control and target: it is drawn as two dots. And because H turns Z into X,</p>
+<div class="key"><div class="formula">CNOT = (I⊗H) · CZ · (I⊗H)</div></div>
+<p class="learn">IBM's newer chips and Google's chips use CZ (or a relative of it) as their native two-qubit gate; the compiler adds the H's for you. The controlled phase CP(φ) = diag(1, 1, 1, e<sup>iφ</sup>) is symmetric in the same way and builds the quantum Fourier transform (page 22).</p>
+<div class="reveal">
+<div class="s"><span class="lab">Worked: CZ on <span class="ket">|+⟩</span><span class="ket">|+⟩</span></span><span class="ket">|+⟩</span><span class="ket">|+⟩</span> = (<span class="ket">|00⟩</span> + <span class="ket">|01⟩</span> + <span class="ket">|10⟩</span> + <span class="ket">|11⟩</span>)/2. CZ flips only the last sign: (<span class="ket">|00⟩</span> + <span class="ket">|01⟩</span> + <span class="ket">|10⟩</span> − <span class="ket">|11⟩</span>)/2.</div>
+<div class="s"><span class="lab">Is it entangled?</span>ad − bc = (1)(−1)/4 − (1)(1)/4 = −½ ≠ 0. Yes. A gate that only adds a sign created entanglement from a product state. (Chains of these are the "graph states" used in measurement-based quantum computing.)</div>
+</div>
+</section>
+
+<section>
+<h2 id="kickback"><span class="step-h"><span class="n">3</span><span>Controlled-U, and phase kickback</span></span></h2>
+<div class="key"><div class="formula">CU = <span class="ket">|0⟩</span><span class="ket">⟨0|</span>⊗I + <span class="ket">|1⟩</span><span class="ket">⟨1|</span>⊗U = [[I, 0], [0, U]]</div></div>
+<p class="learn">Now let the target be an eigenvector of U: U<span class="ket">|u⟩</span> = e<sup>iφ</sup><span class="ket">|u⟩</span>. U only multiplies <span class="ket">|u⟩</span> by a number, and a number can sit on either qubit (page 14):</p>
+<div class="key"><div class="formula">CU (α<span class="ket">|0⟩</span> + β<span class="ket">|1⟩</span>)<span class="ket">|u⟩</span> = α<span class="ket">|0⟩</span><span class="ket">|u⟩</span> + βe<sup>iφ</sup><span class="ket">|1⟩</span><span class="ket">|u⟩</span> = (α<span class="ket">|0⟩</span> + βe<sup>iφ</sup><span class="ket">|1⟩</span>)<span class="ket">|u⟩</span></div><p class="say">the target is unchanged; the eigenvalue becomes a relative phase on the control</p></div>
+<p class="learn">That is the whole of <b>phase kickback</b>. With U = X and <span class="ket">|u⟩</span> = <span class="ket">|−⟩</span> (eigenvalue −1), a CNOT changes the <i>control</i> and leaves the target alone. Deutsch–Jozsa (page 20) is this move; phase estimation (page 23) is the same move with a cleverer U.</p>
+<div class="w wide" data-w="circuit"><script type="application/json">{"n":2,"cols":[{"g":"H","q":0},[{"g":"X","q":1}],{"g":"H","q":1},{"g":"CX","c":0,"t":1},{"g":"H","q":0}],"caps":["Start |00⟩.","H on the control: |+⟩|0⟩.","X on the target: |+⟩|1⟩.","H on the target: |+⟩|−⟩. The target is now the −1 eigenvector of X.","CNOT: the target stays |−⟩, but the control picks up the −1 on its |1⟩ part: |−⟩|−⟩. The 'control' was the one that changed.","H on the control turns |−⟩ into |1⟩: measuring the top wire gives 1 every time. That 1 is the kicked-back phase."],"measure":[0]}</script></div>
+</section>
+
+<section>
+<h2 id="toffoli"><span class="step-h"><span class="n">4</span><span>Toffoli and multi-controlled gates</span></span></h2>
+<p class="learn">The Toffoli (CCX, CCNOT) flips the target only if both controls are 1. As an 8 × 8 matrix it is the identity except that it swaps <span class="ket">|110⟩</span> ↔ <span class="ket">|111⟩</span>. On bits it computes t ⊕ (a AND b): with t = 0 it is a reversible AND (page 18). With n controls it is CⁿX (<code>mcx</code> in Qiskit).</p>
+<div class="w" data-w="toffoli"><div class="wt">Toffoli truth table, with open or closed controls</div></div>
+<p class="learn">An open control is X before and after a closed one. No hardware has a native Toffoli: it costs about six CNOTs and seven T-type gates (page 19).</p>
+</section>
+
+<section>
+<h2 id="identities"><span class="step-h"><span class="n">5</span><span>Circuit identities</span></span></h2>
+<p class="learn"><b>One wire:</b> XX = YY = ZZ = HH = I; HXH = Z, HZH = X, HYH = −Y; TT = S, SS = Z, SXS† = Y. A compiler's optimisation pass looks for exactly these patterns and deletes or merges gates.</p>
+<p class="learn"><b>Two wires:</b> the three you will use most. Pick one and the tester runs both sides on all four basis inputs:</p>
+<div class="w wide" data-w="identity"><div class="wt">Check an identity</div></div>
+<p class="learn"><b>SWAP from three CNOTs</b>, on basis states: |a, b⟩ → |a, a⊕b⟩ → |b, a⊕b⟩ → |b, a⟩. True on every basis state, so by linearity on every state.</p>
+<p class="learn"><b>Pushing Paulis through a CNOT:</b> X on the control spreads to the target (CNOT (X⊗I) CNOT = X⊗X); Z on the target spreads to the control (CNOT (I⊗Z) CNOT = Z⊗Z); X on the target and Z on the control pass straight through. This is how errors travel through a circuit (page 28), and the starting point of error correction.</p>
+</section>
+
+<section>
+<h2 id="measure"><span class="step-h"><span class="n">6</span><span>Measuring mid-circuit, and deferred measurement</span></span></h2>
+<p class="learn">To measure in another basis, apply U† then measure (page 10): H for X, S† then H for Y. A gate can also be chosen while the circuit runs: measure, then apply X only if the bit was 1 (<code>with qc.if_test((qc.clbits[0], 1)): qc.x(1)</code>). This needs fast classical electronics next to the chip; teleportation, error correction and qubit reset all use it.</p>
+<p class="learn"><b>Deferred measurement principle:</b> "measure, then classically controlled X" gives the same statistics as "CNOT, then measure". So in theory every measurement can be pushed to the end; on hardware, measuring early lets you reset and reuse a qubit.</p>
+</section>
+
+<section>
+<h2 id="more"><span class="step-h"><span class="n">7</span><span>More gates you will meet</span></span></h2>
+<div class="tablewrap"><table><tr><th>Gate</th><th>What it does</th><th>Built from</th></tr>
+<tr><td>CY, CH</td><td>controlled Y, controlled H</td><td>(I⊗S) CX (I⊗S†); (I⊗R<sub>y</sub>(−π/4)) CX (I⊗R<sub>y</sub>(π/4))</td></tr>
+<tr><td>CP(φ), CR<sub>z</sub>, CR<sub>y</sub></td><td>controlled rotations</td><td>two CNOTs and single-qubit gates (page 19)</td></tr>
+<tr><td>iSWAP</td><td><span class="ket">|01⟩</span> → i<span class="ket">|10⟩</span>, <span class="ket">|10⟩</span> → i<span class="ket">|01⟩</span></td><td>native on some chips; unlike SWAP it entangles</td></tr>
+<tr><td>R<sub>zz</sub>(θ)</td><td>e<sup>−iθZ⊗Z/2</sup>: a phase that depends only on whether the bits agree</td><td>CNOT, R<sub>z</sub>(θ) on the target, CNOT</td></tr>
+<tr><td>Fredkin (CSWAP)</td><td>swap two qubits if the control is 1</td><td>one Toffoli and two CNOTs</td></tr></table></div>
+<p class="learn">The pattern behind the first rows: if U = VXV† then CU = (I⊗V) CX (I⊗V†). R<sub>zz</sub> and R<sub>xx</sub> = (H⊗H)R<sub>zz</sub>(H⊗H) build QAOA, magnet simulations (page 29) and the "ZZ feature map" of quantum kernels.</p>
+<h3 class="learn">The swap test</h3>
+<p class="learn">Put a control in <span class="ket">|+⟩</span>, apply a Fredkin to two states <span class="ket">|a⟩</span> and <span class="ket">|b⟩</span>, apply H to the control and measure it. P(0) = (1 + |<span class="ket">⟨a|b⟩</span>|²)/2: you can estimate how similar two unknown states are without learning either one.</p>
+<div class="w wide" data-w="swaptest"><div class="wt">Swap test on two one-qubit states</div></div>
+</section>
+
+<section>
+<h2 id="uses">Where controlled gates matter</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🔌</span><h3>The two-qubit gate is the expensive one</h3><p>On today's chips a CZ or CNOT fails roughly ten times more often than a one-qubit gate and takes longer. Compilers count two-qubit gates first (page 27).</p></div>
+<div class="card app"><span class="ico">🧩</span><h3>Reversible logic</h3><p>Toffoli gates can compute any Boolean function reversibly. Arithmetic inside Shor's algorithm (page 24) is millions of them.</p></div>
+<div class="card app"><span class="ico">🔍</span><h3>Comparing data</h3><p>The swap test is a building block of quantum machine-learning ideas that compare data encoded as states, and of fingerprinting protocols that compare files with fewer bits of communication.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Writing a circuit's matrix in circuit order.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking the control of a CNOT is never changed. With a <span class="ket">|−⟩</span> target, it is the control that changes.</span></div>
+<div class="trap"><span class="x">✗</span><span>Drawing CZ with a control and target and then "fixing" the wrong one.</span></div>
+<div class="trap"><span class="x">✗</span><span>Assuming SWAP is free. It costs three CNOTs on hardware.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"CNOT (control top) on |1⟩|+⟩ = ?","opts":["|1⟩|+⟩","|1⟩|−⟩","(|10⟩ + |01⟩)/√2","|0⟩|+⟩"],"a":0,"why":"X|+⟩ = |+⟩, so flipping the target changes nothing: |+⟩ is X's +1 eigenvector.","hint":"What does X do to |+⟩?"},
+{"lvl":"Warm-up","q":"How many CNOTs make a SWAP?","num":3,"tol":0,"why":"CX₁₂ CX₂₁ CX₁₂.","hint":"Classic XOR-swap trick."},
+{"lvl":"Core","q":"Control in (|0⟩ + |1⟩)/√2, target |1⟩, controlled-S. What is the control afterwards?","opts":["|+⟩","|+i⟩","|−⟩","|1⟩"],"a":1,"why":"S|1⟩ = i|1⟩, so the phase i kicks back onto the |1⟩ part of the control: (|0⟩ + i|1⟩)/√2 = |+i⟩.","hint":"|1⟩ is an eigenvector of S with eigenvalue i."},
+{"lvl":"Core","q":"An X error hits the target just before a CNOT. After the CNOT, where is it?","opts":["On the target only","On both qubits","On the control only","Gone"],"a":0,"why":"X on the target passes straight through a CNOT: it commutes with the CNOT's X on the target.","hint":"Only X on the control spreads."},
+{"lvl":"Core","q":"Toffoli with one open control (top) and one closed (middle). Which input flips the target?","opts":["|11t⟩","|01t⟩","|10t⟩","|00t⟩"],"a":1,"why":"The open control fires on 0, the closed one on 1: top = 0, middle = 1.","hint":"Open fires on 0."},
+{"lvl":"Stretch","q":"Swap test on |0⟩ and |+⟩. What is P(control = 0)?","num":0.75,"tol":0.001,"why":"|⟨0|+⟩|² = ½, so P(0) = (1 + ½)/2 = ¾.","hint":"(1 + |⟨a|b⟩|²)/2."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in code</h2>
+<pre>from qiskit import QuantumCircuit
+from qiskit.quantum_info import Operator
+a = QuantumCircuit(2); a.cx(0, 1)
+b = QuantumCircuit(2); b.h([0, 1]); b.cx(1, 0); b.h([0, 1])
+print(Operator(a).equiv(Operator(b)))          # True: CNOT turned round
+s = QuantumCircuit(2); s.cx(0, 1); s.cx(1, 0); s.cx(0, 1)
+t = QuantumCircuit(2); t.swap(0, 1)
+print(Operator(s).equiv(Operator(t)))          # True</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, C} = QL;
+QL.def("switch", (h) => {
+  const circ = el("div", {class: "circ"}), bars = el("div"), out = el("div", {class: "readout"}); let ctrl = "1", tgt = "0";
+  const prep = {"0": [], "1": [{g: "X", q: 0}], "+": [{g: "H", q: 0}]};
+  const upd = () => { const cols = []; const p = prep[ctrl].slice(); if (tgt === "1") p.push({g: "X", q: 1}); if (p.length) cols.push(p); cols.push({g: "CX", c: 0, t: 1}); QL.drawCircuit(circ, 2, cols, {labels: ["switch", "light"]});
+    const s = new QL.Sim(2); s.run(cols); QL.ampBars(bars, [0, 1, 2, 3].map((i) => s.amp(i)), {n: 2, max: 1, small: true});
+    out.innerHTML = ctrl === "+" ? `The switch is |+⟩: in one branch it is down, in the other up. CNOT flips the light only in the 'up' branch: (|0${tgt}⟩ + |1${tgt === "0" ? 1 : 0}⟩)/√2. Switch and light are now <b>entangled</b>: neither has a state of its own.` : `Switch = ${ctrl}, light was ${tgt} → light is now <b>${(+ctrl) ^ (+tgt)}</b> (XOR).`; };
+  const seg = (opts, cur, set, lab) => { const row = el("div", {class: "row"}, lab); opts.forEach((v) => { const b = el("button", {class: "btn" + (v === cur ? " on" : ""), onclick: () => { row.querySelectorAll("button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); set(v); upd(); }}, v === "+" ? "both (|+⟩)" : v); row.append(b); }); return row; };
+  h.append(seg(["0", "1", "+"], ctrl, (v) => (ctrl = v), "switch:"), seg(["0", "1"], tgt, (v) => (tgt = v), "light starts:"), circ, bars, out); upd();
+});
+QL.def("toffoli", (h) => {
+  let open = [false, false]; const out = el("div");
+  const upd = () => { let rows = "<table><tr><th>a</th><th>b</th><th>t in</th><th>t out</th></tr>"; for (let i = 0; i < 8; i++) { const a = (i >> 2) & 1, b = (i >> 1) & 1, t = i & 1; const fire = (open[0] ? !a : a) && (open[1] ? !b : b); rows += `<tr${fire ? ' style="background:var(--touch-soft)"' : ""}><td>${a}</td><td>${b}</td><td>${t}</td><td><b>${fire ? 1 - t : t}</b></td></tr>`; } out.innerHTML = rows + "</table>"; };
+  const bs = [0, 1].map((k) => el("button", {class: "btn", onclick: () => { open[k] = !open[k]; bs[k].textContent = (k ? "b" : "a") + ": " + (open[k] ? "open (fires on 0)" : "closed (fires on 1)"); upd(); }}, (k ? "b" : "a") + ": closed (fires on 1)"));
+  h.append(el("div", {class: "row"}, ...bs), out, el("p", {class: "cap"}, "Shaded rows are the ones where the target flips. With both controls closed, only 11 fires: t out = t ⊕ (a AND b)."));
+  upd();
+});
+QL.def("identity", (h) => {
+  const ids = {
+    "CNOT turned round": [[{g: "CX", c: 0, t: 1}], [[{g: "H", q: 0}, {g: "H", q: 1}], {g: "CX", c: 1, t: 0}, [{g: "H", q: 0}, {g: "H", q: 1}]]],
+    "SWAP = 3 CNOTs": [[{g: "SWAP", q: [0, 1]}], [{g: "CX", c: 0, t: 1}, {g: "CX", c: 1, t: 0}, {g: "CX", c: 0, t: 1}]],
+    "CNOT from CZ": [[{g: "CX", c: 0, t: 1}], [{g: "H", q: 1}, {g: "CZ", c: 0, t: 1}, {g: "H", q: 1}]],
+    "X spreads control → target": [[{g: "X", q: 0}, {g: "CX", c: 0, t: 1}], [{g: "CX", c: 0, t: 1}, [{g: "X", q: 0}, {g: "X", q: 1}]]],
+    "Z spreads target → control": [[{g: "Z", q: 1}, {g: "CX", c: 0, t: 1}], [{g: "CX", c: 0, t: 1}, [{g: "Z", q: 0}, {g: "Z", q: 1}]]],
+    "A wrong one: X on target spreads?": [[{g: "X", q: 1}, {g: "CX", c: 0, t: 1}], [{g: "CX", c: 0, t: 1}, [{g: "X", q: 0}, {g: "X", q: 1}]]],
+  };
+  const sel = el("select", {class: "btn"}); Object.keys(ids).forEach((k) => sel.append(el("option", {value: k}, k)));
+  const L = el("div", {class: "circ"}), R = el("div", {class: "circ"}), out = el("div", {class: "readout"});
+  const upd = () => { const [a, b] = ids[sel.value]; QL.drawCircuit(L, 2, a); QL.drawCircuit(R, 2, b); let ok = true, rows = [];
+    for (let i = 0; i < 4; i++) { const s1 = new QL.Sim(2, i).run(a), s2 = new QL.Sim(2, i).run(b); let same = true; for (let k = 0; k < 4; k++) if (C.abs(C.sub(s1.amp(k), s2.amp(k))) > 1e-9) same = false; ok = ok && same; rows.push(`|${QL.bits(i, 2)}⟩: ${same ? "✓ same" : "✗ different"}`); }
+    out.innerHTML = rows.join(" &nbsp; ") + "<br>" + (ok ? "<b class='probc'>Identical on every basis input, so identical on every state (linearity).</b>" : "<b class='minus'>Not an identity.</b>"); };
+  sel.onchange = upd; h.append(sel, el("p", {class: "muted"}, "Left side:"), L, el("p", {class: "muted"}, "Right side:"), R, out); upd();
+});
+QL.def("swaptest", (h) => {
+  let ta = 0, tb = 90; const circ = el("div", {class: "circ"}), out = el("div", {class: "readout"}), bars = el("div");
+  const upd = () => { const cols = [[{g: "Ry", q: 1, p: QL.rad(ta)}, {g: "Ry", q: 2, p: QL.rad(tb)}, {g: "H", q: 0}], {fn: (s) => { s.swap(1, 2); }, g: "CSW", q: [0, 1, 2], label: "SWAP if c", c: 0}, {g: "H", q: 0}, {g: "M", q: 0}];
+    // draw a Fredkin manually: use PERM-style box via fn
+    QL.drawCircuit(circ, 3, [cols[0], {fn: true, q: [0, 1, 2], label: "CSWAP"}, cols[2], cols[3]], {labels: ["c", "a", "b"]});
+    const s = new QL.Sim(3); s.run([cols[0]]); s.perm((i) => ((i & 4) ? ((i & 4) | ((i & 1) << 1) | ((i & 2) >> 1)) : i)); s.op({g: "H", q: 0});
+    const p0 = s.marg([0])["0"]; const ov = Math.cos(QL.rad(ta - tb) / 2) ** 2;
+    QL.probBars(bars, [p0, 1 - p0], ["c = 0", "c = 1"], {h: 90, max: 1, values: true});
+    out.innerHTML = `|a⟩ = Ry(${ta}°)|0⟩, |b⟩ = Ry(${tb}°)|0⟩: |⟨a|b⟩|² = cos²(${Math.abs(ta - tb) / 2}°) = ${num(ov, 3)}<br>P(c = 0) = (1 + ${num(ov, 3)})/2 = <b>${num(p0, 3)}</b>`; };
+  const sa = el("input", {type: "range", min: 0, max: 180, value: ta}), sb = el("input", {type: "range", min: 0, max: 180, value: tb});
+  sa.oninput = () => { ta = +sa.value; upd(); }; sb.oninput = () => { tb = +sb.value; upd(); };
+  h.append(el("label", {}, "a tilt", sa), el("label", {}, "b tilt", sb), circ, bars, out, el("p", {class: "cap"}, "Equal states give P(0) = 1; orthogonal states give ½. Run many times and the fraction of 0s estimates the overlap."));
+  upd();
+});
+})();
+</script>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../17-teleportation-and-superdense-coding/"><b>17 · 17-teleportation-and-superdense-coding</b><br>Use these gates to teleport a qubit.</a><a href="../18-reversible-logic-and-oracles/"><b>18 · 18-reversible-logic-and-oracles</b><br>Classical logic (AND, adders) inside a quantum circuit.</a><a href="../20-deutsch-jozsa/"><b>20 · 20-deutsch-jozsa</b><br>Phase kickback powers Deutsch–Jozsa.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><a href="../15-entanglement/"><small>Previous</small>15 Entanglement: correlations no story can explain</a><a href="../17-teleportation-and-superdense-coding/" style="text-align:right"><small>Next</small>17 teleportation and superdense coding</a></nav>
+</main>
+<script type="application/json" id="cards">[["CZ|11⟩ = ?", "−|11⟩"], ["How do you make a CNOT from a CZ?", "H on the target before and after"], ["Phase kickback in one line?", "An eigenvalue of U ends up as a relative phase on the control."], ["CNOT on |+⟩|−⟩ = ?", "|−⟩|−⟩"], ["Toffoli swaps which two basis states?", "|110⟩ and |111⟩"], ["SWAP from CNOTs?", "Three CNOTs, middle one turned round"], ["X on the control before a CNOT becomes?", "X on both qubits after it"], ["Z on the target before a CNOT becomes?", "Z on both qubits after it"], ["Swap-test probability of 0?", "(1 + |⟨a|b⟩|²)/2"]]</script>
+</body>
+</html>

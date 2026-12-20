@@ -62,7 +62,8 @@
   QL.cnice = (z, d = 3) => {
     const [re, im] = [Math.abs(z[0]) < 1e-10 ? 0 : z[0], Math.abs(z[1]) < 1e-10 ? 0 : z[1]];
     if (im === 0) return QL.nice(re, d);
-    const ims = Math.abs(im) === 1 ? "i" : QL.nice(Math.abs(im), d) + "i";
+    const nm = QL.nice(Math.abs(im), d);
+    const ims = Math.abs(im) === 1 ? "i" : nm.startsWith("1/") ? "i/" + nm.slice(2) : /[√/]/.test(nm) ? "i" + nm : nm + "i";
     if (re === 0) return (im < 0 ? "−" : "") + ims;
     return QL.nice(re, d) + (im < 0 ? " − " : " + ") + ims;
   };
@@ -514,7 +515,7 @@
   QL.Bloch = class {
     constructor(host, o = {}) {
       this.o = Object.assign({ labels: true, trail: true, size: 340 }, o);
-      this.v = [0, 0, 1]; this.az = QL.rad(-35); this.el = QL.rad(18); this.extra = []; this.trail = []; this.axis = null; this.shadow = null;
+      this.v = [0, 0, 1]; this.az = QL.rad(-35); this.el = QL.rad(24); this.extra = []; this.trail = []; this.axis = null; this.shadow = null;
       this.cv = el("canvas", { "aria-label": "Bloch sphere. Drag to turn the view." }); host.append(this.cv);
       this.ctx = this.cv.getContext("2d"); this.resize();
       new ResizeObserver(() => { this.resize(); this.draw(); }).observe(host);

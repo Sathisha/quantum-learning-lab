@@ -616,36 +616,180 @@
 "slug": "tensor-products",
 "part": "D",
 "folder": "14-tensor-products",
-"title": "tensor products",
-"lede": "",
-"cards": []
+"title": "Tensor products: putting qubits together",
+"lede": "Two qubits are not two arrows. They are one list of four amplitudes, one for each of 00, 01, 10, 11. The tensor product builds that list, and every extra qubit doubles it. This is where quantum computers get their size, and where classical simulation runs out of memory.",
+"cards": [
+[
+"|1⟩ ⊗ |0⟩ as a column?",
+"(0, 0, 1, 0)"
+],
+[
+"How many amplitudes for 10 qubits?",
+"1,024"
+],
+[
+"Product test for (a, b, c, d)?",
+"ad − bc = 0"
+],
+[
+"Is (1, 1, 1, −1)/2 a product?",
+"No: 1·(−1) − 1·1 = −2 ≠ 0. It is entangled."
+],
+[
+"(A⊗B)(u⊗v) = ?",
+"Au ⊗ Bv"
+],
+[
+"X on the second of two qubits as a 4 × 4?",
+"I ⊗ X"
+],
+[
+"H⊗H |00⟩ = ?",
+"(|00⟩ + |01⟩ + |10⟩ + |11⟩)/2"
+],
+[
+"How do you measure only the first qubit?",
+"Add up |amplitude|² of the matching labels; keep those amplitudes and renormalise."
+]
+]
 },
 {
 "n": "15",
 "slug": "entanglement",
 "part": "D",
 "folder": "15-entanglement",
-"title": "entanglement",
-"lede": "",
-"cards": []
+"title": "Entanglement: correlations no story can explain",
+"lede": "Two qubits can share a state that belongs to neither of them alone. Measure them and the results are perfectly correlated, in every basis at once, while each result on its own is a fair coin. Two gates make it: H, then CNOT.",
+"cards": [
+[
+"CNOT|10⟩ = ?",
+"|11⟩"
+],
+[
+"H then CNOT on |00⟩ gives?",
+"(|00⟩ + |11⟩)/√2"
+],
+[
+"Possible outcomes when measuring |Φ⁺⟩ in Z?",
+"00 or 11, each ½"
+],
+[
+"Do the qubits of |Φ⁺⟩ agree in the X basis too?",
+"Yes, always."
+],
+[
+"Can Alice signal Bob by measuring her half?",
+"No: Bob's qubit alone is 50/50 whatever she does."
+],
+[
+"Which Bell state does H + CNOT make from |11⟩?",
+"Ψ⁻ = (|01⟩ − |10⟩)/√2"
+],
+[
+"GHZ state?",
+"(|000⟩ + |111⟩)/√2"
+],
+[
+"W state?",
+"(|001⟩ + |010⟩ + |100⟩)/√3"
+],
+[
+"Can a gate of the form A⊗B create entanglement?",
+"No."
+]
+]
 },
 {
 "n": "16",
 "slug": "multi-qubit-gates",
 "part": "D",
 "folder": "16-multi-qubit-gates",
-"title": "multi qubit gates",
-"lede": "",
-"cards": []
+"title": "Multi-qubit gates and circuit identities",
+"lede": "Controlled gates are where qubits talk to each other: 'if this qubit is 1, do U to that one'. CNOT, CZ, controlled-U and Toffoli build every algorithm, and a short list of identities lets you move gates around, cancel them and see how errors spread.",
+"cards": [
+[
+"CZ|11⟩ = ?",
+"−|11⟩"
+],
+[
+"How do you make a CNOT from a CZ?",
+"H on the target before and after"
+],
+[
+"Phase kickback in one line?",
+"An eigenvalue of U ends up as a relative phase on the control."
+],
+[
+"CNOT on |+⟩|−⟩ = ?",
+"|−⟩|−⟩"
+],
+[
+"Toffoli swaps which two basis states?",
+"|110⟩ and |111⟩"
+],
+[
+"SWAP from CNOTs?",
+"Three CNOTs, middle one turned round"
+],
+[
+"X on the control before a CNOT becomes?",
+"X on both qubits after it"
+],
+[
+"Z on the target before a CNOT becomes?",
+"Z on both qubits after it"
+],
+[
+"Swap-test probability of 0?",
+"(1 + |⟨a|b⟩|²)/2"
+]
+]
 },
 {
 "n": "17",
 "slug": "teleportation-and-superdense-coding",
 "part": "D",
 "folder": "17-teleportation-and-superdense-coding",
-"title": "teleportation and superdense coding",
-"lede": "",
-"cards": []
+"title": "Teleportation, superdense coding and no-cloning",
+"lede": "Entanglement is a resource you can spend. One shared Bell pair plus two ordinary bits moves an unknown qubit (teleportation); one Bell pair plus one qubit carries two bits (superdense coding). Neither copies anything, and neither beats the speed of light. A simple game shows why no classical trick can do the same.",
+"cards": [
+[
+"Can a gate copy |0⟩ and |1⟩?",
+"Yes (CNOT with target |0⟩): they are orthogonal."
+],
+[
+"Can a gate copy every state?",
+"No (no-cloning)."
+],
+[
+"What does teleportation consume?",
+"One Bell pair and two classical bits."
+],
+[
+"Alice reads 10. What does Bob apply?",
+"Z"
+],
+[
+"Alice reads 01?",
+"X"
+],
+[
+"Is teleportation faster than light?",
+"No: Bob needs the two bits."
+],
+[
+"What does superdense coding send?",
+"Two bits, using one qubit plus a shared Bell pair."
+],
+[
+"Best classical CHSH win rate?",
+"3/4"
+],
+[
+"Quantum CHSH win rate?",
+"cos²(π/8) ≈ 0.854"
+]
+]
 },
 {
 "n": "18",

@@ -1,0 +1,196 @@
+<!--meta
+{"title":"Tensor products: putting qubits together",
+"lede":"Two qubits are not two arrows. They are one list of four amplitudes, one for each of 00, 01, 10, 11. The tensor product builds that list, and every extra qubit doubles it. This is where quantum computers get their size, and where classical simulation runs out of memory.",
+"revise":{"points":[
+"(a, b) ⊗ (c, d) = (ac, ad, bc, bd), in the order 00, 01, 10, 11. Left label = first qubit = top wire.",
+"n qubits need 2ⁿ complex amplitudes. 30 qubits ≈ 16 GB; 50 qubits ≈ 16 PB.",
+"A two-qubit state (a, b, c, d) is a product exactly when ad − bc = 0. Otherwise it is entangled.",
+"Rules: ⊗ is bilinear; ⟨u⊗v | x⊗y⟩ = ⟨u|x⟩⟨v|y⟩; (A⊗B)(u⊗v) = Au⊗Bv; (A⊗B)(C⊗D) = AC⊗BD.",
+"A gate on one wire is U⊗I (or I⊗U). Gates on different wires commute.",
+"H⊗n|x⟩ = 2^{−n/2} Σ_z (−1)^{x·z}|z⟩. H⊗n|0…0⟩ is the uniform superposition.",
+"Measuring one qubit: keep the amplitudes that match the outcome, renormalise."],
+"formulas":[["(a, b) ⊗ (c, d) = (ac, ad, bc, bd)","a b tensor c d is a c, a d, b c, b d"],["ad − bc = 0 ⟺ product state","the product test"],["H<sup>⊗n</sup>|x⟩ = 2<sup>−n/2</sup> Σ<sub>z</sub> (−1)<sup>x·z</sup>|z⟩","Hadamard on every qubit: the sign formula"]]},
+"cards":[["|1⟩ ⊗ |0⟩ as a column?","(0, 0, 1, 0)"],["How many amplitudes for 10 qubits?","1,024"],["Product test for (a, b, c, d)?","ad − bc = 0"],["Is (1, 1, 1, −1)/2 a product?","No: 1·(−1) − 1·1 = −2 ≠ 0. It is entangled."],["(A⊗B)(u⊗v) = ?","Au ⊗ Bv"],["X on the second of two qubits as a 4 × 4?","I ⊗ X"],["H⊗H |00⟩ = ?","(|00⟩ + |01⟩ + |10⟩ + |11⟩)/2"],["How do you measure only the first qubit?","Add up |amplitude|² of the matching labels; keep those amplitudes and renormalise."]],
+"next":[["15","Entanglement: states that fail the product test."],["16","Gates that act on two or three qubits at once."],["20","H on every qubit is the first step of Deutsch–Jozsa."]]}
+-->
+<section class="hook">
+<p>A café offers 3 drinks and 4 snacks. A "combo" is one drink and one snack, so there are 3 × 4 = 12 combos. If 1 in 3 customers picks coffee and 1 in 4 picks a samosa, and the two choices are independent, then 1 in 12 orders "coffee + samosa".</p>
+<p>The table of all combos, each entry a product of one number from each list, is a <b>tensor product</b>. Two qubits combine the same way, with amplitudes instead of probabilities:</p>
+<div class="w wide" data-w="grid"><div class="wt">Two qubits as a times table</div></div>
+<p>But not every 2 × 2 table is a times table. Try the ready-made tables under the widget: most of them cannot be split back into two lists. Those states are <b>entangled</b>, and they are the reason a quantum computer is more than a row of independent qubits.</p>
+</section>
+
+<section>
+<h2 id="formula"><span class="step-h"><span class="n">1</span>The rule: multiply every entry by every entry</span></h2>
+<div class="key"><div class="formula"><span class="mat c1"><span>a</span><span>b</span></span> ⊗ <span class="mat c1"><span>c</span><span>d</span></span> = <span class="mat c1"><span>a·c</span><span>a·d</span><span>b·c</span><span>b·d</span></span> &nbsp; ← labels 00, 01, 10, 11</div><p class="say">a b tensor c d equals a c, a d, b c, b d</p></div>
+<p class="learn">Take each number of the first qubit and multiply it into the whole second qubit: the top half belongs to "first qubit is 0", the bottom half to "first qubit is 1". The left digit of each label comes from the first qubit, the right digit from the second. In circuits, the first qubit is the <b>top wire</b>.</p>
+<p class="learn">Shorthand: |0⟩⊗|1⟩ = |0⟩|1⟩ = |01⟩. The four <b>computational basis states</b> |00⟩, |01⟩, |10⟩, |11⟩ are the columns e₁ to e₄. A general two-qubit state is any unit vector a|00⟩ + b|01⟩ + c|10⟩ + d|11⟩.</p>
+<p class="warn learn">Qiskit prints labels with qubit 0 on the <b>right</b> (page 04). On these pages, qubit 0 is always on the left.</p>
+</section>
+
+<section>
+<h2 id="doubling"><span class="step-h"><span class="n">2</span>Every qubit doubles the list</span></h2>
+<p class="learn">Tensoring with one more qubit doubles the number of entries: n qubits have 2ⁿ amplitudes. A computer that simulates them must store all of them, each a complex number (16 bytes in double precision).</p>
+<div class="w" data-w="memory"><div class="wt">How much memory to simulate n qubits?</div></div>
+<p class="learn">This is the honest source of a quantum computer's power: 50 qubits carry a list longer than any classical memory. It is also its limit: you can never read that list out, only sample from it (page 10). Algorithms have to make the useful answer likely.</p>
+</section>
+
+<section>
+<h2 id="product"><span class="step-h"><span class="n">3</span>Product or entangled? The ad − bc test</span></h2>
+<p class="learn">A two-qubit state (a, b, c, d) is a product (p, q) ⊗ (r, s) exactly when its 2 × 2 table [[a, b], [c, d]] is a times table: every row a multiple of the same row. That happens precisely when the determinant vanishes:</p>
+<div class="key"><div class="formula">a·d − b·c = 0 &nbsp;⟺&nbsp; product state</div><p class="say">a d minus b c is zero exactly for product states</p></div>
+<div class="reveal">
+<div class="s"><span class="lab">Is (1, 2, 3, 6)/√50 a product?</span>ad − bc = 1·6 − 2·3 = 0. Yes. Row 2 is 3 × row 1, so the state is (1, 3)/√10 ⊗ (1, 2)/√5. Check: (1·1, 1·2, 3·1, 3·2)/√50 ✓</div>
+<div class="s"><span class="lab">Is (1, 0, 0, 1)/√2 a product?</span>ad − bc = 1·1 − 0 = 1 ≠ 0. <b>Entangled</b>: no pair of single-qubit states makes it. (Page 15 proves it by matching coefficients.)</div>
+<div class="s"><span class="lab">Is (1, 1, 1, −1)/2 a product?</span>1·(−1) − 1·1 = −2 ≠ 0. Entangled, even though every amplitude has the same size.</div>
+</div>
+</section>
+
+<section>
+<h2 id="rules"><span class="step-h"><span class="n">4</span>Rules for computing with ⊗</span></h2>
+<div class="tablewrap"><table><tr><th>Rule</th><th>In words</th></tr>
+<tr><td>(u + v)⊗w = u⊗w + v⊗w</td><td>distributes over adding (both sides)</td></tr>
+<tr><td>(αu)⊗v = u⊗(αv) = α(u⊗v)</td><td>a number can sit anywhere</td></tr>
+<tr><td>u⊗v ≠ v⊗u in general</td><td>order matters: it decides which qubit is which</td></tr>
+<tr><td>⟨u⊗v | x⊗y⟩ = ⟨u|x⟩⟨v|y⟩</td><td>inner products multiply, so products of unit vectors are unit vectors</td></tr>
+<tr><td>(A⊗B)(u⊗v) = Au ⊗ Bv</td><td>each matrix acts on its own qubit</td></tr>
+<tr><td>(A⊗B)(C⊗D) = AC ⊗ BD</td><td>the mixed-product rule</td></tr></table></div>
+<p class="learn">The matrix A⊗B is the block matrix [[a₁₁B, a₁₂B], [a₂₁B, a₂₂B]]. From the mixed-product rule, <b>gates on different wires commute</b>: (U⊗I)(I⊗V) = U⊗V = (I⊗V)(U⊗I). And product gates keep product states product, so creating entanglement needs a gate that is not of the form A⊗B, like CNOT.</p>
+</section>
+
+<section>
+<h2 id="wires"><span class="step-h"><span class="n">5</span>Gates on wires</span></h2>
+<p class="learn">A gate U on the top wire of two is U⊗I; on the bottom wire, I⊗U. For n wires, put U in the slot of its wire and I everywhere else: X on wire 1 of 3 is I⊗X⊗I, an 8 × 8 matrix. Simulators never build these big matrices; they update the right pairs of amplitudes directly.</p>
+<div class="w wide" data-w="wires"><div class="wt">A one-qubit gate on one of two wires</div></div>
+</section>
+
+<section>
+<h2 id="hn"><span class="step-h"><span class="n">6</span>Hadamard on every qubit</span></h2>
+<p class="learn">H|x⟩ = (|0⟩ + (−1)<sup>x</sup>|1⟩)/√2 for a bit x. Tensoring n of these gives the sign formula that drives the algorithms of part F:</p>
+<div class="key"><div class="formula">H<sup>⊗n</sup>|x⟩ = 2<sup>−n/2</sup> Σ<sub>z</sub> (−1)<sup>x·z</sup>|z⟩</div><p class="say">every z appears with size one over root two to the n, and a sign from the bitwise dot product of x and z</p></div>
+<p class="learn">x·z = x₁z₁ + x₂z₂ + … mod 2 counts the positions where both bit strings are 1. In particular H<sup>⊗n</sup>|0…0⟩ is every string with the same amplitude: the <b>uniform superposition</b>. For two qubits, H⊗H|00⟩ = (|00⟩ + |01⟩ + |10⟩ + |11⟩)/2.</p>
+<p class="learn">Example: H⊗H⊗H|101⟩. For z = 110, x·z = 1·1 + 0·1 + 1·0 = 1, so |110⟩ gets the sign −. For z = 111, x·z = 1 + 0 + 1 = 2 ≡ 0, sign +.</p>
+</section>
+
+<section>
+<h2 id="measure-one"><span class="step-h"><span class="n">7</span>Measuring only the first qubit</span></h2>
+<p class="learn">Measure the first qubit of a|00⟩ + b|01⟩ + c|10⟩ + d|11⟩ and leave the second alone:</p>
+<div class="key"><div class="formula">P(first = 0) = |a|² + |b|², &nbsp;then the state becomes (a|00⟩ + b|01⟩)/√(|a|² + |b|²)</div></div>
+<p class="learn">Keep the amplitudes whose label matches the outcome, throw the rest away, and rescale to length 1: a conditional probability (page 05). In matrix form it is the projector |0⟩⟨0| ⊗ I.</p>
+<div class="w wide" data-w="measure-first"><div class="wt">Measure the first qubit, look at the second</div></div>
+</section>
+
+<section>
+<h2 id="worked">Worked example</h2>
+<p>Build |−⟩ ⊗ (0.6|0⟩ + 0.8|1⟩), then measure the second qubit only.</p>
+<div class="reveal">
+<div class="s"><span class="lab">Tensor</span>(1, −1)/√2 ⊗ (0.6, 0.8) = (0.6, 0.8, −0.6, −0.8)/√2 ≈ (0.424, 0.566, −0.424, −0.566).</div>
+<div class="s"><span class="lab">Product test</span>ad − bc = 0.6·(−0.8) − 0.8·(−0.6) = 0 ✓ (it was built as a product).</div>
+<div class="s"><span class="lab">P(second = 1)</span>Add |amplitude|² over labels ending in 1 (01 and 11): (0.64 + 0.64)/2 = 0.64. Exactly the second qubit's own P(1): for a product state, measuring one qubit ignores the other.</div>
+<div class="s"><span class="lab">After outcome 1</span>Keep 01 and 11: (0.8, −0.8)/√2 → rescale → (|01⟩ − |11⟩)/√2 = |−⟩⊗|1⟩. The first qubit is untouched.</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where this matters</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">💾</span><h3>The simulation wall</h3><p>Classical state-vector simulators top out around 45–50 qubits on the largest supercomputers, because of exactly this doubling. Beyond that, people use tricks that only work when there is little entanglement.</p></div>
+<div class="card app"><span class="ico">🎲</span><h3>Independent events</h3><p>The probability table of two independent dice is the tensor product of the two single-die lists. Correlated events (rain and umbrellas) are not: the "product test" for probabilities is the same determinant idea.</p></div>
+<div class="card app"><span class="ico">🧠</span><h3>Machine learning</h3><p>"Tensor" in TensorFlow means a multi-dimensional array, and the Kronecker product (NumPy's <code>np.kron</code>) is how quantum states and gates are combined in code.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Adding instead of multiplying: two qubits need 4 numbers, not 2 + 2.</span></div>
+<div class="trap"><span class="x">✗</span><span>Swapping the order: |0⟩⊗|1⟩ = |01⟩ ≠ |10⟩.</span></div>
+<div class="trap"><span class="x">✗</span><span>Assuming every two-qubit state splits into two one-qubit states.</span></div>
+<div class="trap"><span class="x">✗</span><span>Forgetting to renormalise after measuring one qubit.</span></div>
+<div class="trap"><span class="x">✗</span><span>Mixing textbook order with Qiskit's reversed printout.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"|+⟩ ⊗ |1⟩ as a column?","opts":["(0, 1, 0, 1)/√2","(1, 1, 0, 0)/√2","(0, 0, 1, 1)/√2","(1, 0, 1, 0)/√2"],"a":0,"why":"(1, 1)/√2 ⊗ (0, 1) = (0, 1, 0, 1)/√2: only labels ending in 1.","hint":"Second qubit is surely 1."},
+{"lvl":"Warm-up","q":"How many amplitudes does a 12-qubit state have?","num":4096,"tol":0,"why":"2¹² = 4096.","hint":"2ⁿ."},
+{"lvl":"Core","q":"Is (2, 1, 4, 2)/5 a product state?","opts":["Yes","No"],"a":0,"why":"ad − bc = 2·2 − 1·4 = 0. It is (1, 2)/√5 ⊗ (2, 1)/√5.","hint":"ad − bc."},
+{"lvl":"Core","q":"Measure the first qubit of (|00⟩ + 2|01⟩ + 2i|11⟩)/3. What is P(first = 1)?","num":0.444444,"tol":0.002,"why":"Labels starting with 1: only |11⟩, with |2i/3|² = 4/9.","hint":"Add |amplitude|² over labels starting with 1."},
+{"lvl":"Core","q":"In H⊗H⊗H|011⟩, what is the sign of |111⟩?","opts":["+","−"],"a":0,"why":"x·z = 0·1 + 1·1 + 1·1 = 2 ≡ 0 (mod 2), so the sign is +.","hint":"Count positions where both strings are 1."},
+{"lvl":"Stretch","q":"(X⊗Z)(|+⟩⊗|1⟩) = ?","opts":["|+⟩⊗|1⟩","−|+⟩⊗|1⟩","|−⟩⊗|1⟩","−|−⟩⊗|0⟩"],"a":1,"why":"X|+⟩ = |+⟩ and Z|1⟩ = −|1⟩, so the result is −|+⟩⊗|1⟩.","hint":"Each matrix acts on its own qubit."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in code</h2>
+<pre>import numpy as np
+minus = np.array([1, -1])/np.sqrt(2); q = np.array([0.6, 0.8])
+psi = np.kron(minus, q); print(np.round(psi, 3))      # [ 0.424  0.566 -0.424 -0.566]
+a, b, c, d = psi; print(np.isclose(a*d - b*c, 0))     # True: product
+X = np.array([[0, 1], [1, 0]]); I = np.eye(2)
+print(np.kron(I, X) @ np.array([1, 0, 0, 0]))         # [0 1 0 0] = |01>
+H = np.array([[1, 1], [1, -1]])/np.sqrt(2)
+print(np.round(np.kron(np.kron(H, H), H) @ np.eye(8)[0b101], 3))   # sign pattern (-1)^(x.z)</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, rad, deg, C} = QL;
+QL.def("grid", (h) => {
+  let q1 = [rad(70), 0], q2 = [rad(120), rad(90)], direct = false, amp = null;
+  const tbl = el("div"), bars = el("div"), out = el("div", {class: "readout"});
+  const st = (q) => [[Math.cos(q[0] / 2), 0], C.scale(C.exp(q[1]), Math.sin(q[0] / 2))];
+  const upd = () => {
+    if (!direct) { const a = st(q1), b = st(q2); amp = [C.mul(a[0], b[0]), C.mul(a[0], b[1]), C.mul(a[1], b[0]), C.mul(a[1], b[1])]; }
+    const det = C.sub(C.mul(amp[0], amp[3]), C.mul(amp[1], amp[2])); const ent = C.abs(det) > 1e-6;
+    const cell = (i) => `<td style="text-align:center;background:${QL.phaseColor(C.arg(amp[i]), true)}22;font-variant-numeric:tabular-nums">${QL.cnice(amp[i], 3)}</td>`;
+    tbl.innerHTML = direct ? `<table><tr><th></th><th>second = 0</th><th>second = 1</th></tr><tr><th>first = 0</th>${cell(0)}${cell(1)}</tr><tr><th>first = 1</th>${cell(2)}${cell(3)}</tr></table>` :
+      (() => { const a = st(q1), b = st(q2); return `<table><tr><th>×</th><th>${QL.cnice(b[0], 3)} (second 0)</th><th>${QL.cnice(b[1], 3)} (second 1)</th></tr><tr><th>${QL.cnice(a[0], 3)} (first 0)</th>${cell(0)}${cell(1)}</tr><tr><th>${QL.cnice(a[1], 3)} (first 1)</th>${cell(2)}${cell(3)}</tr></table>`; })();
+    QL.ampBars(bars, amp, {n: 2, max: 1, small: true});
+    out.innerHTML = `ad − bc = ${QL.cnice(det, 4)} → ` + (ent ? "<b class='minus'>entangled</b>: no two lists multiply to this table" : "<b class='probc'>product</b>: it splits into two one-qubit states");
+  };
+  const ctrl = el("div");
+  const mkq = (q, lab) => { const t = el("input", {type: "range", min: 0, max: 180, value: Math.round(deg(q[0]))}), p = el("input", {type: "range", min: 0, max: 359, value: Math.round(deg(q[1]))}); t.oninput = () => { q[0] = rad(+t.value); upd(); }; p.oninput = () => { q[1] = rad(+p.value); upd(); }; return [el("label", {}, lab + " θ", t), el("label", {}, lab + " φ", p)]; };
+  ctrl.append(...mkq(q1, "first qubit"), ...mkq(q2, "second qubit"));
+  const presets = el("div", {class: "row"});
+  const setAmp = (a) => { const n = Math.sqrt(a.reduce((s, z) => s + C.abs(z) ** 2, 0)); amp = a.map((z) => C.scale(z, 1 / n)); direct = true; ctrl.hidden = true; upd(); };
+  [["(|00⟩ + |11⟩)/√2", [[1, 0], [0, 0], [0, 0], [1, 0]]], ["(|01⟩ − |10⟩)/√2", [[0, 0], [1, 0], [-1, 0], [0, 0]]], ["(1, 1, 1, −1)/2", [[1, 0], [1, 0], [1, 0], [-1, 0]]], ["(1, 2, 3, 6)/√50", [[1, 0], [2, 0], [3, 0], [6, 0]]]].forEach(([n, a]) => presets.append(el("button", {class: "btn", onclick: () => setAmp(a)}, n)));
+  h.append(tbl, bars, out, el("button", {class: "btn primary", onclick: () => { direct = false; ctrl.hidden = false; upd(); }}, "Build from two qubits"), ctrl, el("p", {class: "muted"}, "Or type in a whole table directly:"), presets);
+  upd();
+});
+QL.def("memory", (h) => {
+  const out = el("div", {class: "readout"}), bars = el("div");
+  const fmt = (b) => { const u = ["bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB"]; let i = 0; while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; } return (b < 10 ? b.toFixed(1) : Math.round(b)) + " " + u[i]; };
+  const sl = el("input", {type: "range", min: 1, max: 60, value: 30});
+  const upd = () => { const n = +sl.value; const B = Math.pow(2, n) * 16; const ns = [10, 20, 30, 40, 50, 60]; QL.probBars(bars, ns.map((k) => k), ns.map((k) => k + " q"), {h: 100, max: 60, color: (i) => (ns[i] <= n ? "var(--touch)" : "var(--rule)"), fmt: (k) => fmt(Math.pow(2, k) * 16), values: true});
+    const what = B < 8 * 1024 ** 3 ? "fits on a laptop" : B < 2 * 1024 ** 5 ? "needs a supercomputer" : "more than any computer on Earth has"; out.innerHTML = `${n} qubits → 2<sup>${n}</sup> = ${Math.pow(2, n).toLocaleString()} amplitudes → <b>${fmt(B)}</b> (${what})`; };
+  sl.oninput = upd; h.append(el("label", {}, "qubits", sl), out, bars, el("p", {class: "cap"}, "Each bar is labelled with the memory needed. Every bar's height is the number of qubits, but the memory doubles with each one."));
+  upd();
+});
+QL.def("wires", (h) => {
+  const G = {I: QL.gates.I, X: QL.gates.X, Z: QL.gates.Z, H: QL.gates.H, S: QL.gates.S};
+  let top = "H", bot = "I"; const circ = el("div", {class: "circ"}), mat = el("div", {class: "readout"}), bars = el("div");
+  const kron = (A, B) => { const M = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) M.push(C.mul(A[(r >> 1) * 2 + (c >> 1)], B[(r & 1) * 2 + (c & 1)])); return M; };
+  const upd = () => { const cols = []; const col = []; if (top !== "I") col.push({g: top, q: 0}); if (bot !== "I") col.push({g: bot, q: 1}); cols.push(col.length ? col : [{g: "L", label: " "}]); QL.drawCircuit(circ, 2, cols, {labels: ["q0", "q1"]});
+    const M = kron(G[top], G[bot]); mat.innerHTML = `${top} ⊗ ${bot} =<br><table style="width:auto">${[0, 1, 2, 3].map((r) => "<tr>" + [0, 1, 2, 3].map((c) => `<td style="padding:3px 8px;text-align:center">${QL.cnice(M[r * 4 + c], 2)}</td>`).join("") + "</tr>").join("")}</table>`;
+    const s = new QL.Sim(2); if (top !== "I") s.op({g: top, q: 0}); if (bot !== "I") s.op({g: bot, q: 1}); QL.ampBars(bars, [0, 1, 2, 3].map((i) => s.amp(i)), {n: 2, max: 1, small: true}); };
+  const mk = (cur, set) => { const sel = el("select", {class: "btn"}); Object.keys(G).forEach((k) => sel.append(el("option", {value: k, selected: k === cur || null}, k))); sel.onchange = () => { set(sel.value); upd(); }; return sel; };
+  h.append(el("div", {class: "row"}, "top wire:", mk(top, (v) => (top = v)), "bottom wire:", mk(bot, (v) => (bot = v))), circ, mat, el("p", {class: "muted"}, "Acting on |00⟩:"), bars);
+  upd();
+});
+QL.def("measure-first", (h) => {
+  const states = {"(|00⟩ + 2|01⟩ + 2i|11⟩)/3": [[1 / 3, 0], [2 / 3, 0], [0, 0], [0, 2 / 3]], "|+⟩ ⊗ |0⟩": [[Math.SQRT1_2, 0], [0, 0], [Math.SQRT1_2, 0], [0, 0]], "(|00⟩ + |11⟩)/√2": [[Math.SQRT1_2, 0], [0, 0], [0, 0], [Math.SQRT1_2, 0]], "(|01⟩ − |10⟩)/√2": [[0, 0], [Math.SQRT1_2, 0], [-Math.SQRT1_2, 0], [0, 0]]};
+  let cur = Object.keys(states)[0], outcome = null;
+  const sel = el("select", {class: "btn"}); Object.keys(states).forEach((k) => sel.append(el("option", {value: k}, k)));
+  const bars = el("div"), out = el("div", {class: "readout"}), after = el("div");
+  const upd = () => { const a = states[cur]; QL.ampBars(bars, a, {n: 2, max: 1, small: true}); const p0 = C.abs(a[0]) ** 2 + C.abs(a[1]) ** 2;
+    out.innerHTML = `P(first = 0) = |a|² + |b|² = ${num(p0, 3)}, &nbsp; P(first = 1) = ${num(1 - p0, 3)}`;
+    after.innerHTML = ""; if (outcome !== null) { const keep = outcome ? [a[2], a[3]] : [a[0], a[1]]; const n = Math.sqrt(C.abs(keep[0]) ** 2 + C.abs(keep[1]) ** 2); if (n < 1e-9) { after.innerHTML = "<p class='warn'>That outcome has probability 0.</p>"; return; }
+      const sec = keep.map((z) => C.scale(z, 1 / n)); after.append(el("p", {html: `After reading first = <b>${outcome}</b>: the second qubit is <b>(${QL.cnice(sec[0], 3)})|0⟩ + (${QL.cnice(sec[1], 3)})|1⟩</b>`})); const bb = el("div"); after.append(bb); QL.ampBars(bb, sec, {labels: ["|0⟩", "|1⟩"], max: 1, small: true, legend: false}); } };
+  sel.onchange = () => { cur = sel.value; outcome = null; upd(); };
+  h.append(sel, bars, out, el("div", {class: "row"}, el("button", {class: "btn primary", onclick: () => { outcome = 0; upd(); }}, "Suppose first = 0"), el("button", {class: "btn primary", onclick: () => { outcome = 1; upd(); }}, "Suppose first = 1")), after,
+    el("p", {class: "cap"}, "For a product state like |+⟩⊗|0⟩ the second qubit ends the same whatever the first gives. For the entangled states it depends on the outcome: that dependence is what page 15 is about."));
+  upd();
+});
+})();
+</script>

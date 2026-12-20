@@ -1,0 +1,193 @@
+<!--meta
+{"title":"Teleportation, superdense coding and no-cloning",
+"lede":"Entanglement is a resource you can spend. One shared Bell pair plus two ordinary bits moves an unknown qubit (teleportation); one Bell pair plus one qubit carries two bits (superdense coding). Neither copies anything, and neither beats the speed of light. A simple game shows why no classical trick can do the same.",
+"revise":{"points":[
+"No-cloning: no gate maps |ψ⟩|0⟩ → |ψ⟩|ψ⟩ for every ψ. Proof: gates keep inner products, so ⟨ψ|φ⟩ = ⟨ψ|φ⟩², which forces 0 or 1.",
+"Teleportation: share a Bell pair; Alice does CNOT then H on her two qubits and measures m₀m₁; Bob applies X^{m₁} then Z^{m₀}. 1 ebit + 2 bits → 1 qubit.",
+"Each of Alice's four outcomes has probability ¼ whatever ψ is: her bits reveal nothing, and her original is destroyed.",
+"No signalling: before the bits arrive, Bob's qubit is 50/50 in every basis.",
+"Superdense coding: Alice applies I, Z, X or XZ to her half of a Bell pair and sends it; Bob's Bell measurement reads 2 bits. 1 ebit + 1 qubit → 2 bits.",
+"Deferred measurement turns teleportation's classical corrections into CNOT and CZ.",
+"CHSH game: best classical win rate ¾; with a Bell pair cos²(π/8) ≈ 0.854."],
+"formulas":[["⟨ψ|φ⟩ = ⟨ψ|φ⟩² ⇒ ⟨ψ|φ⟩ ∈ {0, 1}","why no gate can copy unknown states"],["1 ebit + 2 bits ≥ 1 qubit, &nbsp; 1 ebit + 1 qubit ≥ 2 bits","teleportation and superdense coding"],["P(win CHSH) = cos²(π/8) ≈ 0.854","the quantum strategy beats three quarters"]]},
+"cards":[["Can a gate copy |0⟩ and |1⟩?","Yes (CNOT with target |0⟩): they are orthogonal."],["Can a gate copy every state?","No (no-cloning)."],["What does teleportation consume?","One Bell pair and two classical bits."],["Alice reads 10. What does Bob apply?","Z"],["Alice reads 01?","X"],["Is teleportation faster than light?","No: Bob needs the two bits."],["What does superdense coding send?","Two bits, using one qubit plus a shared Bell pair."],["Best classical CHSH win rate?","3/4"],["Quantum CHSH win rate?","cos²(π/8) ≈ 0.854"]],
+"next":[["18","Reversible logic and oracles: the classical side of quantum circuits."],["21","More one-query tricks with hidden strings."],["28","On real hardware teleportation fidelity drops faster than a Bell pair's."]]}
+-->
+<section class="hook">
+<p>A photocopier copies anything you feed it. A quantum photocopier cannot exist: there is no machine that copies an unknown qubit. Try the obvious candidate, a CNOT whose target starts at |0⟩:</p>
+<div class="w wide" data-w="clone"><div class="wt">Try to copy a qubit with a CNOT</div></div>
+<p>It copies |0⟩ and |1⟩ perfectly and fails on everything else. Yet you <i>can</i> move a qubit from one place to another without sending it, if you are willing to destroy the original. That is teleportation, and it is how a future quantum internet will move qubits.</p>
+</section>
+
+<section>
+<h2 id="noclone"><span class="step-h"><span class="n">1</span>No-cloning, in three lines</span></h2>
+<div class="key"><div class="formula">No unitary U has U|ψ⟩|0⟩ = |ψ⟩|ψ⟩ for every |ψ⟩</div><p class="say">no gate copies an unknown state</p></div>
+<div class="reveal">
+<div class="s"><span class="lab">Suppose U copies two states ψ and φ</span>Gates keep inner products (page 08), and inner products of products multiply (page 14).</div>
+<div class="s"><span class="lab">Before</span>⟨ψ|φ⟩·⟨0|0⟩ = ⟨ψ|φ⟩.</div>
+<div class="s"><span class="lab">After</span>⟨ψ|φ⟩·⟨ψ|φ⟩ = ⟨ψ|φ⟩². So ⟨ψ|φ⟩ = ⟨ψ|φ⟩², which means it is 0 or 1: the two states are orthogonal or identical. A copier only works on a set of mutually orthogonal states, which is what CNOT does with |0⟩ and |1⟩.</div>
+</div>
+<p class="learn">No-cloning is why teleportation must destroy the original, why eavesdroppers on quantum keys get caught, and why error correction cannot simply keep backup copies.</p>
+</section>
+
+<section>
+<h2 id="teleport"><span class="step-h"><span class="n">2</span>Teleportation: one Bell pair + two bits = one qubit</span></h2>
+<ol class="learn">
+<li>Alice and Bob share a Bell pair (q1 with Alice, q2 with Bob), made earlier.</li>
+<li>Alice holds an unknown qubit q0 = α|0⟩ + β|1⟩. She does a Bell measurement on q0 and q1: CNOT q0 → q1, H on q0, measure both. She gets two bits m₀m₁.</li>
+<li>She sends m₀m₁ to Bob by any ordinary channel.</li>
+<li>Bob fixes his qubit: X if m₁ = 1, then Z if m₀ = 1. Now q2 is α|0⟩ + β|1⟩.</li>
+</ol>
+<div class="w wide" data-w="teleport"><div class="wt">Teleport a qubit, step by step</div></div>
+<h3 class="learn">The algebra, grouped by Alice's bits</h3>
+<p class="learn">After the CNOT and H, the three-qubit state can be regrouped as</p>
+<div class="key"><div class="formula">½[ |00⟩(α|0⟩ + β|1⟩) + |01⟩(α|1⟩ + β|0⟩) + |10⟩(α|0⟩ − β|1⟩) + |11⟩(α|1⟩ − β|0⟩) ]</div></div>
+<div class="tablewrap"><table><tr><th>Alice reads</th><th>Bob holds</th><th>Bob applies</th></tr>
+<tr><td>00</td><td>α|0⟩ + β|1⟩</td><td>nothing</td></tr>
+<tr><td>01</td><td>α|1⟩ + β|0⟩ = X|ψ⟩</td><td>X</td></tr>
+<tr><td>10</td><td>α|0⟩ − β|1⟩ = Z|ψ⟩</td><td>Z</td></tr>
+<tr><td>11</td><td>α|1⟩ − β|0⟩ = XZ|ψ⟩</td><td>X, then Z</td></tr></table></div>
+<p class="learn">Each outcome has probability ¼ <b>whatever α and β are</b>. So: nothing is copied (Alice's qubits end as |m₀⟩|m₁⟩), nobody learns α and β, and nothing travels faster than light (Bob needs the bits).</p>
+<p class="learn"><b>Without measuring in the middle.</b> By deferred measurement (page 16), "measure, then classically controlled X and Z" can be replaced by a CNOT from q1 to q2 and a CZ from q0 to q2. The whole protocol becomes one three-qubit unitary that ends with q2 = |ψ⟩ in every branch. That is the version used inside larger circuits and checked with a state-vector simulator.</p>
+</section>
+
+<section>
+<h2 id="nosignal"><span class="step-h"><span class="n">3</span>Why entanglement cannot send a message</span></h2>
+<p class="learn">Before Alice's bits arrive, what does Bob see if he measures? Average the four branches, ¼ each:</p>
+<div class="key"><div class="formula">P(Bob reads 0) = ¼(|α|² + |β|² + |α|² + |β|²) = ½</div></div>
+<p class="learn">A fair coin, whatever ψ is, and the same in every basis. Nothing done on one half of an entangled pair changes the statistics of the other half (<b>no signalling</b>). The correlations only appear when the two sides compare notes, and comparing notes needs ordinary communication.</p>
+</section>
+
+<section>
+<h2 id="superdense"><span class="step-h"><span class="n">4</span>Superdense coding: the reverse trade</span></h2>
+<p class="learn">Alice and Bob share a Bell pair. To send two bits m₁m₀, Alice applies X if m₁ = 1, then Z if m₀ = 1, <i>to her qubit only</i>, and posts that one qubit to Bob. Bob undoes the pair (CNOT, then H) and reads both bits.</p>
+<div class="w wide" data-w="dense"><div class="wt">Send two bits with one qubit</div></div>
+<p class="learn"><b>Honest accounting:</b> to send n bits you transmit n/2 qubits and must have shared n/2 Bell pairs beforehand. The gain is timing (pairs can be shared in advance) and secrecy: an eavesdropper who grabs the qubit in transit sees a perfectly random qubit, whatever the message. Without a shared pair, one qubit can carry at most one bit (Holevo's bound).</p>
+</section>
+
+<section>
+<h2 id="chsh"><span class="step-h"><span class="n">5</span>The CHSH game: where classical strategies lose</span></h2>
+<p class="learn">A referee sends a random bit x to Alice and a random bit y to Bob. Without talking, they answer bits a and b. They win if a ⊕ b = x AND y: they must agree unless both got 1, in which case they must disagree.</p>
+<div class="grid2">
+<div class="card"><h3>Best classical plan: ¾</h3><p>Any pre-agreed plan (even one using shared random numbers) wins at most 3 of the 4 question pairs. Example: always answer 0. It wins unless x = y = 1.</p></div>
+<div class="card"><h3>With a Bell pair: about 0.854</h3><p>Alice measures along angle 0 (x = 0) or π/4 (x = 1); Bob along π/8 (y = 0) or −π/8 (y = 1). Each pair agrees with probability cos²(angle difference), so every case wins with cos²(π/8).</p></div>
+</div>
+<div class="w wide" data-w="chsh"><div class="wt">Play the CHSH game</div></div>
+<p class="learn">Experiments with entangled photons, electrons and atoms win at the quantum rate, which rules out every "pre-packed answers" explanation (the 2022 Nobel Prize in Physics was for these tests). The same test certifies that a quantum key or a random number really came from entanglement.</p>
+</section>
+
+<section>
+<h2 id="worked">Worked example: teleporting 0.6|0⟩ + 0.8i|1⟩ when Alice reads 11</h2>
+<div class="reveal">
+<div class="s"><span class="lab">Bob's qubit</span>From the table, Bob holds α|1⟩ − β|0⟩ = 0.6|1⟩ − 0.8i|0⟩ = −0.8i|0⟩ + 0.6|1⟩.</div>
+<div class="s"><span class="lab">Apply X</span>X swaps the amplitudes: 0.6|0⟩ − 0.8i|1⟩.</div>
+<div class="s"><span class="lab">Apply Z</span>Z flips the sign of |1⟩: 0.6|0⟩ + 0.8i|1⟩ ✓ exactly ψ.</div>
+<div class="s"><span class="lab">What did Alice learn?</span>Only "11", which had probability ¼ whatever ψ was. She learnt nothing about 0.6 and 0.8i, and her q0 is now |1⟩: the original is gone.</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where this is used</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🌐</span><h3>Quantum networks</h3><p>Qubits cannot be amplified (that would be copying), so long links will pass qubits hop by hop with teleportation and "entanglement swapping" in quantum repeaters. Test networks run in the Netherlands, China and the US.</p></div>
+<div class="card app"><span class="ico">🧱</span><h3>Modular quantum computers</h3><p>Linking separate chips, and moving data inside error-corrected machines ("gate teleportation"), uses the same protocol.</p></div>
+<div class="card app"><span class="ico">🔐</span><h3>Device-independent security</h3><p>Winning CHSH above ¾ proves entanglement was present without trusting the devices, the strongest form of quantum key distribution and certified randomness.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Thinking teleportation copies the qubit. The original is destroyed.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking it is instant. Bob's qubit is useless until the two bits arrive.</span></div>
+<div class="trap"><span class="x">✗</span><span>Applying Bob's corrections in the wrong order: X (from m₁) first, then Z (from m₀). For outcome 11 the other order differs by a global sign only, but keep the convention.</span></div>
+<div class="trap"><span class="x">✗</span><span>Claiming superdense coding sends 2 bits per qubit with no cost. It spends a pre-shared Bell pair.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"Which pair of states CAN be copied by one machine?","opts":["|0⟩ and |+⟩","|+⟩ and |−⟩","|0⟩ and (|0⟩ + i|1⟩)/√2","|+i⟩ and |+⟩"],"a":1,"why":"|+⟩ and |−⟩ are orthogonal (overlap 0), so a copier exists for them: H, then CNOT, then H on both. The other pairs have overlap squared ½.","hint":"Overlap must be 0 or 1."},
+{"lvl":"Warm-up","q":"In teleportation, what is the probability that Alice reads 10?","num":0.25,"tol":0,"why":"Each of the four outcomes has probability ¼, whatever the state.","hint":"Independent of α and β."},
+{"lvl":"Core","q":"Alice reads 01. Bob holds β|0⟩ + α|1⟩. What does he apply?","opts":["Nothing","X","Z","X then Z"],"a":1,"why":"X swaps the amplitudes back: α|0⟩ + β|1⟩.","hint":"The amplitudes are swapped."},
+{"lvl":"Core","q":"Superdense coding: Alice applies Z to her half of |Φ⁺⟩. Which Bell state does Bob receive?","opts":["Φ⁺","Φ⁻","Ψ⁺","Ψ⁻"],"a":1,"why":"(Z⊗I)(|00⟩ + |11⟩)/√2 = (|00⟩ − |11⟩)/√2 = Φ⁻.","hint":"Z puts a minus on the |1⟩ of the first qubit."},
+{"lvl":"Core","q":"In CHSH, the 'always answer 0' strategy loses on which questions?","opts":["x = 0, y = 0","x = 1, y = 1","x ≠ y","never"],"a":1,"why":"a ⊕ b = 0 always; they need 1 only when x = y = 1.","hint":"When must the answers differ?"},
+{"lvl":"Stretch","q":"Alice measures her half of |Φ⁺⟩ along angle 0, Bob along 30°. What is the probability their answers agree?","num":0.75,"tol":0.001,"why":"For |Φ⁺⟩ measured along real angles a and b, P(agree) = cos²(a − b) = cos²(30°) = ¾.","hint":"cos² of the angle difference."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in Qiskit</h2>
+<pre>from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, partial_trace, DensityMatrix
+qc = QuantumCircuit(3)
+qc.ry(1.2, 0); qc.p(0.7, 0)                       # an arbitrary state on q0
+qc.h(1); qc.cx(1, 2)                               # Bell pair q1-q2
+qc.cx(0, 1); qc.h(0)                               # Alice's Bell measurement (deferred)
+qc.cx(1, 2); qc.cz(0, 2)                           # Bob's corrections as quantum-controlled gates
+bob = partial_trace(Statevector(qc), [0, 1])
+ref = QuantumCircuit(1); ref.ry(1.2, 0); ref.p(0.7, 0)
+print(bob.equiv(DensityMatrix(ref)))               # True</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, rad, deg, C} = QL;
+QL.def("clone", (h) => {
+  let th = 90, ph = 0; const L = el("div"), R = el("div"), out = el("div", {class: "readout"});
+  const upd = () => { const s = new QL.Sim(2); s.op({g: "Ry", q: 0, p: rad(th)}).op({g: "P", q: 0, p: rad(ph)}).op({g: "CX", c: 0, t: 1});
+    const a = [Math.cos(rad(th) / 2), 0], b = C.scale(C.exp(rad(ph)), Math.sin(rad(th) / 2)); const want = [C.mul(a, a), C.mul(a, b), C.mul(b, a), C.mul(b, b)];
+    QL.ampBars(L, [0, 1, 2, 3].map((i) => s.amp(i)), {n: 2, max: 1, small: true, legend: false}); QL.ampBars(R, want, {n: 2, max: 1, small: true, legend: false});
+    let ov = [0, 0]; for (let i = 0; i < 4; i++) ov = C.add(ov, C.mul(C.conj(want[i]), s.amp(i)));
+    out.innerHTML = `input |ψ⟩ = ${num(a[0], 3)}|0⟩ + ${QL.cnice(b, 3)}|1⟩<br>overlap of what CNOT made with a true copy |ψ⟩|ψ⟩: <b>${num(C.abs(ov) ** 2, 3)}</b>` + (C.abs(ov) ** 2 > 0.999 ? " <span class='probc'>(a perfect copy: ψ is |0⟩ or |1⟩)</span>" : " <span class='minus'>(not a copy)</span>"); };
+  const st = el("input", {type: "range", min: 0, max: 180, value: th}), sp = el("input", {type: "range", min: 0, max: 359, value: ph});
+  st.oninput = () => { th = +st.value; upd(); }; sp.oninput = () => { ph = +sp.value; upd(); };
+  h.append(el("label", {}, "ψ tilt θ", st), el("label", {}, "ψ phase φ", sp), el("div", {class: "grid2"}, el("div", {}, el("p", {class: "muted"}, "What CNOT(|ψ⟩|0⟩) gives"), L), el("div", {}, el("p", {class: "muted"}, "A true copy |ψ⟩|ψ⟩"), R)), out);
+  upd();
+});
+QL.def("teleport", (h) => {
+  let th = 70, ph = 160, m = "01"; const circ = el("div", {class: "circ"}), amps = el("div"), wrap = el("div", {class: "grid2"}), out = el("div", {class: "readout"});
+  const LB = el("div"), RB = el("div"); wrap.append(el("div", {}, el("p", {class: "muted"}, "Alice's original ψ"), LB), el("div", {}, el("p", {class: "muted"}, "Bob's qubit"), RB));
+  const bA = new QL.Bloch(LB, {size: 220, labels: false}), bB = new QL.Bloch(RB, {size: 220, labels: false});
+  const cols = [[{g: "Ry", q: 0, p: 0, label: "ψ"}, {g: "H", q: 1}], {g: "CX", c: 1, t: 2}, {g: "B"}, {g: "CX", c: 0, t: 1}, {g: "H", q: 0}, {g: "M", q: [0, 1]}, {g: "X", q: 2, label: "X^m₁"}, {g: "Z", q: 2, label: "Z^m₀"}];
+  QL.drawCircuit(circ, 3, cols, {labels: ["q0 A", "q1 A", "q2 B"]});
+  let stage = 0;
+  const compute = () => { const s = new QL.Sim(3); s.op({g: "Ry", q: 0, p: rad(th)}).op({g: "P", q: 0, p: rad(ph)}); const psi = [s.amp(0), s.amp(4)].map((z) => C.scale(z, 1)); // q0 amps with q1q2=00
+    const a0 = [Math.cos(rad(th) / 2), 0], b0 = C.scale(C.exp(rad(ph)), Math.sin(rad(th) / 2));
+    s.op({g: "H", q: 1}).op({g: "CX", c: 1, t: 2}); const s2 = s.clone().op({g: "CX", c: 0, t: 1}).op({g: "H", q: 0});
+    const m0 = +m[0], m1 = +m[1]; const base = (m0 << 2) | (m1 << 1); let bob = [s2.amp(base), s2.amp(base | 1)]; const n = Math.hypot(C.abs(bob[0]), C.abs(bob[1])); bob = bob.map((z) => C.scale(z, 1 / n));
+    let fixed = bob.slice(); if (m1) fixed = [fixed[1], fixed[0]]; if (m0) fixed = [fixed[0], C.scale(fixed[1], -1)];
+    return {s, s2, a0, b0, bob, fixed}; };
+  const upd = () => { const r = compute(); bA.setVec(QL.stateToBloch(r.a0, r.b0));
+    const showS = stage === 0 ? r.s : r.s2; QL.ampBars(amps, [...Array(8).keys()].map((i) => showS.amp(i)), {n: 3, max: 1, small: true});
+    const bobState = stage < 2 ? null : stage === 2 ? r.bob : r.fixed;
+    if (bobState) { bB.setVec(QL.stateToBloch(...bobState)); bB.extra = []; } else { bB.setVec([0, 0, 0]); }
+    const txt = ["Stage 1: ψ on q0, a Bell pair on q1–q2. Bob's qubit alone is completely random (the arrow has shrunk to the centre).", "Stage 2: Alice's CNOT and H. All 8 amplitudes are now mixed; every pair of Alice's bits has probability ¼.", `Stage 3: Alice measures and gets <b>${m}</b>. Bob's qubit collapses to ${QL.cnice(r.bob[0], 3)}|0⟩ + (${QL.cnice(r.bob[1], 3)})|1⟩: ψ with a known Pauli error.`, `Stage 4: Bob receives "${m}" and applies ${m === "00" ? "nothing" : m === "01" ? "X" : m === "10" ? "Z" : "X then Z"}: his qubit is now ${QL.cnice(r.fixed[0], 3)}|0⟩ + (${QL.cnice(r.fixed[1], 3)})|1⟩ = ψ. Alice's copy is gone.`][stage];
+    out.innerHTML = txt; };
+  const st = el("input", {type: "range", min: 0, max: 180, value: th}), sp = el("input", {type: "range", min: 0, max: 359, value: ph});
+  st.oninput = () => { th = +st.value; upd(); }; sp.oninput = () => { ph = +sp.value; upd(); };
+  const mrow = el("div", {class: "row"}, "Alice's outcome:"); ["00", "01", "10", "11"].forEach((v) => mrow.append(el("button", {class: "btn" + (v === m ? " on" : ""), onclick: (e) => { m = v; mrow.querySelectorAll("button").forEach((x) => x.classList.remove("on")); e.target.classList.add("on"); upd(); }}, v)));
+  const srow = el("div", {class: "row"}); ["1 · share", "2 · Alice's gates", "3 · measure", "4 · Bob fixes"].forEach((l, i) => srow.append(el("button", {class: "btn" + (i ? "" : " on"), onclick: (e) => { stage = i; srow.querySelectorAll("button").forEach((x) => x.classList.remove("on")); e.target.classList.add("on"); upd(); }}, l)));
+  h.append(el("label", {}, "ψ tilt θ", st), el("label", {}, "ψ phase φ", sp), circ, srow, mrow, amps, wrap, out);
+  upd();
+});
+QL.def("dense", (h) => {
+  let msg = "10"; const host = el("div"); h.append(el("div", {class: "row"}, "message m₁m₀:", ...["00", "01", "10", "11"].map((v) => el("button", {class: "btn" + (v === msg ? " on" : ""), onclick: (e) => { msg = v; e.target.parentNode.querySelectorAll("button").forEach((x) => x.classList.remove("on")); e.target.classList.add("on"); build(); }}, v))), host);
+  const build = () => { host.innerHTML = ""; const m1 = +msg[0], m0 = +msg[1]; const enc = []; if (m1) enc.push({g: "X", q: 0}); if (m0) enc.push({g: "Z", q: 0});
+    const cols = [{g: "H", q: 0}, {g: "CX", c: 0, t: 1}, {g: "B"}]; enc.forEach((e) => cols.push(e)); cols.push({g: "B"}, {g: "CX", c: 0, t: 1}, {g: "H", q: 0});
+    const caps = ["Alice (q0) and Bob (q1) start at |00⟩.", "H on q0.", "CNOT: they now share |Φ⁺⟩. (Done in advance.)", "Alice's half travels to her side."];
+    enc.forEach((e) => caps.push(`Alice encodes: ${e.g} on her qubit only.`)); caps.push("She posts her one qubit to Bob.", "Bob: CNOT…", `…and H. He reads q0 q1 = ${m0}${m1}: q0 carries m₀ = ${m0}, q1 carries m₁ = ${m1}.`);
+    QL.circuitStepper(host, {n: 2, cols, caps, labels: ["q0", "q1"]}); };
+  build();
+});
+QL.def("chsh", (h) => {
+  let bA1 = 45, bB0 = 22.5, bB1 = -22.5; const out = el("div", {class: "readout"}), bars = el("div");
+  const winq = () => { const A = [0, bA1], B = [bB0, bB1]; let w = 0; const per = []; for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) { const c = Math.cos(rad(A[x] - B[y])) ** 2; const p = x & y ? 1 - c : c; per.push(p); w += p / 4; } return [w, per]; };
+  const upd = () => { const [w, per] = winq(); QL.probBars(bars, per, ["x0 y0", "x0 y1", "x1 y0", "x1 y1"], {h: 100, max: 1, values: true});
+    out.innerHTML = `Alice: 0° or ${bA1}° · Bob: ${bB0}° or ${bB1}°<br>win probability = <b>${num(w, 4)}</b> &nbsp; (classical limit 0.75, quantum best cos²(22.5°) = 0.8536)`; };
+  const mk = (lab, v, set) => { const s = el("input", {type: "range", min: -90, max: 90, step: 2.5, value: v}); s.oninput = () => { set(+s.value); upd(); }; return el("label", {}, lab, s); };
+  const play = el("button", {class: "btn primary", onclick: () => { const rng = QL.rng(Math.floor(Math.random() * 1e6)); let wins = 0; const A = [0, bA1], B = [bB0, bB1]; for (let i = 0; i < 1000; i++) { const x = rng() < 0.5 ? 0 : 1, y = rng() < 0.5 ? 0 : 1; const agree = rng() < Math.cos(rad(A[x] - B[y])) ** 2; if ((agree ? 0 : 1) === (x & y)) wins++; } out.innerHTML += `<br>1,000 rounds played: won <b>${wins}</b>.`; }}, "Play 1,000 rounds");
+  h.append(mk("Alice's angle for x = 1", bA1, (v) => (bA1 = v)), mk("Bob's angle for y = 0", bB0, (v) => (bB0 = v)), mk("Bob's angle for y = 1", bB1, (v) => (bB1 = v)), bars, out, play, el("p", {class: "cap"}, "Bars: chance of winning each of the four question pairs. Try to push the total above 0.8536: you cannot. Set all angles to 0 and you get the classical 0.75."));
+  upd();
+});
+})();
+</script>

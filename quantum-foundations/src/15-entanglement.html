@@ -1,0 +1,181 @@
+<!--meta
+{"title":"Entanglement: correlations no story can explain",
+"lede":"Two qubits can share a state that belongs to neither of them alone. Measure them and the results are perfectly correlated, in every basis at once, while each result on its own is a fair coin. Two gates make it: H, then CNOT.",
+"revise":{"points":[
+"CNOT: |c⟩|t⟩ → |c⟩|t ⊕ c⟩. Flip the target when the control is 1.",
+"H on the top qubit, then CNOT: |00⟩ → (|00⟩ + |11⟩)/√2 = |Φ⁺⟩, a Bell state.",
+"Entangled = cannot be written as |a⟩⊗|b⟩ (ad − bc ≠ 0). Product gates cannot create it; CNOT can.",
+"|Φ⁺⟩ gives 00 or 11, never 01 or 10, and the two also agree in the X basis. Pre-agreed hidden answers cannot explain agreement in every basis.",
+"Each qubit alone is a fair coin: no message can be sent by measuring one (no signalling).",
+"Bell states from H + CNOT on |00⟩, |01⟩, |10⟩, |11⟩: Φ⁺, Ψ⁺, Φ⁻, Ψ⁻.",
+"Three qubits: GHZ (|000⟩ + |111⟩)/√2 and W (|001⟩ + |010⟩ + |100⟩)/√3."],
+"formulas":[["CNOT|c, t⟩ = |c, t ⊕ c⟩","CNOT flips the target if the control is one"],["|Φ<sup>±</sup>⟩ = (|00⟩ ± |11⟩)/√2, &nbsp;|Ψ<sup>±</sup>⟩ = (|01⟩ ± |10⟩)/√2","the four Bell states"]]},
+"cards":[["CNOT|10⟩ = ?","|11⟩"],["H then CNOT on |00⟩ gives?","(|00⟩ + |11⟩)/√2"],["Possible outcomes when measuring |Φ⁺⟩ in Z?","00 or 11, each ½"],["Do the qubits of |Φ⁺⟩ agree in the X basis too?","Yes, always."],["Can Alice signal Bob by measuring her half?","No: Bob's qubit alone is 50/50 whatever she does."],["Which Bell state does H + CNOT make from |11⟩?","Ψ⁻ = (|01⟩ − |10⟩)/√2"],["GHZ state?","(|000⟩ + |111⟩)/√2"],["W state?","(|001⟩ + |010⟩ + |100⟩)/√3"],["Can a gate of the form A⊗B create entanglement?","No."]],
+"next":[["16","CNOT, CZ, Toffoli and controlled-U in full."],["17","Spend entanglement: teleportation, superdense coding, the CHSH game."],["28","Why entanglement is fragile on real hardware."]]}
+-->
+<section class="hook">
+<p>A friend posts you one glove of a pair and keeps the other. Open your box, find a left glove, and you know at once they have the right one. Nothing spooky: the answer was decided when the boxes were packed.</p>
+<p>Entangled qubits look like this at first: measure both the same way and they always agree. The difference shows when the two sides ask <i>slightly different</i> questions. Turn one detector by an angle and compare the best "pre-packed answers" plan with an entangled pair:</p>
+<div class="w wide" data-w="gloves"><div class="wt">Pre-packed answers versus an entangled pair</div></div>
+</section>
+
+<section>
+<h2 id="cnot"><span class="step-h"><span class="n">1</span>CNOT: the gate that links two qubits</span></h2>
+<p class="learn">The controlled-NOT flips its <b>target</b> qubit exactly when its <b>control</b> qubit is 1. On basis states:</p>
+<div class="key"><div class="formula">CNOT|c⟩|t⟩ = |c⟩|t ⊕ c⟩</div><p class="say">the target becomes t XOR c</p></div>
+<div class="tablewrap"><table><tr><th>in</th><th>out</th></tr><tr><td>|00⟩</td><td>|00⟩</td></tr><tr><td>|01⟩</td><td>|01⟩</td></tr><tr><td>|10⟩</td><td>|11⟩</td></tr><tr><td>|11⟩</td><td>|10⟩</td></tr></table></div>
+<p class="learn">On basis states it is just classical XOR. The new thing happens when the control is in a superposition: by linearity, CNOT acts on each branch separately, and the target ends up flipped in one branch and not the other. As a matrix (control on top) it is [[I, 0], [0, X]] = |0⟩⟨0|⊗I + |1⟩⟨1|⊗X. It is not of the form A⊗B, which is exactly why it can create entanglement.</p>
+</section>
+
+<section>
+<h2 id="build"><span class="step-h"><span class="n">2</span>Build a Bell state, step by step</span></h2>
+<div class="w wide" data-w="circuit"><script type="application/json">{"n":2,"cols":[{"g":"H","q":0},{"g":"CX","c":0,"t":1}],"caps":["Start: |00⟩, a product state.","H on the top qubit: (|00⟩ + |10⟩)/√2 = |+⟩⊗|0⟩. Still a product: the top qubit is undecided, the bottom one is surely 0.","CNOT: in the branch where the top qubit is 1, flip the bottom one. (|00⟩ + |11⟩)/√2. Now neither qubit has a state of its own."]}</script></div>
+<p class="learn">The order matters: H alone keeps a product; only the CNOT creates entanglement. Press "1000 shots": you get 00 and 11 about 500 times each, and never 01 or 10.</p>
+</section>
+
+<section>
+<h2 id="anim"><span class="step-h"><span class="n">3</span>Watch the correlations appear</span></h2>
+<div class="w wide" data-w="bell-anim"><div class="wt">Entanglement: building |Φ⁺⟩ and measuring it</div></div>
+</section>
+
+<section>
+<h2 id="proof"><span class="step-h"><span class="n">4</span>Proof that it cannot be split</span></h2>
+<p class="learn">Suppose (|00⟩ + |11⟩)/√2 = (p|0⟩ + q|1⟩) ⊗ (r|0⟩ + s|1⟩) = pr|00⟩ + ps|01⟩ + qr|10⟩ + qs|11⟩. Match the coefficients:</p>
+<div class="reveal">
+<div class="s"><span class="lab">|01⟩ and |10⟩</span>ps = 0 and qr = 0.</div>
+<div class="s"><span class="lab">|00⟩ and |11⟩</span>pr = 1/√2 and qs = 1/√2, so none of p, q, r, s can be 0.</div>
+<div class="s"><span class="lab">Contradiction</span>ps = 0 needs p = 0 or s = 0. Impossible. So no product state equals |Φ⁺⟩: it is <b>entangled</b>. (The ad − bc test of page 14 says the same in one line: ½ − 0 ≠ 0.)</div>
+</div>
+</section>
+
+<section>
+<h2 id="notmagic"><span class="step-h"><span class="n">5</span>What entanglement is not</span></h2>
+<div class="grid2">
+<div class="card"><h3>Not a hidden list of answers</h3><p>Pre-packed answers can explain perfect agreement when both sides ask the same question. They cannot reproduce how often an entangled pair agrees when the questions differ by an in-between angle. Page 17's CHSH game turns this into a number: 75% for any classical plan, about 85% with entanglement. Experiments confirm the quantum number (Nobel Prize, 2022).</p></div>
+<div class="card"><h3>Not a telephone</h3><p>Each qubit alone gives 0 or 1 with probability ½, whatever the other side measures or whether they measure at all. You only see the correlation when you compare notes, by ordinary communication. So entanglement cannot send a message faster than light (proved on page 17).</p></div>
+</div>
+</section>
+
+<section>
+<h2 id="bell4"><span class="step-h"><span class="n">6</span>The four Bell states, from one circuit</span></h2>
+<p class="learn">Feed the four basis states into the same H-then-CNOT circuit and you get the four Bell states, an orthonormal basis of two qubits:</p>
+<div class="tablewrap"><table><tr><th>input</th><th>output</th><th>name</th><th>in Z they…</th></tr>
+<tr><td>|00⟩</td><td>(|00⟩ + |11⟩)/√2</td><td>Φ⁺</td><td>agree</td></tr>
+<tr><td>|01⟩</td><td>(|01⟩ + |10⟩)/√2</td><td>Ψ⁺</td><td>disagree</td></tr>
+<tr><td>|10⟩</td><td>(|00⟩ − |11⟩)/√2</td><td>Φ⁻</td><td>agree</td></tr>
+<tr><td>|11⟩</td><td>(|01⟩ − |10⟩)/√2</td><td>Ψ⁻</td><td>disagree</td></tr></table></div>
+<div class="w wide" data-w="bell-four"><div class="wt">Choose the input</div></div>
+<p class="learn">Running the circuit backwards (CNOT, then H) turns each Bell state back into a basis state: a "Bell measurement", used in teleportation and superdense coding.</p>
+</section>
+
+<section>
+<h2 id="three"><span class="step-h"><span class="n">7</span>Three qubits: GHZ and W</span></h2>
+<p class="learn">Two kinds of three-qubit entanglement show up again and again:</p>
+<div class="grid2">
+<div class="card"><h3>GHZ: all or nothing</h3><p>(|000⟩ + |111⟩)/√2. H on the top qubit, then CNOTs down the line. Measure one qubit and the other two are fixed. Lose one qubit and the rest is no longer entangled at all: fragile.</p></div>
+<div class="card"><h3>W: one excitation, shared</h3><p>(|001⟩ + |010⟩ + |100⟩)/√3. Exactly one qubit is 1, nobody knows which. Lose one qubit and the other two are still entangled: robust.</p></div>
+</div>
+<div class="w wide" data-w="circuit"><script type="application/json">{"n":3,"cols":[{"g":"H","q":0},{"g":"CX","c":0,"t":1},{"g":"CX","c":1,"t":2}],"caps":["GHZ circuit. Start |000⟩.","H on the top qubit: (|000⟩ + |100⟩)/√2.","CNOT copies the top bit's 'value' into the second: (|000⟩ + |110⟩)/√2.","Another CNOT: (|000⟩ + |111⟩)/√2. All three always agree."]}</script></div>
+</section>
+
+<section>
+<h2 id="worked">Worked example: H and CNOT on |11⟩</h2>
+<div class="reveal">
+<div class="s"><span class="lab">H on the top qubit</span>H|1⟩ = (|0⟩ − |1⟩)/√2, so the state is (|01⟩ − |11⟩)/√2.</div>
+<div class="s"><span class="lab">CNOT, branch by branch</span>|01⟩: control 0, unchanged. |11⟩: control 1, flip target → |10⟩.</div>
+<div class="s"><span class="lab">Result</span>(|01⟩ − |10⟩)/√2 = Ψ⁻, the "singlet".</div>
+<div class="s"><span class="lab">Product test</span>(a, b, c, d) = (0, 1, −1, 0)/√2: ad − bc = 0 − (1)(−1)/2 = ½ ≠ 0. Entangled.</div>
+<div class="s"><span class="lab">What you would see</span>Z basis: always opposite (01 or 10). X basis: also always opposite. Ψ⁻ is the one Bell state that gives opposite answers along every axis, which is why it models two spins with zero total spin.</div>
+</div>
+</section>
+
+<section>
+<h2 id="qiskit"><span class="step-h"><span class="n">8</span>Your first circuit in Qiskit</span></h2>
+<pre>from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+qc = QuantumCircuit(2)
+qc.h(0); qc.cx(0, 1)
+print(Statevector(qc))                       # [0.707, 0, 0, 0.707]
+qc.measure_all()
+from qiskit_aer import AerSimulator
+print(AerSimulator().run(qc, shots=1000).result().get_counts())   # {'00': ~500, '11': ~500}</pre>
+<p class="learn">For |Φ⁺⟩ the reversed bit order makes no difference (00 and 11 read the same both ways). For Ψ⁺ it would: Qiskit's '01' means qubit 0 is 1.</p>
+</section>
+
+<section>
+<h2 id="uses">Where entanglement is used</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🔐</span><h3>Key distribution</h3><p>The E91 protocol shares Bell pairs between two sites. Both measure in random bases; matching bases give identical secret bits, and a CHSH test on the rest proves no eavesdropper held a copy.</p></div>
+<div class="card app"><span class="ico">🛰️</span><h3>Satellite links</h3><p>In 2017 the Chinese satellite Micius sent entangled photon pairs to ground stations about 1,200 km apart, and the correlations survived.</p></div>
+<div class="card app"><span class="ico">🧮</span><h3>Every quantum speed-up</h3><p>Algorithms that create little entanglement can be simulated efficiently on a classical computer. Entanglement is a necessary ingredient of quantum advantage, though not a sufficient one.</p></div>
+<div class="card app"><span class="ico">⏱️</span><h3>Sensing and clocks</h3><p>Entangled atoms in a GHZ-like state measure time or magnetic fields more precisely than the same number of independent atoms.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Thinking H alone entangles. H⊗I keeps a product.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking measuring one qubit "sends" its result to the other. Nothing is sent; only the joint statistics change.</span></div>
+<div class="trap"><span class="x">✗</span><span>Calling every correlated pair entangled. Classical correlation (gloves) is not entanglement.</span></div>
+<div class="trap"><span class="x">✗</span><span>Drawing an entangled pair as two Bloch arrows. Each qubit alone sits at the centre of its ball (completely random).</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"CNOT (control top) on |+⟩|1⟩ gives?","opts":["|+⟩|1⟩","(|01⟩ + |10⟩)/√2","(|00⟩ + |11⟩)/√2","|−⟩|1⟩"],"a":1,"why":"(|0⟩ + |1⟩)|1⟩/√2 = (|01⟩ + |11⟩)/√2. The |11⟩ branch flips to |10⟩: (|01⟩ + |10⟩)/√2 = Ψ⁺.","hint":"Treat each branch separately."},
+{"lvl":"Warm-up","q":"Measuring |Φ⁻⟩ = (|00⟩ − |11⟩)/√2 in Z: what is P(01)?","num":0,"tol":0,"why":"|01⟩ has amplitude 0.","hint":"Which labels appear?"},
+{"lvl":"Core","q":"Alice measures her half of |Φ⁺⟩ in X. What is Bob's probability of reading 0 if he measures in Z without hearing from her?","num":0.5,"tol":0.001,"why":"Bob's qubit alone is always 50/50, whatever Alice does. That is no signalling.","hint":"Without a message from Alice, Bob sees only his own qubit."},
+{"lvl":"Core","q":"Which state is entangled?","opts":["(|00⟩ + |01⟩)/√2","(|00⟩ + |01⟩ + |10⟩ + |11⟩)/2","(|00⟩ + |01⟩ + |10⟩ − |11⟩)/2","|1⟩|0⟩"],"a":2,"why":"ad − bc = (1)(−1) − (1)(1) = −2 ≠ 0 (all over 4). The others pass the test: the first is |0⟩|+⟩, the second |+⟩|+⟩.","hint":"Use ad − bc."},
+{"lvl":"Core","q":"In the GHZ state, the first qubit reads 1. What is the probability the third reads 1?","num":1,"tol":0,"why":"Only |000⟩ and |111⟩ appear, so all three agree.","hint":"Look at the two labels."},
+{"lvl":"Stretch","q":"The W state (|001⟩ + |010⟩ + |100⟩)/√3: the first qubit reads 0. What is the state of the other two?","opts":["(|01⟩ + |10⟩)/√2","|00⟩","(|00⟩ + |11⟩)/√2","(|01⟩ + |10⟩ + |00⟩)/√3"],"a":0,"why":"Keep labels starting with 0: |001⟩ and |010⟩, renormalise: (|01⟩ + |10⟩)/√2, still entangled. That robustness is W's signature.","hint":"Keep the matching labels and rescale."}
+]</script></div>
+</section>
+
+<script>
+(() => {
+const {el, num, C} = QL;
+QL.def("gloves", (h) => {
+  const f = QL.fig(h, {xmin: -5, xmax: 95, ymin: -0.08, ymax: 1.08, aspect: 0.55});
+  let d = 22.5, data = null;
+  const out = el("div", {class: "readout"});
+  const qa = (x) => Math.cos((x * Math.PI) / 180) ** 2, ca = (x) => 1 - x / 90;
+  f.onDraw = () => { f.line(0, 0, 90, 0, "--muted", 1); f.line(0, 0, 0, 1, "--muted", 1); f.text("angle between the two detectors →", 45, 0.04, "--muted", {size: 11});
+    [0, 22.5, 45, 67.5, 90].forEach((x) => f.text(x + "°", x, -0.05, "--muted", {size: 10}));
+    f.fn(ca, 0, 90, "--minus", 2.4); f.fn(qa, 0, 90, "--touch", 2.6); f.text("pre-packed (best plan)", 68, ca(68) + 0.07, "--minus", {size: 11}); f.text("entangled pair", 30, qa(30) + 0.08, "--touch", {size: 11});
+    f.line(d, 0, d, 1, "--rule", 1, [3, 3]); f.dot(d, qa(d), "--touch", 6, true); f.dot(d, ca(d), "--minus", 6, true);
+    if (data) { f.dot(d, data[0], "--touch", 4); f.dot(d, data[1], "--minus", 4); } };
+  const run = () => { const rng = QL.rng(Math.floor(Math.random() * 1e6)); let q = 0, c = 0; const N = 1000;
+    for (let i = 0; i < N; i++) { if (rng() < qa(d)) q++; const lam = rng() * 180; const A = Math.cos(((0 - lam) * Math.PI) / 90) >= 0, B = Math.cos(((d - lam) * Math.PI) / 90) >= 0; if (A === B) c++; }
+    data = [q / N, c / N]; f.redraw(); out.innerHTML = `detectors ${d}° apart, 1,000 runs each:<br>entangled pair agree <b class="touchc">${Math.round(q / 10)}%</b> (theory cos²(${d}°) = ${num(qa(d) * 100, 1)}%)<br>pre-packed plan agree <b class="minus">${Math.round(c / 10)}%</b> (theory ${num(ca(d) * 100, 1)}%)`; };
+  const sl = el("input", {type: "range", min: 0, max: 90, step: 2.5, value: 22.5}); sl.oninput = () => { d = +sl.value; data = null; f.redraw(); out.textContent = ""; };
+  h.append(el("label", {}, "angle", sl), el("button", {class: "btn primary", onclick: run}, "Run 1,000 times"), out,
+    el("p", {class: "cap"}, "The pre-packed plan here gives each pair a shared hidden direction; each detector answers by which side of it the detector points. At 0°, 45° and 90° it matches the entangled pair. In between it falls short: at 22.5°, 75% against 85%. No pre-packed plan of any kind can match the entangled pair at every angle at once (page 17 proves it)."));
+  run();
+});
+QL.def("bell-anim", (h) => {
+  const circ = el("div", {class: "circ"}), bars = el("div"), test = el("div", {class: "readout"}), shots = el("div", {class: "readout", style: "font-family:var(--f-mono);font-size:.85rem;min-height:3em"});
+  h.append(circ, bars, test, shots);
+  const cols = [{g: "H", q: 0}, {g: "CX", c: 0, t: 1}]; const d = QL.drawCircuit(circ, 2, cols);
+  const states = [new QL.Sim(2)]; states.push(states[0].clone().op(cols[0])); states.push(states[1].clone().op(cols[1]));
+  const show = (k) => { d.highlight(k - 1); const s = states[k]; const a = [0, 1, 2, 3].map((i) => s.amp(i)); QL.ampBars(bars, a, {n: 2, max: 1, small: true}); const det = C.sub(C.mul(a[0], a[3]), C.mul(a[1], a[2])); test.innerHTML = `product test: ad − bc = ${num(det[0], 3)} → ` + (Math.abs(det[0]) > 1e-9 ? "<b class='minus'>entangled</b>" : "<b class='probc'>product</b>"); };
+  const shoot = async (tok, basis) => { const rng = QL.rng(basis === "Z" ? 3 : 9); let s = "", c = {}; for (let i = 0; i < 24; i++) { if (tok.cancelled) return; const v = rng() < 0.5 ? (basis === "Z" ? "00" : "++") : basis === "Z" ? "11" : "−−"; c[v] = (c[v] || 0) + 1; s += v + " "; shots.innerHTML = `measure both in ${basis}, 24 times:<br>${s}<br>${Object.entries(c).map(([k, v]) => k + ": " + v).join(" &nbsp; ")}`; await QL.sleep(110); } };
+  new QL.Stepper(h, [
+    {cap: "Two qubits, both |0⟩. A product state: ad − bc = 0.", show: () => { show(0); shots.innerHTML = ""; }},
+    {cap: "H on the top qubit: (|00⟩ + |10⟩)/√2 = |+⟩|0⟩. Still a product. H alone never entangles.", show: () => { show(1); shots.innerHTML = ""; }},
+    {cap: "CNOT: (|00⟩ + |11⟩)/√2 = |Φ⁺⟩. ad − bc = ½: no pair of one-qubit states fits. Entangled.", show: () => { show(2); shots.innerHTML = ""; }},
+    {cap: "Measure both in Z, 24 times. Each result alone is a fair coin, but the two always agree: only 00 and 11.", dur: 4400, show: (tok) => { show(2); return shoot(tok, "Z"); }},
+    {cap: "Now apply H to each qubit first, to measure both in X. They still always agree (++ or −−). The hook widget and page 17 show why no pre-packed plan matches the pair at every angle.", dur: 4400, show: (tok) => { show(2); return shoot(tok, "X"); }},
+    {cap: "Yet neither qubit alone shows anything but 50/50, in any basis. Correlation, but no message.", show: () => { show(2); }},
+  ], {dur: 3200});
+});
+QL.def("bell-four", (h) => {
+  const circ = el("div", {class: "circ"}), bars = el("div"), out = el("div", {class: "readout"}); let inp = 0;
+  const names = ["Φ⁺ = (|00⟩ + |11⟩)/√2", "Ψ⁺ = (|01⟩ + |10⟩)/√2", "Φ⁻ = (|00⟩ − |11⟩)/√2", "Ψ⁻ = (|01⟩ − |10⟩)/√2"];
+  const upd = () => { const cols = []; const pre = []; if (inp & 2) pre.push({g: "X", q: 0}); if (inp & 1) pre.push({g: "X", q: 1}); if (pre.length) cols.push(pre); cols.push({g: "H", q: 0}, {g: "CX", c: 0, t: 1}); QL.drawCircuit(circ, 2, cols);
+    const s = new QL.Sim(2, inp); s.op({g: "H", q: 0}).op({g: "CX", c: 0, t: 1}); QL.ampBars(bars, [0, 1, 2, 3].map((i) => s.amp(i)), {n: 2, max: 1, small: true}); out.innerHTML = `input |${QL.bits(inp, 2)}⟩ → <b>${names[inp]}</b>`; };
+  const row = el("div", {class: "row"}); [0, 1, 2, 3].forEach((i) => row.append(el("button", {class: "btn" + (i ? "" : " on"), onclick: (e) => { inp = i; row.querySelectorAll("button").forEach((x) => x.classList.remove("on")); e.target.classList.add("on"); upd(); }}, "|" + QL.bits(i, 2) + "⟩")));
+  h.append(row, circ, bars, out); upd();
+});
+})();
+</script>
