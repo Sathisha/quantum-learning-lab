@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>27 Compiling for real chips · Quantum Learning Lab</title>
+<meta name="description" content="Textbook circuits assume any gate on any pair of qubits. Real chips offer a few native gates and only let neighbours interact. A compiler (transpiler) chooses where each qubit sits, inserts SWAPs to bring partners together, rewrites every gate into the native set and cleans up. On today&#x27;s noisy chips, the SWAPs it adds often decide whether a result is usable.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22none%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3Cpath d=%22M8 8L12 3%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/ql.css">
+<script src="../../assets/ql.js"></script>
+</head>
+<body data-page="27">
+<div class="bar">
+<a class="home" href="../../../">QLL</a>
+<span class="where">27 · Compiling for real chips</span>
+<a class="iconbtn" href="../../../search.html" aria-label="Search" style="display:grid;place-items:center;text-decoration:none">⌕</a>
+<div class="mode" role="group" aria-label="Reading mode"><button data-mode="learn">Learn</button><button data-mode="revise">Revise</button></div>
+<button class="iconbtn" data-theme-toggle aria-label="Colour theme"></button>
+</div>
+<main>
+<header class="page">
+<span class="part">Part G: Real hardware and applications · page 27 of 30</span>
+<h1>Compiling for real chips</h1>
+<p class="lede">Textbook circuits assume any gate on any pair of qubits. Real chips offer a few native gates and only let neighbours interact. A compiler (transpiler) chooses where each qubit sits, inserts SWAPs to bring partners together, rewrites every gate into the native set and cleans up. On today's noisy chips, the SWAPs it adds often decide whether a result is usable.</p>
+</header>
+<aside class="revise" aria-label="Revise in five minutes">
+<h2>Revise in 5 minutes</h2>
+<div class="rv-body"><ul><li>Two hardware rules: only a few native gates (IBM: CZ, R<sub>z</sub>, SX, X), and two-qubit gates only between coupled neighbours (the coupling map).</li><li>Fix for distance: SWAP neighbouring qubits; each SWAP costs 3 two-qubit gates.</li><li>Layout (initial seating) matters as much as routing. Finding the best is NP-hard; compilers use heuristics.</li><li>Greedy routing fixes the current gate and can wreck the next. SABRE scores each SWAP with a look-ahead (front + ½·next) and chooses the seating by routing forwards and backwards.</li><li>Pipeline: layout → routing → translation into native gates → optimisation (cancel, merge, resynthesise), with clean-up before and after routing.</li><li>Topologies: line, ring, grid, heavy-hex (degree ≤ 3, low crosstalk), all-to-all (trapped ions).</li><li>Report two-qubit gate count and depth, fix the random seed, and give the spread over seeds.</li></ul>
+<div class="fx"><div>SWAP = 3 CNOT<small>each swap costs three two-qubit gates</small></div><div>score(SWAP) = d(front) + ½ d(next)<small>the look-ahead score in the simple SABRE picture</small></div><div>H ≅ R<sub>z</sub>(π/2)·SX·R<sub>z</sub>(π/2), &nbsp; CNOT = (I⊗H) CZ (I⊗H)<small>translating into IBM's native gates</small></div></div></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
+<div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
+</aside>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#rules">Two rules of real hardware</a></li><li><a href="#maps">Coupling maps</a></li><li><a href="#layout">Layout: choosing the seating</a></li><li><a href="#routing">Routing: greedy versus look-ahead (SABRE)</a></li><li><a href="#pipeline">The whole pipeline</a></li><li><a href="#worked">Worked example: three gates on a line of four</a></li><li><a href="#uses">Why this matters in practice</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Try it in Qiskit</a></li></ol></nav>
+<section class="hook">
+<p>Five guests sit along a narrow table. Each can only chat with the people right next to them. You have a list of conversations that must happen, in order. Between conversations, two neighbours may swap seats. How few swaps can you get away with?</p>
+<p>That is exactly the problem a quantum compiler solves for every circuit. Try it:</p>
+<div class="w wide" data-w="table"><div class="wt">The seating puzzle</div></div>
+</section>
+
+<section>
+<h2 id="rules"><span class="step-h"><span class="n">1</span><span>Two rules of real hardware</span></span></h2>
+<div class="grid2">
+<div class="card"><h3>Rule 1: few native gates</h3><p>Like a CPU's instruction set. IBM's current chips do R<sub>z</sub>(θ), SX (√X), X and CZ. R<sub>z</sub> costs nothing: it is done in software by shifting the phase of later pulses. Every other gate is rewritten into these.</p></div>
+<div class="card"><h3>Rule 2: neighbours only</h3><p>Two-qubit gates work only between physically coupled qubits. The <b>coupling map</b> is the graph of allowed pairs. A gate between distant qubits must wait until SWAPs bring them together.</p></div>
+</div>
+<p class="learn">Translations you will see: H ≅ R<sub>z</sub>(π/2)·SX·R<sub>z</sub>(π/2) (up to global phase); CNOT = (I⊗H)·CZ·(I⊗H); SWAP = three CNOTs, so three CZs plus single-qubit gates. Two-qubit gates are the slow, error-prone ones (about ten times the error of a one-qubit gate), so <b>every SWAP is expensive</b>.</p>
+</section>
+
+<section>
+<h2 id="maps"><span class="step-h"><span class="n">2</span><span>Coupling maps</span></span></h2>
+<div class="w wide" data-w="maps"><div class="wt">Common chip layouts</div></div>
+<p class="learn">IBM uses <b>heavy-hex</b>: a honeycomb with an extra qubit on every edge, so each qubit has at most three neighbours. Fewer neighbours means less crosstalk (unwanted interaction) and fewer frequency collisions, at the cost of longer routes. Google's chips are square grids (up to four neighbours). Trapped-ion machines can couple any pair (all-to-all), but their gates are slower.</p>
+</section>
+
+<section>
+<h2 id="layout"><span class="step-h"><span class="n">3</span><span>Layout: choosing the seating</span></span></h2>
+<p class="learn">Before routing, the compiler decides which physical qubit holds each logical qubit. A seating that puts frequent partners next to each other can save most of the SWAPs. Finding the best one is NP-hard: with 20 logical qubits on a 27-qubit chip the number of seatings is astronomically large. So compilers use heuristics:</p>
+<ul class="learn"><li><b>Perfect layout search</b> (VF2): look for a seating where every gate's pair is already adjacent; if found, no SWAPs at all.</li><li><b>Noise-aware layout</b>: prefer qubits and couplers with lower measured error rates.</li><li><b>SABRE's backward trick</b> (section 4).</li></ul>
+</section>
+
+<section>
+<h2 id="routing"><span class="step-h"><span class="n">4</span><span>Routing: greedy versus look-ahead (SABRE)</span></span></h2>
+<p class="learn"><b>Greedy:</b> take the next gate and swap along the shortest path until its qubits meet. Simple, and often bad: fixing today's gate can push a qubit far away from where the next gate needs it.</p>
+<p class="learn"><b>SABRE</b> (Li, Ding and Xie, 2019; the default in Qiskit): consider only SWAPs that touch a qubit of the current gates, score each by how close it brings the current ("front") gates and, with half the weight, the next few gates, and pick the lowest score.</p>
+<div class="key"><div class="formula">score = d(front gates) + ½ · d(next gates)</div><p class="say">how far apart the partners are now, plus half of how far apart the next ones will be</p></div>
+<p class="learn"><b>Choosing the seating by running backwards:</b> route the circuit forwards from any layout, note where the qubits ended, route the <i>reversed</i> circuit from there, and use where they end up as the starting layout. The forward pass leaves qubits where the last gates wanted them; the reverse pass brings them to where the first gates want them. The seating puzzle above lets you compare greedy, look-ahead and the true optimum.</p>
+</section>
+
+<section>
+<h2 id="pipeline"><span class="step-h"><span class="n">5</span><span>The whole pipeline</span></span></h2>
+<div class="w wide" data-w="pipeline"><div class="wt">One small circuit through the compiler</div></div>
+<div class="tablewrap"><table><tr><th>Stage (Qiskit name)</th><th>What happens</th></tr>
+<tr><td>init</td><td>break big gates (Toffoli, controlled-U) into one- and two-qubit gates</td></tr>
+<tr><td>layout</td><td>choose the seating</td></tr>
+<tr><td>routing</td><td>insert SWAPs</td></tr>
+<tr><td>translation</td><td>rewrite into native gates</td></tr>
+<tr><td>optimisation</td><td>cancel inverse pairs, merge rotations, resynthesise two-qubit blocks (at most 3 CNOTs each, page 19)</td></tr>
+<tr><td>scheduling</td><td>assign times; insert delays (and sometimes error-suppression pulses)</td></tr></table></div>
+<p class="learn">Clean-up happens both <b>before</b> routing (fewer gates to route) and <b>after</b> (SWAPs leave new patterns: "SWAP then CX on the same pair" needs 2 CNOTs, not 4; "CX then CX" cancels).</p>
+<p class="learn"><b>Optimisation levels 0–3</b> trade compile time for quality. Level 0 uses the trivial seating and no clean-up; level 1 adds layout search and light clean-up; levels 2 and 3 try more SABRE seeds, commutation-aware cancellation and resynthesis. The big jump is usually from 0 to 1, mostly thanks to the seating. Because the heuristics use random choices, results depend on the <b>seed</b>: fix it for comparisons and report the spread over several seeds.</p>
+</section>
+
+<section>
+<h2 id="worked">Worked example: three gates on a line of four</h2>
+<p>Logical qubits a, b, c, d sit on physical 0–1–2–3 in that order (a line). Gates: CX(a, d), then CX(b, d), then CX(a, c).</p>
+<div class="reveal">
+<div class="s"><span class="lab">Distances</span>a–d are 3 apart, so at least two SWAPs are needed before the first gate can run.</div>
+<div class="s"><span class="lab">Greedy</span>Move a towards d: swap(0, 1), swap(1, 2) → b, c, a, d. Gate 1 runs. Gate 2 needs b (seat 0) and d (seat 3): two more swaps. <b>4 SWAPs</b>.</div>
+<div class="s"><span class="lab">Look-ahead</span>On this small circuit the simple look-ahead also ends with 4 SWAPs. Look-ahead helps on average, not on every circuit.</div>
+<div class="s"><span class="lab">Optimum from this seating</span>A full search (the puzzle widget's "optimum" button, worked example option) finds <b>3 SWAPs</b>.</div>
+<div class="s"><span class="lab">Optimum over all seatings</span>Start with the order b, d, a, c instead. Then a–d sit together (seats 2 and 1), b–d sit together (seats 0 and 1), and a–c sit together (seats 2 and 3): <b>0 SWAPs</b>.</div>
+<div class="s"><span class="lab">What Qiskit does</span>Transpiling this circuit (plus an H) for a 4-qubit line with native CZ: optimisation level 0 (trivial seating) gives 12 CZ and depth 26; level 1 and above find the good seating: 3 CZ and depth about 8–9. Seating first, then routing.</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Why this matters in practice</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">📉</span><h3>Errors multiply</h3><p>At 0.5% error per two-qubit gate, 100 extra gates from SWAPs cut the success probability by about 40%. Good compilation can be the difference between a clear answer and noise (page 28).</p></div>
+<div class="card app"><span class="ico">🧭</span><h3>Choosing the best qubits</h3><p>Chips are calibrated daily; some couplers are much worse than others, and a few may be unusable. Noise-aware layout steers circuits onto the good ones.</p></div>
+<div class="card app"><span class="ico">✈️</span><h3>The same maths elsewhere</h3><p>Token swapping, sorting on networks, and routing trains or packets through a network are the same kind of puzzle; SABRE-like look-ahead heuristics appear in all of them.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Counting gates before transpiling. What runs on the chip can be several times larger.</span></div>
+<div class="trap"><span class="x">✗</span><span>Comparing two transpiler runs with different seeds and calling the difference real.</span></div>
+<div class="trap"><span class="x">✗</span><span>Assuming R<sub>z</sub> costs time or error on IBM hardware. It is virtual (but it still appears in depth counts).</span></div>
+<div class="trap"><span class="x">✗</span><span>Forgetting that measurement order may be permuted by the final layout: read results through the transpiled circuit's layout.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"Two logical qubits sit at the ends of a line of 6 physical qubits. How many SWAPs before they can do a CNOT?","num":4,"tol":0,"why":"Distance 5; you need them at distance 1, so 4 SWAPs.","hint":"Distance minus one."},
+{"lvl":"Warm-up","q":"How many CNOTs does that cost on top of the gate itself?","num":12,"tol":0,"why":"4 SWAPs × 3 CNOTs = 12.","hint":"3 per SWAP."},
+{"lvl":"Core","q":"Which layout has the most neighbours per qubit?","opts":["line","heavy-hex","square grid","ring"],"a":2,"why":"A grid gives up to 4 neighbours; heavy-hex at most 3; line and ring 2.","hint":"Count edges at an inner qubit."},
+{"lvl":"Core","q":"A SWAP is immediately followed by a CX on the same two qubits. How many CNOTs can the optimiser reduce that to?","num":2,"tol":0,"why":"SWAP·CX can be resynthesised with 2 CNOTs (one of the SWAP's CNOTs cancels).","hint":"Not 4."},
+{"lvl":"Core","q":"Why does SABRE weight the next gates by ½?","opts":["So the future counts, but less than the present","Because half the gates are skipped","To make scores integers","It is a typo"],"a":0,"why":"The look-ahead stops greedy mistakes without letting far-future gates dominate.","hint":"Present versus future."},
+{"lvl":"Stretch","q":"Two-qubit gate error 0.4%. Roughly what fraction of runs survive 150 two-qubit gates without any two-qubit error?","num":0.548,"tol":0.02,"why":"0.996^150 ≈ e^{−0.6} ≈ 0.548.","hint":"(1 − p)^n."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Try it in Qiskit</h2>
+<pre>from qiskit import QuantumCircuit, transpile
+from qiskit.transpiler import CouplingMap
+qc = QuantumCircuit(4); qc.h(0)
+qc.cx(0, 3); qc.cx(1, 3); qc.cx(0, 2)
+line = CouplingMap.from_line(4)
+for level in range(4):
+    t = transpile(qc, coupling_map=line, basis_gates=["cz", "rz", "sx", "x"],
+                  optimization_level=level, seed_transpiler=7)
+    print(level, t.count_ops().get("cz", 0), t.depth())</pre>
+</section>
+
+<script>
+(() => {
+const {el, num} = QL;
+QL.def("table", (h) => {
+  const puzzles = {"Puzzle A (5 guests)": {n: 5, gates: [[0, 4], [1, 4], [0, 2], [3, 1]]}, "Puzzle B (5 guests)": {n: 5, gates: [[0, 3], [2, 4], [1, 4], [0, 1], [3, 2]]}, "Worked example (4)": {n: 4, gates: [[0, 3], [1, 3], [0, 2]]}};
+  let key = Object.keys(puzzles)[0], P, pos, done, swaps, log;
+  const names = "abcdefg";
+  const reset = (layout) => { P = puzzles[key]; pos = layout ? layout.slice() : [...Array(P.n).keys()]; done = 0; swaps = 0; log = []; advance(); draw(); };
+  const where = (q) => pos.indexOf(q);
+  const advance = () => { while (done < P.gates.length && Math.abs(where(P.gates[done][0]) - where(P.gates[done][1])) === 1) { log.push(`talk ${names[P.gates[done][0]]}–${names[P.gates[done][1]]}`); done++; } };
+  const swap = (i) => { [pos[i], pos[i + 1]] = [pos[i + 1], pos[i]]; swaps++; log.push(`swap seats ${i}, ${i + 1}`); advance(); draw(); };
+  const seats = el("div", {class: "row"}), btns = el("div", {class: "row"}), list = el("div", {class: "readout"}), out = el("div", {class: "readout"});
+  const draw = () => { seats.innerHTML = ""; pos.forEach((q, i) => { const active = done < P.gates.length && P.gates[done].includes(q); seats.append(el("span", {class: "btn" + (active ? " on" : ""), style: "min-width:2.6em;text-align:center;cursor:default"}, names[q])); });
+    btns.innerHTML = ""; for (let i = 0; i < P.n - 1; i++) btns.append(el("button", {class: "btn", onclick: () => swap(i), disabled: done >= P.gates.length || null}, `swap ${i}↔${i + 1}`));
+    list.innerHTML = "conversations: " + P.gates.map((g, i) => `<span style="${i < done ? "opacity:.45;text-decoration:line-through" : i === done ? "font-weight:700" : ""}">${names[g[0]]}–${names[g[1]]}</span>`).join(", ");
+    out.innerHTML = done >= P.gates.length ? `<b class="probc">All done with ${swaps} swap${swaps === 1 ? "" : "s"}</b> (${3 * swaps} extra two-qubit gates).` : `${swaps} swap${swaps === 1 ? "" : "s"} so far. Highlighted guests must sit together next.`; };
+  const solve = (fixedLayout) => { // BFS over (perm, done) from given layout; returns min swaps; if fixedLayout null, also search all layouts
+    const run = (start) => { const key0 = (p, d) => p.join("") + "|" + d; const adv = (p, d) => { while (d < P.gates.length && Math.abs(p.indexOf(P.gates[d][0]) - p.indexOf(P.gates[d][1])) === 1) d++; return d; };
+      let frontier = [[start.slice(), adv(start, 0)]], seen = new Set([key0(start, adv(start, 0))]), depth = 0;
+      while (frontier.length) { for (const [p, d] of frontier) if (d >= P.gates.length) return depth; const nx = []; for (const [p, d] of frontier) for (let i = 0; i < P.n - 1; i++) { const q = p.slice(); [q[i], q[i + 1]] = [q[i + 1], q[i]]; const d2 = adv(q, d); const k = key0(q, d2); if (!seen.has(k)) { seen.add(k); nx.push([q, d2]); } } frontier = nx; depth++; if (depth > 12) return 99; } return 99; };
+    if (fixedLayout) return {best: run(fixedLayout)};
+    const perms = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map((r) => [x, ...r])));
+    let best = 99, bl = null; for (const L of perms([...Array(P.n).keys()])) { const s = run(L); if (s < best) { best = s; bl = L; } } return {best, layout: bl}; };
+  const greedy = () => { reset(); let guard = 0; while (done < P.gates.length && guard++ < 50) { const [x, y] = P.gates[done]; const a = where(x), b = where(y); swap(a < b ? a : a - 1); } out.innerHTML += " (greedy: always move the first guest towards the second)"; };
+  const look = () => { reset(); let guard = 0; const dist = (p, g) => Math.abs(p.indexOf(g[0]) - p.indexOf(g[1])); while (done < P.gates.length && guard++ < 50) { const front = P.gates[done], nxt = P.gates.slice(done + 1, done + 3); let best = null, bs = 1e9; for (let i = 0; i < P.n - 1; i++) { if (![pos[i], pos[i + 1]].some((q) => front.includes(q))) continue; const p = pos.slice(); [p[i], p[i + 1]] = [p[i + 1], p[i]]; const s = dist(p, front) + 0.5 * nxt.reduce((t, g) => t + dist(p, g), 0); if (s < bs) { bs = s; best = i; } } swap(best); } out.innerHTML += " (look-ahead: front + ½·next)"; };
+  const sel = el("select", {class: "btn"}); Object.keys(puzzles).forEach((k) => sel.append(el("option", {value: k}, k))); sel.onchange = () => { key = sel.value; reset(); };
+  const opt = el("div", {class: "readout"});
+  h.append(sel, seats, btns, list, out, el("div", {class: "row"}, el("button", {class: "btn", onclick: () => reset()}, "Restart"), el("button", {class: "btn", onclick: greedy}, "Let greedy do it"), el("button", {class: "btn", onclick: look}, "Let look-ahead do it"), el("button", {class: "btn primary", onclick: () => { const a = solve([...Array(P.n).keys()]); const b = solve(null); opt.innerHTML = `Optimum from this seating: <b>${a.best}</b> swaps. Best over all seatings: <b>${b.best}</b> swaps, starting from ${b.layout.map((q) => names[q]).join(", ")}.`; }}, "Show the optimum")), opt);
+  reset();
+});
+QL.def("maps", (h) => {
+  const f = QL.fig(h, {xmin: -0.5, xmax: 6.5, ymin: -0.6, ymax: 4.6, maxH: 340}); let kind = "heavy-hex"; const out = el("div", {class: "readout"});
+  const build = () => { let nodes = [], edges = [];
+    if (kind === "line") { for (let i = 0; i < 7; i++) nodes.push([i * 1, 2]); for (let i = 0; i < 6; i++) edges.push([i, i + 1]); }
+    else if (kind === "ring") { for (let i = 0; i < 8; i++) nodes.push([3 + 2.2 * Math.cos((2 * Math.PI * i) / 8), 2 + 2 * Math.sin((2 * Math.PI * i) / 8)]); for (let i = 0; i < 8; i++) edges.push([i, (i + 1) % 8]); }
+    else if (kind === "grid") { for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) nodes.push([0.5 + c * 1.4, 0.3 + r * 1.3]); for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { const i = r * 5 + c; if (c < 4) edges.push([i, i + 1]); if (r < 3) edges.push([i, i + 5]); } }
+    else if (kind === "all-to-all") { for (let i = 0; i < 8; i++) nodes.push([3 + 2.2 * Math.cos((2 * Math.PI * i) / 8), 2 + 2 * Math.sin((2 * Math.PI * i) / 8)]); for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) edges.push([i, j]); }
+    else { // heavy-hex: two rows of 7 with bridges
+      for (let c = 0; c < 7; c++) nodes.push([c, 4]); for (let c = 0; c < 7; c++) nodes.push([c, 0]); const br = [[0, 7], [4, 11]].map(([a, b]) => a); [0, 4].forEach((c) => nodes.push([c, 2])); [2, 6].forEach((c) => nodes.push([c, 2]));
+      for (let c = 0; c < 6; c++) { edges.push([c, c + 1]); edges.push([7 + c, 8 + c]); } edges.push([0, 14], [14, 7], [4, 15], [15, 11], [2, 16], [16, 9], [6, 17], [17, 13]); }
+    return {nodes, edges}; };
+  f.onDraw = () => { const {nodes, edges} = build(); edges.forEach(([a, b]) => f.line(nodes[a][0], nodes[a][1], nodes[b][0], nodes[b][1], "--muted", 2)); nodes.forEach((p) => f.circle(p[0], p[1], 0.17, "--touch", 2, null, "--paper"));
+    const n = nodes.length, D = Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => (i === j ? 0 : 1e9))); edges.forEach(([a, b]) => { D[a][b] = D[b][a] = 1; }); for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (D[i][k] + D[k][j] < D[i][j]) D[i][j] = D[i][k] + D[k][j];
+    let s = 0, c = 0, mx = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { s += D[i][j]; c++; mx = Math.max(mx, D[i][j]); } const deg = Math.max(...nodes.map((_, i) => edges.filter((e) => e.includes(i)).length));
+    out.innerHTML = `${kind}: ${n} qubits, ${edges.length} couplers, at most ${deg} neighbours each. Average distance between two random qubits ${num(s / c, 2)} (worst ${mx}), so a random CNOT needs about ${num(Math.max(0, s / c - 1), 2)} SWAPs on average.`; };
+  const row = el("div", {class: "row"}); ["line", "ring", "grid", "heavy-hex", "all-to-all"].forEach((k) => row.append(el("button", {class: "btn" + (k === kind ? " on" : ""), onclick: (e) => { kind = k; row.querySelectorAll("button").forEach((b) => b.classList.remove("on")); e.target.classList.add("on"); f.redraw(); }}, k)));
+  h.append(row, out); f.redraw();
+});
+QL.def("pipeline", (h) => {
+  const circ = el("div", {class: "circ"}), out = el("div", {class: "readout"});
+  const stages = [
+    {cap: "1 · Your circuit: H on q0, then CNOT from q0 to q2. On a line chip 0–1–2, physical qubits 0 and 2 are not neighbours.", cols: [{g: "H", q: 0}, {g: "CX", c: 0, t: 2}], labels: ["q0 → phys 0", "q1 → phys 1", "q2 → phys 2"], count: "1 two-qubit gate as written"},
+    {cap: "2 · Trivial seating (level 0): q_k sits on phys k. Routing inserts a SWAP so the partners meet; the logical q2 now lives on phys 1.", cols: [{g: "H", q: 0}, {g: "SWAP", q: [1, 2]}, {g: "CX", c: 0, t: 1}], labels: ["phys 0", "phys 1", "phys 2"], count: "1 SWAP + 1 CX = 4 two-qubit gates"},
+    {cap: "3 · Translation into native gates: the SWAP's 3 CNOTs and the CX each become H·CZ·H on the target (H* = Rz·SX·Rz).", cols: [{g: "H", q: 0, label: "H*"}, {g: "H", q: 2, label: "H*"}, {g: "CZ", c: 1, t: 2}, {g: "H", q: 2, label: "H*"}, {g: "H", q: 1, label: "H*"}, {g: "CZ", c: 2, t: 1}, {g: "H", q: 1, label: "H*"}, {g: "H", q: 2, label: "H*"}, {g: "CZ", c: 1, t: 2}, {g: "H", q: 2, label: "H*"}, {g: "H", q: 1, label: "H*"}, {g: "CZ", c: 0, t: 1}, {g: "H", q: 1, label: "H*"}], labels: ["phys 0", "phys 1", "phys 2"], count: "4 CZ (what Qiskit's level 0 produces)"},
+    {cap: "4 · A better seating (level 1 and up): put q2 on phys 1, right next to q0. No SWAP is needed at all.", cols: [{g: "H", q: 0, label: "H*"}, {g: "H", q: 1, label: "H*"}, {g: "CZ", c: 0, t: 1}, {g: "H", q: 1, label: "H*"}], labels: ["q0 → phys 0", "q2 → phys 1", "q1 → phys 2"], count: "1 CZ: four times fewer two-qubit gates, from the seating alone"}];
+  new QL.Stepper(h, stages.map((s) => ({cap: s.cap, show: () => { QL.drawCircuit(circ, 3, s.cols, {labels: s.labels, dx: 44, lw: 92}); out.textContent = s.count; }})), {dur: 3800});
+  h.prepend(circ, out);
+});
+})();
+</script>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../28-noise-and-errors/"><b>28 · 28-noise-and-errors</b><br>Why every extra gate hurts: noise and errors.</a><a href="../19-universal-gates-and-costs/"><b>19 · Universal gate sets, and what gates cost</b><br>The gate-set and cost ideas compilers rely on.</a><a href="../16-multi-qubit-gates/"><b>16 · Multi-qubit gates and circuit identities</b><br>The circuit identities that optimisation passes apply.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><a href="../26-amplitude-amplification/"><small>Previous</small>26 Amplitude amplification and estimation</a><a href="../28-noise-and-errors/" style="text-align:right"><small>Next</small>28 noise and errors</a></nav>
+</main>
+<script type="application/json" id="cards">[["What is a coupling map?", "The graph of which qubit pairs can do two-qubit gates"], ["Cost of one SWAP?", "3 two-qubit gates"], ["Why does initial layout matter?", "A good seating needs fewer SWAPs for the whole circuit."], ["What does SABRE add over greedy routing?", "A look-ahead at the next gates, and a forward-backward pass to choose the layout"], ["IBM native one-qubit gates?", "R_z (free, virtual), SX, X"], ["Why heavy-hex?", "Each qubit has at most 3 neighbours: less crosstalk"], ["Which chips are all-to-all?", "Trapped-ion machines"], ["What should you fix when comparing transpiler runs?", "The seed (and report spread over several)"], ["CX then CX on the same pair?", "Cancels to nothing"]]</script>
+</body>
+</html>

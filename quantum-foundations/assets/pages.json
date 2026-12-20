@@ -1198,36 +1198,188 @@
 "slug": "compiling-for-real-chips",
 "part": "G",
 "folder": "27-compiling-for-real-chips",
-"title": "compiling for real chips",
-"lede": "",
-"cards": []
+"title": "Compiling for real chips",
+"lede": "Textbook circuits assume any gate on any pair of qubits. Real chips offer a few native gates and only let neighbours interact. A compiler (transpiler) chooses where each qubit sits, inserts SWAPs to bring partners together, rewrites every gate into the native set and cleans up. On today's noisy chips, the SWAPs it adds often decide whether a result is usable.",
+"cards": [
+[
+"What is a coupling map?",
+"The graph of which qubit pairs can do two-qubit gates"
+],
+[
+"Cost of one SWAP?",
+"3 two-qubit gates"
+],
+[
+"Why does initial layout matter?",
+"A good seating needs fewer SWAPs for the whole circuit."
+],
+[
+"What does SABRE add over greedy routing?",
+"A look-ahead at the next gates, and a forward-backward pass to choose the layout"
+],
+[
+"IBM native one-qubit gates?",
+"R_z (free, virtual), SX, X"
+],
+[
+"Why heavy-hex?",
+"Each qubit has at most 3 neighbours: less crosstalk"
+],
+[
+"Which chips are all-to-all?",
+"Trapped-ion machines"
+],
+[
+"What should you fix when comparing transpiler runs?",
+"The seed (and report spread over several)"
+],
+[
+"CX then CX on the same pair?",
+"Cancels to nothing"
+]
+]
 },
 {
 "n": "28",
 "slug": "noise-and-errors",
 "part": "G",
 "folder": "28-noise-and-errors",
-"title": "noise and errors",
-"lede": "",
-"cards": []
+"title": "Noise and errors on real machines",
+"lede": "Real qubits drift, decay and get misread. Every gate has a small chance of going wrong, and the chances multiply across a circuit. This page builds a simple error model, shows how errors spread through CNOTs, how to measure the damage (fidelity), and how error correction fights back.",
+"cards": [
+[
+"Which error is invisible to a Z measurement?",
+"A Z (phase) error"
+],
+[
+"What turns a phase error into a bit-flip error?",
+"An H gate (HZH = X)"
+],
+[
+"T1 vs T2?",
+"T1: energy relaxation |1⟩ → |0⟩. T2: loss of phase coherence."
+],
+[
+"Depolarising model per gate?",
+"X, Y or Z with probability p/3 each on each touched qubit"
+],
+[
+"Error locations in a CNOT?",
+"Two (one per qubit)"
+],
+[
+"X error on the control before a CNOT ends up?",
+"On both qubits"
+],
+[
+"Hellinger fidelity of identical distributions?",
+"1"
+],
+[
+"Repetition code logical error for p = 1%?",
+"About 0.03%"
+],
+[
+"What is an error-correction threshold?",
+"The physical error rate below which bigger codes give fewer logical errors"
+]
+]
 },
 {
 "n": "29",
 "slug": "simulating-a-quantum-magnet",
 "part": "G",
 "folder": "29-simulating-a-quantum-magnet",
-"title": "simulating a quantum magnet",
-"lede": "",
-"cards": []
+"title": "Simulating a quantum magnet",
+"lede": "Quantum computers were first imagined as simulators of nature. This page takes the simplest interesting quantum material, a row of tiny magnets pulled sideways by a field, turns its physics into a circuit of RZZ and RX gates, and runs it forward in time, one small step at a time.",
+"cards": [
+[
+"What does the ZZ term reward?",
+"Neighbouring spins that agree"
+],
+[
+"What does the X term do?",
+"Tips spins sideways and makes them flip"
+],
+[
+"Amplitudes for n spins?",
+"2ⁿ"
+],
+[
+"Trotter idea?",
+"Alternate short steps of the non-commuting pieces"
+],
+[
+"RZZ angle for one step?",
+"θ = −2JΔt"
+],
+[
+"RX angle for one step?",
+"−2hΔt"
+],
+[
+"CNOTs per step, chain of n?",
+"2(n − 1)"
+],
+[
+"Halve Δt: error?",
+"About a quarter (for this splitting)"
+],
+[
+"⟨Z⟩ from 80% up, 20% down?",
+"0.6"
+],
+[
+"Does the ZZ part alone change Z counts?",
+"No: it only adds phases"
+]
+]
 },
 {
 "n": "30",
 "slug": "ml-maths-bridge",
 "part": "G",
 "folder": "30-ml-maths-bridge",
-"title": "ml maths bridge",
-"lede": "",
-"cards": []
+"title": "From quantum maths to machine learning",
+"lede": "The tools of this course, vectors, inner products, matrices and probabilities, are also the working parts of machine learning. This page walks the bridge in both directions: how a neural network uses them, and how a quantum circuit can become a learning model.",
+"cards": [
+[
+"Cosine similarity of parallel vectors?",
+"1"
+],
+[
+"A layer computes?",
+"σ(Wx + b)"
+],
+[
+"Shape of W for 3 inputs, 2 outputs?",
+"2 × 3"
+],
+[
+"Gradient-descent update?",
+"w ← w − η · slope"
+],
+[
+"What happens if η is too large?",
+"It overshoots and can diverge"
+],
+[
+"Softmax of equal scores?",
+"Equal probabilities"
+],
+[
+"Angle-encoding kernel on one qubit?",
+"cos²((x − x′)/2)"
+],
+[
+"Parameter-shift rule?",
+"Gradient = [f(θ + π/2) − f(θ − π/2)] / 2"
+],
+[
+"Why not just use finite differences on hardware?",
+"Shot noise swamps tiny differences; shifts of π/2 give big, exact differences"
+]
+]
 }
 ]
 }

@@ -96,7 +96,7 @@
     requestAnimationFrame(tick);
   });
   QL.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  QL.rng = (seed) => { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
+  QL.rng = (seed) => { let s = seed >>> 0 || 1; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; let t = Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) >>> 0; return ((t ^ (t >>> 12)) >>> 0) / 4294967296; }; };
 
   /* ---------------- page chrome ---------------- */
   function chrome() {
@@ -502,7 +502,7 @@
     const player = new QL.Stepper(host, steps, { dur: cfg.dur || 2600 });
     if (cfg.shots !== false) {
       const out = el("div");
-      const run = (k) => { const fin = states[states.length - 1]; const qs = cfg.measure || [...Array(cfg.n).keys()]; const cnt = fin.sample(k, qs); const keys = Object.keys(cnt);
+      const run = (k) => { const fin = states[states.length - 1]; const qs = cfg.measure || [...Array(cfg.n).keys()]; const cnt = fin.sample(k, qs); const keys = Object.keys(cnt).sort();
         QL.probBars(out, keys.map((x) => cnt[x] / k), keys, { h: 90, values: true, fmt: (p) => Math.round(p * k) + "" }); };
       host.append(el("div", { class: "row" }, el("span", { class: "muted" }, "Measure the final state:"), el("button", { class: "btn", onclick: () => run(20) }, "20 shots"), el("button", { class: "btn", onclick: () => run(1000) }, "1000 shots")), out);
     }

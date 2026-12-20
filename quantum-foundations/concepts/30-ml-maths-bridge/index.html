@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>30 From quantum maths to machine learning · Quantum Learning Lab</title>
+<meta name="description" content="The tools of this course, vectors, inner products, matrices and probabilities, are also the working parts of machine learning. This page walks the bridge in both directions: how a neural network uses them, and how a quantum circuit can become a learning model.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22none%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3Cpath d=%22M8 8L12 3%22 stroke=%22%233346c8%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/ql.css">
+<script src="../../assets/ql.js"></script>
+</head>
+<body data-page="30">
+<div class="bar">
+<a class="home" href="../../../">QLL</a>
+<span class="where">30 · From quantum maths to machine learning</span>
+<a class="iconbtn" href="../../../search.html" aria-label="Search" style="display:grid;place-items:center;text-decoration:none">⌕</a>
+<div class="mode" role="group" aria-label="Reading mode"><button data-mode="learn">Learn</button><button data-mode="revise">Revise</button></div>
+<button class="iconbtn" data-theme-toggle aria-label="Colour theme"></button>
+</div>
+<main>
+<header class="page">
+<span class="part">Part G: Real hardware and applications · page 30 of 30</span>
+<h1>From quantum maths to machine learning</h1>
+<p class="lede">The tools of this course, vectors, inner products, matrices and probabilities, are also the working parts of machine learning. This page walks the bridge in both directions: how a neural network uses them, and how a quantum circuit can become a learning model.</p>
+</header>
+<aside class="revise" aria-label="Revise in five minutes">
+<h2>Revise in 5 minutes</h2>
+<div class="rv-body"><ul><li>Data point = feature vector. Similarity = inner product; cosine similarity = a·b / (‖a‖‖b‖).</li><li>A network layer is y = σ(Wx + b): a matrix, a shift, and a simple bend (ReLU: max(0, ·)).</li><li>Training = gradient descent: w ← w − η · dL/dw. Too small η crawls; too large overshoots.</li><li>Softmax turns scores into probabilities: e<sup>s<sub>k</sub></sup> / Σ e<sup>s<sub>j</sub></sup>. The Born rule turns amplitudes into probabilities: |a<sub>k</sub>|².</li><li>Quantum encoding: put data into rotation angles, e.g. |φ(x)⟩ = Ry(x)|0⟩.</li><li>Quantum kernel: k(x, x′) = |⟨φ(x)|φ(x′)⟩|². For angle encoding on one qubit: cos²((x − x′)/2).</li><li>Variational circuits: tune gate angles by gradient descent; the parameter-shift rule gives exact gradients from two extra runs.</li></ul>
+<div class="fx"><div>cos θ = a·b / (‖a‖ ‖b‖)<small>cosine similarity</small></div><div>w ← w − η dL/dw<small>one gradient-descent step</small></div><div>softmax(s)<sub>k</sub> = e<sup>s<sub>k</sub></sup> / Σ<sub>j</sub> e<sup>s<sub>j</sub></sup><small>scores to probabilities</small></div><div>∂f/∂θ = [f(θ + π/2) − f(θ − π/2)] / 2<small>parameter-shift rule</small></div></div></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
+<div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
+</aside>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#similar">Similarity is an inner product</a></li><li><a href="#layer">A network layer is a matrix</a></li><li><a href="#descent">Learning is walking downhill</a></li><li><a href="#softmax">Scores to probabilities: softmax and Born</a></li><li><a href="#kernel">Data into qubits: encoding and kernels</a></li><li><a href="#variational">Circuits that learn</a></li><li><a href="#worked">Worked example: two descent steps, then a shift</a></li><li><a href="#uses">Where you meet this</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Code it</a></li></ol></nav>
+<section class="hook">
+<p>Your music app suggests a song you have never heard, and you love it. Behind that suggestion, every song is an arrow in a space with hundreds of directions (tempo, mood, instruments, who else played it), and the app looks for arrows pointing almost the same way as your favourites. That is the inner product from page 07, doing a job worth billions.</p>
+<p>Drag the query arrow and watch the ranking change:</p>
+<div class="w wide" data-w="embed"><div class="wt">Find the most similar song</div></div>
+</section>
+
+<section>
+<h2 id="similar"><span class="step-h"><span class="n">1</span><span>Similarity is an inner product</span></span></h2>
+<div class="key"><div class="formula">cos θ = a·b / (‖a‖ ‖b‖)</div><p class="say">the dot product divided by the two lengths</p></div>
+<p class="learn">1 means the same direction, 0 unrelated, −1 opposite. Dividing by the lengths ignores "how much" and keeps "which way": a long song and a short song in the same style still match. Search engines, face unlock and the "embeddings" inside chat assistants all rank by this number.</p>
+<p class="learn">Quantum link: the overlap |<span class="ket">⟨ψ|φ⟩</span>|² between two normalised states is exactly cos² of the angle between them. A quantum computer can estimate it directly (the swap test, page 16).</p>
+</section>
+
+<section>
+<h2 id="layer"><span class="step-h"><span class="n">2</span><span>A network layer is a matrix</span></span></h2>
+<p class="learn">A layer takes an input vector x, applies a weight matrix W (page 08), adds a bias vector b, and bends the result with a simple function σ. The most common bend is ReLU: keep positives, replace negatives by 0.</p>
+<div class="key"><div class="formula">y = σ(Wx + b)</div><p class="say">y equals sigma of W x plus b</p></div>
+<p class="learn">W has one row per output and one column per input. Each output is the dot product of one row with x, plus its bias. Without the bend, stacking layers would just multiply matrices, giving one big matrix again (page 08): the bend is what lets deep networks draw curved boundaries.</p>
+<div class="w wide" data-w="layer"><div class="wt">Two inputs, three neurons</div></div>
+</section>
+
+<section>
+<h2 id="descent"><span class="step-h"><span class="n">3</span><span>Learning is walking downhill</span></span></h2>
+<p class="learn">A <b>loss</b> L(w) scores how wrong the model is. The derivative dL/dw is the slope of that curve where you stand. To lower the loss, step against the slope:</p>
+<div class="key"><div class="formula">w ← w − η · dL/dw</div><p class="say">w becomes w minus eta times the slope</p></div>
+<p class="learn">η (eta) is the <b>learning rate</b>. Slope rules you need: the slope of (w − c)² is 2(w − c). Real networks have millions of weights; the slope becomes a gradient vector, but each weight follows this same rule.</p>
+<div class="w wide" data-w="descent"><div class="wt">Gradient descent on a bowl</div></div>
+</section>
+
+<section>
+<h2 id="softmax"><span class="step-h"><span class="n">4</span><span>Scores to probabilities: softmax and Born</span></span></h2>
+<p class="learn">A classifier ends with raw scores, one per class. Softmax makes them positive (eˢ) and scales them to add to 1. A quantum circuit ends with amplitudes; the Born rule makes them positive (|a|²) and they already add to 1. Both are "squash into a probability vector", page 05.</p>
+<div class="key"><div class="formula">softmax(s)<sub>k</sub> = e<sup>s<sub>k</sub></sup> / Σ<sub>j</sub> e<sup>s<sub>j</sub></sup></div><p class="say">e to each score, divided by the total</p></div>
+<div class="w wide" data-w="softmax"><div class="wt">Softmax next to the Born rule</div></div>
+<p class="learn">A difference worth noticing: shifting all scores by the same amount changes nothing in softmax, just as a global phase changes nothing in the Born rule (page 03).</p>
+</section>
+
+<section>
+<h2 id="kernel"><span class="step-h"><span class="n">5</span><span>Data into qubits: encoding and kernels</span></span></h2>
+<p class="learn">To use a quantum computer on data, first write the data into the state. <b>Angle encoding</b> turns a number x into a rotation: <span class="ket">|φ(x)⟩</span> = Ry(x)<span class="ket">|0⟩</span> = cos(x/2)<span class="ket">|0⟩</span> + sin(x/2)<span class="ket">|1⟩</span>. Several features → several qubits, or several rotations in a row.</p>
+<p class="learn">Then compare data points by the overlap of their states, the <b>quantum kernel</b>:</p>
+<div class="key"><div class="formula">k(x, x′) = |<span class="ket">⟨φ(x)|φ(x′)⟩</span>|² = cos²((x − x′)/2)</div><p class="say">for one-qubit angle encoding</p></div>
+<p class="learn">A classical support vector machine can use any such similarity table to draw a boundary. The hope behind quantum kernels: with many entangled qubits, some kernels are hard to compute classically but easy to estimate on a quantum chip. Whether that helps on real-world data is an open research question.</p>
+<div class="w wide" data-w="kernel"><div class="wt">Two data points on the Bloch sphere</div></div>
+</section>
+
+<section>
+<h2 id="variational"><span class="step-h"><span class="n">6</span><span>Circuits that learn</span></span></h2>
+<p class="learn">A <b>variational circuit</b> has gates with adjustable angles θ. Run it, measure an average such as ⟨Z⟩, feed that into a loss, and adjust θ by gradient descent. A classical computer does the bookkeeping; the quantum chip evaluates the function.</p>
+<p class="learn">How do you get the slope of a circuit? Not by nudging θ by 0.001: shot noise would drown such a tiny difference. For rotation gates there is an exact trick, the <b>parameter-shift rule</b>:</p>
+<div class="key"><div class="formula">∂f/∂θ = [f(θ + π/2) − f(θ − π/2)] / 2</div><p class="say">run at plus and minus a right angle, halve the difference</p></div>
+<p class="learn">Example: f(θ) = ⟨Z⟩ after Ry(θ)<span class="ket">|0⟩</span> = cos θ. The rule gives [cos(θ + π/2) − cos(θ − π/2)]/2 = −sin θ, exactly the derivative.</p>
+<div class="w wide" data-w="vqc"><div class="wt">Train a one-qubit circuit</div></div>
+</section>
+
+<section>
+<h2 id="worked">Worked example: two descent steps, then a shift</h2>
+<div class="reveal">
+<div class="s"><span class="lab">Problem</span>L(w) = (w + 1)², start at w = 3, η = 0.2. Slope rule: 2(w + 1).</div>
+<div class="s"><span class="lab">Step 1</span>slope = 2 × 4 = 8; η × slope = 1.6; w = 3 − 1.6 = 1.4.</div>
+<div class="s"><span class="lab">Step 2</span>slope = 2 × 2.4 = 4.8; η × slope = 0.96; w = 1.4 − 0.96 = 0.44.</div>
+<div class="s"><span class="lab">Check</span>L: 16 → 5.76 → 2.0736. Falling towards the minimum at w = −1. Each step shrinks the distance to −1 by the factor 1 − 2η = 0.6.</div>
+<div class="s"><span class="lab">Quantum slope</span>f(θ) = cos θ at θ = π/3. Shifted runs: f(5π/6) = −0.866, f(−π/6) = 0.866. Difference / 2 = −0.866 = −sin(π/3). ✓</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where you meet this</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🎧</span><h3>Recommendations</h3><p>Songs, films and products are vectors; "people like you also liked" is a cosine-similarity search.</p></div>
+<div class="card app"><span class="ico">💬</span><h3>Chat assistants</h3><p>Every word piece becomes a vector; each layer is a big matrix multiply; the next word is chosen from a softmax.</p></div>
+<div class="card app"><span class="ico">📷</span><h3>Face unlock</h3><p>Your face is turned into a vector and compared with the stored one by an inner product against a threshold.</p></div>
+<div class="card app"><span class="ico">⚛️</span><h3>Quantum chemistry</h3><p>Variational circuits tuned by gradient descent (the variational quantum eigensolver) estimate molecular energies on today's noisy chips.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Adding the gradient. The update has a minus sign: go against the slope.</span></div>
+<div class="trap"><span class="x">✗</span><span>Normalising scores by dividing by their sum. Softmax exponentiates first.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking quantum machine learning is automatically faster. Loading data and reading out results cost time; proven speedups need special structure.</span></div>
+<div class="trap"><span class="x">✗</span><span>Estimating circuit gradients with tiny nudges. Shot noise swamps them; use parameter shifts.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"(2, −1, 3) · (1, 4, 2) = ?","num":4,"tol":0.01,"why":"2 − 4 + 6 = 4.","hint":"Multiply matching entries and add."},
+{"lvl":"Warm-up","q":"Cosine similarity of (3, 4) and (4, 3)?","num":0.96,"tol":0.005,"why":"(12 + 12) / (5 × 5) = 24/25 = 0.96.","hint":"Both lengths are 5."},
+{"lvl":"Core","q":"L(w) = (w − 4)², w = 1, η = 0.25. New w after one step?","num":2.5,"tol":0.01,"why":"Slope 2(1 − 4) = −6. w = 1 − 0.25 × (−6) = 2.5.","hint":"Minus a negative is a plus."},
+{"lvl":"Core","q":"Softmax of the scores (0, ln 3): probability of the second class?","num":0.75,"tol":0.005,"why":"e⁰ = 1, e^{ln 3} = 3. 3 / 4 = 0.75.","hint":"e^{ln 3} = 3."},
+{"lvl":"Core","q":"Angle-encoding kernel for x = 0 and x′ = 2π/3?","num":0.25,"tol":0.005,"why":"cos²(π/3) = (½)² = ¼.","hint":"cos²((x − x′)/2)."},
+{"lvl":"Stretch","q":"f(θ) = cos θ. What does the parameter-shift rule give at θ = π/2?","num":-1,"tol":0.01,"why":"[cos π − cos 0]/2 = (−1 − 1)/2 = −1 = −sin(π/2).","hint":"Evaluate at θ ± π/2."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Code it</h2>
+<pre>import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector, SparsePauliOp
+
+def f(theta):                                   # ⟨Z⟩ after Ry(theta)<span class="ket">|0⟩</span>
+    qc = QuantumCircuit(1); qc.ry(theta, 0)
+    return Statevector(qc).expectation_value(SparsePauliOp("Z")).real
+
+theta, eta = 0.3, 0.4
+for step in range(15):                          # minimise ⟨Z⟩: aim for <span class="ket">|1⟩</span>
+    grad = (f(theta + np.pi / 2) - f(theta - np.pi / 2)) / 2
+    theta -= eta * grad
+print(round(theta, 3), round(f(theta), 4))      # 3.124 -0.9998 (θ → π)</pre>
+</section>
+
+<script>
+(() => {
+const {el, num} = QL;
+QL.def("embed", (h) => {
+  const songs = [["Night drive", [0.9, 0.35]], ["Rainy café", [0.2, 0.95]], ["Gym anthem", [0.95, -0.2]], ["Lullaby", [-0.3, 0.9]], ["Stadium rock", [0.7, -0.6]], ["Lo-fi study", [0.45, 0.8]]];
+  let q = [0.6, 0.6]; const f = QL.fig(h, {xmin: -1.2, xmax: 1.3, ymin: -1, ymax: 1.2, maxH: 340}); const out = el("div", {class: "readout"});
+  const cs = (a, b) => (a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b));
+  f.onDraw = () => { f.axes("energy", "calm"); const r = songs.map(([n, v]) => [n, v, cs(q, v)]).sort((a, b) => b[2] - a[2]);
+    songs.forEach(([n, v]) => { const best = n === r[0][0]; f.arrow(0, 0, v[0], v[1], best ? "--plus" : "--rule", best ? 3 : 1.8); f.text(n, v[0] * 1.08, v[1] * 1.08 + 0.05, best ? "--plus" : "--muted", {size: 11}); });
+    f.arrow(0, 0, q[0], q[1], "--touch", 3); f.dot(q[0], q[1], "--touch", 7, true);
+    out.innerHTML = "Ranking by cosine similarity: " + r.slice(0, 3).map(([n, , c], i) => `${i + 1}. ${n} (${num(c, 2)})`).join(" &nbsp; ") + ". Make the query arrow longer or shorter: the ranking does not change."; };
+  f.handle(() => q, (p) => { q = Math.hypot(...p) < 0.1 ? q : p; }); h.append(out); f.redraw();
+});
+QL.def("layer", (h) => {
+  const W = [[1, -1], [0.5, 1], [-1, 0.5]], b = [0, -0.5, 0.2]; let x = [1, 0.5]; const out = el("div", {class: "readout"}), tbl = el("div", {class: "tablewrap"});
+  const upd = () => { const z = W.map((r, i) => r[0] * x[0] + r[1] * x[1] + b[i]); const y = z.map((v) => Math.max(0, v));
+    tbl.innerHTML = `<table><tr><th>neuron</th><th>row of W</th><th>Wx + b</th><th>ReLU</th></tr>${W.map((r, i) => `<tr><td>${i + 1}</td><td>(${r.join(", ")}) · x + ${b[i]}</td><td>${num(z[i], 2)}</td><td><b>${num(y[i], 2)}</b></td></tr>`).join("")}</table>`;
+    out.innerHTML = `x = (${num(x[0], 2)}, ${num(x[1], 2)}). W is 3 × 2: three neurons, two inputs. ${y.filter((v) => v === 0).length} neuron(s) switched off by ReLU.`; };
+  const mk = (i) => { const s = el("input", {type: "range", min: -2, max: 2, step: 0.1, value: x[i]}); s.oninput = () => { x[i] = +s.value; upd(); }; return el("label", {}, `x${i + 1}`, s); };
+  h.append(mk(0), mk(1), tbl, out); upd();
+});
+QL.def("descent", (h) => {
+  const c = 1.5; let eta = 0.2, w = -2.5, path = [w]; const L = (v) => (v - c) ** 2; const f = QL.fig(h, {xmin: -4, xmax: 6, ymin: -1, ymax: 22, aspect: 0.55}); const out = el("div", {class: "readout"});
+  f.onDraw = () => { f.line(-4, 0, 6, 0, "--muted", 1); f.fn(L, -3.2, 6, "--muted", 2); path.forEach((v, i) => { if (i) f.line(path[i - 1], L(path[i - 1]), v, L(v), "--minus", 1.6); f.dot(v, L(v), i === path.length - 1 ? "--touch" : "--minus", i === path.length - 1 ? 7 : 4, true); });
+    const s = 2 * (w - c); out.innerHTML = `Loss (w − ${c})². Step ${path.length - 1}: w = ${num(w, 3)}, slope ${num(s, 3)}, loss ${num(L(w), 4)}. ` + (eta < 0.5 ? "Steady approach from one side." : eta === 0.5 ? "η = ½ lands on the minimum in one step for this bowl." : eta < 1 ? "Overshoots and zig-zags in." : "Too large: it bounces outwards and never settles."); };
+  const step = () => { if (Math.abs(w) > 40) return; w = w - eta * 2 * (w - c); path.push(w); f.redraw(); };
+  const reset = () => { w = -2.5; path = [w]; f.redraw(); };
+  const row = el("div", {class: "row"}); [0.05, 0.2, 0.5, 0.8, 1.05].forEach((v) => row.append(el("button", {class: "btn" + (v === eta ? " on" : ""), onclick: (e) => { eta = v; row.querySelectorAll("button").forEach((x) => x.classList.remove("on")); e.target.classList.add("on"); reset(); }}, "η = " + v)));
+  h.append(row, el("div", {class: "row"}, el("button", {class: "btn primary", onclick: step}, "Take a step"), el("button", {class: "btn", onclick: reset}, "Reset")), out); f.redraw();
+});
+QL.def("softmax", (h) => {
+  let s = [2, 0.5, -1]; const bars1 = el("div"), bars2 = el("div"), out = el("div", {class: "readout"});
+  const upd = () => { const e = s.map(Math.exp), t = e.reduce((a, b) => a + b, 0), p = e.map((v) => v / t);
+    const amp = s.map((v) => v), n = Math.hypot(...amp) || 1, born = amp.map((v) => (v / n) ** 2);
+    QL.probBars(bars1, p, ["cat", "dog", "fox"], {h: 90, values: true}); QL.probBars(bars2, born, ["|0⟩", "|1⟩", "|2⟩"], {h: 90, values: true});
+    out.innerHTML = `Softmax ignores a common shift: add 5 to every score and nothing changes. The Born column treats the same numbers as amplitudes (normalised): there the <i>sign</i> does not matter, only the size.`; };
+  const mk = (i, lab) => { const r = el("input", {type: "range", min: -3, max: 3, step: 0.1, value: s[i]}); r.oninput = () => { s[i] = +r.value; upd(); }; return el("label", {}, lab, r); };
+  h.append(mk(0, "score / amplitude 1"), mk(1, "score / amplitude 2"), mk(2, "score / amplitude 3"), el("div", {class: "grid2"}, el("div", {}, el("p", {class: "cap"}, "softmax(scores)"), bars1), el("div", {}, el("p", {class: "cap"}, "Born rule |a|²"), bars2)), out); upd();
+});
+QL.def("kernel", (h) => {
+  let x1 = 0.6, x2 = 2.0; const b = new QL.Bloch(h, {size: 300, trail: false}); const out = el("div", {class: "readout"});
+  const upd = () => { b.extra = [{v: [Math.sin(x2), 0, Math.cos(x2)], c: "--minus", l: "φ(x′)", r: 7}]; b.setVec([Math.sin(x1), 0, Math.cos(x1)]); const k = Math.cos((x1 - x2) / 2) ** 2;
+    out.innerHTML = `x = ${num(x1, 2)}, x′ = ${num(x2, 2)}: kernel cos²((x − x′)/2) = <b>${num(k, 3)}</b>. The arrows sit an angle x − x′ apart. Close data → kernel near 1; data π apart → opposite arrows, kernel 0; data 2π apart → the same arrow again. Encodings are periodic, so scale your data first.`; };
+  const mk = (lab, v, set) => { const r = el("input", {type: "range", min: 0, max: 6.28, step: 0.02, value: v}); r.oninput = () => { set(+r.value); upd(); }; return el("label", {}, lab, r); };
+  h.append(mk("x", x1, (v) => (x1 = v)), mk("x′", x2, (v) => (x2 = v)), out); upd();
+});
+QL.def("vqc", (h) => {
+  let th = 0.3, eta = 0.4, hist = []; const b = new QL.Bloch(h, {size: 280}); const out = el("div", {class: "readout"});
+  const f = (t) => Math.cos(t); const upd = () => { b.setVec([Math.sin(th), 0, Math.cos(th)]); };
+  const step = () => { const g = (f(th + Math.PI / 2) - f(th - Math.PI / 2)) / 2; hist.push(th); b.trail.push([Math.sin(th), 0, Math.cos(th)]); th -= eta * g; upd();
+    out.innerHTML = `Step ${hist.length}: shifted runs give slope ${num(g, 3)} (= −sin θ). θ is now ${num(th, 3)}, ⟨Z⟩ = ${num(f(th), 4)}. Goal: ⟨Z⟩ = −1 at θ = π.`; };
+  const reset = () => { th = 0.3; hist = []; b.trail = []; upd(); out.innerHTML = "Loss = ⟨Z⟩ after Ry(θ)|0⟩. Minimise it: push the arrow to the south pole using only shifted runs of the circuit."; };
+  h.append(el("div", {class: "row"}, el("button", {class: "btn primary", onclick: step}, "Train one step"), el("button", {class: "btn", onclick: reset}, "Reset")), out); reset();
+});
+})();
+</script>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../07-inner-products-and-bases/"><b>07 · Inner products and orthonormal bases</b><br>Inner products, the heart of similarity.</a><a href="../08-matrices-and-linear-maps/"><b>08 · Matrices: machines that move vectors</b><br>Matrices as maps, the heart of a layer.</a><a href="../05-probability/"><b>05 · Probability: what measurement gives you</b><br>Probability, the heart of the output.</a></div></section>
+<nav class="pn" aria-label="Previous and next page"><a href="../29-simulating-a-quantum-magnet/"><small>Previous</small>29 Simulating a quantum magnet</a><span></span></nav>
+</main>
+<script type="application/json" id="cards">[["Cosine similarity of parallel vectors?", "1"], ["A layer computes?", "σ(Wx + b)"], ["Shape of W for 3 inputs, 2 outputs?", "2 × 3"], ["Gradient-descent update?", "w ← w − η · slope"], ["What happens if η is too large?", "It overshoots and can diverge"], ["Softmax of equal scores?", "Equal probabilities"], ["Angle-encoding kernel on one qubit?", "cos²((x − x′)/2)"], ["Parameter-shift rule?", "Gradient = [f(θ + π/2) − f(θ − π/2)] / 2"], ["Why not just use finite differences on hardware?", "Shot noise swamps tiny differences; shifts of π/2 give big, exact differences"]]</script>
+</body>
+</html>

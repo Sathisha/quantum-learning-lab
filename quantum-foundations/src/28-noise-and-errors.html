@@ -1,0 +1,178 @@
+<!--meta
+{"title":"Noise and errors on real machines",
+"lede":"Real qubits drift, decay and get misread. Every gate has a small chance of going wrong, and the chances multiply across a circuit. This page builds a simple error model, shows how errors spread through CNOTs, how to measure the damage (fidelity), and how error correction fights back.",
+"revise":{"points":[
+"Error types: bit flip (X), phase flip (Z), both (Y). Phase flips are invisible to a Z measurement until an H turns them into bit flips.",
+"Decay: T1 (relaxation, |1⟩ → |0⟩) and T2 (loss of phase). The shorter limits how long a circuit can run.",
+"Simple model (depolarising): after each gate, each qubit it touched suffers X, Y or Z with probability p/3 each. A two-qubit gate gives two chances.",
+"No-error probability ≈ (1 − p)^(number of error locations): it falls exponentially with circuit size. Readout errors add on top.",
+"Through a CNOT, X errors spread from control to target, Z errors from target to control.",
+"Hellinger fidelity of two distributions: (Σ√(p<sub>k</sub>q<sub>k</sub>))². Shot noise alone wobbles it.",
+"Fixes: better hardware, error mitigation (readout correction, extrapolation), and error correction (logical qubits from many physical ones; works below a threshold)."],
+"formulas":[["P(no error) ≈ (1 − p)<sup>L</sup> ≈ e<sup>−pL</sup>","L error locations, error chance p each"],["F<sub>H</sub>(p, q) = (Σ<sub>k</sub> √(p<sub>k</sub> q<sub>k</sub>))²","Hellinger fidelity of two outcome distributions"],["p<sub>logical</sub> = 3p² − 2p³","three-qubit repetition code against bit flips"]]},
+"cards":[["Which error is invisible to a Z measurement?","A Z (phase) error"],["What turns a phase error into a bit-flip error?","An H gate (HZH = X)"],["T1 vs T2?","T1: energy relaxation |1⟩ → |0⟩. T2: loss of phase coherence."],["Depolarising model per gate?","X, Y or Z with probability p/3 each on each touched qubit"],["Error locations in a CNOT?","Two (one per qubit)"],["X error on the control before a CNOT ends up?","On both qubits"],["Hellinger fidelity of identical distributions?","1"],["Repetition code logical error for p = 1%?","About 0.03%"],["What is an error-correction threshold?","The physical error rate below which bigger codes give fewer logical errors"]],
+"next":[["29","A physics simulation where noise is the limit."],["27","Compiling to fewer gates means fewer errors."],["17","No-cloning: why error correction cannot simply copy qubits."]]}
+-->
+<section class="hook">
+<p>Photocopy a page, then photocopy the copy, and so on. Each copy is 99% as good as the one before. After 10 copies the page is still readable; after 300, it is grey mush. Nothing went badly wrong at any single step: small errors multiplied.</p>
+<p>A quantum circuit is a long chain of steps, and every gate is a slightly imperfect copy. Choose the circuit size and the error per gate:</p>
+<div class="w wide" data-w="decay"><div class="wt">How small errors add up</div></div>
+</section>
+
+<section>
+<h2 id="kinds"><span class="step-h"><span class="n">1</span>The kinds of error</span></h2>
+<div class="tablewrap"><table><tr><th>Error</th><th>Pauli</th><th>Does</th><th>Seen by a Z measurement?</th></tr>
+<tr><td>bit flip</td><td>X</td><td>|0⟩ ↔ |1⟩</td><td>yes</td></tr>
+<tr><td>phase flip</td><td>Z</td><td>|1⟩ → −|1⟩, so |+⟩ ↔ |−⟩</td><td>no, until an H turns it into an X</td></tr>
+<tr><td>both</td><td>Y = iXZ</td><td>flip and phase</td><td>yes (the X part)</td></tr>
+<tr><td>readout error</td><td>—</td><td>the 0 is recorded as 1 or the other way</td><td>it is the measurement</td></tr></table></div>
+<p class="learn">Why only Paulis? Any small error on one qubit can be written as a mix of I, X, Y and Z (they are a basis of 2 × 2 matrices), and error correction that catches X and Z catches everything. That is why the Paulis appear everywhere in this topic.</p>
+<p class="learn"><b>Decay over time.</b> An idle qubit loses information in two ways. <b>T1 (relaxation):</b> |1⟩ leaks energy and falls to |0⟩; the Bloch arrow sinks towards the north pole. <b>T2 (dephasing):</b> the phase between |0⟩ and |1⟩ randomises; the arrow's sideways part shrinks towards the z-axis. Superconducting qubits today have T1 and T2 of roughly 100 microseconds; a two-qubit gate takes under a tenth of a microsecond.</p>
+<div class="w wide" data-w="t1t2"><div class="wt">An idle qubit decays</div></div>
+</section>
+
+<section>
+<h2 id="model"><span class="step-h"><span class="n">2</span>A simple error model</span></h2>
+<p class="learn">The <b>depolarising model</b> used in many studies: after every gate, each qubit the gate touched independently suffers X, Y or Z with probability p/3 each (nothing with probability 1 − p). A two-qubit gate therefore has two chances to fail. Measurements and idle waits can be given their own error rates.</p>
+<p class="learn">If a circuit has L such error locations, the chance that none fires is</p>
+<div class="key"><div class="formula">P(no error) = (1 − p)<sup>L</sup> ≈ e<sup>−pL</sup></div></div>
+<p class="learn">Not every error spoils the answer (a Z just before a Z measurement does nothing), so the true success rate is somewhat higher. But the trend is the hook's: once pL passes about 1, results drown. Rule of thumb: with p around 1%, circuits of more than a few dozen two-qubit gates give mostly noise.</p>
+</section>
+
+<section>
+<h2 id="spread"><span class="step-h"><span class="n">3</span>CNOTs spread errors</span></h2>
+<p class="learn">From page 16: an X error on a CNOT's control comes out as X on both qubits; a Z error on the target comes out as Z on both. One fault can become two. In a GHZ circuit (a chain of CNOTs), an early X error is copied all the way down the chain. Place an error and see where it ends up:</p>
+<div class="w wide" data-w="propagate"><div class="wt">Where does an error end up?</div></div>
+<p class="learn">This is also why decomposing a gate into more CNOTs (or adding SWAPs) hurts twice: more places to fail, and more ways for a failure to spread.</p>
+</section>
+
+<section>
+<h2 id="fidelity"><span class="step-h"><span class="n">4</span>How close is close? Fidelity</span></h2>
+<p class="learn">To compare a noisy result with the ideal one, compare their outcome distributions. The <b>Hellinger fidelity</b> is the squared overlap of the square-root vectors:</p>
+<div class="key"><div class="formula">F<sub>H</sub>(p, q) = (Σ<sub>k</sub> √(p<sub>k</sub> q<sub>k</sub>))²</div><p class="say">add the square roots of the products, then square</p></div>
+<p class="learn">It is 1 for identical distributions and 0 for ones with no outcome in common. It is the cosine of the angle between the vectors (√p<sub>k</sub>) and (√q<sub>k</sub>), squared: page 07's inner product again. Even a perfect machine gives F<sub>H</sub> below 1 from a finite number of shots, so report a mean and spread over repeated runs.</p>
+<div class="w wide" data-w="noisybell"><div class="wt">A noisy Bell pair</div></div>
+</section>
+
+<section>
+<h2 id="fix"><span class="step-h"><span class="n">5</span>What people do about it</span></h2>
+<div class="grid2">
+<div class="card"><h3>Better hardware</h3><p>Longer T1/T2, cleaner pulses, better calibration. Two-qubit error rates have fallen from several percent to around 0.1–0.5% on the best devices.</p></div>
+<div class="card"><h3>Error mitigation</h3><p>Correct the results, not the qubits. <b>Readout correction</b>: measure how often 0 is read as 1 and invert that. <b>Zero-noise extrapolation</b>: run at deliberately higher noise and extrapolate back to zero. Costs extra shots, no extra qubits.</p></div>
+<div class="card"><h3>Error correction</h3><p>Spread one <b>logical qubit</b> over many physical ones, measure parities (never the data itself), and fix what they reveal. If physical errors are below a <b>threshold</b> (about 1% for the surface code), bigger codes give exponentially fewer logical errors.</p></div>
+</div>
+<p class="learn"><b>The simplest code.</b> Protect against bit flips by encoding |0⟩ → |000⟩ and |1⟩ → |111⟩ (with CNOTs, not by copying: page 17). Measure the parities q₀ ⊕ q₁ and q₁ ⊕ q₂: they point at a single flipped qubit without revealing the data. A logical error needs two flips: p<sub>logical</sub> = 3p² − 2p³. At p = 1% that is 0.03%.</p>
+<div class="w" data-w="repetition"><div class="wt">The repetition code: when does encoding help?</div></div>
+<p class="learn">Real codes (the surface code, used by Google and IBM's roadmaps) protect against X and Z at once with a 2D grid of qubits. In 2024 Google showed a surface-code memory whose logical error rate fell as the code grew from distance 3 to 5 to 7: below threshold, for the first time at that scale.</p>
+</section>
+
+<section>
+<h2 id="worked">Worked example: a 4-qubit GHZ circuit at p = 1%</h2>
+<div class="reveal">
+<div class="s"><span class="lab">Circuit</span>H on q0, then CNOT q0→q1, q1→q2, q2→q3, then measure all four in Z.</div>
+<div class="s"><span class="lab">Error locations</span>H: 1. Each CNOT: 2. Total L = 1 + 3 × 2 = 7.</div>
+<div class="s"><span class="lab">No error at all</span>(0.99)⁷ ≈ 0.932.</div>
+<div class="s"><span class="lab">Harmless errors</span>A Z error never changes Z-basis counts. An X error on q0 right after the H is copied by the CNOT chain onto all four qubits, so the bits still agree (you get 1111 instead of 0000, which is equally valid). Counting every case exactly (4⁷ combinations), the counts come out all-equal with probability <b>0.961</b>, higher than the 0.932 "no error at all".</div>
+<div class="s"><span class="lab">Fidelity</span>The correct results split evenly between 0000 and 1111, so the Hellinger fidelity with the ideal is also about 0.96. The Qiskit code below gets 0.961 from 20 000 shots.</div>
+<div class="s"><span class="lab">The trap</span>Those hidden Z errors did damage the state: measure in X instead (H on every qubit first) and they show up. "The counts look fine" is not the same as "the state is right".</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Error correction all around you</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🔳</span><h3>QR codes</h3><p>Up to 30% of a QR code can be torn off and it still scans: Reed–Solomon error correction stores redundant parity information, the same idea as checking parities in a quantum code.</p></div>
+<div class="card app"><span class="ico">💾</span><h3>ECC memory</h3><p>Server RAM stores extra check bits per word and silently fixes single bit flips caused by cosmic rays.</p></div>
+<div class="card app"><span class="ico">🛰️</span><h3>Deep-space radio</h3><p>Voyager's signal is fainter than a fridge light bulb's from across the galaxy, yet it decodes, thanks to codes that work below a noise threshold, just like the surface code.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Judging a state only by Z-basis counts. Phase errors hide there.</span></div>
+<div class="trap"><span class="x">✗</span><span>Counting a CNOT as one error location in a depolarising model. It is two.</span></div>
+<div class="trap"><span class="x">✗</span><span>Reporting one run's fidelity without the shot-noise spread.</span></div>
+<div class="trap"><span class="x">✗</span><span>Thinking error correction copies qubits. It spreads information into entanglement and measures only parities.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"A circuit has 50 error locations with p = 0.5%. Approximate P(no error)?","num":0.778,"tol":0.01,"why":"0.995⁵⁰ ≈ e^{−0.25} ≈ 0.778.","hint":"(1 − p)^L."},
+{"lvl":"Warm-up","q":"Which error leaves the outcome counts of a Z measurement unchanged?","opts":["X","Y","Z","none"],"a":2,"why":"Z only changes a phase, invisible to Z measurement.","hint":"Phase flip."},
+{"lvl":"Core","q":"A Z error hits the target of a CNOT just before it. Afterwards?","opts":["Z on the target only","Z on both qubits","X on both qubits","nothing"],"a":1,"why":"CNOT (I⊗Z) CNOT = Z⊗Z: Z spreads from target to control.","hint":"Page 16's rules."},
+{"lvl":"Core","q":"Hellinger fidelity of p = (0.5, 0.5) and q = (0.9, 0.1)?","num":0.8,"tol":0.002,"why":"(√0.45 + √0.05)² = (0.6708 + 0.2236)² = 0.8944² ≈ 0.80.","hint":"(Σ√(p_k q_k))²."},
+{"lvl":"Core","q":"Repetition code, p = 10%. Logical error rate?","num":0.028,"tol":0.002,"why":"3(0.01) − 2(0.001) = 0.03 − 0.002 = 0.028.","hint":"3p² − 2p³."},
+{"lvl":"Stretch","q":"For the 3-qubit repetition code, above which physical p does encoding make things worse?","num":0.5,"tol":0.001,"why":"3p² − 2p³ = p gives 2p² − 3p + 1 = 0, so p = ½ (or 1). Below ½ the code helps.","hint":"Set p_logical = p."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Simulate noise in Qiskit</h2>
+<pre>from qiskit import QuantumCircuit, transpile
+from qiskit_aer import AerSimulator
+from qiskit_aer.noise import NoiseModel, depolarizing_error
+from qiskit.quantum_info import hellinger_fidelity
+p = 0.01
+nm = NoiseModel()
+nm.add_all_qubit_quantum_error(depolarizing_error(4*p/3, 1), ["h"])          # X, Y, Z each p/3
+nm.add_all_qubit_quantum_error(depolarizing_error(4*p/3, 1).tensor(depolarizing_error(4*p/3, 1)), ["cx"])
+qc = QuantumCircuit(4); qc.h(0); [qc.cx(i, i + 1) for i in range(3)]; qc.measure_all()
+sim = AerSimulator(noise_model=nm)
+counts = sim.run(transpile(qc, sim), shots=20000).result().get_counts()
+print(hellinger_fidelity(counts, {"0000": 10000, "1111": 10000}))           # about 0.96</pre>
+</section>
+
+<script>
+(() => {
+const {el, num} = QL;
+QL.def("decay", (h) => {
+  let p = 0.01; const f = QL.fig(h, {xmin: 0, xmax: 520, ymin: -0.05, ymax: 1.08, aspect: 0.62}); const out = el("div", {class: "readout"});
+  f.onDraw = () => { f.line(0, 0, 500, 0, "--muted", 1); f.line(0, 0, 0, 1, "--muted", 1); [0.001, 0.005, 0.01, 0.02].forEach((q, i) => f.fn((L) => Math.pow(1 - q, L), 0, 500, q === p ? "--touch" : "--rule", q === p ? 3 : 1.4)); f.text("L →", 495, 0.08, "--muted", {size: 11}); f.text("P(no error)", 70, 1.03, "--muted", {size: 11}); [100, 300, 500].forEach((x) => f.text(String(x), x, 0.04, "--muted", {size: 10}));
+    out.innerHTML = `p = ${num(p * 100, 2)}% per location: 50 locations → ${num(Math.pow(1 - p, 50), 3)}, 200 → ${num(Math.pow(1 - p, 200), 3)}, 500 → ${num(Math.pow(1 - p, 500), 3)}. Half the runs are clean at about L = ${Math.round(Math.log(0.5) / Math.log(1 - p))}.`; };
+  const row = el("div", {class: "row"}); [0.001, 0.005, 0.01, 0.02].forEach((q) => row.append(el("button", {class: "btn" + (q === p ? " on" : ""), onclick: (e) => { p = q; row.querySelectorAll("button").forEach((b) => b.classList.remove("on")); e.target.classList.add("on"); f.redraw(); }}, "p = " + q * 100 + "%")));
+  h.append(row, out); f.redraw();
+});
+QL.def("t1t2", (h) => {
+  let t = 0, T1 = 100, T2 = 70, mode = "T1"; const b = new QL.Bloch(h, {size: 300}); const out = el("div", {class: "readout"});
+  const upd = () => { let v; if (mode === "T1") { const e = Math.exp(-t / T1); v = [0, 0, 1 - 2 * e]; } else { const e = Math.exp(-t / T2); v = [e * Math.cos(t / 15), e * Math.sin(t / 15), 0]; } b.trail = []; b.setVec(v);
+    out.innerHTML = mode === "T1" ? `Start in |1⟩. After ${t} µs (T1 = ${T1} µs) the arrow has risen to z = ${num(v[2], 3)}: P(1) = ${num((1 - v[2]) / 2, 3)}.` : `Start in |+⟩ (it also precesses). After ${t} µs (T2 = ${T2} µs) the sideways length is ${num(Math.hypot(v[0], v[1]), 3)}: interference contrast is fading.`; };
+  const sl = el("input", {type: "range", min: 0, max: 400, value: 0}); sl.oninput = () => { t = +sl.value; upd(); };
+  const row = el("div", {class: "row"}); ["T1", "T2"].forEach((m) => row.append(el("button", {class: "btn" + (m === mode ? " on" : ""), onclick: (e) => { mode = m; row.querySelectorAll("button").forEach((x) => x.classList.remove("on")); e.target.classList.add("on"); upd(); }}, m === "T1" ? "relaxation (T1)" : "dephasing (T2)")));
+  h.append(row, el("label", {}, "time (µs)", sl), out, el("p", {class: "cap"}, "Points inside the ball are noisy, mixed states. A shrinking arrow means lost information that no gate can bring back.")); upd();
+});
+QL.def("propagate", (h) => {
+  let loc = 0, type = "X"; const n = 4; const circ = el("div", {class: "circ"}), out = el("div", {class: "readout"});
+  const locs = [{after: 0, q: 0, label: "after H on q0"}, {after: 1, q: 0, label: "after CNOT 0→1, on q0"}, {after: 1, q: 1, label: "after CNOT 0→1, on q1"}, {after: 2, q: 1, label: "after CNOT 1→2, on q1"}, {after: 2, q: 2, label: "after CNOT 1→2, on q2"}, {after: 3, q: 3, label: "after CNOT 2→3, on q3"}];
+  const cnots = [[0, 1], [1, 2], [2, 3]];
+  const upd = () => { const L = locs[loc]; let xs = [0, 0, 0, 0], zs = [0, 0, 0, 0]; if (type !== "Z") xs[L.q] = 1; if (type !== "X") zs[L.q] = 1;
+    for (let k = L.after; k < 3; k++) { const [c, tg] = cnots[k]; if (xs[c]) xs[tg] ^= 1; if (zs[tg]) zs[c] ^= 1; }
+    const cols = [{g: "H", q: 0}]; cnots.forEach(([c, tg], k) => { cols.push({g: "CX", c, t: tg}); }); const at = 1 + L.after; cols.splice(at, 0, {g: type, q: L.q, color: "--warn", label: type + "!"});
+    QL.drawCircuit(circ, n, cols); const fin = [0, 1, 2, 3].map((q) => (xs[q] && zs[q] ? "Y" : xs[q] ? "X" : zs[q] ? "Z" : "I")).join(" ⊗ ");
+    const nx = xs.filter((x) => x).length; out.innerHTML = `At the output the error is <b>${fin}</b>. ` + (nx === 4 ? "Every qubit flips, so 0000 ↔ 1111: the Z-basis counts look exactly the same. Harmless here, by luck of the GHZ symmetry." : nx ? `${nx} qubit${nx > 1 ? "s" : ""} read flipped: you see outcomes like ${xs.map((x) => x).join("")} that the ideal circuit never gives.` : "No X part: Z-basis counts are unchanged, but the GHZ phase is now wrong (visible in the X basis)."); };
+  const sl = el("select", {class: "btn"}); locs.forEach((L, i) => sl.append(el("option", {value: i}, L.label))); sl.onchange = () => { loc = +sl.value; upd(); };
+  const ty = el("select", {class: "btn"}); ["X", "Z", "Y"].forEach((v) => ty.append(el("option", {value: v}, v + " error"))); ty.onchange = () => { type = ty.value; upd(); };
+  h.append(el("div", {class: "row"}, ty, sl), circ, out); upd();
+});
+QL.def("noisybell", (h) => {
+  let p = 0.03, shots = 1000; const bars = el("div"), out = el("div", {class: "readout"});
+  const run = () => { const rng = QL.rng(Math.floor(Math.random() * 1e6)); const counts = {"00": 0, "01": 0, "10": 0, "11": 0}; const P = ["I", "X", "Y", "Z"];
+    for (let s = 0; s < shots; s++) { let a = rng() < 0.5 ? 0 : 1; let x0 = 0, x1 = 0; // H error then CNOT errors (Pauli frame on outcome bits)
+      const e = () => (rng() < p ? P[1 + Math.floor(rng() * 3)] : "I"); const eh = e(); let fx0 = eh === "X" || eh === "Y" ? 1 : 0; // X after H on q0: flips control before CNOT -> both
+      let fx1 = fx0; const ec0 = e(), ec1 = e(); if (ec0 === "X" || ec0 === "Y") fx0 ^= 1; if (ec1 === "X" || ec1 === "Y") fx1 ^= 1; const r0 = a ^ fx0, r1 = a ^ fx1; counts[`${r0}${r1}`]++; }
+    const q = ["00", "01", "10", "11"].map((k) => counts[k] / shots); const ideal = [0.5, 0, 0, 0.5]; const F = Math.pow(q.reduce((s, v, i) => s + Math.sqrt(v * ideal[i]), 0), 2);
+    QL.probBars(bars, q, ["00", "01", "10", "11"], {h: 110, max: 0.6, values: true});
+    out.innerHTML = `p = ${num(p * 100, 1)}%, ${shots} shots: Hellinger fidelity with the ideal (½, 0, 0, ½) = <b>${num(F, 4)}</b>. Press again: even at p = 0 the value wobbles, from shot noise alone.`; };
+  const sp = el("input", {type: "range", min: 0, max: 20, value: 3}); sp.oninput = () => { p = +sp.value / 100; run(); };
+  const ss = el("select", {class: "btn"}); [100, 1000, 10000].forEach((v) => ss.append(el("option", {value: v, selected: v === shots || null}, v + " shots"))); ss.onchange = () => { shots = +ss.value; run(); };
+  h.append(el("label", {}, "error per location (%)", sp), el("div", {class: "row"}, ss, el("button", {class: "btn primary", onclick: run}, "Run again")), bars, out); run();
+});
+QL.def("repetition", (h) => {
+  const f = QL.fig(h, {xmin: -0.02, xmax: 0.62, ymin: -0.02, ymax: 0.62, maxH: 300}); let p = 0.1; const out = el("div", {class: "readout"});
+  f.onDraw = () => { f.axes("physical p", "error"); f.fn((x) => x, 0, 0.6, "--minus", 2); f.fn((x) => 3 * x * x - 2 * x * x * x, 0, 0.6, "--touch", 2.6); f.line(0.5, 0, 0.5, 0.6, "--rule", 1, [4, 3]); f.text("no code", 0.52, 0.56, "--minus", {size: 11}); f.text("3-qubit code", 0.38, 0.17, "--touch", {size: 11}); f.dot(p, 3 * p * p - 2 * p ** 3, "--touch", 6, true); f.dot(p, p, "--minus", 6, true);
+    out.innerHTML = `p = ${num(p, 3)}: unprotected error ${num(p, 4)}, encoded ${num(3 * p * p - 2 * p ** 3, 4)} (${num(p / (3 * p * p - 2 * p ** 3), 1)}× better). The curves cross at p = ½: below that, encoding helps.`; };
+  const sl = el("input", {type: "range", min: 1, max: 60, value: 10}); sl.oninput = () => { p = +sl.value / 100; f.redraw(); };
+  h.append(el("label", {}, "physical error p (%)", sl), out); f.redraw();
+});
+})();
+</script>
