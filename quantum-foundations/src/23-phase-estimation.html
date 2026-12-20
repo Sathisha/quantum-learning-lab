@@ -1,0 +1,176 @@
+<!--meta
+{"title":"Phase estimation: reading an eigenvalue",
+"lede":"Every gate leaves its eigenvectors alone except for a phase e^{2πiφ}. Phase estimation measures φ, one binary digit per counting qubit, using phase kickback and the inverse QFT. It is the engine inside Shor's algorithm, quantum chemistry and amplitude estimation.",
+"revise":{"points":[
+"Problem: U|u⟩ = e^{2πiφ}|u⟩ with 0 ≤ φ < 1. Given controlled-U<sup>2ʲ</sup> and |u⟩, estimate φ to t bits.",
+"One counting qubit: H, controlled-U, H gives P(0) = cos²(πφ). A bias, not yet a digit.",
+"Kickback with U<sup>2ʲ</sup> puts e^{2πi·2ʲφ}: doubling shifts the binary digits of φ left, exposing the next one.",
+"Full circuit: t counting qubits in |+⟩, controlled-U<sup>2ʲ</sup> from qubit j, then inverse QFT, measure k; estimate φ ≈ k/2ᵗ.",
+"If φ is exactly a t-bit fraction, the answer is exact. Otherwise the nearest t-bit value appears with probability ≥ 4/π² ≈ 0.405, and within ±1 with ≥ 0.81.",
+"Input not an eigenvector: you get the phase of eigenvector j with probability |⟨u<sub>j</sub>|ψ⟩|², and the state collapses onto it.",
+"Cost: the controlled powers U<sup>2ʲ</sup> dominate. Shor builds them by repeated squaring."],
+"formulas":[["U|u⟩ = e<sup>2πiφ</sup>|u⟩","the eigenvalue whose phase we want"],["P(0) = cos²(πφ)","one counting qubit"],["after the controlled powers: (1/√2ᵗ) Σ<sub>k</sub> e<sup>2πiφk</sup>|k⟩ = F|2ᵗφ⟩","the counting register is a Fourier wave"],["P(best) ≥ 4/π² ≈ 0.405","guarantee for the nearest t-bit estimate"]]},
+"cards":[["What does phase estimation estimate?","φ in an eigenvalue e^{2πiφ} of a unitary U"],["One counting qubit gives P(0) = ?","cos²(πφ)"],["Why use U^{2^j}?","Doubling φ shifts its binary digits, exposing one more each time."],["Which transform ends phase estimation?","The inverse QFT"],["φ = 0.101 (binary), t = 3: what is measured?","101, with certainty"],["Guarantee for a non-exact φ?","Nearest estimate with probability ≥ 4/π² ≈ 0.405"],["Input a mix of eigenvectors?","You get one eigenphase at random, weighted by |overlap|²."],["What usually costs the most?","The controlled-U^{2^j} gates"]],
+"next":[["24","Shor's algorithm: phase estimation of 'multiply by a mod N'."],["26","Amplitude estimation is phase estimation of the Grover operator."],["22","The inverse QFT that reads the answer."]]}
+-->
+<section class="hook">
+<p>A wheel turns by a fixed but unknown fraction φ of a turn every tick. You are only allowed a blurry yes/no look at it. Looking after 1 tick tells you roughly where φ is. Looking after 2 ticks doubles the angle, which magnifies the error; after 4, 8, 16 ticks, finer and finer details of φ become visible.</p>
+<p>That doubling trick is how phase estimation reads φ digit by digit. Watch the binary digits of φ appear:</p>
+<div class="w wide" data-w="doubling"><div class="wt">Doubling the angle reveals the next binary digit</div></div>
+</section>
+
+<section>
+<h2 id="binary"><span class="step-h"><span class="n">1</span>Binary fractions</span></h2>
+<p class="learn">A phase φ between 0 and 1 is a fraction of a full turn. Write it in binary: 0.φ₁φ₂φ₃… = φ₁/2 + φ₂/4 + φ₃/8 + …. For example 0.101 = ½ + ⅛ = 5/8. Doubling shifts the point: 2 × 0.101 = 1.01, and since a whole turn does nothing, e<sup>2πi·2φ</sup> = e<sup>2πi·0.01</sup>. <b>Each doubling throws away the first digit and exposes the next.</b></p>
+</section>
+
+<section>
+<h2 id="problem"><span class="step-h"><span class="n">2</span>The problem, and why it matters</span></h2>
+<p class="learn">A unitary U has an eigenvector |u⟩ with eigenvalue e<sup>2πiφ</sup> (page 09: every eigenvalue of a unitary is a phase). You can prepare |u⟩ and apply controlled-U, controlled-U², controlled-U⁴, …. Estimate φ to t binary digits.</p>
+<p class="learn">Why care: if U is "multiply by a mod N", its eigenphases are fractions k/r that reveal the period r, and that factors N (page 24). If U is e<sup>−iHt</sup> for a molecule's energy matrix H, the eigenphases are its energies. If U is the Grover operator, the phase encodes a probability (page 26).</p>
+</section>
+
+<section>
+<h2 id="one"><span class="step-h"><span class="n">3</span>One counting qubit: phase kickback becomes a bias</span></h2>
+<p class="learn">Put a counting qubit in |+⟩ and the target in |u⟩, apply controlled-U. The eigenvalue kicks back (page 16): the counting qubit becomes (|0⟩ + e<sup>2πiφ</sup>|1⟩)/√2. An H turns that phase into odds:</p>
+<div class="key"><div class="formula">P(0) = |1 + e<sup>2πiφ</sup>|²/4 = cos²(πφ)</div></div>
+<div class="w wide" data-w="one-qubit"><div class="wt">One counting qubit</div></div>
+<p class="learn">With φ = 0 you read 0 for sure, with φ = ½ you read 1 for sure. In between you only get a bias, and estimating φ from a bias takes many runs. Phase estimation does better.</p>
+</section>
+
+<section>
+<h2 id="full"><span class="step-h"><span class="n">4</span>The full circuit</span></h2>
+<p class="learn">Use t counting qubits. Counting qubit j (counting from the bottom, j = 0, 1, …) controls U<sup>2ʲ</sup>, so it picks up e<sup>2πi·2ʲφ</sup>: the binary digits of φ shifted left j places. Together the counting register becomes</p>
+<div class="key"><div class="formula"><span class="frac"><span>1</span><span>√2ᵗ</span></span> Σ<sub>k=0</sub><sup>2ᵗ−1</sup> e<sup>2πiφk</sup>|k⟩</div><p class="say">exactly the quantum Fourier transform of the number 2 to the t times phi</p></div>
+<p class="learn">That is the product form of page 22: a QFT of |2ᵗφ⟩. So the <b>inverse QFT</b> turns it back into |2ᵗφ⟩, and measuring reads the t binary digits of φ. Step through it with t = 3:</p>
+<div class="w wide" data-w="qpe-circuit"><div class="wt">Phase estimation, gate by gate (t = 3)</div></div>
+</section>
+
+<section>
+<h2 id="nonexact"><span class="step-h"><span class="n">5</span>When φ is not a t-bit fraction</span></h2>
+<p class="learn">If φ = 0.3, no 3-bit fraction equals it. The inverse QFT then spreads the result around the nearest values, with probabilities</p>
+<div class="key"><div class="formula">P(k) = |(1/2ᵗ) Σ<sub>j</sub> e<sup>2πij(φ − k/2ᵗ)</sup>|²</div></div>
+<p class="learn">The nearest t-bit fraction appears with probability at least 4/π² ≈ 0.405, and one of the two nearest with at least 8/π² ≈ 0.81. To get φ to b bits with failure probability ε, use about t = b + log₂(2 + 1/(2ε)) counting qubits.</p>
+<div class="w wide" data-w="qpe-dist"><div class="wt">The outcome distribution</div></div>
+</section>
+
+<section>
+<h2 id="mix"><span class="step-h"><span class="n">6</span>If the input is not an eigenvector</span></h2>
+<p class="learn">Write the input as a mix of eigenvectors, |ψ⟩ = Σ c<sub>j</sub>|u<sub>j</sub>⟩. By linearity, phase estimation runs on every term at once. Measuring the counting register then returns the phase of u<sub>j</sub> with probability |c<sub>j</sub>|² and leaves the target in (approximately) |u<sub>j</sub>⟩. Phase estimation is also a way to <b>prepare</b> eigenvectors, and Shor's algorithm relies on exactly this: its input |1⟩ is an equal mix of the eigenvectors it cares about.</p>
+<div class="w wide" data-w="qpe-mix"><div class="wt">A mixed input gives a mix of answers</div></div>
+</section>
+
+<section>
+<h2 id="worked">Worked example: φ = 3/8 with three counting qubits</h2>
+<p>U = P(2π·3/8) = diag(1, e<sup>3πi/4</sup>), target |1⟩ (eigenvalue e<sup>2πi·3/8</sup>).</p>
+<div class="reveal">
+<div class="s"><span class="lab">Binary</span>3/8 = 0.011 in binary.</div>
+<div class="s"><span class="lab">Kickbacks</span>Bottom counting qubit (U¹): phase 0.011 of a turn. Middle (U²): 0.11 (the leading 0 dropped). Top (U⁴): 0.1 (two digits dropped).</div>
+<div class="s"><span class="lab">Recognise the product form</span>Those are exactly the factors of F|011⟩: the counting register is the QFT of |3⟩.</div>
+<div class="s"><span class="lab">Inverse QFT</span>It returns |011⟩ = |3⟩. Measure 011 with certainty: φ = 3/8 ✓.</div>
+<div class="s"><span class="lab">Cost</span>Three controlled powers: U, U² and U⁴. For a phase gate they are just P(2π·3/8·2ʲ); for Shor's multiplication they are the expensive part.</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where phase estimation is used</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🧪</span><h3>Molecules and materials</h3><p>The energy levels of a molecule are the eigenvalues of its Hamiltonian. Phase estimation of e<sup>−iHt</sup> reads them. This is the leading candidate for useful error-corrected quantum computing: catalysts (like the iron–molybdenum cluster that bacteria use to make fertiliser from air), batteries and drug binding.</p></div>
+<div class="card app"><span class="ico">🔓</span><h3>Factoring</h3><p>Shor's algorithm is phase estimation of "multiply by a mod N" (page 24).</p></div>
+<div class="card app"><span class="ico">📈</span><h3>Amplitude estimation</h3><p>Estimating a probability (a Monte Carlo average, like an option price) with error ε needs about 1/ε quantum steps instead of 1/ε² samples: phase estimation of the Grover operator (page 26).</p></div>
+<div class="card app"><span class="ico">🧮</span><h3>Linear systems</h3><p>The HHL algorithm uses phase estimation to divide by the eigenvalues of a matrix, solving Ax = b in a quantum sense, with heavy caveats about input and output.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Forgetting that the counting qubits, not the target, carry the answer. The target stays |u⟩.</span></div>
+<div class="trap"><span class="x">✗</span><span>Applying the forward QFT instead of the inverse at the end (you would read −φ).</span></div>
+<div class="trap"><span class="x">✗</span><span>Mixing up which counting qubit controls which power. The one that controls U is the least significant digit.</span></div>
+<div class="trap"><span class="x">✗</span><span>Assuming controlled-U<sup>2ʲ</sup> is cheap. In general it is 2ʲ copies of controlled-U unless the problem has structure.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"One counting qubit, φ = 1/4. What is P(0)?","num":0.5,"tol":0.001,"why":"cos²(π/4) = ½.","hint":"cos²(πφ)."},
+{"lvl":"Warm-up","q":"φ = 0.1101 (binary). What is 2φ mod 1, in binary?","opts":["0.101","0.1101","0.0110","0.11010"],"a":0,"why":"Doubling shifts the point: 1.101 → drop the whole turn → 0.101.","hint":"Shift left, drop the integer part."},
+{"lvl":"Core","q":"φ = 5/8, t = 3 counting qubits. What is measured?","opts":["101","110","011","010"],"a":0,"why":"5/8 = 0.101 in binary, exact with 3 bits.","hint":"Write 5/8 in binary."},
+{"lvl":"Core","q":"φ = 0.3, t = 3. Which outcome is most likely?","opts":["010 (2/8 = 0.25)","011 (3/8 = 0.375)","001","100"],"a":0,"why":"2.4 out of 8: the nearest 3-bit fraction is 2/8, which gets the largest probability (about 0.57).","hint":"Multiply φ by 2³ and round."},
+{"lvl":"Core","q":"The input is (|u₁⟩ + √3|u₂⟩)/2 with phases 0.25 and 0.75. What is P(reading 0.75)?","num":0.75,"tol":0.001,"why":"|√3/2|² = ¾.","hint":"|coefficient|²."},
+{"lvl":"Stretch","q":"How many controlled-U applications does a straightforward phase estimation with t = 10 need (if U^{2^j} is built from copies of U)?","num":1023,"tol":0,"why":"1 + 2 + 4 + … + 512 = 2¹⁰ − 1 = 1023.","hint":"Sum of powers of 2."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Check it in Qiskit</h2>
+<pre>import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import QFTGate
+from qiskit import transpile
+from qiskit_aer import AerSimulator
+t, phi = 3, 3/8
+qc = QuantumCircuit(t + 1, t)
+qc.x(t)                                   # target |1>: eigenvector of P(theta)
+qc.h(range(t))
+for j in range(t):                        # counting qubit j controls U^(2^j)
+    qc.cp(2*np.pi*phi*2**j, j, t)
+qc.append(QFTGate(t).inverse(), range(t))
+qc.measure(range(t), range(t))
+sim = AerSimulator()
+print(sim.run(transpile(qc, sim), shots=200).result().get_counts())   # {'011': 200}</pre>
+</section>
+
+<script>
+(() => {
+const {el, num, C} = QL;
+const iqftProbs = (phi, t) => { const M = 1 << t, p = []; for (let k = 0; k < M; k++) { let s = [0, 0]; for (let j = 0; j < M; j++) s = C.add(s, C.exp(2 * Math.PI * j * (phi - k / M))); p.push((C.abs(s) / M) ** 2); } return p; };
+QL.def("doubling", (h) => {
+  let phi = 0.6875; const wrap = el("div", {class: "grid2"}), out = el("div", {class: "readout"});
+  const figs = [0, 1, 2, 3].map(() => { const d = el("div"); wrap.append(d); return QL.fig(d, {xmin: -1.4, xmax: 1.4, ymin: -1.5, ymax: 1.3, maxH: 150}); });
+  const draw = () => { figs.forEach((f, j) => { const a = (Math.pow(2, j) * phi) % 1; f.onDraw = () => { f.circle(0, 0, 1, "--rule"); f.line(-1.2, 0, 1.2, 0, "--rule", 1, [3, 3]); f.arrow(0, 0, Math.cos(2 * Math.PI * a), Math.sin(2 * Math.PI * a), QL.phaseColor(2 * Math.PI * a), 3); f.text(`after ${Math.pow(2, j)} tick${j ? "s" : ""}: ${a >= 0.5 ? "lower half → 1" : "upper half → 0"}`, 0, -1.35, "--ink", {size: 11}); }; f.redraw(); });
+    const bits = [0, 1, 2, 3].map((j) => (((Math.pow(2, j) * phi) % 1) >= 0.5 ? 1 : 0)).join(""); out.innerHTML = `φ = ${num(phi, 4)} of a turn. Reading 'upper or lower half' after 1, 2, 4, 8 ticks gives the digits <b>0.${bits}</b>` + (Math.abs(parseInt(bits, 2) / 16 - phi) < 1e-9 ? " = φ exactly." : ` ≈ ${num(parseInt(bits, 2) / 16, 4)}.`) + "<br>Each look only asks about one binary digit, because doubling has pushed the earlier digits off as whole turns."; };
+  const sl = el("input", {type: "range", min: 0, max: 999, value: 688}); sl.oninput = () => { phi = +sl.value / 1000; draw(); };
+  h.append(el("label", {}, "unknown φ", sl), wrap, out); draw();
+});
+QL.def("one-qubit", (h) => {
+  let phi = 0.2; const f = QL.fig(h, {xmin: -0.05, xmax: 1.05, ymin: -0.1, ymax: 1.12, aspect: 0.45}); const out = el("div", {class: "readout"}), host = el("div");
+  f.onDraw = () => { f.line(0, 0, 1, 0, "--muted", 1); f.fn((x) => Math.cos(Math.PI * x) ** 2, 0, 1, "--prob", 2.4); f.dot(phi, Math.cos(Math.PI * phi) ** 2, "--prob", 6, true); f.text("φ →", 0.95, 0.06, "--muted", {size: 11}); f.text("P(0)", 0.05, 1.07, "--muted", {size: 11}); };
+  const build = () => { f.redraw(); host.innerHTML = ""; QL.circuitStepper(host, {n: 2, init: 1, cols: [{g: "H", q: 0}, {g: "CP", c: 0, t: 1, p: 2 * Math.PI * phi, label: "U"}, {g: "H", q: 0}], caps: ["Counting qubit |0⟩, target |1⟩ (an eigenvector of U = P(2πφ)).", "H: the counting qubit is |+⟩.", `Controlled-U: the target is unchanged; the counting qubit becomes (|0⟩ + e^{2πi·${num(phi, 3)}}|1⟩)/√2.`, `H: P(0) = cos²(π·${num(phi, 3)}) = ${num(Math.cos(Math.PI * phi) ** 2, 3)}.`], labels: ["count", "target"], measure: [0]}); };
+  const sl = el("input", {type: "range", min: 0, max: 100, value: 20}); sl.oninput = () => { phi = +sl.value / 100; build(); };
+  h.append(el("label", {}, "φ", sl), host); build();
+});
+QL.def("qpe-circuit", (h) => {
+  const t = 3; let phi = 0.375; const host = el("div"), chk = el("div", {class: "readout"});
+  const build = () => { host.innerHTML = ""; const tg = t; const cols = [{g: "X", q: tg}, [0, 1, 2].map((q) => ({g: "H", q}))]; const caps = ["Three counting qubits (q0 top = most significant) and the target.", "X on the target: |1⟩ is an eigenvector of U = P(2πφ).", "H on the counting qubits."];
+    for (let j = 0; j < t; j++) { const q = t - 1 - j; cols.push({g: "CP", c: q, t: tg, p: 2 * Math.PI * phi * Math.pow(2, j), label: "U" + (j ? "^" + Math.pow(2, j) : "")}); caps.push(`Controlled-U${j ? "^" + Math.pow(2, j) : ""} from q${q}: it picks up e^{2πi·${Math.pow(2, j)}φ}, a phase of ${num((Math.pow(2, j) * phi) % 1, 4)} of a turn.`); }
+    // inverse QFT on q0..q2 (big-endian): SWAP, then reversed gates with negated phases
+    cols.push({g: "SWAP", q: [0, 2]}); caps.push("Inverse QFT begins: undo the swap.");
+    const inv = []; for (let j = t - 1; j >= 0; j--) { for (let m = t - 1; m > j; m--) inv.push({g: "CP", c: m, t: j, p: -2 * Math.PI / Math.pow(2, m - j + 1), label: "R" + (m - j + 1) + "†"}); inv.push({g: "H", q: j}); }
+    inv.forEach((g) => { cols.push(g); caps.push(g.g === "H" ? `H on q${g.q}.` : `Controlled ${g.label} removes the extra phase.`); });
+    caps[caps.length - 1] += ` Read the counting register: ${phi * 8 === Math.round(phi * 8) ? "<b>" + QL.bits(Math.round(phi * 8), 3) + "</b> with certainty." : "a spread around " + num(phi * 8, 2) + "/8."}`;
+    QL.circuitStepper(host, {n: 4, cols, caps, labels: ["q0", "q1", "q2", "target"], measure: [0, 1, 2], small: true, signed: false});
+    const s = new QL.Sim(4).run(cols); const m = s.marg([0, 1, 2]); const ref = iqftProbs(phi, t); let err = 0; for (let k = 0; k < 8; k++) err = Math.max(err, Math.abs((m[QL.bits(k, 3)] || 0) - ref[k]));
+    chk.innerHTML = `Checked against the formula P(k): largest difference ${num(err, 10)} ${err < 1e-9 ? "✓" : ""}`; };
+  const sel = el("select", {class: "btn"}); [[0.375, "φ = 3/8 (exact)"], [0.625, "φ = 5/8 (exact)"], [0.125, "φ = 1/8 (exact)"], [0.3, "φ = 0.3 (not exact)"], [0.9, "φ = 0.9 (not exact)"]].forEach(([v, l]) => sel.append(el("option", {value: v}, l))); sel.onchange = () => { phi = +sel.value; build(); };
+  h.append(sel, host, chk); build();
+});
+QL.def("qpe-dist", (h) => {
+  let phi = 0.3, t = 4; const bars = el("div"), out = el("div", {class: "readout"});
+  const upd = () => { const p = iqftProbs(phi, t); const M = 1 << t; const best = Math.round(phi * M) % M; QL.probBars(bars, p, p.map((_, k) => (M <= 16 ? QL.bits(k, t) : k % 4 === 0 ? String(k) : "")), {h: 120, max: 1, color: (k) => (k === best ? "var(--touch)" : "var(--prob)")});
+    const near2 = p[Math.floor(phi * M) % M] + p[Math.ceil(phi * M) % M] - (Math.floor(phi * M) === Math.ceil(phi * M) ? p[best] : 0);
+    out.innerHTML = `φ = ${num(phi, 4)}, t = ${t}: 2ᵗφ = ${num(phi * M, 3)}. Nearest estimate ${best}/${M} = ${num(best / M, 4)} with probability <b>${num(p[best], 3)}</b> (guarantee ≥ 0.405); one of the two nearest: ${num(near2, 3)} (≥ 0.81).`; };
+  const sp = el("input", {type: "range", min: 0, max: 999, value: 300}), st = el("input", {type: "range", min: 1, max: 7, value: 4});
+  sp.oninput = () => { phi = +sp.value / 1000; upd(); }; st.oninput = () => { t = +st.value; upd(); };
+  h.append(el("label", {}, "φ", sp), el("label", {}, "counting qubits t", st), bars, out); upd();
+});
+QL.def("qpe-mix", (h) => {
+  let a = 40, phi = 0.625; const bars = el("div"), out = el("div", {class: "readout"}); const t = 3;
+  const upd = () => { const c0 = Math.cos(QL.rad(a)) ** 2, c1 = 1 - c0; const p0 = iqftProbs(0, t), p1 = iqftProbs(phi, t); const p = p0.map((v, k) => c0 * v + c1 * p1[k]);
+    QL.probBars(bars, p, p.map((_, k) => QL.bits(k, t)), {h: 110, max: 1, values: true});
+    out.innerHTML = `U = P(2π·${phi}) has eigenvector |0⟩ (phase 0) and |1⟩ (phase ${phi}). Input cos(${a}°)|0⟩ + sin(${a}°)|1⟩: you read 000 with probability ${num(c0, 3)} and ${QL.bits(Math.round(phi * 8), 3)} with probability ${num(c1, 3)}, and the target collapses to the matching eigenvector.`; };
+  const sl = el("input", {type: "range", min: 0, max: 90, value: a}); sl.oninput = () => { a = +sl.value; upd(); };
+  h.append(el("label", {}, "input mix angle", sl), bars, out); upd();
+});
+})();
+</script>

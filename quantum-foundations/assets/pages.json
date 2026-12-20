@@ -1022,9 +1022,42 @@
 "slug": "phase-estimation",
 "part": "F",
 "folder": "23-phase-estimation",
-"title": "phase estimation",
-"lede": "",
-"cards": []
+"title": "Phase estimation: reading an eigenvalue",
+"lede": "Every gate leaves its eigenvectors alone except for a phase e^{2πiφ}. Phase estimation measures φ, one binary digit per counting qubit, using phase kickback and the inverse QFT. It is the engine inside Shor's algorithm, quantum chemistry and amplitude estimation.",
+"cards": [
+[
+"What does phase estimation estimate?",
+"φ in an eigenvalue e^{2πiφ} of a unitary U"
+],
+[
+"One counting qubit gives P(0) = ?",
+"cos²(πφ)"
+],
+[
+"Why use U^{2^j}?",
+"Doubling φ shifts its binary digits, exposing one more each time."
+],
+[
+"Which transform ends phase estimation?",
+"The inverse QFT"
+],
+[
+"φ = 0.101 (binary), t = 3: what is measured?",
+"101, with certainty"
+],
+[
+"Guarantee for a non-exact φ?",
+"Nearest estimate with probability ≥ 4/π² ≈ 0.405"
+],
+[
+"Input a mix of eigenvectors?",
+"You get one eigenphase at random, weighted by |overlap|²."
+],
+[
+"What usually costs the most?",
+"The controlled-U^{2^j} gates"
+]
+]
 },
 {
 "n": "24",
