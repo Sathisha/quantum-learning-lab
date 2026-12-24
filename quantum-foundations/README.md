@@ -1,6 +1,6 @@
 # Quantum foundations
 
-Thirty interactive pages on the maths and ideas of quantum computing, in learning order: from the unit circle to Shor's algorithm, noise and simulation.
+Thirty-one interactive pages on the maths and ideas of quantum computing, in learning order: from the unit circle to Shor's algorithm, noise and simulation.
 
 **Read on a phone:** https://sathisha.github.io/quantum-learning-lab/ (GitHub shows HTML as source code).
 
@@ -43,6 +43,7 @@ The [revision hub](revise.html) schedules all flashcards with spaced repetition,
 | F · Algorithms | 24 | [Shor's algorithm: factoring by finding a rhythm](concepts/24-shors-algorithm/index.html) | – |
 | F · Algorithms | 25 | [Grover's search: finding a needle with √N looks](concepts/25-grover-search/index.html) | – |
 | F · Algorithms | 26 | [Amplitude amplification and estimation](concepts/26-amplitude-amplification/index.html) | – |
+| F · Algorithms | 31 | [Amplitude estimation and quantum counting](concepts/31-amplitude-estimation-and-counting/index.html) | – |
 | G · Real hardware and applications | 27 | [Compiling for real chips](concepts/27-compiling-for-real-chips/index.html) | – |
 | G · Real hardware and applications | 28 | [Noise and errors on real machines](concepts/28-noise-and-errors/index.html) | – |
 | G · Real hardware and applications | 29 | [Simulating a quantum magnet](concepts/29-simulating-a-quantum-magnet/index.html) | – |

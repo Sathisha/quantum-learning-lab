@@ -19,18 +19,18 @@
 </div>
 <main>
 <header class="page">
-<span class="part">Part F: Algorithms · page 25 of 30</span>
+<span class="part">Part F: Algorithms · page 25 · 31 pages in all</span>
 <h1 id="grover-s-search-finding-a-needle-with-n-looks">Grover's search: finding a needle with √N looks</h1>
 <p class="lede">You have N possibilities and a checker that says yes or no to each. Classically you check about half of them. Grover's algorithm needs about (π/4)√N checks: it nudges amplitude towards the answer a little each round, with two reflections that together make a rotation. Quadratic, not exponential, but it works for almost any search.</p>
 </header>
 <aside class="revise" aria-label="Revise in five minutes">
 <h2 id="revise-in-5-minutes">Revise in 5 minutes</h2>
-<div class="rv-body"><ul><li>Problem: find x with f(x) = 1 among N = 2ⁿ, using a checker f. Classically about N/2 checks on average (N in the worst case).</li><li>Oracle: O|x⟩ = (−1)^{f(x)}|x⟩. Diffusion: D = 2|s⟩⟨s| − I with |s⟩ = H⊗n|0…0⟩: 'inversion about the mean'. As gates: H⊗n, X⊗n, multi-controlled Z, X⊗n, H⊗n.</li><li>One round G = D·O is a rotation by 2θ in the plane of |good⟩ and |bad⟩, where sin θ = √(t/N).</li><li>After k rounds P(success) = sin²((2k + 1)θ). Best k ≈ π/(4θ) − ½ ≈ (π/4)√(N/t).</li><li>Too many rounds overshoot: the success probability goes down again.</li><li>For t = N/4 one round finds an answer with certainty. If t is unknown, see amplitude amplification (page 26).</li><li>Speed-up is quadratic: AES-128 keys drop to about 64-bit security (hence AES-256 for the long term); NP-hard problems stay exponential.</li></ul>
+<div class="rv-body"><ul><li>Problem: find x with f(x) = 1 among N = 2ⁿ, using a checker f. Classically about N/2 checks on average (N in the worst case).</li><li>Oracle: O|x⟩ = (−1)^{f(x)}|x⟩. Diffusion: D = 2|s⟩⟨s| − I with |s⟩ = H⊗n|0…0⟩: 'inversion about the mean'. As gates: H⊗n, X⊗n, multi-controlled Z, X⊗n, H⊗n.</li><li>One round G = D·O is a rotation by 2θ in the plane of |good⟩ and |bad⟩, where sin θ = √(t/N).</li><li>After k rounds P(success) = sin²((2k + 1)θ). Best k ≈ π/(4θ) − ½ ≈ (π/4)√(N/t).</li><li>Too many rounds overshoot: the success probability goes down again.</li><li>For t = N/4 one round finds an answer with certainty. If t is unknown, see amplitude amplification (page 26).</li><li>The checker must run in superposition. A formula can be computed on the spot; stored data needs quantum memory (QRAM), and loading N records costs about N steps.</li><li>Speed-up is quadratic: AES-128 keys drop to about 64-bit security (hence AES-256 for the long term); NP-hard problems stay exponential.</li></ul>
 <div class="fx"><div>G = (2|s⟩⟨s| − I)·O<small>one Grover round: oracle, then inversion about the mean</small></div><div>sin θ = √(t/N), &nbsp; P<sub>k</sub> = sin²((2k + 1)θ)<small>angle per half-round, success after k rounds</small></div><div>k ≈ (π/4)√(N/t)<small>how many rounds</small></div></div></div>
-<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (9)</button><a href="../../revise.html">All topics</a></div>
+<div class="go"><button class="rv-open" onclick="this.closest('.revise').classList.toggle('open')">Key ideas</button><a href="#check">Quiz me</a><button onclick="document.getElementById('flashbox').hidden=!document.getElementById('flashbox').hidden">Flashcards (12)</button><a href="../../revise.html">All topics</a></div>
 <div id="flashbox" hidden data-flash style="color:var(--ink)"></div>
 </aside>
-<nav class="toc learn" aria-label="On this page"><ol><li><a href="#problem">The problem: unstructured search</a></li><li><a href="#oracle">Step 1: the oracle marks the answer with a sign</a></li><li><a href="#diffusion">Step 2: diffusion, or inversion about the mean</a></li><li><a href="#rotation">The picture: two reflections make a rotation</a></li><li><a href="#circuit">The whole circuit, for three qubits</a></li><li><a href="#special">Special cases worth knowing</a></li><li><a href="#worked">Worked example: N = 32, one answer</a></li><li><a href="#uses">In real life: schedules and keys</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Run it in Qiskit</a></li></ol></nav>
+<nav class="toc learn" aria-label="On this page"><ol><li><a href="#problem">The problem: unstructured search</a></li><li><a href="#oracle">Step 1: the oracle marks the answer with a sign</a></li><li><a href="#diffusion">Step 2: diffusion, or inversion about the mean</a></li><li><a href="#rotation">The picture: two reflections make a rotation</a></li><li><a href="#circuit">The whole circuit, for three qubits</a></li><li><a href="#special">Special cases worth knowing</a></li><li><a href="#data">The hidden cost: where does the checker get its facts?</a></li><li><a href="#worked">Worked example: N = 32, one answer</a></li><li><a href="#uses">In real life: schedules and keys</a></li><li><a href="#traps">Traps to avoid</a></li><li><a href="#check">Check yourself</a></li><li><a href="#code">Run it in Qiskit</a></li></ol></nav>
 <section class="hook">
 <p>A paper phone book is sorted by name. Given a <i>number</i>, finding whose it is means reading entries until you hit it: about half the book on average. With a million entries, half a million looks.</p>
 <p>A quantum computer with a "is this the one?" checker needs about 785 looks. Slide N and compare:</p>
@@ -85,6 +85,18 @@
 </section>
 
 <section>
+<h2 id="data"><span class="step-h"><span class="n">7</span><span>The hidden cost: where does the checker get its facts?</span></span></h2>
+<p class="learn">Every round calls the checker on all candidates at once, so the checker must work in superposition. There are two very different cases.</p>
+<div class="grid2">
+<div class="card"><h3 id="the-facts-are-a-formula">The facts are a formula</h3><p>Does this setting satisfy the rules? Does this key decrypt the message? The answer is <b>computed from the candidate</b>. Any ordinary checking circuit can be made reversible (page 18) with modest overhead, and nothing has to be stored per candidate. This is where Grover fits.</p></div>
+<div class="card"><h3 id="the-facts-are-stored-records">The facts are stored records</h3><p>Which library book has this barcode? The checker must <b>look up</b> record i for all i in superposition. That needs a quantum-readable memory, <b>QRAM</b>: <span class="ket">|i⟩</span><span class="ket">|0⟩</span> → <span class="ket">|i⟩</span>|record i⟩. No large, reliable QRAM exists today.</p></div>
+</div>
+<p class="learn">One round with stored data is: look up, compare and flip the sign, <b>undo the look-up</b>, then diffuse. Skipping the undo leaves the address entangled with the record, and the interference Grover needs is gone.</p>
+<p class="learn">Then there is loading. Writing N records takes about N steps, as long as reading the whole list once. So a single search over fresh data gains nothing. Many searches over the same data share the loading cost, but an ordinary sorted index shares it too:</p>
+<div class="w wide" data-w="loading"><div class="wt">Search stored data K times: who wins?</div></div>
+</section>
+
+<section>
 <h2 id="worked">Worked example: N = 32, one answer</h2>
 <div class="reveal">
 <div class="s"><span class="lab">Angle</span>sin θ = 1/√32 ≈ 0.177, so θ ≈ 10.18°.</div>
@@ -109,6 +121,7 @@
 <h2 id="traps">Traps to avoid</h2>
 <div class="trap"><span class="x">✗</span><span>Running "as many rounds as possible". Past the optimum the success probability falls.</span></div>
 <div class="trap"><span class="x">✗</span><span>Forgetting to uncompute the oracle's helper qubits (page 18).</span></div>
+<div class="trap"><span class="x">✗</span><span>Counting only the √N checks and forgetting the time to load the data they look at.</span></div>
 <div class="trap"><span class="x">✗</span><span>Claiming Grover makes NP-hard problems easy.</span></div>
 <div class="trap"><span class="x">✗</span><span>Using the one-answer round count when there are several answers.</span></div>
 </section>
@@ -144,6 +157,14 @@ print(AerSimulator().run(qc, shots=1000).result().get_counts())   # '101' about 
 
 <script>
 (() => {
+QL.def("loading", (h) => {
+  let n = 24, k = 0; const bars = QL.el("div"), out = QL.el("div", {class: "readout"}); const big = (x) => (x < 1e6 ? Math.round(x).toLocaleString("en-GB") : x.toExponential(1).replace("e+", " × 10^").replace(/\^(\d+)/, "<sup>$1</sup>"));
+  const upd = () => { const N = 2 ** n, K = 10 ** k; const scan = (K * N) / 2, index = N * n + K * n, per = (Math.PI / 4) * Math.sqrt(N) * 2 * n, q = N + K * per; const v = [scan, index, q];
+    QL.probBars(bars, v.map((x) => Math.log10(x)), ["scan each time", "sort once, then look up", "load QRAM, then Grover"], {h: 120, max: 17, color: (i) => ["var(--minus)", "var(--plus)", "var(--touch)"][i]});
+    const w = v.indexOf(Math.min(...v)); out.innerHTML = `N = 2<sup>${n}</sup> records, ${K.toLocaleString("en-GB")} search${K > 1 ? "es" : ""}. Steps: scan ${big(scan)}, sorted index ${big(index)}, Grover ${big(q)} (of which loading ${big(N)}). Fewest: <b>${["scanning", "the sorted index", "Grover"][w]}</b>.`; };
+  const sn = QL.el("input", {type: "range", min: 10, max: 34, value: n}), sk = QL.el("input", {type: "range", min: 0, max: 6, value: k}); sn.oninput = () => { n = +sn.value; upd(); }; sk.oninput = () => { k = +sk.value; upd(); };
+  h.append(QL.el("label", {}, "records (2ⁿ)", sn), QL.el("label", {}, "searches K", sk), bars, out, QL.el("p", {class: "cap"}, "A rough step count: one step per read or write, 2·log₂N steps per Grover round for looking up and undoing. It ignores that quantum steps are far slower. Bars are on a log scale.")); upd();
+});
 const {el, num, rad, deg} = QL;
 QL.def("race", (h) => {
   let e = 6; const out = el("div", {class: "readout"}), bars = el("div");
@@ -190,9 +211,9 @@ QL.def("grover3", (h) => {
 });
 })();
 </script>
-<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../26-amplitude-amplification/"><b>26 · Amplitude amplification and estimation</b><br>Unknown number of answers, and amplitude amplification.</a><a href="../18-reversible-logic-and-oracles/"><b>18 · Reversible logic and oracles</b><br>Building the oracle as a reversible circuit.</a><a href="../13-one-qubit-big-picture/"><b>13 · One qubit, the whole picture</b><br>Two reflections make a rotation: the geometry behind it.</a></div></section>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../26-amplitude-amplification/"><b>26 · Amplitude amplification and estimation</b><br>Unknown number of answers, and amplitude amplification.</a><a href="../31-amplitude-estimation-and-counting/"><b>31 · Amplitude estimation and quantum counting</b><br>Counting the answers instead of finding one.</a><a href="../18-reversible-logic-and-oracles/"><b>18 · Reversible logic and oracles</b><br>Building the oracle as a reversible circuit.</a><a href="../13-one-qubit-big-picture/"><b>13 · One qubit, the whole picture</b><br>Two reflections make a rotation: the geometry behind it.</a></div></section>
 <nav class="pn" aria-label="Previous and next page"><a href="../24-shors-algorithm/"><small>Previous</small>24 Shor's algorithm: factoring by finding a rhythm</a><a href="../26-amplitude-amplification/" style="text-align:right"><small>Next</small>26 Amplitude amplification and estimation</a></nav>
 </main>
-<script type="application/json" id="cards">[["Classical average checks for N items, one answer?", "About N/2"], ["Grover checks?", "About (π/4)√N"], ["What does the oracle do?", "Flips the sign of good items"], ["What does diffusion do?", "Reflects every amplitude about the mean"], ["Angle θ for one answer in N?", "sin θ = 1/√N"], ["Success after k rounds?", "sin²((2k+1)θ)"], ["N = 4, one answer: rounds needed?", "1, and it succeeds with certainty"], ["What happens with too many rounds?", "You overshoot; success drops."], ["Effect on AES-128?", "About 2⁶⁴ sequential quantum evaluations: 64-bit security"]]</script>
+<script type="application/json" id="cards">[["Classical average checks for N items, one answer?", "About N/2"], ["Grover checks?", "About (π/4)√N"], ["What does the oracle do?", "Flips the sign of good items"], ["What does diffusion do?", "Reflects every amplitude about the mean"], ["Angle θ for one answer in N?", "sin θ = 1/√N"], ["Success after k rounds?", "sin²((2k+1)θ)"], ["N = 4, one answer: rounds needed?", "1, and it succeeds with certainty"], ["What happens with too many rounds?", "You overshoot; success drops."], ["Effect on AES-128?", "About 2⁶⁴ sequential quantum evaluations: 64-bit security"], ["What does QRAM do?", "Reads stored records at many addresses in superposition"], ["Why can loading data cancel Grover's gain?", "Writing N records takes about N steps, already as long as a full scan"], ["Which searches need no QRAM?", "Those whose check is a formula computed from the candidate itself, like SAT"]]</script>
 </body>
 </html>

@@ -19,7 +19,7 @@
 </div>
 <main>
 <header class="page">
-<span class="part">Part F: Algorithms · page 23 of 30</span>
+<span class="part">Part F: Algorithms · page 23 · 31 pages in all</span>
 <h1 id="phase-estimation-reading-an-eigenvalue">Phase estimation: reading an eigenvalue</h1>
 <p class="lede">Every gate leaves its eigenvectors alone except for a phase e^{2πiφ}. Phase estimation measures φ, one binary digit per counting qubit, using phase kickback and the inverse QFT. It is the engine inside Shor's algorithm, quantum chemistry and amplitude estimation.</p>
 </header>
@@ -45,7 +45,7 @@
 <section>
 <h2 id="problem"><span class="step-h"><span class="n">2</span><span>The problem, and why it matters</span></span></h2>
 <p class="learn">A unitary U has an eigenvector <span class="ket">|u⟩</span> with eigenvalue e<sup>2πiφ</sup> (page 09: every eigenvalue of a unitary is a phase). You can prepare <span class="ket">|u⟩</span> and apply controlled-U, controlled-U², controlled-U⁴, …. Estimate φ to t binary digits.</p>
-<p class="learn">Why care: if U is "multiply by a mod N", its eigenphases are fractions k/r that reveal the period r, and that factors N (page 24). If U is e<sup>−iHt</sup> for a molecule's energy matrix H, the eigenphases are its energies. If U is the Grover operator, the phase encodes a probability (page 26).</p>
+<p class="learn">Why care: if U is "multiply by a mod N", its eigenphases are fractions k/r that reveal the period r, and that factors N (page 24). If U is e<sup>−iHt</sup> for a molecule's energy matrix H, the eigenphases are its energies. If U is the Grover operator, the phase encodes a probability (page 31).</p>
 </section>
 
 <section>
@@ -95,7 +95,7 @@
 <div class="grid2">
 <div class="card app"><span class="ico">🧪</span><h3 id="molecules-and-materials">Molecules and materials</h3><p>The energy levels of a molecule are the eigenvalues of its Hamiltonian. Phase estimation of e<sup>−iHt</sup> reads them. This is the leading candidate for useful error-corrected quantum computing: catalysts (like the iron–molybdenum cluster that bacteria use to make fertiliser from air), batteries and drug binding.</p></div>
 <div class="card app"><span class="ico">🔓</span><h3 id="factoring">Factoring</h3><p>Shor's algorithm is phase estimation of "multiply by a mod N" (page 24).</p></div>
-<div class="card app"><span class="ico">📈</span><h3 id="amplitude-estimation">Amplitude estimation</h3><p>Estimating a probability (a Monte Carlo average, like an option price) with error ε needs about 1/ε quantum steps instead of 1/ε² samples: phase estimation of the Grover operator (page 26).</p></div>
+<div class="card app"><span class="ico">📈</span><h3 id="amplitude-estimation">Amplitude estimation</h3><p>Estimating a probability (a Monte Carlo average, like an option price) with error ε needs about 1/ε quantum steps instead of 1/ε² samples: phase estimation of the Grover operator (page 31).</p></div>
 <div class="card app"><span class="ico">🧮</span><h3 id="linear-systems">Linear systems</h3><p>The HHL algorithm uses phase estimation to divide by the eigenvalues of a matrix, solving Ax = b in a quantum sense, with heavy caveats about input and output.</p></div>
 </div>
 </section>
@@ -192,7 +192,7 @@ QL.def("qpe-mix", (h) => {
 });
 })();
 </script>
-<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../24-shors-algorithm/"><b>24 · Shor's algorithm: factoring by finding a rhythm</b><br>Shor's algorithm: phase estimation of 'multiply by a mod N'.</a><a href="../26-amplitude-amplification/"><b>26 · Amplitude amplification and estimation</b><br>Amplitude estimation is phase estimation of the Grover operator.</a><a href="../22-quantum-fourier-transform/"><b>22 · The quantum Fourier transform</b><br>The inverse QFT that reads the answer.</a></div></section>
+<section class="learn"><h2 id="unlocks">What this unlocks</h2><div class="next"><a href="../24-shors-algorithm/"><b>24 · Shor's algorithm: factoring by finding a rhythm</b><br>Shor's algorithm: phase estimation of 'multiply by a mod N'.</a><a href="../31-amplitude-estimation-and-counting/"><b>31 · Amplitude estimation and quantum counting</b><br>Amplitude estimation is phase estimation of the Grover operator.</a><a href="../22-quantum-fourier-transform/"><b>22 · The quantum Fourier transform</b><br>The inverse QFT that reads the answer.</a></div></section>
 <nav class="pn" aria-label="Previous and next page"><a href="../22-quantum-fourier-transform/"><small>Previous</small>22 The quantum Fourier transform</a><a href="../24-shors-algorithm/" style="text-align:right"><small>Next</small>24 Shor's algorithm: factoring by finding a rhythm</a></nav>
 </main>
 <script type="application/json" id="cards">[["What does phase estimation estimate?", "φ in an eigenvalue e^{2πiφ} of a unitary U"], ["One counting qubit gives P(0) = ?", "cos²(πφ)"], ["Why use U^{2^j}?", "Doubling φ shifts its binary digits, exposing one more each time."], ["Which transform ends phase estimation?", "The inverse QFT"], ["φ = 0.101 (binary), t = 3: what is measured?", "101, with certainty"], ["Guarantee for a non-exact φ?", "Nearest estimate with probability ≥ 4/π² ≈ 0.405"], ["Input a mix of eigenvectors?", "You get one eigenphase at random, weighted by |overlap|²."], ["What usually costs the most?", "The controlled-U^{2^j} gates"]]</script>

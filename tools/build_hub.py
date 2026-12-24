@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_pages as B  # noqa: E402
 
 REPO, QF = B.REPO, B.QF
+NPAGES = {30: "Thirty", 31: "Thirty-one", 32: "Thirty-two"}.get(len(B.ORDER), str(len(B.ORDER)))
 
 
 def plain(s):
@@ -148,7 +149,7 @@ def build_home(pages):
     nc = sum(len(p["cards"]) for p in pages)
     body = f"""<header class="page">
 <h1>Quantum Learning Lab</h1>
-<p class="lede">Thirty interactive pages that take you from the unit circle to Shor's algorithm. Learn a topic with animations and worked examples, then come back and revise it in five minutes.</p>
+<p class="lede">{NPAGES} interactive pages that take you from the unit circle to Shor's algorithm. Learn a topic with animations and worked examples, then come back and revise it in five minutes.</p>
 <div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px" id="cta">
 <a class="btn primary" href="quantum-foundations/concepts/01-trigonometry/">Start at page 1</a>
 <a class="btn" href="quantum-foundations/revise.html" id="due">Revise</a>
@@ -206,7 +207,7 @@ def build_revise(pages):
     chips = "".join(f'<button class="btn on" data-part="{k}" aria-pressed="true">{k} · {v}</button>' for k, v in B.PARTS.items())
     body = f"""<header class="page">
 <h1>Revision hub</h1>
-<p class="lede">Ten minutes a day keeps all thirty pages fresh. Cards you know come back less often; cards you miss come back soon.</p>
+<p class="lede">Ten minutes a day keeps all {NPAGES.lower()} pages fresh. Cards you know come back less often; cards you miss come back soon.</p>
 </header>
 <div class="chips" id="parts" aria-label="Parts to include">{chips}</div>
 <div class="tabs" role="tablist">
@@ -280,7 +281,7 @@ def build_exercises(pages):
                      f'<div class="quiz" data-pid="{p["n"]}"><script type="application/json" class="quizdata">{json.dumps(p["quiz"], ensure_ascii=False)}</script></div></details>')
     nq = sum(len(p["quiz"]) for p in pages)
     body = f"""<header class="page"><h1>Question bank</h1>
-<p class="lede">All {nq} questions from the thirty pages, from warm-up to stretch. Type a number or pick an answer; the reasoning opens when you get it right. Your answers are shared with the pages and the revision hub, so missed questions show up again there.</p></header>
+<p class="lede">All {nq} questions from the {NPAGES.lower()} pages, from warm-up to stretch. Type a number or pick an answer; the reasoning opens when you get it right. Your answers are shared with the pages and the revision hub, so missed questions show up again there.</p></header>
 <div class="fsheet">{secs}</div>"""
     out = shell("Question bank · Quantum Learning Lab", "Question bank", "assets/", "../", body, HUB_CSS)
     open(os.path.join(QF, "exercises.html"), "w", encoding="utf-8").write(out)
@@ -307,7 +308,7 @@ def build_map(pages):
                       f'<button class="btn" style="align-self:flex-start" data-sel="{p["n"]}">Show connections</button></div>')
         secs += f'<div class="part-h"><span class="letter">{k}</span><h2 id="part-{k.lower()}">{v}</h2></div><div class="mapgrid">{nodes}</div>'
     body = f"""<header class="page"><h1>Topic map</h1>
-<p class="lede">How the thirty pages depend on each other. Pick a page to light up what it builds on and what it leads to.</p>
+<p class="lede">How the {NPAGES.lower()} pages depend on each other. Pick a page to light up what it builds on and what it leads to.</p>
 <div class="legend"><span><i style="background:var(--minus)"></i>builds on</span><span><i style="background:var(--touch)"></i>selected</span><span><i style="background:var(--plus)"></i>leads to</span></div></header>
 {secs}"""
     script = """<script>

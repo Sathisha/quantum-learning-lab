@@ -11,7 +11,7 @@
 "Cost: the controlled powers U<sup>2ʲ</sup> dominate. Shor builds them by repeated squaring."],
 "formulas":[["U|u⟩ = e<sup>2πiφ</sup>|u⟩","the eigenvalue whose phase we want"],["P(0) = cos²(πφ)","one counting qubit"],["after the controlled powers: (1/√2ᵗ) Σ<sub>k</sub> e<sup>2πiφk</sup>|k⟩ = F|2ᵗφ⟩","the counting register is a Fourier wave"],["P(best) ≥ 4/π² ≈ 0.405","guarantee for the nearest t-bit estimate"]]},
 "cards":[["What does phase estimation estimate?","φ in an eigenvalue e^{2πiφ} of a unitary U"],["One counting qubit gives P(0) = ?","cos²(πφ)"],["Why use U^{2^j}?","Doubling φ shifts its binary digits, exposing one more each time."],["Which transform ends phase estimation?","The inverse QFT"],["φ = 0.101 (binary), t = 3: what is measured?","101, with certainty"],["Guarantee for a non-exact φ?","Nearest estimate with probability ≥ 4/π² ≈ 0.405"],["Input a mix of eigenvectors?","You get one eigenphase at random, weighted by |overlap|²."],["What usually costs the most?","The controlled-U^{2^j} gates"]],
-"next":[["24","Shor's algorithm: phase estimation of 'multiply by a mod N'."],["26","Amplitude estimation is phase estimation of the Grover operator."],["22","The inverse QFT that reads the answer."]]}
+"next":[["24","Shor's algorithm: phase estimation of 'multiply by a mod N'."],["31","Amplitude estimation is phase estimation of the Grover operator."],["22","The inverse QFT that reads the answer."]]}
 -->
 <section class="hook">
 <p>A wheel turns by a fixed but unknown fraction φ of a turn every tick. You are only allowed a blurry yes/no look at it. Looking after 1 tick tells you roughly where φ is. Looking after 2 ticks doubles the angle, which magnifies the error; after 4, 8, 16 ticks, finer and finer details of φ become visible.</p>
@@ -27,7 +27,7 @@
 <section>
 <h2 id="problem"><span class="step-h"><span class="n">2</span>The problem, and why it matters</span></h2>
 <p class="learn">A unitary U has an eigenvector |u⟩ with eigenvalue e<sup>2πiφ</sup> (page 09: every eigenvalue of a unitary is a phase). You can prepare |u⟩ and apply controlled-U, controlled-U², controlled-U⁴, …. Estimate φ to t binary digits.</p>
-<p class="learn">Why care: if U is "multiply by a mod N", its eigenphases are fractions k/r that reveal the period r, and that factors N (page 24). If U is e<sup>−iHt</sup> for a molecule's energy matrix H, the eigenphases are its energies. If U is the Grover operator, the phase encodes a probability (page 26).</p>
+<p class="learn">Why care: if U is "multiply by a mod N", its eigenphases are fractions k/r that reveal the period r, and that factors N (page 24). If U is e<sup>−iHt</sup> for a molecule's energy matrix H, the eigenphases are its energies. If U is the Grover operator, the phase encodes a probability (page 31).</p>
 </section>
 
 <section>
@@ -77,7 +77,7 @@
 <div class="grid2">
 <div class="card app"><span class="ico">🧪</span><h3>Molecules and materials</h3><p>The energy levels of a molecule are the eigenvalues of its Hamiltonian. Phase estimation of e<sup>−iHt</sup> reads them. This is the leading candidate for useful error-corrected quantum computing: catalysts (like the iron–molybdenum cluster that bacteria use to make fertiliser from air), batteries and drug binding.</p></div>
 <div class="card app"><span class="ico">🔓</span><h3>Factoring</h3><p>Shor's algorithm is phase estimation of "multiply by a mod N" (page 24).</p></div>
-<div class="card app"><span class="ico">📈</span><h3>Amplitude estimation</h3><p>Estimating a probability (a Monte Carlo average, like an option price) with error ε needs about 1/ε quantum steps instead of 1/ε² samples: phase estimation of the Grover operator (page 26).</p></div>
+<div class="card app"><span class="ico">📈</span><h3>Amplitude estimation</h3><p>Estimating a probability (a Monte Carlo average, like an option price) with error ε needs about 1/ε quantum steps instead of 1/ε² samples: phase estimation of the Grover operator (page 31).</p></div>
 <div class="card app"><span class="ico">🧮</span><h3>Linear systems</h3><p>The HHL algorithm uses phase estimation to divide by the eigenvalues of a matrix, solving Ax = b in a quantum sense, with heavy caveats about input and output.</p></div>
 </div>
 </section>

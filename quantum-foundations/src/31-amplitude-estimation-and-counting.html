@@ -1,0 +1,253 @@
+<!--meta
+{"title":"Amplitude estimation and quantum counting",
+"lede":"Search asks 'show me one'. Many real questions ask 'how many?' or 'how likely?'. Amplitude estimation answers those by measuring how fast Grover's step rotates, and needs about 1/ε steps where sampling needs about 1/ε² tries.",
+"revise":{"points":[
+"The question: a circuit A gives a good outcome with probability a = sin²θ. Estimate a. The amplitude is √a = sin θ; a itself is a probability.",
+"Sampling: K fresh runs give error about √(a(1 − a)/K). Hoeffding: K ≥ ln(2/δ)/(2ε²) guarantees error ≤ ε with probability ≥ 1 − δ.",
+"Grover's step Q rotates the good/bad plane by 2θ. Its eigenvectors are (|bad⟩ ∓ i|good⟩)/√2 with eigenvalues e<sup>±2iθ</sup>.",
+"A|0⟩ is an equal mix of both eigenvectors, so nothing special has to be prepared. Phase estimation reads θ/π or 1 − θ/π, and both decode to the same a.",
+"Decode: ã = sin²(πy/M) with M = 2ᵐ readings. With probability ≥ 8/π² ≈ 0.81 the error is at most π/M, using M − 1 calls to Q.",
+"More precision: add a counting qubit (error bound halves, calls double). More confidence: repeat and take the median.",
+"Quantum counting: start from the uniform superposition, a = t/N, so t ≈ N sin²(πy/M). It tells you how many, never which ones."],
+"formulas":[["a = sin²θ","the probability we want, written as an angle"],["Q|ψ<sub>±</sub>⟩ = e<sup>±2iθ</sup>|ψ<sub>±</sub>⟩","Grover's step only changes the phase of its two eigenvectors"],["ã = sin²(πy/M)","turn the reading y into an estimate"],["|ã − a| ≤ π/M &nbsp;(probability ≥ 8/π²)","error of one run with M − 1 calls to Q"],["t ≈ N · sin²(πy/M)","quantum counting"],["K ≥ ln(2/δ)/(2ε²)","how many samples a classical estimate needs"]]},
+"cards":[["What does amplitude estimation estimate?","The probability a = sin²θ that a circuit A gives a good outcome"],["Eigenvalues of Grover's step Q in the good/bad plane?","e^{+2iθ} and e^{−2iθ}"],["Why don't you need to prepare an eigenvector of Q?","A|0⟩ is an equal mix of both, and both phases decode to the same a."],["Decode a reading y out of M = 2ᵐ?","ã = sin²(πy/M)"],["Which two readings give the same estimate?","y and M − y"],["Error bound of one run, and its probability?","π/M, with probability at least 8/π² ≈ 0.81"],["Calls to Q in one run with m counting qubits?","2ᵐ − 1"],["Halve the error: sampling versus amplitude estimation?","About 4 times the runs, versus about 2 times the calls"],["How do you raise the confidence?","Repeat the whole estimate and take the median"],["Quantum counting: how do you get t?","Uniform start, so a = t/N and t ≈ N·ã"]],
+"next":[["27","Running long circuits like this one on real chips."],["28","Why noise makes deep estimation circuits hard today."],["30","Averages and probabilities inside machine learning."]]}
+-->
+<section class="hook">
+<p>A drum holds a million raffle tickets. You are not trying to win. You are the inspector, and you want to know <b>how many</b> winning tickets are inside.</p>
+<p>The obvious way is to draw some, look, and scale up. A quantum computer can do something different: it can feel how fast Grover's step turns the state, and read the count from the speed. Give both the same number of looks:</p>
+<div class="w wide" data-w="inspector"><div class="wt">Same number of looks, two ways to estimate</div></div>
+</section>
+
+<section>
+<h2 id="question"><span class="step-h"><span class="n">1</span>"How many?" is a different question from "find one"</span></h2>
+<p class="learn">Take any quantum procedure A (no measurements inside) whose result can be tested as good or bad. As on page 26, split its output into the two parts:</p>
+<div class="key"><div class="formula">A|0⟩ = sin θ |good⟩ + cos θ |bad⟩, &nbsp; a = sin²θ</div><p class="say">a is the probability of a good outcome; theta is that probability written as an angle</p></div>
+<p class="learn"><b>Amplification</b> (page 26) makes a good outcome likely. <b>Estimation</b> leaves a alone and asks what it is. The name is slightly misleading: the number we want, a, is a probability. The amplitude is its square root, sin θ.</p>
+</section>
+
+<section>
+<h2 id="sampling"><span class="step-h"><span class="n">2</span>The classical way: count the hits</span></h2>
+<p class="learn">Run A from scratch K times, measure each time, and report the fraction of good outcomes. On average it is exactly right (unbiased). Any single estimate wobbles by the standard error of page 05:</p>
+<div class="key"><div class="formula">typical error = √(a(1 − a)/K)</div></div>
+<p class="learn">"Typical" is not a promise. <b>Hoeffding's inequality</b> gives one: the chance of missing by ε or more is at most 2e<sup>−2Kε²</sup>. Set that equal to the failure chance δ you accept and solve:</p>
+<div class="key"><div class="formula">K ≥ ln(2/δ) / (2ε²)</div><p class="say">tries needed grow with one over epsilon squared, and only slowly with the confidence</p></div>
+<div class="w" data-w="budget"><div class="wt">What does precision cost?</div></div>
+<p class="learn">The painful part is the ε². One more decimal digit costs 100 times as many runs.</p>
+</section>
+
+<section>
+<h2 id="eigen"><span class="step-h"><span class="n">3</span>The quantum idea: measure a rotation, not a pile of hits</span></h2>
+<p class="learn">Grover's step Q turns the good/bad plane by 2θ (page 25). If we could read that angle, we would know θ, and so a. Reading an angle is what phase estimation does (page 23), but it needs eigenvectors of Q. A rotation has no real arrow that keeps its direction. It does have two complex ones (page 09):</p>
+<div class="key"><div class="formula">|ψ<sub>±</sub>⟩ = (|bad⟩ ∓ i|good⟩)/√2, &nbsp; Q|ψ<sub>±</sub>⟩ = e<sup>±2iθ</sup>|ψ<sub>±</sub>⟩</div></div>
+<div class="reveal">
+<div class="s"><span class="lab">1. What Q does to each axis</span>Write c = cos 2θ and s = sin 2θ. Then Q|bad⟩ = c|bad⟩ + s|good⟩ and Q|good⟩ = −s|bad⟩ + c|good⟩.</div>
+<div class="s"><span class="lab">2. Try the mix |bad⟩ − i|good⟩</span>Q gives (c + is)|bad⟩ + (s − ic)|good⟩.</div>
+<div class="s"><span class="lab">3. Spot the common factor</span>s − ic = −i(c + is). So the result is (c + is)(|bad⟩ − i|good⟩): the same mix, times c + is = e<sup>2iθ</sup> ✓. The other sign gives e<sup>−2iθ</sup>.</div>
+<div class="s"><span class="lab">4. The start state holds both</span>A|0⟩ = (e<sup>iθ</sup>|ψ<sub>+</sub>⟩ + e<sup>−iθ</sup>|ψ<sub>−</sub>⟩)/√2. Check the |bad⟩ part: (e<sup>iθ</sup> + e<sup>−iθ</sup>)/2 = cos θ ✓. Each eigenvector has weight ½.</div>
+</div>
+<p class="learn">So we never prepare an eigenvector. We feed in A|0⟩, and phase estimation picks one of the two branches at random (page 23, mixed inputs). As fractions of a turn, their phases are θ/π and 1 − θ/π.</p>
+</section>
+
+<section>
+<h2 id="circuit"><span class="step-h"><span class="n">4</span>The circuit, and why either answer is right</span></h2>
+<p class="learn">Use m counting qubits, so there are M = 2ᵐ possible readings y. Put them in superposition, let them control Q, Q², Q⁴, …, apply the inverse QFT and measure. Then decode:</p>
+<div class="key"><div class="formula">ã = sin²(πy/M)</div><p class="say">both branches decode to the same value, because sin² is the same at x and at pi minus x</p></div>
+<div class="w wide" data-w="ae-circuit"><div class="wt">Amplitude estimation on a one-qubit procedure (m = 3)</div></div>
+<p class="learn">Now look at the readings alone. Two peaks appear, mirror images of each other. The labels under the chosen peaks decode to the same probability:</p>
+<div class="w wide" data-w="peaks"><div class="wt">Two peaks, one answer</div></div>
+</section>
+
+<section>
+<h2 id="error"><span class="step-h"><span class="n">5</span>How good is one run, and what does it cost?</span></h2>
+<p class="learn">The true phase usually falls between two readings. Phase estimation lands within one step, 1/M of a turn, with probability at least 8/π² ≈ 0.81. Pushing that through sin² gives:</p>
+<div class="key"><div class="formula">|ã − a| ≤ π/M &nbsp; with probability ≥ 0.81</div></div>
+<div class="reveal">
+<div class="s"><span class="lab">1. Two angles</span>Let u be the true angle πφ and v = πy/M the one we read. They differ by at most π/M.</div>
+<div class="s"><span class="lab">2. A neat identity</span>sin²u − sin²v = sin(u + v) · sin(u − v).</div>
+<div class="s"><span class="lab">3. Bound it</span>|sin(u + v)| ≤ 1 and |sin(u − v)| ≤ |u − v| ≤ π/M. So |a − ã| ≤ π/M ∎</div>
+<div class="s"><span class="lab">4. A sharper version</span>Brassard, Høyer, Mosca and Tapp (2002) prove |ã − a| ≤ 2π√(a(1 − a))/M + π²/M². For small a this is much better than π/M.</div>
+</div>
+<p class="learn"><b>Cost.</b> The controlled powers use 1 + 2 + 4 + … = M − 1 calls to Q. Each Q runs A once forwards and once backwards, so with the first A one run uses it 2M − 1 times.</p>
+<ul class="learn">
+<li><b>Want more precision?</b> Add a counting qubit. M doubles, the error bound halves, the calls double.</li>
+<li><b>Want more confidence?</b> Repeat the whole estimate and take the <b>median</b>. A few wild readings cannot drag a median the way they drag an average. If each run is good with probability 0.81, the median of 9 runs is bad less than 2% of the time.</li>
+</ul>
+<div class="w wide" data-w="median"><div class="wt">Repeat and take the median</div></div>
+</section>
+
+<section>
+<h2 id="counting"><span class="step-h"><span class="n">6</span>Quantum counting</span></h2>
+<p class="learn">Choose A = H<sup>⊗n</sup>: every one of the N = 2ⁿ items is equally likely, so a = t/N where t is the number of good ones. Estimate a, multiply by N:</p>
+<div class="key"><div class="formula">t ≈ N · sin²(πy/M)</div></div>
+<p class="learn">The error multiplies by N too, so a small error in a can still be many items. You may round to an exact count only when the error is guaranteed to be below ½. And the answer is a number, not a list: counting never tells you which items are good.</p>
+<div class="w wide" data-w="counting"><div class="wt">Count the good items</div></div>
+<p class="learn"><b>A handy use:</b> Grover needs t to choose its number of rounds (page 25). Count first, then search. The growing-M method of page 26 does the same job without counting.</p>
+</section>
+
+<section>
+<h2 id="choose"><span class="step-h"><span class="n">7</span>Which tool for which question?</span></h2>
+<div class="tablewrap"><table><tr><th>You ask</th><th>Example</th><th>Tool</th><th>Cost</th></tr>
+<tr><td>Show me one</td><td>a password that matches this hash</td><td>Grover (page 25)</td><td>√(N/t)</td></tr>
+<tr><td>Make my lucky method reliable</td><td>a puzzle solver that works 1 time in 500</td><td>amplification (page 26)</td><td>1/√p</td></tr>
+<tr><td>Show me the best</td><td>the shortest delivery round</td><td>minimum finding (page 26)</td><td>√N</td></tr>
+<tr><td>How many?</td><td>seat plans that satisfy every guest</td><td>counting</td><td>πN/M error with M calls</td></tr>
+<tr><td>How likely?</td><td>a network staying connected in a storm</td><td>amplitude estimation</td><td>1/ε</td></tr></table></div>
+</section>
+
+<section>
+<h2 id="worked">Worked example: inspecting the drum</h2>
+<p>N = 2²⁰ = 1,048,576 tickets. Unknown to us, t = 245,760 are winners. We use m = 8 counting qubits.</p>
+<div class="reveal">
+<div class="s"><span class="lab">The hidden angle</span>a = 245,760/1,048,576 = 0.2344, so θ = arcsin(√0.2344) ≈ 28.96°.</div>
+<div class="s"><span class="lab">Where the peaks are</span>M = 256. 256 · θ/π ≈ 41.18, and the mirror is 256 − 41.18 = 214.82. The likeliest readings are 41 and 215.</div>
+<div class="s"><span class="lab">Decode</span>sin²(41π/256) ≈ 0.2325. The reading 215 gives the same value.</div>
+<div class="s"><span class="lab">Count</span>1,048,576 × 0.2325 ≈ 243,800. The truth is 245,760: off by less than 1%.</div>
+<div class="s"><span class="lab">How sure?</span>The sharper bound gives |ã − a| ≤ 0.0106 with probability at least 0.81, about ±11,000 tickets.</div>
+<div class="s"><span class="lab">Compare</span>That took 255 calls to Q. Drawing 255 tickets has a typical error of √(0.234 · 0.766/255) ≈ 0.027, about ±28,000 tickets.</div>
+</div>
+</section>
+
+<section>
+<h2 id="uses">Where counting and estimating matter</h2>
+<div class="grid2">
+<div class="card app"><span class="ico">🐟</span><h3>Fish in a lake</h3><p>Ecologists tag some fish, release them, and see what share of the next catch is tagged. That is estimating a fraction by sampling, with the same 1/√K wobble. It shows why sampling is so common: it needs no special access. Amplitude estimation needs a circuit that can run forwards and backwards, which a lake does not offer.</p></div>
+<div class="card app"><span class="ico">🌩️</span><h3>Will the network hold?</h3><p>Each link of a power or data network fails with some probability. The chance that everyone stays connected is hard to compute exactly, so engineers simulate thousands of storms. A simulation is a circuit, so it can be used as A.</p></div>
+<div class="card app"><span class="ico">🎬</span><h3>Light in films</h3><p>Rendering averages many random light paths per pixel. Too few and the picture is grainy: that grain is sampling error. Researchers have studied amplitude estimation for exactly this kind of average.</p></div>
+<div class="card app"><span class="ico">🧮</span><h3>Counting solutions</h3><p>How many settings satisfy a set of rules? Exact counting is harder than finding one. Quantum counting gives an approximate answer with quadratically fewer checks.</p></div>
+</div>
+</section>
+
+<section class="learn">
+<h2 id="traps">Traps to avoid</h2>
+<div class="trap"><span class="x">✗</span><span>Averaging readings y from different runs. Half of them come from the mirror peak. Decode each y first, then take the median of the estimates.</span></div>
+<div class="trap"><span class="x">✗</span><span>Forgetting that a is a probability. Decode with sin², not sin.</span></div>
+<div class="trap"><span class="x">✗</span><span>Reading π/M as certain. One run keeps that promise at least 81% of the time.</span></div>
+<div class="trap"><span class="x">✗</span><span>Comparing calls to Q with samples as if they cost the same. A call to controlled-Q is a longer circuit, and all M − 1 of them must run in one unbroken, low-noise computation.</span></div>
+<div class="trap"><span class="x">✗</span><span>Expecting a list of the good items. Counting returns only a number.</span></div>
+</section>
+
+<section>
+<h2 id="check">Check yourself</h2>
+<div class="quiz"><script type="application/json" class="quizdata">[
+{"lvl":"Warm-up","q":"Quantum counting over N = 2048 items returns ã = 0.125. How many good items is that?","num":256,"tol":0,"why":"t ≈ N·ã = 2048/8 = 256.","hint":"Multiply by N."},
+{"lvl":"Warm-up","q":"How many calls to Q does one run with m = 7 counting qubits use?","num":127,"tol":0,"why":"1 + 2 + 4 + … + 64 = 2⁷ − 1 = 127.","hint":"Add the powers of two."},
+{"lvl":"Core","q":"θ = 36°. Which two phases (as fractions of a turn) can phase estimation of Q return?","opts":["0.2 and 0.8","0.1 and 0.9","0.4 and 0.6","0.36 and 0.64"],"a":0,"why":"The phases are θ/π and 1 − θ/π. 36°/180° = 0.2, and the mirror is 0.8.","hint":"The eigenvalues are e^{±2iθ}; divide the angle 2θ by a full turn."},
+{"lvl":"Core","q":"m = 5 counting qubits, reading y = 5. What is the estimate ã?","num":0.2222,"tol":0.002,"why":"sin²(5π/32) = sin²(28.125°) ≈ 0.222. The reading 27 would give the same.","hint":"ã = sin²(πy/M) with M = 32."},
+{"lvl":"Core","q":"You need three times less error, at the same confidence. How does the work grow for sampling and for amplitude estimation?","opts":["9 times and 3 times","3 times and 3 times","3 times and 9 times","9 times and 9 times"],"a":0,"why":"Sampling costs 1/ε², amplitude estimation 1/ε.","hint":"1/ε² versus 1/ε."},
+{"lvl":"Stretch","q":"What is the smallest m for which π/M ≤ 0.005?","num":10,"tol":0,"why":"M ≥ π/0.005 ≈ 628.3. The next power of two is 1024 = 2¹⁰.","hint":"M must be a power of two."}
+]</script></div>
+</section>
+
+<section class="learn">
+<h2 id="code">Run it in Qiskit</h2>
+<p class="learn">Here A is one R<sub>y</sub> gate, so Q is simply an R<sub>y</sub> with twice the angle: R<sub>y</sub>(2θ) puts the state at angle θ, and R<sub>y</sub>(4θ) turns it by 2θ.</p>
+<pre>import numpy as np
+from collections import Counter
+from qiskit import QuantumCircuit, transpile
+from qiskit.circuit.library import QFTGate
+from qiskit_aer import AerSimulator
+a, m = 0.3, 6                              # the hidden probability, counting qubits
+M, theta = 2**m, np.arcsin(np.sqrt(a))
+qc = QuantumCircuit(m + 1, m)
+qc.ry(2*theta, m)                          # A: P(1) = a
+qc.h(range(m))
+for j in range(m):                         # counting qubit j controls Q^(2^j)
+    qc.cry(4*theta * 2**j, j, m)
+qc.append(QFTGate(m).inverse(), range(m))
+qc.measure(range(m), range(m))
+sim = AerSimulator()
+counts = sim.run(transpile(qc, sim), shots=2000).result().get_counts()
+est = Counter()
+for bits, c in counts.items():             # y and M - y decode to the same estimate
+    est[round(float(np.sin(np.pi*int(bits, 2)/M)**2), 4)] += c
+print(est.most_common(2))                  # the two nearest estimates, about 0.309 and 0.264</pre>
+</section>
+
+<script>
+(() => {
+const {el, num} = QL;
+const PI = Math.PI;
+const F = (phi, M) => { const out = new Float64Array(M); for (let y = 0; y < M; y++) { const d = phi - y / M, s = Math.sin(PI * d); out[y] = Math.abs(s) < 1e-12 ? 1 : (Math.sin(PI * M * d) / (M * s)) ** 2; } return out; };
+const dist = (a, m) => { const M = 1 << m, ph = Math.asin(Math.sqrt(a)) / PI, p = F(ph, M), q = F(1 - ph, M); return p.map((v, i) => (v + q[i]) / 2); };
+const dec = (y, M) => Math.sin((PI * y) / M) ** 2;
+const draw = (p, rng) => { let r = rng(), acc = 0; for (let i = 0; i < p.length; i++) { acc += p[i]; if (r < acc) return i; } return p.length - 1; };
+const fresh = () => QL.rng(Math.floor(Math.random() * 1e9));
+const big = (x) => Math.round(x).toLocaleString("en-GB");
+const strip = (host, o) => QL.fig(host, Object.assign({xmin: 0, xmax: 1, ymin: 0, ymax: 1, aspect: 0.2}, o));
+
+QL.def("inspector", (h) => {
+  const N = 1 << 20; let share = 0.18, m = 7; const box = el("div"), out = el("div", {class: "readout"}); let S = [], E = [];
+  const f = QL.fig(box, {xmin: -0.02, xmax: 0.62, ymin: -0.15, ymax: 2.25, aspect: 0.42});
+  f.onDraw = () => { f.line(0, 0, 0.6, 0, "--muted", 1); [0, 0.2, 0.4, 0.6].forEach((x) => f.text(Math.round(x * 100) + "%", x, -0.09, "--muted", {size: 10})); f.line(share, 0, share, 2.05, "--ink", 1.4, [4, 3]); f.text("truth", share, 2.15, "--ink", {size: 11});
+    S.forEach((x, i) => f.dot(Math.min(0.61, x), 1.2 + 0.6 * ((i * 7) % 40) / 40, "--minus", 3.2)); E.forEach((x, i) => f.dot(Math.min(0.61, x), 0.2 + 0.6 * ((i * 7) % 40) / 40, "--touch", 3.2));
+    f.text("drawing tickets", 0.6, 1.95, "--minus", {size: 11, align: "right"}); f.text("amplitude estimation", 0.6, 0.92, "--touch", {size: 11, align: "right"}); };
+  const run = () => { const rng = fresh(), M = 1 << m, looks = M - 1, p = dist(share, m); S = []; E = [];
+    for (let i = 0; i < 40; i++) { let c = 0; for (let k = 0; k < looks; k++) if (rng() < share) c++; S.push(c / looks); E.push(dec(draw(p, rng), M)); }
+    const mid = (v) => { const d = v.map((x) => Math.abs(x - share)).sort((x, y) => x - y); return (d[19] + d[20]) / 2; };
+    f.redraw(); out.innerHTML = `${big(share * N)} winners in ${big(N)}. Each dot is one inspector using <b>${looks}</b> looks (40 inspectors each). Middle miss: drawing tickets <span class="minus">±${big(mid(S) * N)}</span>, amplitude estimation <b>±${big(mid(E) * N)}</b>.`; };
+  const ss = el("input", {type: "range", min: 2, max: 50, value: 18}), sm = el("input", {type: "range", min: 4, max: 10, value: m});
+  ss.oninput = () => { share = +ss.value / 100; run(); }; sm.oninput = () => { m = +sm.value; run(); };
+  h.append(el("label", {}, "winning share", ss), el("label", {}, "looks", sm), box, out, el("div", {class: "row"}, el("button", {class: "btn primary", onclick: run}, "Inspect again"))); run();
+});
+
+QL.def("budget", (h) => {
+  let e = 20, d = 0.1; const bars = el("div"), out = el("div", {class: "readout"});
+  const upd = () => { const eps = e / 1000, K = Math.ceil(Math.log(2 / d) / (2 * eps * eps)); const M = Math.pow(2, Math.ceil(Math.log2(PI / eps))); const good = 8 / (PI * PI); let R = 1;
+    const fail = (r) => { let s = 0; for (let k = (r + 1) / 2; k <= r; k++) { let c = 1; for (let i = 0; i < k; i++) c = (c * (r - i)) / (i + 1); s += c * Math.pow(1 - good, k) * Math.pow(good, r - k); } return s; }; while (fail(R) > d) R += 2;
+    const q = R * (M - 1); QL.probBars(bars, [Math.log10(K), Math.log10(q)], ["samples", "calls to Q"], {h: 110, max: 7, color: (i) => (i ? "var(--touch)" : "var(--minus)")});
+    out.innerHTML = `Error at most ${num(eps, 3)}, failure chance at most ${d}: sampling needs <b>${big(K)}</b> runs. Amplitude estimation: ${R} run${R > 1 ? "s" : ""} of ${big(M - 1)} calls, <b>${big(q)}</b> in all.` + (q >= K ? " At this loose precision, sampling is cheaper." : "") + " Bars are on a log scale."; };
+  const se = el("input", {type: "range", min: 1, max: 100, value: e}); se.oninput = () => { e = +se.value; upd(); };
+  const sd = el("select", {class: "btn"}); [0.1, 0.02, 0.001].forEach((v) => sd.append(el("option", {value: v}, "δ = " + v))); sd.onchange = () => { d = +sd.value; upd(); };
+  h.append(el("label", {}, "allowed error ε", se), sd, bars, out); upd();
+});
+
+QL.def("ae-circuit", (h) => {
+  const t = 3; let a = 0.5; const host = el("div"), chk = el("div", {class: "readout"});
+  const build = () => { host.innerHTML = ""; const th = Math.asin(Math.sqrt(a)); const cols = [{g: "Ry", q: t, p: 2 * th, label: "A"}, [0, 1, 2].map((q) => ({g: "H", q}))];
+    const caps = ["Three counting qubits and one work qubit. Good means the work qubit reads 1.", `A = R<sub>y</sub>(2θ) prepares the work qubit with P(1) = a = ${num(a, 3)}.`, "H on the counting qubits: every y from 0 to 7 at once."];
+    for (let j = 0; j < t; j++) { const q = t - 1 - j, k = 1 << j; cols.push({g: "CRy", c: q, t, p: 4 * th * k, label: "Q" + ["", "²", "⁴"][j]}); caps.push(`Controlled-Q${["", "²", "⁴"][j]} from q${q}: ${k === 1 ? "one turn" : k + " turns"} by 2θ, but only where q${q} is 1.`); }
+    cols.push({g: "SWAP", q: [0, 2]}); caps.push("The inverse QFT begins: swap.");
+    const inv = []; for (let j = t - 1; j >= 0; j--) { for (let k = t - 1; k > j; k--) inv.push({g: "CP", c: k, t: j, p: (-2 * PI) / Math.pow(2, k - j + 1), label: "R" + (k - j + 1) + "†"}); inv.push({g: "H", q: j}); }
+    inv.forEach((g) => { cols.push(g); caps.push(g.g === "H" ? `H on q${g.q}.` : `Controlled ${g.label} removes a leftover phase.`); });
+    const P = dist(a, t), best = P.indexOf(Math.max(...P)); caps[caps.length - 1] += ` Likeliest readings: y = ${best}${best ? " and y = " + (8 - best) : ""}, which decode to ã = ${num(dec(best, 8), 3)}.`;
+    QL.circuitStepper(host, {n: 4, cols, caps, labels: ["q0", "q1", "q2", "work"], measure: [0, 1, 2], small: true, signed: false});
+    const mg = new QL.Sim(4).run(cols).marg([0, 1, 2]); let err = 0; for (let y = 0; y < 8; y++) err = Math.max(err, Math.abs((mg[QL.bits(y, 3)] || 0) - P[y]));
+    chk.innerHTML = `Simulated circuit against the two-peak formula: largest difference ${num(err, 10)} ${err < 1e-9 ? "✓" : ""}`; };
+  const sel = el("select", {class: "btn"}); [[0.5, "a = 0.5 (exact)"], [Math.sin(PI / 8) ** 2, "a = 0.146 (exact)"], [0.35, "a = 0.35 (between readings)"], [0.08, "a = 0.08 (between readings)"]].forEach(([v, l]) => sel.append(el("option", {value: v}, l))); sel.onchange = () => { a = +sel.value; build(); };
+  h.append(sel, host, chk); build();
+});
+
+QL.def("peaks", (h) => {
+  let a = 0.3, m = 4; const bars = el("div"), out = el("div", {class: "readout"});
+  const upd = () => { const M = 1 << m, p = Array.from(dist(a, m)); let b = 0; for (let y = 0; y <= M / 2; y++) if (p[y] > p[b]) b = y; const b2 = (M - b) % M;
+    QL.probBars(bars, p, p.map((_, y) => (M <= 16 || y === b || y === b2 ? String(y) : "")), {h: 130, max: Math.max(0.5, ...p), color: (y) => (y === b || y === b2 ? "var(--touch)" : "var(--prob)")});
+    const pw = p.reduce((s, v, y) => s + (Math.abs(dec(y, M) - a) <= PI / M ? v : 0), 0);
+    out.innerHTML = `True a = ${num(a, 3)}. Highest bars: y = ${b}${b2 !== b ? ` and its mirror y = ${b2}` : ""}, both decode to <b>${num(dec(b, M), 4)}</b>. Chance of landing within π/M = ${num(PI / M, 3)}: ${num(pw, 3)} (promise: at least 0.81).`; };
+  const sa = el("input", {type: "range", min: 0, max: 100, value: 30}), sm = el("input", {type: "range", min: 2, max: 6, value: m});
+  sa.oninput = () => { a = +sa.value / 100; upd(); }; sm.oninput = () => { m = +sm.value; upd(); };
+  h.append(el("label", {}, "true a", sa), el("label", {}, "counting qubits m", sm), bars, out); upd();
+});
+
+QL.def("median", (h) => {
+  const a = 0.27, m = 6, M = 1 << m, p = dist(a, m); let R = 9, runs = []; const box = el("div"), out = el("div", {class: "readout"});
+  const f = strip(box, {xmin: -0.02, xmax: 1.02, ymin: -0.35, ymax: 1, aspect: 0.26}); const med = (v) => [...v].sort((x, y) => x - y)[(v.length - 1) / 2];
+  f.onDraw = () => { const w = PI / M; f.poly([[a - w, 0], [a + w, 0], [a + w, 0.85], [a - w, 0.85]], null, "--sunk"); f.line(0, 0, 1, 0, "--muted", 1); [0, 0.5, 1].forEach((x) => f.text(String(x), x, -0.2, "--muted", {size: 10})); f.line(a, 0, a, 0.85, "--ink", 1.2, [4, 3]); runs.forEach((x, i) => f.dot(x, 0.12 + 0.6 * (i / Math.max(1, R - 1)), "--prob", 4)); if (runs.length) { const z = med(runs); f.line(z, 0, z, 0.85, "--touch", 2.6); } };
+  const go = () => { const rng = fresh(); const one = () => dec(draw(p, rng), M); runs = Array.from({length: R}, one); let bad1 = 0, badM = 0; const n = 2000; for (let i = 0; i < n; i++) { const v = Array.from({length: R}, one); if (Math.abs(v[0] - a) > PI / M) bad1++; if (Math.abs(med(v) - a) > PI / M) badM++; }
+    f.redraw(); const mean = runs.reduce((s, x) => s + x, 0) / R; out.innerHTML = `True a = ${a}, shaded band = ±π/M. ${R} run${R > 1 ? "s" : ""}: median <b>${num(med(runs), 3)}</b>, average ${num(mean, 3)}. Over 2,000 repeats, a single run left the band ${num((100 * bad1) / n, 1)}% of the time, the median ${num((100 * badM) / n, 1)}%.`; };
+  const sr = el("input", {type: "range", min: 0, max: 7, value: 4}); sr.oninput = () => { R = 2 * +sr.value + 1; go(); };
+  h.append(el("label", {}, "number of runs", sr), box, out, el("div", {class: "row"}, el("button", {class: "btn primary", onclick: go}, "Run again"))); go();
+});
+
+QL.def("counting", (h) => {
+  let t = 90, m = 6; const N = 1024; const bars = el("div"), out = el("div", {class: "readout"});
+  const upd = () => { const M = 1 << m, a = t / N, p = dist(a, m); const by = {}; p.forEach((v, y) => { const k = Math.min(y, M - y); by[k] = (by[k] || 0) + v; }); const top = Object.entries(by).sort((x, y) => y[1] - x[1]).slice(0, 5).sort((x, y) => x[0] - y[0]);
+    QL.probBars(bars, top.map((x) => x[1]), top.map((x) => "≈ " + Math.round(N * dec(+x[0], M))), {h: 120, max: 1, values: true, color: () => "var(--touch)"});
+    const bnd = N * ((2 * PI * Math.sqrt(a * (1 - a))) / M + (PI * PI) / (M * M));
+    out.innerHTML = `N = ${N}, true count t = ${t}. The five likeliest answers after ${M - 1} calls to Q. Guaranteed error (81%): <b>±${num(bnd, 1)}</b> items. ` + (bnd < 0.5 ? "Below ½, so rounding gives the exact count." : "Not below ½, so treat it as an estimate.") + (M - 1 >= N ? " But this many calls would let you check every item one by one." : ""); };
+  const st = el("input", {type: "range", min: 1, max: 512, value: t}), sm = el("input", {type: "range", min: 3, max: 13, value: m});
+  st.oninput = () => { t = +st.value; upd(); }; sm.oninput = () => { m = +sm.value; upd(); };
+  h.append(el("label", {}, "true count t", st), el("label", {}, "counting qubits m", sm), bars, out); upd();
+});
+})();
+</script>

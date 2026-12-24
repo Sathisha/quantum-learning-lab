@@ -5,12 +5,13 @@
 "Fixed k fails when the number of answers t is unknown: the success curve sin²((2k+1)θ) swings up and down.",
 "Random-k lemma: pick k uniformly from 0…M−1 with M ≥ 1/sin 2θ: success ≥ ¼. Proof: average of sin², the cosines telescope.",
 "Unknown t: start with M = 1, grow M by 6/5 after each failure. Expected total O(√(N/t)) queries.",
+"Minimum finding (Dürr–Høyer): keep a best-so-far value, search for anything better, repeat. About √N checks to find the best of N.",
 "Amplitude amplification: algorithm A succeeds with probability p = sin²θ. Q = −A S₀ A† S<sub>good</sub> rotates by 2θ. About π/(4√p) rounds.",
 "Amplitude estimation: phase estimation of Q reads θ, so p, with error ~1/M using M queries (sampling needs ~1/ε²).",
 "BBBV: any quantum search needs at least about √N/12 queries. Grover is optimal up to a constant."],
 "formulas":[["(1/M) Σ<sub>k</sub> sin²((2k+1)θ) = ½ − sin(4Mθ)/(4M sin 2θ)","the average success for a random k"],["Q = −A S₀ A† S<sub>good</sub>","the amplification step for any algorithm A"],["rounds ≈ π/(4√p)","rounds to boost success probability p"],["error ∝ 1/M (estimation) vs 1/√M (sampling)","the quadratic speed-up for Monte Carlo"]]},
-"cards":[["Why does a fixed number of Grover rounds fail with unknown t?","sin²((2k+1)θ) swings; a k good for one t can be terrible for another."],["Random-k lemma?","If M ≥ 1/sin 2θ, a random k in 0…M−1 succeeds with probability ≥ ¼."],["How fast does M grow in the unknown-t algorithm?","By a factor 6/5 after each failure"],["Rounds to amplify p = 1/100?","About π/(4·0.1) ≈ 8"],["Classical repeats for 99% with p = 1/100?","About 459"],["What does amplitude estimation estimate?","The success probability p of an algorithm"],["Its error after M queries?","About 1/M (versus 1/√M for sampling)"],["Lower bound for quantum search?","About √N/12 queries (BBBV)"]],
-"next":[["23","Phase estimation, used by amplitude estimation."],["27","Running these circuits on real chips."],["30","Where quantum machine learning hopes to use these speed-ups."]]}
+"cards":[["Why does a fixed number of Grover rounds fail with unknown t?","sin²((2k+1)θ) swings; a k good for one t can be terrible for another."],["Random-k lemma?","If M ≥ 1/sin 2θ, a random k in 0…M−1 succeeds with probability ≥ ¼."],["How fast does M grow in the unknown-t algorithm?","By a factor 6/5 after each failure"],["Rounds to amplify p = 1/100?","About π/(4·0.1) ≈ 8"],["Classical repeats for 99% with p = 1/100?","About 459"],["What does amplitude estimation estimate?","The success probability p of an algorithm"],["Its error after M queries?","About 1/M (versus 1/√M for sampling)"],["Lower bound for quantum search?","About √N/12 queries (BBBV)"],["How does quantum minimum finding work?","Search for anything better than the best so far, update, repeat"],["Cost of finding the minimum of N values?","Order √N checks (Dürr–Høyer)"]],
+"next":[["31","Amplitude estimation and counting, step by step."],["23","Phase estimation, used by amplitude estimation."],["27","Running these circuits on real chips."],["30","Where quantum machine learning hopes to use these speed-ups."]]}
 -->
 <section class="hook">
 <p>A randomised algorithm finds what you want only 1 time in 100. To be 99% sure, you run it about 459 times.</p>
@@ -46,7 +47,15 @@
 </section>
 
 <section>
-<h2 id="aa"><span class="step-h"><span class="n">4</span>Amplitude amplification: Grover for any algorithm</span></h2>
+<h2 id="best"><span class="step-h"><span class="n">4</span>Finding the best, not just any</span></h2>
+<p class="learn">Search needs a yes/no checker. "Which delivery round is shortest?" has no yes/no answer until you have something to beat. So make one:</p>
+<ol class="learn"><li>Pick any candidate. Its value is the <b>mark to beat</b>.</li><li>Search for a candidate that beats the mark. Nobody knows how many do, so use the growing-M search above.</li><li>Found one? It becomes the new mark. Go back to 2.</li><li>Stop when the budget of about √N checks is spent. The last mark is very likely the best.</li></ol>
+<p class="learn">Early marks are easy to beat, so those searches are short. Each success lands on a random better candidate, which on average halves how many are left. The last few searches dominate, and the total stays of order √N (Dürr and Høyer, 1996). To respect a limit such as a budget, let the checker reject candidates that break it.</p>
+<div class="w wide" data-w="best"><div class="wt">Watch the mark drop</div></div>
+</section>
+
+<section>
+<h2 id="aa"><span class="step-h"><span class="n">5</span>Amplitude amplification: Grover for any algorithm</span></h2>
 <p class="learn">Let A be any quantum procedure (no measurement) that produces a state whose "good" part has probability p = sin²θ: A|0⟩ = sin θ|good⟩ + cos θ|bad⟩. Replace H<sup>⊗n</sup> in Grover by A:</p>
 <div class="key"><div class="formula">Q = −A S₀ A† S<sub>good</sub></div><p class="say">flip the good part, undo A, flip about zero, redo A</p></div>
 <p class="learn">S<sub>good</sub> flips the sign of good states (an oracle), S₀ flips |0…0⟩. Q is again two reflections, so again a rotation by 2θ in the good/bad plane. After k rounds, P(good) = sin²((2k + 1)θ); about π/(4√p) rounds reach near-certainty. Grover is the special case A = H<sup>⊗n</sup>, p = t/N.</p>
@@ -54,14 +63,15 @@
 </section>
 
 <section>
-<h2 id="ae"><span class="step-h"><span class="n">5</span>Amplitude estimation: measure p with fewer samples</span></h2>
+<h2 id="ae"><span class="step-h"><span class="n">6</span>Amplitude estimation: measure p with fewer samples</span></h2>
 <p class="learn">Q is a rotation by 2θ, so its eigenvalues are e<sup>±2iθ</sup>. Phase estimation of Q (page 23) reads θ, and so p = sin²θ. With M applications of Q the error in p is about π/M. Estimating p by sampling A M times gives error about 1/√M. To reach error ε, sampling needs ~1/ε² runs; amplitude estimation ~1/ε.</p>
 <div class="w" data-w="ae"><div class="wt">Error against number of queries</div></div>
 <p class="learn">Variants that avoid the full QFT (iterative and maximum-likelihood amplitude estimation) are friendlier to near-term hardware and keep most of the gain.</p>
+<p class="learn"><a href="../31-amplitude-estimation-and-counting/">Page 31</a> builds the circuit step by step and uses it to count.</p>
 </section>
 
 <section>
-<h2 id="bbbv"><span class="step-h"><span class="n">6</span>Going further: why nothing beats √N</span></h2>
+<h2 id="bbbv"><span class="step-h"><span class="n">7</span>Going further: why nothing beats √N</span></h2>
 <p class="learn">Bennett, Bernstein, Brassard and Vazirani (1997): give an algorithm the easiest job, "nothing is marked, or exactly one unknown item is: say which". Compare a run with nothing marked against a run with item i marked, and track how far apart the two states drift.</p>
 <div class="reveal">
 <div class="s"><span class="lab">1. What it needs</span>To answer correctly with error ≤ ⅓, the two final states must be at least 1/6 apart for every i. Added over all N items: at least N/6.</div>
@@ -157,6 +167,17 @@ QL.def("aa1", (h) => {
   h.append(el("label", {}, "A's angle", sl), el("div", {class: "row"}, el("button", {class: "btn primary", onclick: () => { const th = rad(a) / 2; const from = 2 * (2 * k + 1) * th; k++; b.trail = []; QL.tween(700, (e) => b.setAngles(from + 4 * th * e, 0)).then(show); }}, "One round of Q"), el("button", {class: "btn", onclick: () => { k = 0; b.trail = []; show(); }}, "Restart")), out,
     el("p", {class: "cap"}, "On one qubit the good/bad plane is a circle through the poles: each round turns the arrow by 2θ on the sphere's scale (4θ in latitude), from near |0⟩ towards |1⟩."));
   show();
+});
+QL.def("best", (h) => {
+  let n = 10; const box = el("div"), out = el("div", {class: "readout"}); let path = [], lim = 1;
+  const f = QL.fig(box, {xmin: -0.06, xmax: 1.04, ymin: -0.12, ymax: 1.1, aspect: 0.5});
+  f.onDraw = () => { f.line(0, 0, 1, 0, "--muted", 1); f.line(0, 0, 0, 1, "--muted", 1); f.text("checks used →", 0.98, -0.06, "--muted", {size: 11, align: "right"}); f.text("rank of the mark (log scale)", 0.02, 1.05, "--muted", {size: 11, align: "left"});
+    const Y = (r) => Math.log2(r) / n, X = (q) => q / lim; path.forEach((p, i) => { const nx = path[i + 1] ? path[i + 1].q : lim; f.line(X(p.q), Y(p.r), X(nx), Y(p.r), "--touch", 2.6); if (path[i + 1]) f.line(X(nx), Y(p.r), X(nx), Y(path[i + 1].r), "--touch", 1.2, [3, 3]); f.dot(X(p.q), Y(p.r), "--touch", 4); }); };
+  const once = (N, rng) => { let r = 1 + Math.floor(rng() * N), q = 0; const P = [{q: 0, r}]; while (r > 1) { const t = r - 1, th = Math.asin(Math.sqrt(t / N)); let M = 1; for (;;) { const k = Math.floor(rng() * Math.ceil(M)); q += k + 1; if (rng() < Math.sin((2 * k + 1) * th) ** 2) break; M = Math.min((6 * M) / 5, Math.sqrt(N)); } r = 1 + Math.floor(rng() * t); P.push({q, r}); } return P; };
+  const run = () => { const N = 1 << n, rng = QL.rng(Math.floor(Math.random() * 1e9)); path = once(N, rng); lim = Math.max(1, path[path.length - 1].q * 1.08); let s = 0; const R = 400; for (let i = 0; i < R; i++) { const p = once(N, rng); s += p[p.length - 1].q; }
+    f.redraw(); out.innerHTML = `N = ${N} candidates. This run: ranks ${path.map((p) => p.r).join(" → ")}, best found after <b>${path[path.length - 1].q}</b> checks. Average over ${R} runs: ${Math.round(s / R)} checks, ${num(s / R / Math.sqrt(N), 1)} × √N. A classical scan needs all ${N}.`; };
+  const sn = el("input", {type: "range", min: 6, max: 16, value: n}); sn.oninput = () => { n = +sn.value; run(); };
+  h.append(el("label", {}, "candidates (2ⁿ)", sn), box, out, el("div", {class: "row"}, el("button", {class: "btn primary", onclick: run}, "Run again"))); run();
 });
 QL.def("ae", (h) => {
   const f = QL.fig(h, {xmin: 0, xmax: 4.2, ymin: -4.3, ymax: 0.3, aspect: 0.55}); const out = el("div", {class: "readout"});

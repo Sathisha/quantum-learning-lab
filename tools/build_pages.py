@@ -59,6 +59,9 @@ ORDER = [
     ("24", "shors-algorithm", "F", "27-shors-algorithm"),
     ("25", "grover-search", "F", "25-grover-search"),
     ("26", "amplitude-amplification", "F", "30-amplitude-amplification"),
+    # 31 was added after the others; it keeps its own number so that links, bookmarks and saved
+    # revision progress for 27-30 stay valid. Its place in this list sets the reading order.
+    ("31", "amplitude-estimation-and-counting", "F", None),
     ("27", "compiling-for-real-chips", "G", "26-compiling-for-real-chips"),
     ("28", "noise-and-errors", "G", "28-noise-and-errors"),
     ("29", "simulating-a-quantum-magnet", "G", "29-simulating-a-quantum-magnet"),
@@ -153,7 +156,7 @@ def build(num, metas):
 </div>
 <main>
 <header class="page">
-<span class="part">Part {part}: {PARTS[part]} · page {n} of 30</span>
+<span class="part">Part {part}: {PARTS[part]} · page {n} · {len(ORDER)} pages in all</span>
 <h1>{title}</h1>
 <p class="lede">{meta.get('lede','')}</p>
 </header>

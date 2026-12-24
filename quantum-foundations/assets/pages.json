@@ -1148,6 +1148,18 @@
 [
 "Effect on AES-128?",
 "About 2⁶⁴ sequential quantum evaluations: 64-bit security"
+],
+[
+"What does QRAM do?",
+"Reads stored records at many addresses in superposition"
+],
+[
+"Why can loading data cancel Grover's gain?",
+"Writing N records takes about N steps, already as long as a full scan"
+],
+[
+"Which searches need no QRAM?",
+"Those whose check is a formula computed from the candidate itself, like SAT"
 ]
 ]
 },
@@ -1190,6 +1202,64 @@
 [
 "Lower bound for quantum search?",
 "About √N/12 queries (BBBV)"
+],
+[
+"How does quantum minimum finding work?",
+"Search for anything better than the best so far, update, repeat"
+],
+[
+"Cost of finding the minimum of N values?",
+"Order √N checks (Dürr–Høyer)"
+]
+]
+},
+{
+"n": "31",
+"slug": "amplitude-estimation-and-counting",
+"part": "F",
+"folder": "31-amplitude-estimation-and-counting",
+"title": "Amplitude estimation and quantum counting",
+"lede": "Search asks 'show me one'. Many real questions ask 'how many?' or 'how likely?'. Amplitude estimation answers those by measuring how fast Grover's step rotates, and needs about 1/ε steps where sampling needs about 1/ε² tries.",
+"cards": [
+[
+"What does amplitude estimation estimate?",
+"The probability a = sin²θ that a circuit A gives a good outcome"
+],
+[
+"Eigenvalues of Grover's step Q in the good/bad plane?",
+"e^{+2iθ} and e^{−2iθ}"
+],
+[
+"Why don't you need to prepare an eigenvector of Q?",
+"A|0⟩ is an equal mix of both, and both phases decode to the same a."
+],
+[
+"Decode a reading y out of M = 2ᵐ?",
+"ã = sin²(πy/M)"
+],
+[
+"Which two readings give the same estimate?",
+"y and M − y"
+],
+[
+"Error bound of one run, and its probability?",
+"π/M, with probability at least 8/π² ≈ 0.81"
+],
+[
+"Calls to Q in one run with m counting qubits?",
+"2ᵐ − 1"
+],
+[
+"Halve the error: sampling versus amplitude estimation?",
+"About 4 times the runs, versus about 2 times the calls"
+],
+[
+"How do you raise the confidence?",
+"Repeat the whole estimate and take the median"
+],
+[
+"Quantum counting: how do you get t?",
+"Uniform start, so a = t/N and t ≈ N·ã"
 ]
 ]
 },
@@ -1282,6 +1352,14 @@
 [
 "What is an error-correction threshold?",
 "The physical error rate below which bigger codes give fewer logical errors"
+],
+[
+"How do you forecast a circuit's success?",
+"Multiply the success chance of every gate and every readout"
+],
+[
+"What usually dominates the loss in a very short circuit?",
+"Readout errors"
 ]
 ]
 },

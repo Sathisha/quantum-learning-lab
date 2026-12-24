@@ -8,9 +8,10 @@
 "No-error probability ≈ (1 − p)^(number of error locations): it falls exponentially with circuit size. Readout errors add on top.",
 "Through a CNOT, X errors spread from control to target, Z errors from target to control.",
 "Hellinger fidelity of two distributions: (Σ√(p<sub>k</sub>q<sub>k</sub>))². Shot noise alone wobbles it.",
+"Forecast a run by multiplying the success chance of every gate and every readout. Readout dominates short circuits, two-qubit gates long ones.",
 "Fixes: better hardware, error mitigation (readout correction, extrapolation), and error correction (logical qubits from many physical ones; works below a threshold)."],
 "formulas":[["P(no error) ≈ (1 − p)<sup>L</sup> ≈ e<sup>−pL</sup>","L error locations, error chance p each"],["F<sub>H</sub>(p, q) = (Σ<sub>k</sub> √(p<sub>k</sub> q<sub>k</sub>))²","Hellinger fidelity of two outcome distributions"],["p<sub>logical</sub> = 3p² − 2p³","three-qubit repetition code against bit flips"]]},
-"cards":[["Which error is invisible to a Z measurement?","A Z (phase) error"],["What turns a phase error into a bit-flip error?","An H gate (HZH = X)"],["T1 vs T2?","T1: energy relaxation |1⟩ → |0⟩. T2: loss of phase coherence."],["Depolarising model per gate?","X, Y or Z with probability p/3 each on each touched qubit"],["Error locations in a CNOT?","Two (one per qubit)"],["X error on the control before a CNOT ends up?","On both qubits"],["Hellinger fidelity of identical distributions?","1"],["Repetition code logical error for p = 1%?","About 0.03%"],["What is an error-correction threshold?","The physical error rate below which bigger codes give fewer logical errors"]],
+"cards":[["Which error is invisible to a Z measurement?","A Z (phase) error"],["What turns a phase error into a bit-flip error?","An H gate (HZH = X)"],["T1 vs T2?","T1: energy relaxation |1⟩ → |0⟩. T2: loss of phase coherence."],["Depolarising model per gate?","X, Y or Z with probability p/3 each on each touched qubit"],["Error locations in a CNOT?","Two (one per qubit)"],["X error on the control before a CNOT ends up?","On both qubits"],["Hellinger fidelity of identical distributions?","1"],["Repetition code logical error for p = 1%?","About 0.03%"],["What is an error-correction threshold?","The physical error rate below which bigger codes give fewer logical errors"],["How do you forecast a circuit's success?","Multiply the success chance of every gate and every readout"],["What usually dominates the loss in a very short circuit?","Readout errors"]],
 "next":[["29","A physics simulation where noise is the limit."],["27","Compiling to fewer gates means fewer errors."],["17","No-cloning: why error correction cannot simply copy qubits."]]}
 -->
 <section class="hook">
@@ -55,7 +56,16 @@
 </section>
 
 <section>
-<h2 id="fix"><span class="step-h"><span class="n">5</span>What people do about it</span></h2>
+<h2 id="predict"><span class="step-h"><span class="n">5</span>Predict before you run</span></h2>
+<p class="learn">Chip makers publish measured error rates for every qubit and coupler. That is enough for a quick forecast: multiply the chance that each step goes right.</p>
+<div class="key"><div class="formula">P(all fine) ≈ (1 − e<sub>2</sub>)<sup>two-qubit gates</sup> × (1 − e<sub>1</sub>)<sup>one-qubit gates</sup> × (1 − e<sub>r</sub>)<sup>qubits read</sup></div></div>
+<p class="learn">Reading a qubit is often one of the worst single steps, and it also takes the longest. So <b>in short circuits readout dominates, and in long ones the two-qubit gates do</b>. That tells you what to fix first: better qubits to read, or fewer SWAPs.</p>
+<div class="w wide" data-w="predict"><div class="wt">Where does the error come from?</div></div>
+<p class="learn">Treat the result as a forecast. It is pessimistic where errors happen to be harmless (section 3), and optimistic because it leaves out crosstalk and waiting time. It also ages: published numbers are a snapshot, and a chip <b>drifts</b> within hours. A simulator loaded with an old snapshot stays frozen while the real chip moves on.</p>
+</section>
+
+<section>
+<h2 id="fix"><span class="step-h"><span class="n">6</span>What people do about it</span></h2>
 <div class="grid2">
 <div class="card"><h3>Better hardware</h3><p>Longer T1/T2, cleaner pulses, better calibration. Two-qubit error rates have fallen from several percent to around 0.1–0.5% on the best devices.</p></div>
 <div class="card"><h3>Error mitigation</h3><p>Correct the results, not the qubits. <b>Readout correction</b>: measure how often 0 is read as 1 and invert that. <b>Zero-noise extrapolation</b>: run at deliberately higher noise and extrapolate back to zero. Costs extra shots, no extra qubits.</p></div>
@@ -126,6 +136,13 @@ print(hellinger_fidelity(counts, {"0000": 10000, "1111": 10000}))           # ab
 <script>
 (() => {
 const {el, num} = QL;
+QL.def("predict", (h) => {
+  let q = 5, g = 6; const e2 = 0.004, e1 = 0.0003, er = 0.012; const bars = el("div"), out = el("div", {class: "readout"});
+  const upd = () => { const o = 3 * g; const L = [-g * Math.log(1 - e2), -o * Math.log(1 - e1), -q * Math.log(1 - er)], T = L[0] + L[1] + L[2]; QL.probBars(bars, L.map((x) => x / T), ["two-qubit gates", "one-qubit gates", "readout"], {h: 110, max: 1, values: true, fmt: (v) => Math.round(v * 100) + "%", color: (i) => ["var(--touch)", "var(--prob)", "var(--minus)"][i]});
+    out.innerHTML = `${q} qubits read, ${g} two-qubit gates, ${o} one-qubit gates: predicted chance that nothing goes wrong <b>${num(Math.exp(-T), 3)}</b>. Biggest share of the loss: ${L[0] > L[2] ? "two-qubit gates" : "readout"}.`; };
+  const sq = el("input", {type: "range", min: 1, max: 20, value: q}), sg = el("input", {type: "range", min: 0, max: 200, value: g}); sq.oninput = () => { q = +sq.value; upd(); }; sg.oninput = () => { g = +sg.value; upd(); };
+  h.append(el("label", {}, "qubits read", sq), el("label", {}, "two-qubit gates", sg), bars, out, el("p", {class: "cap"}, "Example rates: 0.4% per two-qubit gate, 0.03% per one-qubit gate, 1.2% per readout, with three one-qubit gates for every two-qubit gate.")); upd();
+});
 QL.def("decay", (h) => {
   let p = 0.01; const f = QL.fig(h, {xmin: 0, xmax: 520, ymin: -0.05, ymax: 1.08, aspect: 0.62}); const out = el("div", {class: "readout"});
   f.onDraw = () => { f.line(0, 0, 500, 0, "--muted", 1); f.line(0, 0, 0, 1, "--muted", 1); [0.001, 0.005, 0.01, 0.02].forEach((q, i) => f.fn((L) => Math.pow(1 - q, L), 0, 500, q === p ? "--touch" : "--rule", q === p ? 3 : 1.4)); f.text("L →", 495, 0.08, "--muted", {size: 11}); f.text("P(no error)", 70, 1.03, "--muted", {size: 11}); [100, 300, 500].forEach((x) => f.text(String(x), x, 0.04, "--muted", {size: 10}));
